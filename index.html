@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kitsune — Tecnologia &amp; Gestão Integrada | CCP • SDETR</title>
+  <meta name="description" content="Painel Principal da Plataforma Kitsune — CCP • SDETR • Prefeitura de Iguaba Grande.">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- Tema Oficial Kitsune -->
+  <link rel="stylesheet" href="assets/css/kitsune-theme.css">
+  <style>
+    /* ========================================================================
+       Kitsune Hub — Upgrade Estético Institucional & Glassmorphism (index.html)
+       Escopado ao #main-panel e #login-screen sem alterar kitsune-theme.css
+       ======================================================================== */
+    :root {
+      --hub-glass-bg: rgba(255, 255, 255, 0.78);
+      --hub-glass-bg-hover: rgba(255, 255, 255, 0.94);
+      --hub-glass-border: rgba(15, 37, 55, 0.11);
+      --hub-glass-border-hover: rgba(232, 99, 50, 0.55);
+      --hub-glass-shadow: 0 8px 28px rgba(15, 37, 55, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      --hub-glass-shadow-hover: 0 16px 34px rgba(15, 37, 55, 0.13), 0 0 0 1px rgba(232, 99, 50, 0.25);
+      --hub-icon-bg: linear-gradient(145deg, rgba(232, 99, 50, 0.16) 0%, rgba(242, 140, 82, 0.08) 100%);
+      --hub-icon-border: rgba(232, 99, 50, 0.28);
+      --hub-featured-border: rgba(232, 99, 50, 0.65);
+      --hub-featured-shadow: 0 10px 30px rgba(232, 99, 50, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --hub-bubble-bg: rgba(255, 255, 255, 0.88);
+      --hub-bubble-border: rgba(232, 99, 50, 0.26);
+      --hub-section-bar-bg: rgba(255, 255, 255, 0.62);
+      --hub-header-bg: linear-gradient(135deg, rgba(15, 37, 55, 0.96) 0%, rgba(20, 49, 72, 0.93) 100%);
+    }
+
+    [data-theme="dark"] {
+      --hub-glass-bg: rgba(17, 36, 54, 0.62);
+      --hub-glass-bg-hover: rgba(22, 46, 69, 0.82);
+      --hub-glass-border: rgba(255, 255, 255, 0.11);
+      --hub-glass-border-hover: rgba(232, 99, 50, 0.72);
+      --hub-glass-shadow: 0 10px 32px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --hub-glass-shadow-hover: 0 18px 40px rgba(0, 0, 0, 0.5), 0 0 22px rgba(232, 99, 50, 0.16);
+      --hub-icon-bg: linear-gradient(145deg, rgba(232, 99, 50, 0.26) 0%, rgba(242, 140, 82, 0.09) 100%);
+      --hub-icon-border: rgba(242, 140, 82, 0.38);
+      --hub-featured-border: rgba(232, 99, 50, 0.78);
+      --hub-featured-shadow: 0 12px 34px rgba(232, 99, 50, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      --hub-bubble-bg: rgba(15, 35, 53, 0.74);
+      --hub-bubble-border: rgba(242, 140, 82, 0.36);
+      --hub-section-bar-bg: rgba(15, 35, 53, 0.56);
+      --hub-header-bg: linear-gradient(135deg, rgba(11, 27, 42, 0.88) 0%, rgba(18, 41, 61, 0.84) 100%);
+    }
+
+    /* Container mais amplo no Hub para acomodar 4 colunas com conforto */
+    #main-panel .kitsune-container {
+      max-width: 1340px;
+      padding: 0 1.5rem;
+    }
+
+    /* 1. Atmosfera Imersiva Kitsune (#main-panel) */
+    #main-panel.main-panel {
+      position: relative;
+      isolation: isolate;
+      overflow-x: hidden;
+      background-color: #F4F7FA;
+      background-image:
+        radial-gradient(ellipse 68% 48% at 88% 8%, rgba(232, 99, 50, 0.09), transparent 62%),
+        radial-gradient(ellipse 55% 45% at 12% 92%, rgba(15, 37, 55, 0.08), transparent 64%),
+        radial-gradient(rgba(15, 37, 55, 0.055) 1px, transparent 0),
+        linear-gradient(160deg, #F8FAFC 0%, #EEF3F8 52%, #F4F7FB 100%);
+      background-size: 100% 100%, 100% 100%, 26px 26px, 100% 100%;
+    }
+
+    [data-theme="dark"] #main-panel.main-panel {
+      background-color: #091724;
+      background-image:
+        radial-gradient(ellipse 62% 45% at 84% 12%, rgba(232, 99, 50, 0.16), transparent 60%),
+        radial-gradient(ellipse 52% 44% at 14% 86%, rgba(242, 140, 82, 0.1), transparent 62%),
+        radial-gradient(ellipse 75% 55% at 50% 45%, rgba(25, 56, 82, 0.34), transparent 72%),
+        linear-gradient(168deg, #081521 0%, #0F2537 48%, #0B1B2B 100%);
+      background-size: 100% 100%;
+    }
+
+    /* Camada atmosférica sutil (silhueta noturna + vaga-lumes Kitsune) */
+    .hub-atmosphere {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .hub-atmosphere::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      background-image: url('assets/img/instrutor-forest-night.jpg');
+      background-size: cover;
+      background-position: center bottom;
+      mix-blend-mode: luminosity;
+      transition: opacity 0.45s ease;
+    }
+
+    [data-theme="dark"] .hub-atmosphere::after {
+      opacity: 0.11;
+    }
+
+    .hub-firefly {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    [data-theme="dark"] .hub-firefly {
+      background: radial-gradient(circle, #FFD4A3 0%, #E86332 55%, transparent 100%);
+      box-shadow: 0 0 12px 3px rgba(232, 99, 50, 0.55);
+      animation: hubFireflyFloat 14s ease-in-out infinite;
+    }
+
+    .hub-firefly:nth-child(1) { width: 6px; height: 6px; left: 9%; top: 76%; animation-delay: 0s; animation-duration: 13s; }
+    .hub-firefly:nth-child(2) { width: 8px; height: 8px; left: 24%; top: 32%; animation-delay: 2.5s; animation-duration: 16s; }
+    .hub-firefly:nth-child(3) { width: 5px; height: 5px; left: 52%; top: 78%; animation-delay: 5s; animation-duration: 14s; }
+    .hub-firefly:nth-child(4) { width: 7px; height: 7px; left: 78%; top: 28%; animation-delay: 1.8s; animation-duration: 17s; }
+    .hub-firefly:nth-child(5) { width: 6px; height: 6px; left: 91%; top: 68%; animation-delay: 4.2s; animation-duration: 15s; }
+    .hub-firefly:nth-child(6) { width: 5px; height: 5px; left: 37%; top: 18%; animation-delay: 6.5s; animation-duration: 18s; }
+
+    @keyframes hubFireflyFloat {
+      0%, 100% { transform: translate(0, 0) scale(0.75); opacity: 0.15; }
+      35% { transform: translate(22px, -28px) scale(1.15); opacity: 0.85; }
+      70% { transform: translate(-16px, -46px) scale(0.9); opacity: 0.45; }
+    }
+
+    #main-panel > header,
+    #main-panel > main,
+    #main-panel > footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Cabeçalho Institucional com Glassmorphism & Brasão Oficial */
+    #main-panel .header-institucional {
+      background: var(--hub-header-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 3px solid var(--kitsune-accent);
+      box-shadow: 0 8px 26px rgba(9, 24, 38, 0.22);
+    }
+
+    #main-panel .header-institucional__inner {
+      padding: 0.72rem 0;
+      gap: 1rem;
+    }
+
+    #main-panel .header-institucional__orgao {
+      gap: 0.9rem;
+      min-width: 0;
+    }
+
+    #main-panel .header-institucional__brasao {
+      width: auto;
+      height: 50px;
+      padding: 0.28rem 0.65rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
+    }
+
+    #main-panel .header-institucional__brasao img {
+      height: 100%;
+      width: auto;
+      max-width: 260px;
+      object-fit: contain;
+    }
+
+    .header-institucional__divider {
+      width: 1px;
+      height: 32px;
+      background: rgba(255, 255, 255, 0.2);
+      flex-shrink: 0;
+    }
+
+    #main-panel .header-institucional__titulo {
+      font-size: 1.08rem;
+      letter-spacing: -0.01em;
+      color: #FFFFFF;
+    }
+
+    #main-panel .header-institucional__subtitulo {
+      font-size: 0.78rem;
+      margin-top: 0.1rem;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    #main-panel .header-institucional__marca-nome {
+      color: #FFFFFF;
+    }
+
+    #main-panel .header-institucional__marca {
+      padding: 0.36rem 0.78rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    #main-panel .header-institucional__logo {
+      height: 34px;
+      width: 34px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      padding: 2px;
+      object-fit: cover;
+      object-position: center 18%;
+    }
+
+    #main-panel .main-panel__session-bar {
+      background: rgba(7, 19, 30, 0.44);
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    #main-panel .main-panel__session-bar-inner {
+      padding: 0.42rem 0;
+    }
+
+    /* 2. Área Principal Compacta (Zero Scroll no Desktop) */
+    #main-panel .hub-main {
+      padding: 1.15rem 0 1.4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* Hero + Widget de Boas-Vindas Kitsune */
+    #main-panel .hub-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.95fr);
+      align-items: center;
+      gap: 1.25rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.95rem;
+      border-bottom: 1px solid var(--hub-glass-border);
+    }
+
+    #main-panel .hub-hero__eyebrow {
+      margin-bottom: 0.42rem;
+      gap: 0.4rem;
+    }
+
+    #main-panel .hub-hero__title {
+      font-size: clamp(1.38rem, 2.1vw, 1.78rem);
+      margin-bottom: 0.28rem;
+      line-height: 1.18;
+    }
+
+    #main-panel .hub-hero__subtitle {
+      font-size: 0.87rem;
+      line-height: 1.45;
+      max-width: 64ch;
+    }
+
+    /* Card de Boas-Vindas Kitsune (inspirado na Área do Instrutor) */
+    .kitsune-welcome-card {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.72rem 0.95rem;
+      border-radius: 16px;
+      background: var(--hub-bubble-bg);
+      border: 1px solid var(--hub-bubble-border);
+      box-shadow: var(--hub-glass-shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kitsune-welcome-card::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 4px;
+      background: linear-gradient(180deg, var(--kitsune-accent) 0%, var(--kitsune-secondary) 100%);
+    }
+
+    .kitsune-welcome-card__avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: #FFFFFF;
+      border: 2px solid var(--kitsune-accent);
+      box-shadow: 0 4px 14px rgba(232, 99, 50, 0.25);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .kitsune-welcome-card__avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 16%;
+      transform: scale(1.12);
+    }
+
+    .kitsune-welcome-card__body {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .kitsune-welcome-card__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.22rem;
+      flex-wrap: wrap;
+    }
+
+    .kitsune-welcome-card__status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.36rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--kitsune-success);
+    }
+
+    [data-theme="dark"] .kitsune-welcome-card__status {
+      color: #4ADE80;
+    }
+
+    .kitsune-welcome-card__dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .kitsune-welcome-card__role-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.12rem 0.55rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: var(--kitsune-accent-bg);
+      color: var(--kitsune-accent);
+      border: 1px solid rgba(232, 99, 50, 0.32);
+    }
+
+    .kitsune-welcome-card__msg {
+      margin: 0;
+      font-size: 0.79rem;
+      line-height: 1.38;
+      color: var(--kitsune-text);
+      font-weight: 500;
+    }
+
+    .kitsune-welcome-card__msg strong {
+      color: var(--kitsune-accent);
+      font-weight: 700;
+    }
+
+    /* Barra de Cabeçalho Discreta Acima da Grade */
+    .hub-section-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding: 0.5rem 0.9rem;
+      margin-bottom: 0.85rem;
+      border-radius: 12px;
+      background: var(--hub-section-bar-bg);
+      border: 1px solid var(--hub-glass-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .hub-section-bar__left {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .hub-section-bar__indicator {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--kitsune-accent);
+      box-shadow: 0 0 0 3px rgba(232, 99, 50, 0.22), 0 0 10px rgba(232, 99, 50, 0.75);
+      flex-shrink: 0;
+    }
+
+    .hub-section-bar__title {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: var(--kitsune-primary);
+    }
+
+    [data-theme="dark"] .hub-section-bar__title {
+      color: #F8FAFC;
+    }
+
+    .hub-section-bar__hint {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--kitsune-text-muted);
+    }
+
+    /* 3. Grade de 4 Colunas no Desktop */
+    #main-panel .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.95rem;
+    }
+
+    /* 4. Cartões Glassmorphism Premium */
+    #main-panel .hub-card {
+      background: var(--hub-glass-bg);
+      border: 1px solid var(--hub-glass-border);
+      border-radius: 16px;
+      padding: 1.05rem 1.1rem 1rem;
+      gap: 0.8rem;
+      box-shadow: var(--hub-glass-shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition:
+        transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 220ms ease,
+        border-color 220ms ease,
+        box-shadow 220ms ease;
+    }
+
+    #main-panel .hub-card::before {
+      height: 3px;
+      background: linear-gradient(90deg, var(--kitsune-primary) 0%, rgba(232, 99, 50, 0.45) 100%);
+      opacity: 0.7;
+      transition: opacity 220ms ease, background 220ms ease;
+    }
+
+    [data-theme="dark"] #main-panel .hub-card::before {
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0%, rgba(232, 99, 50, 0.55) 100%);
+    }
+
+    #main-panel .hub-card:hover {
+      transform: translateY(-4px);
+      background: var(--hub-glass-bg-hover);
+      border-color: var(--hub-glass-border-hover);
+      box-shadow: var(--hub-glass-shadow-hover);
+    }
+
+    #main-panel .hub-card:hover::before {
+      opacity: 1;
+      background: linear-gradient(90deg, var(--kitsune-accent) 0%, var(--kitsune-secondary) 100%);
+    }
+
+    /* Card Principal Destacado — Secretaria CCP */
+    #main-panel .hub-card--featured {
+      border-color: var(--hub-featured-border);
+      box-shadow: var(--hub-featured-shadow);
+    }
+
+    #main-panel .hub-card--featured::before {
+      height: 4px;
+      opacity: 1;
+      background: linear-gradient(90deg, #E86332 0%, #F28C52 100%);
+    }
+
+    /* Ícones com Gradiente Sutil e Borda Iluminada */
+    #main-panel .hub-card__icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--hub-icon-bg);
+      border: 1px solid var(--hub-icon-border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 12px rgba(232, 99, 50, 0.12);
+      color: var(--kitsune-accent);
+      transition: transform 220ms ease, box-shadow 220ms ease, background 220ms ease;
+    }
+
+    [data-theme="dark"] #main-panel .hub-card__icon {
+      color: #F28C52;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 14px rgba(232, 99, 50, 0.18);
+    }
+
+    #main-panel .hub-card--featured .hub-card__icon {
+      background: linear-gradient(135deg, #E86332 0%, #F28C52 100%);
+      border-color: rgba(255, 224, 198, 0.45);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(232, 99, 50, 0.35);
+    }
+
+    #main-panel .hub-card:hover .hub-card__icon {
+      transform: scale(1.05);
+    }
+
+    #main-panel .hub-card__title {
+      margin: 0.65rem 0 0.25rem;
+      font-size: 1.02rem;
+      line-height: 1.25;
+    }
+
+    #main-panel .hub-card__desc {
+      font-size: 0.81rem;
+      line-height: 1.44;
+    }
+
+    /* Botão Pílula Laranja Compacto (Estilo Área do Instrutor) */
+    #main-panel .hub-card__footer {
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--hub-glass-border);
+      justify-content: flex-start;
+    }
+
+    .hub-card__cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.36rem 0.82rem;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, var(--kitsune-accent) 0%, #C84B1E 100%);
+      border: 1px solid rgba(255, 232, 210, 0.28);
+      color: #FFFFFF;
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      box-shadow: 0 3px 10px rgba(232, 99, 50, 0.26);
+      transition: transform 200ms ease, box-shadow 200ms ease, filter 200ms ease;
+    }
+
+    #main-panel .hub-card:hover .hub-card__cta {
+      filter: brightness(1.07);
+      box-shadow: 0 6px 16px rgba(232, 99, 50, 0.42);
+      transform: translateX(2px);
+    }
+
+    /* Rodapé Fino e Discreto (Alinhado ao Tema Global) */
+    #main-panel .footer-kitsune {
+      padding: 5px 24px;
+      font-size: 0.72rem;
+      line-height: 1.2;
+    }
+
+    #main-panel .footer-kitsune__inner {
+      padding: 0;
+    }
+
+    /* Responsividade da Grade e Cabeçalho */
+    @media (max-width: 1199px) {
+      #main-panel .hub-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      #main-panel .hub-hero {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      #main-panel .header-institucional__divider {
+        display: none;
+      }
+
+      #main-panel .header-institucional__orgao {
+        flex-wrap: wrap;
+      }
+
+      #main-panel .header-institucional__brasao {
+        height: 44px;
+      }
+    }
+
+    @media (max-width: 639px) {
+      #main-panel .kitsune-container {
+        padding: 0 1rem;
+      }
+
+      #main-panel .hub-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .kitsune-welcome-card {
+        flex-direction: row;
+        align-items: flex-start;
+      }
+    }
+  </style>
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('kitsune-theme');
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+          document.documentElement.setAttribute('data-theme', savedTheme);
+        }
+      } catch (_) {}
+    })();
+  </script>
+</head>
+<body>
+  <!-- ======================================================================
+       Overlay de Login em Tela Cheia (#login-screen)
+       ====================================================================== -->
+  <div id="login-screen" class="login-overlay" role="dialog" aria-modal="true" aria-labelledby="login-title">
+    <div class="login-modal">
+      <div class="login-modal__brand">
+        <img
+          src="assets/img/logo-kitsune.png"
+          alt="Logo Kitsune"
+          class="login-modal__logo"
+          onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='assets/img/logo-kitsune.png.jpg';}else{this.style.display='none';}"
+        >
+        <h1 id="login-title" class="login-modal__title">Kitsune — Tecnologia &amp; Gestão Integrada</h1>
+        <p class="login-modal__subtitle">CCP &bull; SDETR &bull; Prefeitura de Iguaba Grande</p>
+      </div>
+
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label for="login-email" class="form-label">E-mail institucional</label>
+          <input
+            type="email"
+            id="login-email"
+            name="email"
+            class="form-control"
+            placeholder="servidor@iguaba.rj.gov.br"
+            autocomplete="username"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="login-password" class="form-label">Senha</label>
+          <input
+            type="password"
+            id="login-password"
+            name="password"
+            class="form-control"
+            placeholder="Digite sua senha"
+            autocomplete="current-password"
+            required
+          >
+        </div>
+
+        <button type="submit" id="login-submit-btn" class="btn-primary btn-block">
+          Entrar na Plataforma
+        </button>
+
+        <div id="login-feedback" class="form-feedback" role="status" aria-live="polite"></div>
+      </form>
+
+      <div class="login-modal__footer">
+        Acesso restrito a servidores autorizados. Sessão monitorada com bloqueio automático após 20 minutos de inatividade.
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       Painel Principal (#main-panel) — Liberado após autenticação
+       ====================================================================== -->
+  <div id="main-panel" class="main-panel" hidden>
+    <!-- Camada Atmosférica Kitsune (Vaga-lumes / Floresta Noturna no Modo Escuro) -->
+    <div class="hub-atmosphere" aria-hidden="true">
+      <span class="hub-firefly"></span>
+      <span class="hub-firefly"></span>
+      <span class="hub-firefly"></span>
+      <span class="hub-firefly"></span>
+      <span class="hub-firefly"></span>
+      <span class="hub-firefly"></span>
+    </div>
+
+    <!-- Cabeçalho Institucional (White-Label) + Barra de Sessão -->
+    <header class="header-institucional">
+      <div class="kitsune-container header-institucional__inner">
+        <div class="header-institucional__orgao">
+          <div class="header-institucional__brasao" aria-label="Brasão oficial da Prefeitura de Iguaba Grande / SDETR">
+            <img
+              src="assets/img/image_773d3e.png"
+              alt="Prefeitura de Iguaba Grande — Secretaria de Desenvolvimento Econômico, Trabalho e Renda"
+              onerror="this.style.display='none';this.parentElement.innerHTML='<span style=&quot;color:#0F2537;font-weight:700;font-size:0.72rem;&quot;>Prefeitura de<br>Iguaba Grande</span>';"
+            >
+          </div>
+          <span class="header-institucional__divider" aria-hidden="true"></span>
+          <div>
+            <h1 class="header-institucional__titulo">Centro de Capacitação Profissional (CCP)</h1>
+            <p class="header-institucional__subtitulo">Prefeitura de Iguaba Grande &bull; SDETR &bull; Painel Principal</p>
+          </div>
+        </div>
+
+        <div class="header-institucional__marca">
+          <img
+            src="assets/img/logo-kitsune.png"
+            alt="Logo Kitsune"
+            class="header-institucional__logo"
+            onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='assets/img/logo-kitsune.png.jpg';}else{this.style.display='none';}"
+          >
+          <div class="header-institucional__marca-texto">
+            <span class="header-institucional__marca-nome">Kitsune</span>
+            <span class="header-institucional__marca-sub">Tecnologia &amp; Gestão Integrada</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra Superior de Controles de Sessão -->
+      <div class="main-panel__session-bar">
+        <div class="kitsune-container main-panel__session-bar-inner">
+          <span class="main-panel__session-label">Ambiente Administrativo Integrado</span>
+
+          <div class="kitsune-topbar__controls">
+            <div class="kitsune-session-user" id="panel-user-badge" title="Servidor autenticado">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <span id="panel-user-email" class="kitsune-session-user__email">Carregando...</span>
+              <span id="panel-user-role" class="kitsune-session-role" hidden>-</span>
+            </div>
+
+            <div id="panel-session-timer" class="kitsune-session-timer" title="Tempo restante de inatividade antes do encerramento automático">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span id="panel-session-timer-text">Sessão: 20:00</span>
+            </div>
+
+            <button type="button" id="panel-theme-toggle" class="kitsune-topbar__btn" aria-label="Alternar tema claro ou escuro"></button>
+
+            <button type="button" id="panel-logout-btn" class="kitsune-topbar__btn kitsune-topbar__btn--logout" title="Encerrar sessão">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              <span class="kitsune-topbar__btn-label">Sair</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Conteúdo Principal: Grade de Módulos -->
+    <main class="hub-main">
+      <div class="kitsune-container">
+        <section class="hub-hero" aria-labelledby="panel-heading">
+          <div>
+            <div class="hub-hero__eyebrow">
+              <span class="badge badge-accent">Kitsune Seleção</span>
+              <span class="badge badge-primary">Kitsune Acadêmico</span>
+              <span class="badge badge-success">Kitsune Certifica</span>
+            </div>
+            <h2 id="panel-heading" class="hub-hero__title">Central de Módulos da Plataforma</h2>
+            <p class="hub-hero__subtitle" id="panel-welcome">
+              Selecione um módulo abaixo para iniciar o gerenciamento integrado do CCP / SDETR.
+            </p>
+          </div>
+
+          <!-- Card de Boas-Vindas Kitsune -->
+          <aside class="kitsune-welcome-card" aria-label="Status operacional e perfil autenticado">
+            <div class="kitsune-welcome-card__avatar">
+              <img
+                src="assets/img/logo-kitsune.png"
+                alt="Mascote Kitsune"
+                onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='assets/img/logo-kitsune.png.jpg';}else{this.style.display='none';}"
+              >
+            </div>
+            <div class="kitsune-welcome-card__body">
+              <div class="kitsune-welcome-card__top">
+                <span class="kitsune-welcome-card__status">
+                  <span class="kitsune-welcome-card__dot" aria-hidden="true"></span>
+                  CCP / SDETR Operacional
+                </span>
+                <span id="kitsune-mascot-role" class="kitsune-welcome-card__role-pill">Servidor</span>
+              </div>
+              <p id="kitsune-mascot-msg" class="kitsune-welcome-card__msg">
+                Olá! A plataforma <strong>Kitsune</strong> está pronta para agilizar sua rotina administrativa.
+              </p>
+            </div>
+          </aside>
+        </section>
+
+        <section aria-label="Módulos do Sistema">
+          <div class="hub-section-bar">
+            <div class="hub-section-bar__left">
+              <span class="hub-section-bar__indicator" aria-hidden="true"></span>
+              <h3 class="hub-section-bar__title">Módulos Operacionais</h3>
+            </div>
+            <span class="hub-section-bar__hint">Clique no cartão para acessar a ferramenta</span>
+          </div>
+
+          <div class="hub-grid" id="panel-modules-grid">
+            <!-- 1. Secretaria CCP -->
+            <a href="admin/secretaria.html" data-roles="Admin,Operacional" class="card card--interactive hub-card hub-card--featured">
+              <div>
+                <div class="hub-card__top">
+                  <span class="hub-card__icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/></svg>
+                  </span>
+                  <div class="hub-card__roles">
+                    <span class="badge-role badge-role--adm">ADM</span>
+                    <span class="badge-role badge-role--secr">Secr.</span>
+                  </div>
+                </div>
+                <h3 class="hub-card__title">Secretaria CCP</h3>
+                <p class="hub-card__desc">Atendimento presencial, efetivação de matrículas, declarações e protocolos da secretaria.</p>
+              </div>
+              <div class="hub-card__footer">
+                <span class="hub-card__cta">Acessar módulo <span class="hub-card__arrow" aria-hidden="true">&rarr;</span></span>
+              </div>
+            </a>
+
+            <!-- 4. Gestão de Alunos -->
+            <a href="admin/alunos.html" data-roles="Admin,Operacional,Diretora" class="card card--interactive hub-card">
+              <div>
+                <div class="hub-card__top">
+                  <span class="hub-card__icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  </span>
+                  <div class="hub-card__roles">
+                    <span class="badge-role badge-role--adm">ADM</span>
+                    <span class="badge-role badge-role--secr">Secr.</span>
+                  </div>
+                </div>
+                <h3 class="hub-card__title">Gestão de Alunos</h3>
+                <p class="hub-card__desc">Cadastro completo, dossiê discente, histórico de frequência e acompanhamento de turmas.</p>
+              </div>
+              <div class="hub-card__footer">
+                <span class="hub-card__cta">Acessar módulo <span class="hub-card__arrow" aria-hidden="true">&rarr;</span></span>
+              </div>
+            </a>
+
+            <!-- 5. Cursos e Turmas -->
+            <a href="admin/cursos.html" data-roles="Admin,Operacional" class="card card--interactive hub-card">
+              <div>
+                <div class="hub-card__top">
+                  <span class="hub-card__icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                  </span>
+                  <div class="hub-card__roles">
+                    <span class="badge-role badge-role--adm">ADM</span>
+                    <span class="badge-role badge-role--secr">Secr.</span>
+                  </div>
+                </div>
+                <h3 class="hub-card__title">Cursos e Turmas</h3>
+                <p class="hub-card__desc">Estruturação de cursos, carga horária, abertura de turmas, vagas e calendário letivo.</p>
+              </div>
+              <div class="hub-card__footer">
+                <span class="hub-card__cta">Acessar módulo <span class="hub-card__arrow" aria-hidden="true">&rarr;</span></span>
+              </div>
+            </a>
+
+            <!-- 6. Área do Instrutor -->
+            <a href="admin/instrutor.html" data-roles="Admin,Instrutor" class="card card--interactive hub-card">
+              <div>
+                <div class="hub-card__top">
+                  <span class="hub-card__icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                  </span>
+                  <div class="hub-card__roles">
+                    <span class="badge-role badge-role--adm">ADM</span>
+                    <span class="badge-role badge-role--instrutor">Instrutor</span>
+                  </div>
+                </div>
+                <h3 class="hub-card__title">Área do Instrutor</h3>
+                <p class="hub-card__desc">Diário de classe, registro de presença, lançamento de notas e planos de aula.</p>
+              </div>
+              <div class="hub-card__footer">
+                <span class="hub-card__cta">Acessar módulo <span class="hub-card__arrow" aria-hidden="true">&rarr;</span></span>
+              </div>
+            </a>
+
+            <!-- 8. Estoque e Insumos -->
+            <a href="admin/estoque.html" data-roles="Admin,Operacional" class="card card--interactive hub-card">
+              <div>
+                <div class="hub-card__top">
+                  <span class="hub-card__icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                  </span>
+                  <div class="hub-card__roles">
+                    <span class="badge-role badge-role--adm">ADM</span>
+                    <span class="badge-role badge-role--secr">Secr.</span>
+                  </div>
+                </div>
+                <h3 class="hub-card__title">Estoque e Insumos</h3>
+                <p class="hub-card__desc">Controle de materiais didáticos, insumos práticos, kits de alunos e movimentações.</p>
+              </div>
+              <div class="hub-card__footer">
+                <span class="hub-card__cta">Acessar módulo <span class="hub-card__arrow" aria-hidden="true">&rarr;</span></span>
+              </div>
+            </a>
+
+            <!-- 9. Comunicação -->
+            <a href="admin/comunicacao.html" data-roles="Admin,Operacional,Diretora" class="card card--interactive hub-card">
+              <div>
+                <div class="hub-card__top">
+                  <span class="hub-card__icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  </span>
+                  <div class="hub-card__roles">
+                    <span class="badge-role badge-role--adm">ADM</span>
+                    <span class="badge-role badge-role--secr">Secr.</span>
+                  </div>
+                </div>
+                <h3 class="hub-card__title">Comunicação</h3>
+                <p class="hub-card__desc">Avisos institucionais, convocações oficiais e envio de notificações para turmas.</p>
+              </div>
+              <div class="hub-card__footer">
+                <span class="hub-card__cta">Acessar módulo <span class="hub-card__arrow" aria-hidden="true">&rarr;</span></span>
+              </div>
+            </a>
+
+            <!-- 10. Configurações -->
+            <a href="admin/godmod.html" data-roles="Admin" class="card card--interactive hub-card">
+              <div>
+                <div class="hub-card__top">
+                  <span class="hub-card__icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                  </span>
+                  <div class="hub-card__roles">
+                    <span class="badge-role badge-role--adm">ADM</span>
+                  </div>
+                </div>
+                <h3 class="hub-card__title">Configurações</h3>
+                <p class="hub-card__desc">Permissões de acesso, logs de auditoria, backups e parâmetros globais da plataforma.</p>
+              </div>
+              <div class="hub-card__footer">
+                <span class="hub-card__cta">Acessar módulo <span class="hub-card__arrow" aria-hidden="true">&rarr;</span></span>
+              </div>
+            </a>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Rodapé Oficial -->
+    <footer class="footer-kitsune">
+      <div class="kitsune-container footer-kitsune__inner">
+        <p class="footer-kitsune__assinatura">
+          <strong>Kitsune</strong> &bull; Tecnologia &amp; Gestão Integrada | Desenvolvido por Klauss Losso
+        </p>
+        <p class="footer-kitsune__modulos">
+          Seleção &bull; Acadêmico &bull; Certifica
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Supabase JS v2 via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase-client.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const THEME_STORAGE_KEY = 'kitsune-theme';
+      const INACTIVITY_LIMIT_SECONDS = 20 * 60; // 20 minutos
+      const WARNING_THRESHOLD_SECONDS = 2 * 60;
+
+      const loginScreen = document.getElementById('login-screen');
+      const mainPanel = document.getElementById('main-panel');
+      const loginForm = document.getElementById('login-form');
+      const loginEmailInput = document.getElementById('login-email');
+      const loginPasswordInput = document.getElementById('login-password');
+      const loginSubmitBtn = document.getElementById('login-submit-btn');
+      const loginFeedback = document.getElementById('login-feedback');
+
+      const userEmailEl = document.getElementById('panel-user-email');
+      const userRoleEl = document.getElementById('panel-user-role');
+      const userBadgeEl = document.getElementById('panel-user-badge');
+      const welcomeEl = document.getElementById('panel-welcome');
+      const mascotRoleEl = document.getElementById('kitsune-mascot-role');
+      const mascotMsgEl = document.getElementById('kitsune-mascot-msg');
+      const timerEl = document.getElementById('panel-session-timer');
+      const timerTextEl = document.getElementById('panel-session-timer-text');
+      const themeToggleBtn = document.getElementById('panel-theme-toggle');
+      const logoutBtn = document.getElementById('panel-logout-btn');
+
+      let remainingSeconds = INACTIVITY_LIMIT_SECONDS;
+      let lastActivityTimestamp = Date.now();
+      let timerIntervalId = null;
+      let activityListenersAttached = false;
+      let isLoggingOut = false;
+
+      function showLoginFeedback(message, type) {
+        if (!message) {
+          loginFeedback.textContent = '';
+          loginFeedback.className = 'form-feedback';
+          return;
+        }
+        loginFeedback.textContent = message;
+        loginFeedback.className = 'form-feedback is-visible form-feedback--' + type;
+      }
+
+      function formatCountdown(totalSeconds) {
+        const safe = Math.max(0, Math.floor(totalSeconds));
+        const minutes = Math.floor(safe / 60);
+        const seconds = safe % 60;
+        return String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+      }
+
+      function getSavedTheme() {
+        try {
+          const stored = localStorage.getItem(THEME_STORAGE_KEY);
+          if (stored === 'dark' || stored === 'light') return stored;
+        } catch (_) {}
+        return 'light';
+      }
+
+      function updateThemeButton(theme) {
+        const isDark = theme === 'dark';
+        themeToggleBtn.setAttribute('aria-pressed', String(isDark));
+        themeToggleBtn.setAttribute('title', isDark ? 'Alternar para tema claro' : 'Alternar para tema escuro');
+        themeToggleBtn.innerHTML = isDark
+          ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg><span class="kitsune-topbar__btn-label">Claro</span>'
+          : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="kitsune-topbar__btn-label">Escuro</span>';
+      }
+
+      function applyTheme(theme) {
+        const normalized = theme === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', normalized);
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, normalized);
+        } catch (_) {}
+        updateThemeButton(normalized);
+      }
+
+      function updateTimerUI() {
+        timerTextEl.textContent = 'Sessão: ' + formatCountdown(remainingSeconds);
+        if (remainingSeconds <= WARNING_THRESHOLD_SECONDS) {
+          timerEl.classList.add('kitsune-session-timer--warning');
+        } else {
+          timerEl.classList.remove('kitsune-session-timer--warning');
+        }
+      }
+
+      function resetInactivityTimer() {
+        const now = Date.now();
+        if (now - lastActivityTimestamp < 500 && remainingSeconds === INACTIVITY_LIMIT_SECONDS) {
+          return;
+        }
+        lastActivityTimestamp = now;
+        remainingSeconds = INACTIVITY_LIMIT_SECONDS;
+        updateTimerUI();
+      }
+
+      function stopInactivityMonitor() {
+        if (timerIntervalId) {
+          clearInterval(timerIntervalId);
+          timerIntervalId = null;
+        }
+      }
+
+      function startInactivityMonitor() {
+        stopInactivityMonitor();
+        remainingSeconds = INACTIVITY_LIMIT_SECONDS;
+        lastActivityTimestamp = Date.now();
+        updateTimerUI();
+
+        if (!activityListenersAttached) {
+          ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll'].forEach(function (ev) {
+            window.addEventListener(ev, resetInactivityTimer, { passive: true });
+          });
+          activityListenersAttached = true;
+        }
+
+        timerIntervalId = setInterval(function () {
+          const elapsed = Math.floor((Date.now() - lastActivityTimestamp) / 1000);
+          remainingSeconds = Math.max(0, INACTIVITY_LIMIT_SECONDS - elapsed);
+          updateTimerUI();
+
+          if (remainingSeconds <= 0) {
+            stopInactivityMonitor();
+            performLogout('timeout');
+          }
+        }, 1000);
+      }
+
+      function showLoginScreen(reason) {
+        stopInactivityMonitor();
+        document.body.classList.remove('admin-mode', 'operacional-mode', 'instrutor-mode');
+        mainPanel.hidden = true;
+        loginScreen.hidden = false;
+        loginPasswordInput.value = '';
+
+        if (reason === 'timeout') {
+          showLoginFeedback(
+            'Sua sessão foi encerrada automaticamente após 20 minutos de inatividade. Faça login novamente.',
+            'warning'
+          );
+        } else if (reason === 'acesso_negado') {
+          showLoginFeedback(
+            'Acesso negado: sua conta possui perfil de Aluno ou não tem nível de acesso administrativo configurado.',
+            'error'
+          );
+        } else {
+          showLoginFeedback('', '');
+        }
+      }
+
+      function applyPanelRoleUI(primaryRole) {
+        document.body.classList.remove('admin-mode', 'operacional-mode', 'instrutor-mode', 'diretora-mode');
+        if (primaryRole === 'Admin') document.body.classList.add('admin-mode');
+        else if (primaryRole === 'Operacional') document.body.classList.add('operacional-mode');
+        else if (primaryRole === 'Diretora') document.body.classList.add('operacional-mode', 'diretora-mode');
+        else if (primaryRole === 'Instrutor') document.body.classList.add('instrutor-mode');
+
+        if (userRoleEl) {
+          userRoleEl.textContent = primaryRole || '';
+          userRoleEl.hidden = !primaryRole;
+          userRoleEl.className =
+            'kitsune-session-role' +
+            (primaryRole === 'Admin'
+              ? ' kitsune-session-role--admin'
+              : (primaryRole === 'Operacional' || primaryRole === 'Diretora')
+              ? ' kitsune-session-role--operacional'
+              : primaryRole === 'Instrutor'
+              ? ' kitsune-session-role--instrutor'
+              : '');
+        }
+
+        const cards = document.querySelectorAll('#panel-modules-grid [data-roles]');
+        cards.forEach(function (card) {
+          const allowed = (card.getAttribute('data-roles') || '')
+            .split(',')
+            .map(function (r) { return r.trim(); })
+            .filter(Boolean);
+          const isAllowed = allowed.indexOf(primaryRole) !== -1;
+          card.hidden = !isAllowed;
+          card.style.display = isAllowed ? '' : 'none';
+        });
+      }
+
+      async function validateAndUnlockMainPanel(session, urlError) {
+        const user = session ? session.user : null;
+        if (!user) {
+          showLoginScreen();
+          return false;
+        }
+
+        const profile =
+          window.KitsuneSupabase && typeof window.KitsuneSupabase.getUserProfile === 'function'
+            ? await window.KitsuneSupabase.getUserProfile(user)
+            : { roleSge: null, roleSelecao: null, primaryRole: null };
+
+        const primaryRole = profile ? profile.primaryRole : null;
+
+        if (!primaryRole || primaryRole === 'Alunos') {
+          await performLogout('acesso_negado');
+          return false;
+        }
+
+        const email = user.email || 'Servidor autenticado';
+        userEmailEl.textContent = email;
+        userBadgeEl.setAttribute('title', 'Servidor autenticado: ' + email + ' (' + primaryRole + ')');
+        welcomeEl.textContent =
+          'Bem-vindo(a), ' +
+          email +
+          ' (' +
+          primaryRole +
+          '). Selecione um módulo autorizado abaixo para gerenciar as rotinas do CCP / SDETR.';
+
+        applyPanelRoleUI(primaryRole);
+
+        if (mascotRoleEl) {
+          mascotRoleEl.textContent = primaryRole || 'Servidor';
+        }
+        if (mascotMsgEl) {
+          mascotMsgEl.textContent =
+            'Sessão ativa para ' +
+            email +
+            ' no perfil ' +
+            primaryRole +
+            '. Módulos autorizados liberados abaixo.';
+        }
+
+        loginScreen.hidden = true;
+        mainPanel.hidden = false;
+        showLoginFeedback('', '');
+        startInactivityMonitor();
+
+        if (urlError === 'acesso_restrito') {
+          welcomeEl.textContent =
+            'Acesso restrito ao módulo anterior para o perfil ' +
+            primaryRole +
+            '. Utilize abaixo os módulos autorizados para a sua conta.';
+        }
+
+        return true;
+      }
+
+      async function performLogout(reason) {
+        if (isLoggingOut) return;
+        isLoggingOut = true;
+        stopInactivityMonitor();
+
+        try {
+          if (window.kitsuneSelecaoClient && window.kitsuneSelecaoClient.auth) {
+            await window.kitsuneSelecaoClient.auth.signOut();
+          }
+          if (window.kitsuneSgeClient && window.kitsuneSgeClient.auth) {
+            await window.kitsuneSgeClient.auth.signOut().catch(function () {});
+          }
+        } catch (err) {
+          console.warn('[Kitsune] Erro ao encerrar sessão:', err);
+        } finally {
+          isLoggingOut = false;
+          showLoginScreen(reason);
+        }
+      }
+
+      async function checkInitialSession() {
+        let urlReason = '';
+        let urlErro = '';
+        try {
+          const params = new URLSearchParams(window.location.search);
+          urlReason = params.get('reason') || '';
+          urlErro = params.get('erro') || '';
+          if (urlReason || urlErro) {
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
+        } catch (_) {}
+
+        const initialBanner = urlErro === 'acesso_negado' ? 'acesso_negado' : urlReason;
+
+        if (!window.kitsuneSelecaoClient || !window.kitsuneSelecaoClient.auth) {
+          showLoginScreen(initialBanner);
+          showLoginFeedback(
+            'Cliente de autenticação indisponível. Verifique sua conexão e recarregue a página.',
+            'error'
+          );
+          return;
+        }
+
+        try {
+          const response = await window.kitsuneSelecaoClient.auth.getSession();
+          const session = response && response.data ? response.data.session : null;
+
+          if (session && session.user) {
+            await validateAndUnlockMainPanel(session, urlErro);
+          } else {
+            showLoginScreen(initialBanner);
+          }
+
+          window.kitsuneSelecaoClient.auth.onAuthStateChange(function (event, nextSession) {
+            if (event === 'SIGNED_OUT' || !nextSession) {
+              if (!isLoggingOut) {
+                showLoginScreen();
+              }
+            }
+          });
+        } catch (err) {
+          console.error('[Kitsune] Erro ao verificar sessão:', err);
+          showLoginScreen(initialBanner);
+        }
+      }
+
+      loginForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+
+        const email = loginEmailInput.value.trim();
+        const password = loginPasswordInput.value;
+
+        if (!email || !password) {
+          showLoginFeedback('Informe seu e-mail institucional e sua senha.', 'warning');
+          return;
+        }
+
+        if (!window.kitsuneSelecaoClient || !window.kitsuneSelecaoClient.auth) {
+          showLoginFeedback('Serviço de autenticação indisponível no momento.', 'error');
+          return;
+        }
+
+        loginSubmitBtn.disabled = true;
+        loginSubmitBtn.textContent = 'Autenticando...';
+        showLoginFeedback('', '');
+
+        try {
+          const result = await window.kitsuneSelecaoClient.auth.signInWithPassword({
+            email: email,
+            password: password,
+          });
+
+          if (result.error) {
+            showLoginFeedback('Não foi possível autenticar: ' + result.error.message, 'error');
+            return;
+          }
+
+          // Autenticação silenciosa no cliente secundário SGE (Acadêmico / Certifica)
+          if (window.kitsuneSgeClient && window.kitsuneSgeClient.auth) {
+            await window.kitsuneSgeClient.auth
+              .signInWithPassword({ email: email, password: password })
+              .catch(function (sgeErr) {
+                console.warn('[Kitsune] Autenticação silenciosa no SGE não concluída:', sgeErr);
+              });
+          }
+
+          const session = result.data ? result.data.session : null;
+          await validateAndUnlockMainPanel(session, '');
+        } catch (err) {
+          showLoginFeedback('Erro inesperado ao conectar ao servidor de autenticação.', 'error');
+        } finally {
+          loginSubmitBtn.disabled = false;
+          loginSubmitBtn.textContent = 'Entrar na Plataforma';
+        }
+      });
+
+      themeToggleBtn.addEventListener('click', function () {
+        const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        applyTheme(current === 'dark' ? 'light' : 'dark');
+      });
+
+      logoutBtn.addEventListener('click', function () {
+        performLogout();
+      });
+
+      applyTheme(getSavedTheme());
+      checkInitialSession();
+    })();
+  </script>
+</body>
+</html>
