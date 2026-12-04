@@ -110,16 +110,35 @@
     return s;
   }
 
+  const STATUS_TURMA_CONCLUIDA = new Set([
+    'concluida',
+    'concluido',
+    'encerrada',
+    'encerrado',
+    'finalizada',
+    'finalizado',
+  ]);
+
+  function normalizarStatusTurma(status) {
+    return normalizarTexto(status == null ? '' : status);
+  }
+
+  function isStatusTurmaInativa(status) {
+    const st = normalizarStatusTurma(status);
+    if (!st) return false;
+    return st.includes('inativ') || st.includes('cancelad') || st.includes('arquivad');
+  }
+
+  function isStatusTurmaConcluida(status) {
+    const st = normalizarStatusTurma(status);
+    if (!st) return false;
+    if (STATUS_TURMA_CONCLUIDA.has(st)) return true;
+    return st.includes('conclu') || st.includes('encerrad') || st.includes('finalizad');
+  }
+
   function turmaEstaEmAndamento(turma, referenciaHoje) {
     if (!turma) return false;
-    const st = normalizarTexto(turma.status || '');
-    if (
-      st.includes('inativ') ||
-      st.includes('encerrad') ||
-      st.includes('conclu') ||
-      st.includes('cancelad') ||
-      st.includes('arquivad')
-    ) {
+    if (isStatusTurmaInativa(turma.status) || isStatusTurmaConcluida(turma.status)) {
       return false;
     }
     if (turma.data_fim) {
@@ -134,11 +153,10 @@
 
   function turmaEstaConcluida(turma, referenciaHoje) {
     if (!turma) return false;
-    const st = normalizarTexto(turma.status || '');
-    if (st.includes('inativ') || st.includes('cancelad') || st.includes('arquivad')) {
+    if (isStatusTurmaInativa(turma.status)) {
       return false;
     }
-    if (st.includes('conclu') || st.includes('encerrad')) {
+    if (isStatusTurmaConcluida(turma.status)) {
       return true;
     }
     if (turma.data_fim) {
@@ -540,8 +558,7 @@
     turmasList.forEach(function (t) {
       if (normalizarTexto(t.curso_nome || t.curso || '') !== cNorm) return;
       resumo.total++;
-      const st = normalizarTexto(t.status || '');
-      if (st.includes('inativ') || st.includes('cancelad') || st.includes('arquivad')) {
+      if (isStatusTurmaInativa(t.status)) {
         resumo.inativas++;
       } else if (turmaEstaConcluida(t, referenciaHoje)) {
         resumo.concluidas++;
@@ -564,8 +581,7 @@
 
     turmasList.forEach(function (t) {
       if (!t) return;
-      const st = normalizarTexto(t.status || '');
-      if (st.includes('inativ') || st.includes('cancelad') || st.includes('arquivad')) return;
+      if (isStatusTurmaInativa(t.status)) return;
       const cNorm = normalizarTexto(t.curso_nome || t.curso || '');
       if (cNorm) cursosComTurmaValida.add(cNorm);
     });
@@ -591,6 +607,9 @@
     normalizarCodigoTurma: normalizarCodigoTurma,
     formatarIdentificadorTurmaExibicao: formatarIdentificadorTurmaExibicao,
     normalizarIdentificadorTurmaComparacao: normalizarIdentificadorTurmaComparacao,
+    normalizarStatusTurma: normalizarStatusTurma,
+    isStatusTurmaInativa: isStatusTurmaInativa,
+    isStatusTurmaConcluida: isStatusTurmaConcluida,
     turmaEstaEmAndamento: turmaEstaEmAndamento,
     turmaEstaConcluida: turmaEstaConcluida,
     extrairCursoETurmaBruto: extrairCursoETurmaBruto,

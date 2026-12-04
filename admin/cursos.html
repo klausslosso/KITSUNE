@@ -520,9 +520,18 @@
                         </div>
                     </div>
 
-                    <!-- Filtros Estruturados (Turno, Dia, Status) -->
+                    <!-- Filtros Estruturados (Exibição, Turno, Dia, Vagas) -->
                     <div class="flex items-center justify-between gap-space-md pt-space-xs flex-wrap">
                         <div class="flex items-center gap-space-md flex-wrap">
+                            <!-- Filtro Ciclo / Situação das Turmas -->
+                            <div class="flex items-center gap-2">
+                                <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Turmas:</span>
+                                <div class="flex items-center p-0.5 bg-surface-container-lowest rounded-lg" id="filtro-grupo-ciclo">
+                                    <button onclick="definirFiltroCicloTurma('ATIVAS', this)" class="px-2.5 py-1 text-label-sm font-label-sm rounded bg-surface-container text-on-surface font-semibold cursor-pointer" type="button" data-ciclo="ATIVAS">Ativas / Em Andamento</button>
+                                    <button onclick="definirFiltroCicloTurma('CONCLUIDAS', this)" class="px-2.5 py-1 text-label-sm font-label-sm rounded text-on-surface-variant hover:text-on-surface cursor-pointer" type="button" data-ciclo="CONCLUIDAS">Concluídas</button>
+                                    <button onclick="definirFiltroCicloTurma('TODAS', this)" class="px-2.5 py-1 text-label-sm font-label-sm rounded text-on-surface-variant hover:text-on-surface cursor-pointer" type="button" data-ciclo="TODAS">Todas</button>
+                                </div>
+                            </div>
                             <!-- Filtro Turno -->
                             <div class="flex items-center gap-2">
                                 <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Turno:</span>
@@ -546,9 +555,9 @@
                                     <button onclick="definirFiltroDia('Sábado', this)" class="px-2 py-1 text-label-sm font-label-sm rounded text-on-surface-variant hover:text-on-surface cursor-pointer" type="button">SÁB</button>
                                 </div>
                             </div>
-                            <!-- Filtro Status -->
+                            <!-- Filtro Status de Vagas -->
                             <div class="flex items-center gap-2">
-                                <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Status:</span>
+                                <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Vagas:</span>
                                 <div class="flex items-center p-0.5 bg-surface-container-lowest rounded-lg" id="filtro-grupo-status">
                                     <button onclick="definirFiltroStatus('TODOS', this)" class="px-2.5 py-1 text-label-sm font-label-sm rounded bg-surface-container text-on-surface font-semibold cursor-pointer" type="button">Todos</button>
                                     <button onclick="definirFiltroStatus('DISPONIVEL', this)" class="px-2.5 py-1 text-label-sm font-label-sm rounded text-tertiary flex items-center gap-1 hover:bg-surface-elevated cursor-pointer" type="button">
@@ -976,6 +985,7 @@
     let idTurmaEdicao = null;
     let idCursoEdicao = null;
 
+    let filtroCicloTurmaAtivo = 'ATIVAS';
     let filtroTurnoAtivo = 'TODOS';
     let filtroDiaAtivo = 'TODOS';
     let filtroStatusAtivo = 'TODOS';
@@ -1662,34 +1672,55 @@
 
     async function alterarStatusTurmaDetalhe(id, novoStatus) {
         if (!verificarPermissaoAdmin()) return;
-        const rotuloAcao = novoStatus === 'Concluída'
-            ? "concluir esta turma (status = 'Concluída')? Ela sairá das turmas em andamento, mas poderá ser reaberta a qualquer momento em 'Turmas Concluídas'."
+        const KA = window.KitsuneAcademico;
+        const isConcluir = KA.isStatusTurmaConcluida(novoStatus);
+        const rotuloAcao = isConcluir
+            ? "concluir esta turma (status = 'Concluída')? Ela sairá imediatamente das turmas ativas, mas poderá ser consultada no filtro 'Concluídas' ou reaberta a qualquer momento."
             : `alterar o status da turma para '${novoStatus}'?`;
         if (!confirm(`Confirma ${rotuloAcao}`)) return;
         const { error } = await supa.from('turmas').update({ status: novoStatus }).eq('id', id);
         if (error) { alert("Erro ao alterar status da turma: " + error.message); return; }
-        voltarDashboard();
+
+        const turmaLocal = turmasMemoria.find(t => String(t.id) === String(id));
+        if (turmaLocal) {
+            turmaLocal.status = novoStatus;
+        }
+
+        // Fecha drawer e atualiza interface e KPIs imediatamente
+        idTurmaAberta = null;
+        document.getElementById('drawer-turma').classList.add('translate-x-full');
+        document.getElementById('drawer-backdrop').classList.add('hidden');
+        atualizarMetricasKpi();
+        aplicarFiltrosDashboard();
+
+        // Sincroniza novamente com a base de dados para garantir consistência total
+        await carregarDashboard();
     }
 
     async function abrirTurmasInativas() {
         if (!verificarPermissaoAdmin()) return;
+        const KA = window.KitsuneAcademico;
         abrirModal('modal-turmas-inativas');
         const tbody = document.getElementById('tbody-turmas-inativas');
         tbody.innerHTML = '<tr><td colspan="3" class="text-center text-on-surface-variant py-6">A pesquisar turmas concluídas/encerradas...</td></tr>';
 
         const { data, error } = await supa
             .from('turmas')
-            .select('id, identificador, curso_nome, status')
-            .in('status', ['Concluída', 'Concluida', 'Encerrada', 'Inativo'])
-            .order('curso_nome');
-        if (error || !data || data.length === 0) {
+            .select('id, identificador, curso_nome, status, data_fim')
+            .order('curso_nome')
+            .range(0, 1999);
+        const filtradas = !error && Array.isArray(data)
+            ? data.filter(t => KA.turmaEstaConcluida(t) || KA.isStatusTurmaInativa(t.status))
+            : [];
+        if (error || filtradas.length === 0) {
             tbody.innerHTML = '<tr><td colspan="3" class="text-center text-on-surface-variant py-6">Nenhuma turma concluída ou inativa encontrada.</td></tr>';
             return;
         }
 
         tbody.innerHTML = '';
-        data.forEach(t => {
-            const stBadge = t.status === 'Inativo'
+        filtradas.forEach(t => {
+            const isInat = KA.isStatusTurmaInativa(t.status);
+            const stBadge = isInat
                 ? '<span class="ml-2 px-1.5 py-0.5 rounded bg-error-container/50 text-on-error-container text-[11px]">Inativo (Legado)</span>'
                 : '<span class="ml-2 px-1.5 py-0.5 rounded bg-tertiary/20 text-tertiary text-[11px]">Concluída</span>';
             tbody.innerHTML += `<tr class="hover:bg-surface-container-low">
@@ -1706,7 +1737,11 @@
         if (!verificarPermissaoAdmin()) return;
         const { error } = await supa.from('turmas').update({ status: 'Ativo' }).eq('id', id);
         if (error) { alert("Erro ao reabrir turma: " + error.message); return; }
+        const turmaLocal = turmasMemoria.find(t => String(t.id) === String(id));
+        if (turmaLocal) turmaLocal.status = 'Ativo';
         fecharModal('modal-turmas-inativas');
+        atualizarMetricasKpi();
+        aplicarFiltrosDashboard();
         await carregarDashboard();
     }
 
@@ -1767,18 +1802,7 @@
     }
 
     function turmaVigenteEmAndamento(turma) {
-        if (!turma) return false;
-        const st = normalizarTextoCursos(turma.status || '');
-        if (st.includes('inativ') || st.includes('encerrad') || st.includes('conclu') || st.includes('cancelad') || st.includes('arquivad')) {
-            return false;
-        }
-        if (turma.data_fim) {
-            const dataFim = new Date(turma.data_fim + 'T23:59:59-03:00');
-            if (!isNaN(dataFim.getTime()) && new Date() > dataFim) {
-                return false;
-            }
-        }
-        return true;
+        return window.KitsuneAcademico.turmaEstaEmAndamento(turma);
     }
 
     function localizarTurmaVigenteCursos(cursoNome, turmaLabel, turmaIdExplicito, turmasVigentes) {
@@ -1831,82 +1855,35 @@
     }
 
     function atualizarMetricasKpi() {
+        const KA = window.KitsuneAcademico;
         let totalVinculosAtivos = 0;
         let totalEspera = 0;
 
-        // Considera estritamente turmas vigentes/em andamento (exclui encerradas, concluídas, inativas ou canceladas)
-        const turmasVigentes = turmasMemoria.filter(turmaVigenteEmAndamento);
+        // Considera estritamente turmas vigentes/em andamento via KitsuneAcademico
+        // (exclui concluída, concluído, encerrada, finalizada, inativas, canceladas e expiradas por data_fim)
+        const turmasVigentes = turmasMemoria.filter(t => KA.turmaEstaEmAndamento(t));
         const vinculosPorAluno = new Map();
         const registrosPorChave = new Map();
         const diagSemCpfValido = [];
         const diagCpfsDuplicados = [];
         const diagFronteira = [];
-        const diagSemMatchDireto = [];
 
         alunosMemoria.forEach(a => {
-            const cpfDigits = String(a.cpf || '').replace(/\D/g, '');
-            const cpfValido = cpfDigits.length === 11 && !/^(\d)\1{10}$/.test(cpfDigits);
-            const alunoKey = cpfDigits || `SEMCPF:${normalizarTextoCursos(`${a.nome || ''}|${a.email || ''}`)}`;
+            const cpfDigits = KA.onlyDigits(a.cpf || '');
+            const cpfValido = KA.isValidCPF(cpfDigits);
+            const alunoKey = cpfDigits || `SEMCPF:${KA.normalizarTexto(`${a.nome || ''}|${a.email || ''}`)}`;
 
-            const statusExplicit = normalizarTextoCursos(a.status || '');
-            const statusBloqueado = statusExplicit === 'concluido' || statusExplicit === 'aprovado' ||
-                statusExplicit.includes('evadid') || statusExplicit.includes('cancelad') || statusExplicit.includes('inativ');
-
-            const arr = String(a.cursos || '').split('|').map(c => c.trim()).filter(Boolean);
-
-            if (arr.length === 0 && a.turma_id && !statusBloqueado) {
-                const resDir = localizarTurmaVigenteCursos('', '', a.turma_id, turmasVigentes);
-                if (resDir.turma) {
-                    const tDir = resDir.turma;
-                    const cNorm = normalizarTextoCursos(tDir.curso_nome || '');
-                    const tNorm = normalizarTextoCursos(tDir.identificador || '');
-                    if (!vinculoConcluidoAdminEmObs(a.observacoes, cNorm, tNorm, tDir.id)) {
-                        if (!vinculosPorAluno.has(alunoKey)) vinculosPorAluno.set(alunoKey, new Set());
-                        const kTurma = tDir.id ? `id:${tDir.id}` : `${cNorm}::${tNorm}`;
-                        if (!vinculosPorAluno.get(alunoKey).has(kTurma)) {
-                            vinculosPorAluno.get(alunoKey).add(kTurma);
-                            totalVinculosAtivos++;
-                        }
-                    }
-                }
-            }
-
-            arr.forEach(c => {
-                if (c.includes('[Pendente/Lista de Espera]')) {
+            const vinculos = KA.parseVinculosAluno(a, turmasMemoria);
+            vinculos.forEach(v => {
+                if (KA.isTokenEspera(v.raw || '')) {
                     totalEspera++;
                     return;
                 }
-                if (/\(INATIVO\)|DESISTENTE|EVADIDO|CANCELADO/i.test(c)) return;
-
-                const parsed = extrairCursoETurmaCursos(c);
-                const resMatch = localizarTurmaVigenteCursos(parsed.curso, parsed.turma, null, turmasVigentes);
-                if (!resMatch.turma) return;
-
-                const turmaMatch = resMatch.turma;
-                const cNorm = normalizarTextoCursos(turmaMatch.curso_nome || parsed.curso);
-                const tNorm = normalizarTextoCursos(turmaMatch.identificador || parsed.turma);
-
-                if (statusBloqueado) {
-                    diagFronteira.push({
-                        cpf: a.cpf || '(vazio)',
-                        nome: a.nome || '(sem nome)',
-                        motivo: `status="${a.status}" em alunos_ccp mas vínculo em turma vigente "${turmaMatch.curso_nome} [${turmaMatch.identificador}]"`
-                    });
+                if (!v.emAndamento || !v.turmaObj || !KA.turmaEstaEmAndamento(v.turmaObj)) {
                     return;
                 }
 
-                if (vinculoConcluidoAdminEmObs(a.observacoes, cNorm, tNorm, turmaMatch.id)) return;
-
-                if (resMatch.tipoMatch !== 'exato') {
-                    diagSemMatchDireto.push({
-                        cpf: a.cpf || '(vazio)',
-                        nome: a.nome || '(sem nome)',
-                        stringOriginal: c,
-                        turmaResolvida: `${turmaMatch.curso_nome} [${turmaMatch.identificador}]`,
-                        tipoMatch: resMatch.tipoMatch
-                    });
-                }
-
+                const turmaMatch = v.turmaObj;
                 if (!turmaMatch.data_fim) {
                     diagFronteira.push({
                         cpf: a.cpf || '(vazio)',
@@ -1918,7 +1895,9 @@
                 if (!vinculosPorAluno.has(alunoKey)) {
                     vinculosPorAluno.set(alunoKey, new Set());
                 }
-                const kTurma = turmaMatch.id ? `id:${turmaMatch.id}` : `${cNorm}::${tNorm}`;
+                const kTurma = turmaMatch.id
+                    ? `id:${turmaMatch.id}`
+                    : `${KA.normalizarTexto(turmaMatch.curso_nome || v.curso)}::${KA.normalizarTexto(turmaMatch.identificador || v.turma)}`;
                 const setAluno = vinculosPorAluno.get(alunoKey);
                 if (!setAluno.has(kTurma)) {
                     setAluno.add(kTurma);
@@ -1985,12 +1964,11 @@
             totalAlunosUnicosAtivos: totalAlunosUnicosAtivos,
             alunosComMultiplosVinculosAtivos: alunosMultiplosVinculos,
             turmasVigentesEmAndamento: turmasVigentes.length,
-            turmasEncerradasOuInativasDescartadas: turmasMemoria.length - turmasVigentes.length,
+            turmasConcluidasOuInativasDescartadas: turmasMemoria.length - turmasVigentes.length,
             totalVagasVigentes: totalVagas,
             reconciliacao: {
                 semCpfValido: diagSemCpfValido,
                 cpfsDuplicados: diagCpfsDuplicados,
-                semMatchDiretoDeTurma: diagSemMatchDireto,
                 fronteiraVigenciaOuStatus: diagFronteira
             }
         });
@@ -2010,6 +1988,12 @@
     }
 
     // --- FILTROS ESTRUTURADOS ---
+    function definirFiltroCicloTurma(ciclo, btn) {
+        filtroCicloTurmaAtivo = ciclo;
+        atualizarBotoesFiltro('filtro-grupo-ciclo', btn);
+        aplicarFiltrosDashboard();
+    }
+
     function definirFiltroTurno(turno, btn) {
         filtroTurnoAtivo = turno;
         atualizarBotoesFiltro('filtro-grupo-turno', btn);
@@ -2055,9 +2039,18 @@
     }
 
     function aplicarFiltrosDashboard() {
+        const KA = window.KitsuneAcademico;
         const query = (document.getElementById('filtro-busca-geral')?.value || '').toLowerCase().trim();
 
         const turmasFiltradas = turmasMemoria.filter(t => {
+            if (KA.isStatusTurmaInativa(t.status)) return false;
+
+            const isConcluida = KA.turmaEstaConcluida(t);
+            const isEmAndamento = KA.turmaEstaEmAndamento(t);
+
+            if (filtroCicloTurmaAtivo === 'ATIVAS' && !isEmAndamento) return false;
+            if (filtroCicloTurmaAtivo === 'CONCLUIDAS' && !isConcluida) return false;
+
             if (filtroTurnoAtivo !== 'TODOS' && t.turno !== filtroTurnoAtivo) return false;
             if (filtroDiaAtivo !== 'TODOS' && t.dia_semana !== filtroDiaAtivo) return false;
 
@@ -2070,8 +2063,8 @@
             }
 
             if (query) {
-                const matchCurso = t.curso_nome.toLowerCase().includes(query);
-                const matchTurma = t.identificador.toLowerCase().includes(query);
+                const matchCurso = (t.curso_nome || '').toLowerCase().includes(query);
+                const matchTurma = (t.identificador || '').toLowerCase().includes(query);
                 const matchInstrutor = (t.instrutor || '').toLowerCase().includes(query);
                 if (!matchCurso && !matchTurma && !matchInstrutor) return false;
             }
@@ -2079,18 +2072,46 @@
         });
 
         const usaFiltroOperacional = filtroTurnoAtivo !== 'TODOS' || filtroDiaAtivo !== 'TODOS' || filtroStatusAtivo !== 'TODOS';
-        const baseCursosGestao = usaFiltroOperacional
-            ? window.KitsuneAcademico.filtrarCursosComTurmas(cursosMemoria, turmasFiltradas)
-            : (cursosTodosMemoria.length > 0 ? cursosTodosMemoria : cursosMemoria);
+        const todosCursosBase = cursosTodosMemoria.length > 0 ? cursosTodosMemoria : cursosMemoria;
 
-        const cursosFiltrados = baseCursosGestao.filter(c => {
-            const temTurmaVisivel = turmasFiltradas.some(t => t.curso_nome === c.nome);
-            if (temTurmaVisivel) return true;
-            if (!usaFiltroOperacional) {
-                return !query || c.nome.toLowerCase().includes(query);
+        let cursosFiltrados = [];
+        if (filtroCicloTurmaAtivo === 'CONCLUIDAS') {
+            // Na visão de Concluídas, exibe estritamente cursos que possuam ao menos uma turma concluída filtrada (sem ruído visual)
+            cursosFiltrados = todosCursosBase.filter(c =>
+                turmasFiltradas.some(t => KA.normalizarTexto(t.curso_nome) === KA.normalizarTexto(c.nome))
+            );
+        } else if (filtroCicloTurmaAtivo === 'ATIVAS') {
+            if (usaFiltroOperacional) {
+                cursosFiltrados = KA.filtrarCursosComTurmas(cursosMemoria, turmasFiltradas);
+            } else {
+                // Na visão padrão Ativas / Em Andamento, exibe cursos ativos com turmas ativas
+                // (e cursos ativos recém-criados ainda sem nenhuma turma cadastrada);
+                // oculta cursos cujas turmas foram todas concluídas para manter a operação limpa (a menos que pesquisados)
+                cursosFiltrados = cursosMemoria.filter(c => {
+                    const temTurmaVisivel = turmasFiltradas.some(t => KA.normalizarTexto(t.curso_nome) === KA.normalizarTexto(c.nome));
+                    if (temTurmaVisivel) return true;
+                    const resumo = KA.contarTurmasPorCurso(c.nome, turmasMemoria);
+                    if (query) {
+                        return (c.nome || '').toLowerCase().includes(query);
+                    }
+                    return resumo.ativas === 0 && resumo.concluidas === 0;
+                });
             }
-            return false;
-        });
+        } else {
+            // Visão 'TODAS': consulta histórica e gestão completa de cursos
+            const baseCursosGestao = usaFiltroOperacional
+                ? KA.filtrarCursosComTurmas(cursosMemoria, turmasFiltradas)
+                : todosCursosBase;
+
+            cursosFiltrados = baseCursosGestao.filter(c => {
+                const temTurmaVisivel = turmasFiltradas.some(t => KA.normalizarTexto(t.curso_nome) === KA.normalizarTexto(c.nome));
+                if (temTurmaVisivel) return true;
+                if (!usaFiltroOperacional) {
+                    return !query || (c.nome || '').toLowerCase().includes(query);
+                }
+                return false;
+            });
+        }
 
         renderizarCardsDashboard(cursosFiltrados, turmasFiltradas);
     }
@@ -2108,7 +2129,12 @@
         }
 
         if (cursos.length === 0) {
-            container.innerHTML = '<div class="bg-surface-panel rounded-xl p-12 text-center text-on-surface-variant">Nenhum curso localizado com os filtros atuais.</div>';
+            const msgVazio = filtroCicloTurmaAtivo === 'CONCLUIDAS'
+                ? 'Nenhuma turma concluída localizada com os filtros atuais.'
+                : (filtroCicloTurmaAtivo === 'ATIVAS'
+                    ? 'Nenhuma turma ativa / em andamento localizada com os filtros atuais.'
+                    : 'Nenhum curso localizado com os filtros atuais.');
+            container.innerHTML = `<div class="bg-surface-panel rounded-xl p-12 text-center text-on-surface-variant">${msgVazio}</div>`;
             return;
         }
 
@@ -2122,14 +2148,17 @@
         ];
 
         cursos.forEach((curso, idx) => {
-            const turmasDoCurso = turmas.filter(t => t.curso_nome === curso.nome);
-            const resumoTurmasCurso = window.KitsuneAcademico.contarTurmasPorCurso(curso.nome, turmasMemoria);
-            const cursoInativo = window.KitsuneAcademico.normalizarTexto(curso.status || 'ativo') !== 'ativo';
+            const KA = window.KitsuneAcademico;
+            const turmasDoCurso = turmas.filter(t => KA.normalizarTexto(t.curso_nome) === KA.normalizarTexto(curso.nome));
+            const resumoTurmasCurso = KA.contarTurmasPorCurso(curso.nome, turmasMemoria);
+            const cursoInativo = KA.normalizarTexto(curso.status || 'ativo') !== 'ativo';
             const badgeStatusCurso = cursoInativo
                 ? '<span class="px-2 py-0.5 rounded-md bg-error-container/60 text-on-error-container font-label-sm text-label-sm font-semibold">Inativo</span>'
-                : (resumoTurmasCurso.validas === 0
-                    ? '<span class="px-2 py-0.5 rounded-md bg-status-warning/15 text-status-warning font-label-sm text-label-sm font-semibold">Ativo &bull; Sem turmas</span>'
-                    : `<span class="px-2 py-0.5 rounded-md bg-tertiary/15 text-tertiary font-label-sm text-label-sm font-semibold">Ativo &bull; ${resumoTurmasCurso.validas} turma${resumoTurmasCurso.validas !== 1 ? 's' : ''}</span>`);
+                : (resumoTurmasCurso.ativas === 0
+                    ? (resumoTurmasCurso.concluidas > 0
+                        ? `<span class="px-2 py-0.5 rounded-md bg-surface-elevated text-on-surface-variant font-label-sm text-label-sm font-semibold">Ativo &bull; ${resumoTurmasCurso.concluidas} concluída${resumoTurmasCurso.concluidas !== 1 ? 's' : ''}</span>`
+                        : '<span class="px-2 py-0.5 rounded-md bg-status-warning/15 text-status-warning font-label-sm text-label-sm font-semibold">Ativo &bull; Sem turmas</span>')
+                    : `<span class="px-2 py-0.5 rounded-md bg-tertiary/15 text-tertiary font-label-sm text-label-sm font-semibold">Ativo &bull; ${resumoTurmasCurso.ativas} ativa${resumoTurmasCurso.ativas !== 1 ? 's' : ''}</span>`);
 
             const qtdEspera = alunosMemoria.filter(a =>
                 window.KitsuneAcademico.parseVinculosAluno(a).some(v => v.espera && v.cursoNorm === window.KitsuneAcademico.normalizarTexto(curso.nome))
@@ -2179,11 +2208,15 @@
                 </div>`;
 
             if (turmasDoCurso.length === 0) {
-                htmlFinal += '<p class="text-body-sm text-on-surface-variant px-2 mb-0">Sem turmas ativas vinculadas.</p>';
+                const msgSemTurma = resumoTurmasCurso.concluidas > 0
+                    ? `Sem turmas em andamento no momento (${resumoTurmasCurso.concluidas} concluída${resumoTurmasCurso.concluidas !== 1 ? 's' : ''} no histórico).`
+                    : 'Sem turmas ativas vinculadas.';
+                htmlFinal += `<p class="text-body-sm text-on-surface-variant px-2 mb-0">${msgSemTurma}</p>`;
             } else {
                 htmlFinal += '<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-space-md">';
                 turmasDoCurso.forEach(turma => {
                     const contagemMatriculados = contarMatriculadosTurma(curso.nome, turma.identificador);
+                    const isConcluida = KA.turmaEstaConcluida(turma);
                     const isBloqueada = turma.matriculas_bloqueadas === true;
                     const limite = turma.vagas_limite || 1;
                     const pctOcupacao = Math.min(Math.round((contagemMatriculados / limite) * 100), 100);
@@ -2194,7 +2227,12 @@
                     let countColorClass = 'text-secondary';
                     let footerStatus = `<span class="text-xs text-tertiary flex items-center gap-1 font-medium"><span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span> ${vagasRestantes} vaga${vagasRestantes !== 1 ? 's' : ''} disponíve${vagasRestantes !== 1 ? 'is' : 'l'}</span>`;
 
-                    if (isBloqueada) {
+                    if (isConcluida) {
+                        statusBadge = '<span class="px-2 py-0.5 rounded text-[11px] font-label-sm bg-surface-elevated text-on-surface-variant font-semibold uppercase tracking-wider inline-flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">task_alt</span> Concluída</span>';
+                        barColorClass = 'bg-outline-variant';
+                        countColorClass = 'text-outline';
+                        footerStatus = '<span class="text-xs text-on-surface-variant flex items-center gap-1 font-medium"><span class="material-symbols-outlined text-[12px]">history</span> Ciclo encerrado · Histórico</span>';
+                    } else if (isBloqueada) {
                         statusBadge = '<span class="px-2 py-0.5 rounded text-[11px] font-label-sm bg-status-danger/20 text-status-danger font-semibold uppercase tracking-wider">Matrículas Bloqueadas</span>';
                         barColorClass = 'bg-outline-variant';
                         countColorClass = 'text-outline';
@@ -2217,11 +2255,11 @@
                         : 'Período não informado';
 
                     htmlFinal += `
-                    <div onclick="abrirDetalhesTurma('${escapeJsParam(turma.id)}')" class="bg-surface-container-low ${isBloqueada ? 'opacity-85' : ''} rounded-xl p-space-md flex flex-col justify-between gap-space-md hover:bg-surface-container transition-all group cursor-pointer border border-transparent hover:border-border-interactive">
+                    <div onclick="abrirDetalhesTurma('${escapeJsParam(turma.id)}')" class="bg-surface-container-low ${(isBloqueada || isConcluida) ? 'opacity-85' : ''} rounded-xl p-space-md flex flex-col justify-between gap-space-md hover:bg-surface-container transition-all group cursor-pointer border border-transparent hover:border-border-interactive">
                         <div class="flex flex-col gap-2">
                             <div class="flex items-start justify-between gap-2">
                                 <div>
-                                    <span class="font-label-sm text-label-sm ${isBloqueada ? 'text-outline' : cor.text} uppercase tracking-wider font-semibold">${escapeHtml(nomeCurtoTurma)}</span>
+                                    <span class="font-label-sm text-label-sm ${(isBloqueada || isConcluida) ? 'text-outline' : cor.text} uppercase tracking-wider font-semibold">${escapeHtml(nomeCurtoTurma)}</span>
                                     <h3 class="font-title-sm text-title-sm text-on-surface font-semibold m-0">${escapeHtml(turma.turno)} · ${escapeHtml(turma.dia_semana)}</h3>
                                     <span class="text-body-sm font-body-sm text-on-surface-variant">${escapeHtml(periodoStr)}</span>
                                 </div>
@@ -2302,10 +2340,12 @@
     }
 
     function abrirDetalhesTurma(idTurma, isRefresh = false) {
+        const KA = window.KitsuneAcademico;
         const turma = turmasMemoria.find(t => t.id === idTurma);
         if (!turma) { alert("Turma não localizada."); voltarDashboard(); return; }
 
-        const curso = cursosMemoria.find(c => c.nome === turma.curso_nome);
+        const listaCursosBusca = cursosTodosMemoria.length > 0 ? cursosTodosMemoria : cursosMemoria;
+        const curso = listaCursosBusca.find(c => KA.normalizarTexto(c.nome) === KA.normalizarTexto(turma.curso_nome));
         if (!curso) return;
 
         idTurmaAberta = idTurma;
@@ -2330,8 +2370,19 @@
         document.getElementById('drawer-vagas-restantes').innerHTML = `Vagas Disponíveis: <strong>${vagasRest}</strong>`;
         document.getElementById('drawer-rodape-lotacao').innerHTML = `Lotação: <strong>${matriculados}/${limite} (${pct}%)</strong>`;
 
+        const isConcluida = KA.turmaEstaConcluida(turma);
         const isBloqueada = turma.matriculas_bloqueadas === true;
         const containerAcoes = document.getElementById('detalhes-turma-acoes');
+        const btnStatusTurmaHtml = isConcluida
+            ? `<button onclick="alterarStatusTurmaDetalhe('${escapeJsParam(turma.id)}', 'Ativo')" class="admin-only inline-role px-2.5 py-1.5 rounded-lg bg-tertiary/20 hover:bg-tertiary text-tertiary hover:text-on-tertiary text-label-sm font-label-sm font-semibold items-center gap-1 transition-colors cursor-pointer" type="button">
+                <span class="material-symbols-outlined text-[15px]">replay</span>
+                <span>Reabrir Turma</span>
+            </button>`
+            : `<button onclick="alterarStatusTurmaDetalhe('${escapeJsParam(turma.id)}', 'Concluída')" class="admin-only inline-role px-2.5 py-1.5 rounded-lg bg-tertiary/20 hover:bg-tertiary text-tertiary hover:text-on-tertiary text-label-sm font-label-sm font-semibold items-center gap-1 transition-colors cursor-pointer" type="button">
+                <span class="material-symbols-outlined text-[15px]">task_alt</span>
+                <span>Concluir Turma</span>
+            </button>`;
+
         containerAcoes.innerHTML = `
             <button onclick="alternarMatriculasTurmaDetalhe('${escapeJsParam(turma.id)}', ${isBloqueada})" class="admin-only inline-role px-2.5 py-1.5 rounded-lg ${!isBloqueada ? 'bg-surface-elevated hover:bg-surface-bright text-on-surface' : 'bg-tertiary/20 hover:bg-tertiary text-tertiary hover:text-on-tertiary'} text-label-sm font-label-sm font-semibold items-center gap-1 transition-colors cursor-pointer" type="button">
                 <span class="material-symbols-outlined text-[15px]">${!isBloqueada ? 'lock' : 'lock_open'}</span>
@@ -2345,10 +2396,7 @@
                 <span class="material-symbols-outlined text-[15px]">edit</span>
                 <span>Editar Turma</span>
             </button>
-            <button onclick="alterarStatusTurmaDetalhe('${escapeJsParam(turma.id)}', 'Concluída')" class="admin-only inline-role px-2.5 py-1.5 rounded-lg bg-tertiary/20 hover:bg-tertiary text-tertiary hover:text-on-tertiary text-label-sm font-label-sm font-semibold items-center gap-1 transition-colors cursor-pointer" type="button">
-                <span class="material-symbols-outlined text-[15px]">task_alt</span>
-                <span>Concluir Turma</span>
-            </button>
+            ${btnStatusTurmaHtml}
         `;
 
         gerenciarAlunosTurmaMemoria(curso.nome, turma.identificador);
@@ -2421,7 +2469,10 @@
 
         alunosNaEspera.sort((a, b) => parseDataCadastro(a.data_cadastro) - parseDataCadastro(b.data_cadastro));
 
-        const turmasDoCurso = turmasMemoria.filter(t => t.curso_nome === cursoNome);
+        const turmasDoCurso = turmasMemoria.filter(t =>
+            window.KitsuneAcademico.normalizarTexto(t.curso_nome) === window.KitsuneAcademico.normalizarTexto(cursoNome) &&
+            window.KitsuneAcademico.turmaEstaEmAndamento(t)
+        );
         let opcoesTurma = '<option value="">Selecione a Turma...</option>';
         turmasDoCurso.forEach(t => {
             const statusText = t.matriculas_bloqueadas ? ' (Matrículas Bloqueadas)' : '';
@@ -2648,10 +2699,13 @@
     }
 
     function exportarCsvLotacao() {
+        const KA = window.KitsuneAcademico;
         const linhas = ['Curso;Turma;Dia;Turno;Instrutor;Matriculados;Vagas;Status'];
         turmasMemoria.forEach(t => {
             const mat = contarMatriculadosTurma(t.curso_nome, t.identificador);
-            const st = t.matriculas_bloqueadas ? 'Bloqueada' : (mat >= t.vagas_limite ? 'Lotada' : 'Aberta');
+            const st = KA.turmaEstaConcluida(t)
+                ? 'Concluída'
+                : (t.matriculas_bloqueadas ? 'Bloqueada' : (mat >= t.vagas_limite ? 'Lotada' : 'Aberta'));
             linhas.push(`"${t.curso_nome}";"${t.identificador}";"${t.dia_semana}";"${t.turno}";"${t.instrutor || ''}";${mat};${t.vagas_limite};"${st}"`);
         });
         const blob = new Blob(["\uFEFF" + linhas.join('\n')], { type: 'text/csv;charset=utf-8;' });
