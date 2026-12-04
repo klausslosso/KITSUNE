@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estoque e Insumos — Kitsune Operações | Prefeitura de Iguaba Grande</title>
+  <link rel="stylesheet" href="../assets/css/kitsune-theme.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../assets/js/supabase-client.js"></script>
+  <script src="../assets/js/kitsune-shell.js"></script>
+  <style>
+    /* ========================================================================
+       Kitsune Operações — Estoque e Insumos (Padrão Kitsune Premium)
+       ======================================================================== */
+    :root {
+      --primary-color: var(--kitsune-primary, #0F2537);
+      --accent-color: var(--kitsune-accent, #E86332);
+      --success-color: #15803D;
+      --warning-color: #B45309;
+      --danger-color: #DC2626;
+      --bg-color: #F4F7FA;
+      --card-bg: rgba(255, 255, 255, 0.84);
+      --card-bg-strong: rgba(255, 255, 255, 0.96);
+      --bg-input: rgba(255, 255, 255, 0.95);
+      --text-color: #0F2537;
+      --text-muted: #475569;
+      --label-color: #334155;
+      --border-color: rgba(15, 37, 55, 0.12);
+      --border-hover: rgba(232, 99, 50, 0.55);
+      --glass-shadow: 0 8px 28px rgba(15, 37, 55, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      --table-head-bg: rgba(15, 37, 55, 0.04);
+      --row-hover: rgba(232, 99, 50, 0.05);
+      --modal-backdrop: rgba(8, 21, 33, 0.62);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --primary-color: #93C5FD;
+      --accent-color: #E86332;
+      --success-color: #4ADE80;
+      --warning-color: #FBBF24;
+      --danger-color: #F87171;
+      --bg-color: #091724;
+      --card-bg: rgba(17, 36, 54, 0.68);
+      --card-bg-strong: rgba(15, 33, 50, 0.95);
+      --bg-input: rgba(12, 28, 43, 0.92);
+      --text-color: #F1F5F9;
+      --text-muted: #94A3B8;
+      --label-color: #CBD5E1;
+      --border-color: rgba(255, 255, 255, 0.12);
+      --border-hover: rgba(232, 99, 50, 0.72);
+      --glass-shadow: 0 10px 32px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      --table-head-bg: rgba(9, 23, 36, 0.62);
+      --row-hover: rgba(232, 99, 50, 0.1);
+      --modal-backdrop: rgba(4, 10, 18, 0.76);
+    }
+
+    body {
+      font-family: var(--font-body, 'Inter', 'Segoe UI', sans-serif);
+      background-color: var(--bg-color);
+      background-image:
+        radial-gradient(ellipse 68% 48% at 88% 8%, rgba(232, 99, 50, 0.08), transparent 62%),
+        radial-gradient(ellipse 55% 45% at 12% 92%, rgba(15, 37, 55, 0.07), transparent 64%),
+        radial-gradient(rgba(15, 37, 55, 0.05) 1px, transparent 0),
+        linear-gradient(160deg, #F8FAFC 0%, #EEF3F8 52%, #F4F7FB 100%);
+      background-size: 100% 100%, 100% 100%, 26px 26px, 100% 100%;
+      background-attachment: fixed;
+      margin: 0;
+      color: var(--text-color);
+    }
+
+    [data-theme="dark"] body,
+    html[data-theme="dark"] body {
+      background-color: #091724;
+      background-image:
+        radial-gradient(ellipse 62% 45% at 84% 12%, rgba(232, 99, 50, 0.14), transparent 60%),
+        radial-gradient(ellipse 52% 44% at 14% 86%, rgba(242, 140, 82, 0.08), transparent 62%),
+        linear-gradient(168deg, #081521 0%, #0F2537 48%, #0B1B2B 100%);
+      background-size: 100% 100%;
+    }
+
+    .est-workspace {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1360px;
+      margin: 1.1rem auto 2.25rem;
+      padding: 0 1.4rem;
+    }
+
+    /* Cabeçalho Operacional */
+    .est-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: 0.95rem 1.25rem;
+      margin-bottom: 1rem;
+      border-radius: 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--accent-color);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .est-hero__eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.3rem;
+    }
+
+    .est-hero__title {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: clamp(1.22rem, 2vw, 1.58rem);
+      font-weight: 800;
+      color: var(--text-color);
+      line-height: 1.2;
+    }
+
+    .est-hero__sub {
+      margin: 0.2rem 0 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .est-hero__actions {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    /* Botões Pílula */
+    .btn-pill-orange {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.58rem 1.12rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 232, 210, 0.3);
+      background: linear-gradient(135deg, #E86332 0%, #C84B1E 100%);
+      color: #FFFFFF;
+      font-family: var(--font-body);
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(232, 99, 50, 0.3);
+      transition: transform 160ms ease, filter 160ms ease;
+      white-space: nowrap;
+    }
+
+    .btn-pill-orange:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+
+    .btn-pill-emerald {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.38rem;
+      padding: 0.55rem 1.05rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(167, 243, 208, 0.35);
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+      color: #FFFFFF;
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
+      transition: transform 160ms ease, filter 160ms ease;
+      white-space: nowrap;
+    }
+
+    .btn-pill-emerald:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+
+    .btn-pill-danger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.38rem;
+      padding: 0.55rem 1rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      background: linear-gradient(135deg, #DC2626 0%, #991B1B 100%);
+      color: #FFFFFF;
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 160ms ease, filter 160ms ease;
+      white-space: nowrap;
+    }
+
+    .btn-pill-danger:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    .btn-pill-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.5rem 0.95rem;
+      border-radius: 9999px;
+      border: 1px solid var(--border-color);
+      background: var(--card-bg-strong);
+      color: var(--text-color);
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 160ms ease, color 160ms ease;
+      white-space: nowrap;
+    }
+
+    .btn-pill-secondary:hover:not(:disabled) {
+      border-color: var(--accent-color);
+      color: var(--accent-color);
+    }
+
+    button:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    /* 4 KPIs Interativos */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .kpi-card {
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.9rem 1.1rem;
+      border-radius: 16px;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-color);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      cursor: pointer;
+      color: inherit;
+      font-family: inherit;
+      transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-hover);
+    }
+
+    .kpi-card.is-active {
+      border-color: #E86332;
+      box-shadow: 0 0 0 2px rgba(232, 99, 50, 0.24), var(--glass-shadow);
+      background: var(--card-bg-strong);
+    }
+
+    .kpi-card__label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .kpi-card__value {
+      display: block;
+      font-family: var(--font-heading);
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--text-color);
+      line-height: 1.15;
+      margin-top: 0.12rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-card__hint {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 0.14rem;
+    }
+
+    .kpi-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .kpi-icon--total { background: rgba(15, 37, 55, 0.1); color: var(--primary-color); }
+    [data-theme="dark"] .kpi-icon--total { background: rgba(96, 165, 250, 0.16); color: #93C5FD; }
+    .kpi-icon--zerado { background: rgba(220, 38, 38, 0.14); color: var(--danger-color); }
+    .kpi-icon--baixo { background: rgba(232, 99, 50, 0.15); color: var(--accent-color); }
+    .kpi-icon--validade { background: rgba(180, 83, 9, 0.15); color: var(--warning-color); }
+
+    /* Navegação por Abas */
+    .est-tabs {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.9rem;
+    }
+
+    .est-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.52rem 1.05rem;
+      border-radius: 9999px;
+      border: 1px solid var(--border-color);
+      background: var(--card-bg);
+      color: var(--text-muted);
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 160ms ease;
+    }
+
+    .est-tab-btn:hover {
+      color: var(--text-color);
+      border-color: var(--border-hover);
+    }
+
+    .est-tab-btn.is-active {
+      background: linear-gradient(135deg, #E86332 0%, #D45425 100%);
+      color: #FFFFFF;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(232, 99, 50, 0.28);
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.is-active { display: block; }
+
+    /* Painéis Glass */
+    .glass-panel {
+      border-radius: 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+
+    .filters-bar {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.8fr) repeat(2, minmax(160px, 1fr)) auto;
+      gap: 0.7rem;
+      align-items: end;
+      padding: 0.9rem 1.15rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+      min-width: 0;
+    }
+
+    .field label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .est-input,
+    .est-select,
+    .est-textarea {
+      width: 100%;
+      padding: 0.56rem 0.75rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-color);
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .est-input:focus,
+    .est-select:focus,
+    .est-textarea:focus {
+      outline: none;
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px rgba(232, 99, 50, 0.18);
+    }
+
+    .est-select option {
+      background: var(--kitsune-surface);
+      color: var(--text-color);
+    }
+
+    /* Tabelas */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .est-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    .est-table thead th {
+      text-align: left;
+      padding: 0.72rem 1rem;
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--table-head-bg);
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    .est-table tbody tr {
+      border-bottom: 1px solid var(--border-color);
+      transition: background-color 140ms ease;
+    }
+
+    .est-table tbody tr:last-child { border-bottom: none; }
+    .est-table tbody tr:hover { background: var(--row-hover); }
+
+    .est-table tbody tr.row-zerado {
+      background: rgba(220, 38, 38, 0.05);
+    }
+
+    .est-table tbody tr.row-baixo {
+      background: rgba(232, 99, 50, 0.045);
+    }
+
+    .est-table td {
+      padding: 0.72rem 1rem;
+      vertical-align: middle;
+      color: var(--text-color);
+    }
+
+    /* Badges Semânticos */
+    .sit-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.58rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .sit-badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .sit-badge--normal { background: rgba(21, 128, 61, 0.14); color: #15803D; }
+    [data-theme="dark"] .sit-badge--normal { color: #4ADE80; }
+    .sit-badge--baixo { background: rgba(232, 99, 50, 0.15); color: #C2410C; }
+    [data-theme="dark"] .sit-badge--baixo { color: #FBBF24; }
+    .sit-badge--zerado { background: rgba(220, 38, 38, 0.14); color: #DC2626; }
+    [data-theme="dark"] .sit-badge--zerado { color: #F87171; }
+    .sit-badge--entrada { background: rgba(16, 185, 129, 0.15); color: #059669; }
+    [data-theme="dark"] .sit-badge--entrada { color: #34D399; }
+    .sit-badge--saida { background: rgba(232, 99, 50, 0.15); color: #C2410C; }
+    [data-theme="dark"] .sit-badge--saida { color: #FB923C; }
+    .sit-badge--audit { background: rgba(2, 132, 199, 0.14); color: #0369A1; }
+    [data-theme="dark"] .sit-badge--audit { color: #38BDF8; }
+
+    .cat-pill {
+      display: inline-block;
+      padding: 0.16rem 0.52rem;
+      border-radius: 7px;
+      background: rgba(15, 37, 55, 0.07);
+      border: 1px solid var(--border-color);
+      font-size: 0.73rem;
+      font-weight: 600;
+    }
+
+    [data-theme="dark"] .cat-pill { background: rgba(255, 255, 255, 0.06); }
+
+    .val-alert-tag {
+      display: inline-block;
+      margin-top: 0.18rem;
+      padding: 0.08rem 0.42rem;
+      border-radius: 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: rgba(220, 38, 38, 0.14);
+      color: var(--danger-color);
+    }
+
+    /* Ações Compactas na Linha */
+    .row-actions {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.32rem;
+      white-space: nowrap;
+    }
+
+    .act-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.3rem 0.62rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--card-bg-strong);
+      color: var(--text-color);
+      font-family: var(--font-body);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+
+    .act-btn--in:hover:not(:disabled) { border-color: #10B981; color: #059669; background: rgba(16, 185, 129, 0.12); }
+    .act-btn--out:hover:not(:disabled) { border-color: #E86332; color: #C2410C; background: rgba(232, 99, 50, 0.12); }
+    .act-btn--hist:hover:not(:disabled) { border-color: #0284C7; color: #0284C7; }
+    .act-btn--danger:hover:not(:disabled) { border-color: #DC2626; color: #DC2626; background: rgba(220, 38, 38, 0.12); }
+
+    /* Modais */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-overlay.is-open { display: flex; }
+
+    .modal-box {
+      width: min(560px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 16px;
+      background: var(--card-bg-strong);
+      border: 1px solid var(--border-color);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.4);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.95rem 1.25rem;
+      background: linear-gradient(135deg, rgba(15, 37, 55, 0.96) 0%, rgba(22, 52, 76, 0.94) 100%);
+      color: #FFFFFF;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 1.15rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.55rem;
+      padding: 0.85rem 1.25rem;
+      border-top: 1px solid var(--border-color);
+      background: var(--table-head-bg);
+    }
+
+    .mov-mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+
+    .mov-mode-btn {
+      padding: 0.55rem 0.75rem;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-family: var(--font-body);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+
+    .mov-mode-btn.is-active-in {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: #10B981;
+      color: #059669;
+    }
+
+    [data-theme="dark"] .mov-mode-btn.is-active-in { color: #34D399; }
+
+    .mov-mode-btn.is-active-out {
+      background: rgba(232, 99, 50, 0.15);
+      border-color: #E86332;
+      color: #C2410C;
+    }
+
+    [data-theme="dark"] .mov-mode-btn.is-active-out { color: #FB923C; }
+
+    .saldo-preview-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.68rem 0.9rem;
+      border-radius: 10px;
+      background: var(--table-head-bg);
+      border: 1px solid var(--border-color);
+      font-size: 0.82rem;
+    }
+
+    .saldo-error-box {
+      display: none;
+      padding: 0.6rem 0.8rem;
+      border-radius: 9px;
+      background: rgba(220, 38, 38, 0.12);
+      border: 1px solid rgba(220, 38, 38, 0.35);
+      color: var(--danger-color);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .saldo-error-box.is-visible { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 1080px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .filters-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .est-workspace { padding: 0 0.85rem; }
+      .kpi-grid, .filters-bar, .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      .no-print, .est-tabs, .filters-bar, .kpi-grid, .est-hero__actions, .modal-overlay {
+        display: none !important;
+      }
+      body { background: #FFFFFF !important; color: #000000 !important; }
+      .glass-panel { box-shadow: none !important; border: 1px solid #000 !important; background: #FFFFFF !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="est-workspace" id="main-content">
+    <!-- Cabeçalho Operacional -->
+    <section class="est-hero">
+      <div>
+        <div class="est-hero__eyebrow">
+          <span class="badge badge-accent">Kitsune Operações</span>
+          <span class="badge badge-primary">Almoxarifado CCP &bull; SDETR</span>
+        </div>
+        <h1 class="est-hero__title">Estoque e Insumos &bull; Movimentação Rápida</h1>
+        <p class="est-hero__sub">
+          Controle ágil de entradas e saídas, alertas de saldo mínimo/zerado e extrato auditado de movimentações.
+        </p>
+      </div>
+
+      <div class="est-hero__actions no-print">
+        <button type="button" class="btn-pill-emerald" onclick="abrirModalMovimentacao(null, 'ENTRADA')">+ Entrada Rápida</button>
+        <button type="button" class="btn-pill-orange" onclick="abrirModalMovimentacao(null, 'SAIDA')">− Saída Rápida</button>
+        <button type="button" class="btn-pill-secondary" onclick="abrirModalNovoItem()">+ Novo Insumo</button>
+        <button type="button" class="btn-pill-secondary" onclick="imprimirEstoque()">Imprimir Inventário</button>
+        <button type="button" class="btn-pill-danger admin-only" onclick="limparTodosZeradosGlobal()" title="Remove todos os lotes com saldo 0 (Admin)">Limpar Zerados</button>
+      </div>
+    </section>
+
+    <!-- 4 KPIs Interativos -->
+    <section class="kpi-grid no-print" aria-label="Indicadores rápidos do estoque">
+      <button type="button" class="kpi-card is-active" data-kpi="todos" onclick="selecionarKpiEstoque('todos')">
+        <div>
+          <span class="kpi-card__label">Total de Insumos</span>
+          <span class="kpi-card__value" id="kpi-total-itens">0</span>
+          <span class="kpi-card__hint">Exibir catálogo completo</span>
+        </div>
+        <span class="kpi-icon kpi-icon--total" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        </span>
+      </button>
+
+      <button type="button" class="kpi-card" data-kpi="zerado" onclick="selecionarKpiEstoque('zerado')">
+        <div>
+          <span class="kpi-card__label">Itens Zerados</span>
+          <span class="kpi-card__value" id="kpi-zerados">0</span>
+          <span class="kpi-card__hint">Saldo igual a zero</span>
+        </div>
+        <span class="kpi-icon kpi-icon--zerado" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        </span>
+      </button>
+
+      <button type="button" class="kpi-card" data-kpi="baixo" onclick="selecionarKpiEstoque('baixo')">
+        <div>
+          <span class="kpi-card__label">Abaixo do Mínimo</span>
+          <span class="kpi-card__value" id="kpi-baixo">0</span>
+          <span class="kpi-card__hint">Reposição recomendada</span>
+        </div>
+        <span class="kpi-icon kpi-icon--baixo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </span>
+      </button>
+
+      <button type="button" class="kpi-card" data-kpi="validade" onclick="selecionarKpiEstoque('validade')">
+        <div>
+          <span class="kpi-card__label">Validade Próxima</span>
+          <span class="kpi-card__value" id="kpi-validade">0</span>
+          <span class="kpi-card__hint">Vencidos ou até 15 dias</span>
+        </div>
+        <span class="kpi-icon kpi-icon--validade" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </span>
+      </button>
+    </section>
+
+    <!-- Abas do Módulo -->
+    <nav class="est-tabs no-print" role="tablist">
+      <button type="button" class="est-tab-btn is-active" data-tab="tab-catalogo" onclick="alternarAbaEstoque('tab-catalogo')">
+        Catálogo &amp; Saldos
+      </button>
+      <button type="button" class="est-tab-btn" data-tab="tab-extrato" onclick="alternarAbaEstoque('tab-extrato')">
+        Extrato de Movimentações
+      </button>
+      <button type="button" class="est-tab-btn" data-tab="tab-relatorio" onclick="alternarAbaEstoque('tab-relatorio')">
+        Consumo por Curso
+      </button>
+    </nav>
+
+    <!-- ABA 1: CATÁLOGO & SALDOS -->
+    <section id="tab-catalogo" class="tab-pane is-active">
+      <div class="glass-panel">
+        <div class="filters-bar no-print">
+          <div class="field">
+            <label for="busca-estoque">Busca Instantânea</label>
+            <input type="text" id="busca-estoque" class="est-input" placeholder="Buscar por nome do insumo ou categoria..." oninput="renderizarTabelaCatalogo()">
+          </div>
+
+          <div class="field">
+            <label for="filtro-categoria-estoque">Categoria</label>
+            <select id="filtro-categoria-estoque" class="est-select" onchange="renderizarTabelaCatalogo()">
+              <option value="">Todas as Categorias</option>
+              <option value="Alimentos">Alimentos / Gastronomia</option>
+              <option value="Beleza">Beleza e Estética</option>
+              <option value="Costura">Costura e Artesanato</option>
+              <option value="Administrativo">Administrativo e Limpeza</option>
+              <option value="Geral">Uso Geral</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="filtro-situacao-estoque">Situação do Saldo</label>
+            <select id="filtro-situacao-estoque" class="est-select" onchange="sincronizarSituacaoComKpi()">
+              <option value="todos">Todas as situações</option>
+              <option value="zerado">Zerado (0)</option>
+              <option value="baixo">Abaixo do Mínimo</option>
+              <option value="validade">Validade Próxima / Vencido</option>
+              <option value="normal">Saldo Normal</option>
+            </select>
+          </div>
+
+          <button type="button" class="btn-pill-secondary" onclick="limparFiltrosCatalogo()">Limpar</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="est-table">
+            <thead>
+              <tr>
+                <th>Insumo</th>
+                <th>Categoria</th>
+                <th style="text-align: center;">Saldo Atual</th>
+                <th style="text-align: center;">Mínimo</th>
+                <th>Validade</th>
+                <th>Situação</th>
+                <th class="no-print" style="text-align: right;">Ações Rápidas</th>
+              </tr>
+            </thead>
+            <tbody id="lista-estoque-body">
+              <tr><td colspan="7" style="text-align:center; padding: 2rem; color: var(--text-muted);">Carregando inventário...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 2: EXTRATO & HISTÓRICO DE MOVIMENTAÇÕES -->
+    <section id="tab-extrato" class="tab-pane">
+      <div class="glass-panel">
+        <div class="filters-bar no-print" style="grid-template-columns: minmax(200px, 1.5fr) repeat(3, minmax(130px, 1fr)) auto;">
+          <div class="field">
+            <label for="extrato-busca">Filtrar por Insumo, Curso ou Responsável</label>
+            <input type="text" id="extrato-busca" class="est-input" placeholder="Ex.: Farinha, Massoterapia, Prof..." oninput="renderizarExtrato()">
+          </div>
+
+          <div class="field">
+            <label for="extrato-tipo">Tipo de Movimento</label>
+            <select id="extrato-tipo" class="est-select" onchange="renderizarExtrato()">
+              <option value="todos">Todos os movimentos</option>
+              <option value="ENTRADA">Entradas</option>
+              <option value="SAIDA">Saídas</option>
+              <option value="AUDITORIA">Cadastros / Estornos / Ajustes</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="extrato-data-ini">Data Início</label>
+            <input type="date" id="extrato-data-ini" class="est-input" onchange="renderizarExtrato()">
+          </div>
+
+          <div class="field">
+            <label for="extrato-data-fim">Data Fim</label>
+            <input type="date" id="extrato-data-fim" class="est-input" onchange="renderizarExtrato()">
+          </div>
+
+          <button type="button" class="btn-pill-secondary" onclick="limparFiltrosExtrato()">Limpar</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="est-table">
+            <thead>
+              <tr>
+                <th>Data / Hora</th>
+                <th>Tipo</th>
+                <th>Insumo(s) &amp; Quantidade</th>
+                <th>Curso / Turma / Finalidade</th>
+                <th>Responsável / Motivo</th>
+                <th class="no-print" style="text-align: right;">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="lista-extrato-body">
+              <tr><td colspan="6" style="text-align:center; padding: 2rem; color: var(--text-muted);">Carregando extrato de movimentações...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 3: CONSUMO POR CURSO -->
+    <section id="tab-relatorio" class="tab-pane">
+      <div class="glass-panel">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding: 0.85rem 1.15rem; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; gap: 0.5rem;">
+          <strong style="font-family: var(--font-heading); font-size: 0.96rem;">Resumo de Consumo por Curso / Finalidade</strong>
+          <button type="button" class="btn-pill-secondary no-print" onclick="window.print()">Imprimir Relatório</button>
+        </div>
+        <div class="table-wrap">
+          <table class="est-table">
+            <thead>
+              <tr>
+                <th>Curso / Destino</th>
+                <th style="text-align: center;">Retiradas</th>
+                <th>Insumos Consumidos</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-relatorio-consumo">
+              <tr><td colspan="3" style="text-align:center; padding: 2rem; color: var(--text-muted);">Carregando relatório...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL 1: MOVIMENTAÇÃO RÁPIDA (ENTRADA / SAÍDA) -->
+  <div id="modal-movimentacao" class="modal-overlay" role="dialog" aria-modal="true" onclick="if(event.target===this) fecharModalMovimentacao();">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="mov-modal-titulo">Movimentação Rápida de Estoque</h3>
+        <button type="button" class="modal-close" onclick="fecharModalMovimentacao()" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="mov-mode-switch">
+          <button type="button" id="btnModeEntrada" class="mov-mode-btn is-active-in" onclick="definirModoMovimentacao('ENTRADA')">+ Registrar Entrada</button>
+          <button type="button" id="btnModeSaida" class="mov-mode-btn" onclick="definirModoMovimentacao('SAIDA')">− Registrar Saída</button>
+        </div>
+
+        <div class="field">
+          <label for="mov-item-select">Insumo *</label>
+          <select id="mov-item-select" class="est-select" onchange="atualizarPreviewSaldoMov()"></select>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="mov-qtd">Quantidade *</label>
+            <input type="number" id="mov-qtd" class="est-input" min="0.01" step="any" placeholder="Ex.: 5" oninput="atualizarPreviewSaldoMov()">
+          </div>
+          <div class="field" id="mov-wrap-motivo">
+            <label for="mov-motivo">Motivo da Entrada</label>
+            <select id="mov-motivo" class="est-select">
+              <option value="Compra / Reposição">Compra / Reposição</option>
+              <option value="Doação / Convênio">Doação / Convênio</option>
+              <option value="Devolução de Aula">Devolução de Aula</option>
+              <option value="Ajuste de Inventário">Ajuste de Inventário</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="saldo-preview-box">
+          <span>Saldo atual: <strong id="mov-saldo-atual">—</strong></span>
+          <span>Novo saldo previsto: <strong id="mov-saldo-novo" style="color: var(--accent-color);">—</strong></span>
+        </div>
+
+        <div id="mov-saldo-erro" class="saldo-error-box" role="alert"></div>
+
+        <!-- Campos de Vinculação Opcional (Saída) -->
+        <div id="mov-wrap-saida-campos" style="display: none; flex-direction: column; gap: 0.75rem;">
+          <div class="grid-2">
+            <div class="field">
+              <label for="mov-curso-select">Curso Solicitante (Opcional)</label>
+              <select id="mov-curso-select" class="est-select" onchange="atualizarTurmasMovimentacao(this.value)">
+                <option value="">Uso Administrativo / Geral</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="mov-turma-select">Turma Vigente (Opcional)</label>
+              <select id="mov-turma-select" class="est-select">
+                <option value="">Sem turma específica</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="mov-instrutor-select">Instrutor / Responsável (Opcional)</label>
+              <select id="mov-instrutor-select" class="est-select">
+                <option value="">Secretaria / Almoxarifado</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="mov-finalidade">Finalidade / Observação</label>
+              <input type="text" id="mov-finalidade" class="est-input" placeholder="Ex.: Aula prática, kit aluno...">
+            </div>
+          </div>
+
+          <label style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; font-weight: 600; cursor: pointer;">
+            <input type="checkbox" id="mov-imprimir-recibo" style="width: 15px; height: 15px; accent-color: #E86332;">
+            <span>Imprimir comprovante de retirada após confirmar</span>
+          </label>
+        </div>
+
+        <div class="field" id="mov-wrap-obs-entrada">
+          <label for="mov-obs-entrada">Observação / Nota Fiscal (Opcional)</label>
+          <input type="text" id="mov-obs-entrada" class="est-input" placeholder="Ex.: NF 1234, fornecedor...">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-pill-secondary" onclick="fecharModalMovimentacao()">Cancelar</button>
+        <button type="button" id="btnConfirmarMov" class="btn-pill-emerald" onclick="confirmarMovimentacao()">Confirmar Entrada</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: NOVO INSUMO / EDITAR INSUMO (Edição restrita a Admin) -->
+  <div id="modal-item" class="modal-overlay" role="dialog" aria-modal="true" onclick="if(event.target===this) fecharModalItem();">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="item-modal-titulo">Cadastrar Novo Insumo</h3>
+        <button type="button" class="modal-close" onclick="fecharModalItem()" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="item-edit-id">
+        <div class="field">
+          <label for="item-desc">Descrição do Insumo *</label>
+          <input type="text" id="item-desc" class="est-input" placeholder="Ex.: FARINHA DE TRIGO 1KG, ÓLEO DE MASSAGEM...">
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="item-categoria">Categoria</label>
+            <select id="item-categoria" class="est-select">
+              <option value="Alimentos">Alimentos / Gastronomia</option>
+              <option value="Beleza">Beleza e Estética</option>
+              <option value="Costura">Costura e Artesanato</option>
+              <option value="Administrativo">Administrativo e Limpeza</option>
+              <option value="Geral">Uso Geral / Permanente</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="item-unidade">Unidade</label>
+            <select id="item-unidade" class="est-select">
+              <option value="UN">UN (Unidade)</option>
+              <option value="KG">KG (Quilograma)</option>
+              <option value="G">G (Grama)</option>
+              <option value="L">L (Litro)</option>
+              <option value="ML">ML (Mililitro)</option>
+              <option value="PCT">PCT (Pacote)</option>
+              <option value="CX">CX (Caixa)</option>
+              <option value="KIT">KIT</option>
+              <option value="M">M (Metro)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field" id="wrap-item-qtd-inicial">
+            <label for="item-qtd">Quantidade Inicial</label>
+            <input type="number" id="item-qtd" class="est-input" value="0" min="0" step="any">
+          </div>
+          <div class="field">
+            <label for="item-minimo">Estoque Mínimo (Alerta)</label>
+            <input type="number" id="item-minimo" class="est-input" value="5" min="0" step="any">
+          </div>
+        </div>
+
+        <div class="grid-2" style="align-items: end;">
+          <div class="field">
+            <label for="item-validade">Data de Validade</label>
+            <input type="date" id="item-validade" class="est-input">
+          </div>
+          <label style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; font-weight: 600; cursor: pointer; padding-bottom: 0.5rem;">
+            <input type="checkbox" id="item-sem-validade" style="width: 15px; height: 15px; accent-color: #E86332;" onchange="alternarSemValidadeModal(this.checked)">
+            <span>Insumo sem data de validade</span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-pill-secondary" onclick="fecharModalItem()">Cancelar</button>
+        <button type="button" class="btn-pill-orange" onclick="salvarItemModal()">Salvar Insumo</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Conexão Supabase Centralizada (SGE / Kitsune) ---
+    const supa = window.kitsuneSgeClient;
+
+    let utilizadorAtual = null;
+    let perfilAtual = null;
+    let itensEstoque = [];
+    let cursosMemoria = [];
+    let turmasMemoria = [];
+    let instrutoresMemoria = [];
+    let extratoUnificado = [];
+    let retiradasMemoria = [];
+    let modoMovimentacao = 'ENTRADA';
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalizarTexto(str) {
+      return String(str || '')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function isAdmin() {
+      return perfilAtual === 'Admin';
+    }
+
+    function verificarPermissaoAdmin() {
+      if (!isAdmin()) {
+        alert('Ação restrita: apenas o perfil Administrador pode executar esta operação.');
+        return false;
+      }
+      return true;
+    }
+
+    function turmaVigente(turma) {
+      if (!turma) return false;
+      const st = normalizarTexto(turma.status || '');
+      if (st.includes('inativ') || st.includes('encerrad') || st.includes('conclu') || st.includes('cancelad')) return false;
+      if (turma.data_fim) {
+        const df = new Date(turma.data_fim + 'T23:59:59-03:00');
+        if (!isNaN(df.getTime()) && new Date() > df) return false;
+      }
+      return true;
+    }
+
+    function classificarItemEstoque(item) {
+      const saldo = Number(item.quantidade) || 0;
+      const minimo = (item.estoque_minimo !== undefined && item.estoque_minimo !== null) ? Number(item.estoque_minimo) : 5;
+      const hoje = new Date();
+      hoje.setHours(0, 0, 0, 0);
+      const limite15 = new Date(hoje);
+      limite15.setDate(hoje.getDate() + 15);
+
+      let validadeStatus = 'ok';
+      let validadeLabel = 'Sem validade';
+      if (item.validade) {
+        const partes = String(item.validade).split('-');
+        if (partes.length === 3) {
+          const dtVal = new Date(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2]));
+          validadeLabel = dtVal.toLocaleDateString('pt-BR');
+          if (saldo > 0) {
+            if (dtVal < hoje) validadeStatus = 'vencido';
+            else if (dtVal <= limite15) validadeStatus = 'proximo';
+          }
+        }
+      }
+
+      let situacao = 'normal';
+      let situacaoLabel = 'Normal';
+      if (saldo <= 0) {
+        situacao = 'zerado';
+        situacaoLabel = 'Zerado';
+      } else if (saldo <= minimo) {
+        situacao = 'baixo';
+        situacaoLabel = 'Abaixo do Mínimo';
+      }
+
+      return {
+        ...item,
+        _saldo: saldo,
+        _minimo: minimo,
+        _situacao: situacao,
+        _situacaoLabel: situacaoLabel,
+        _validadeStatus: validadeStatus,
+        _validadeLabel: validadeLabel,
+        _alertaValidade: validadeStatus === 'vencido' || validadeStatus === 'proximo'
+      };
+    }
+
+    // --- Auditoria Centralizada (logs_auditoria) ---
+    async function registrarLogAuditoria(tabelaAfetada, acao, registroId, detalhesObj) {
+      if (!supa) return;
+      try {
+        const userId = utilizadorAtual ? utilizadorAtual.id : null;
+        const userEmail = utilizadorAtual ? utilizadorAtual.email : null;
+        const payload = {
+          usuario_id: userId,
+          tabela_afetada: tabelaAfetada,
+          acao: acao,
+          registro_id: registroId ? String(registroId) : null,
+          detalhes: JSON.stringify({
+            usuario_email: userEmail || null,
+            perfil: perfilAtual || null,
+            ...(detalhesObj || {})
+          })
+        };
+        const res = await supa.from('logs_auditoria').insert(payload);
+        if (res && res.error) {
+          await supa.from('logs_auditoria').insert({
+            usuario_id: userId,
+            tabela_afetada: tabelaAfetada,
+            acao: acao,
+            registro_id: registroId ? String(registroId) : null
+          });
+        }
+      } catch (_) {}
+    }
+
+    // --- Inicialização Autenticada via KitsuneShell ---
+    document.addEventListener('DOMContentLoaded', () => {
+      KitsuneShell.init({
+        activeModule: 'estoque',
+        allowedRoles: ['Admin', 'Operacional'],
+        onReady: async function (ctx) {
+          utilizadorAtual = ctx ? ctx.user : null;
+          perfilAtual = ctx && ctx.profile ? ctx.profile.primaryRole : null;
+          await iniciarModuloEstoque();
+        }
+      });
+    });
+
+    async function iniciarModuloEstoque() {
+      if (!supa) {
+        alert('Cliente Supabase SGE (window.kitsuneSgeClient) indisponível.');
+        return;
+      }
+      await carregarAuxiliares();
+      await carregarEstoque();
+    }
+
+    async function carregarAuxiliares() {
+      const [resCursos, resTurmas, resInst] = await Promise.all([
+        supa.from('cursos').select('id, nome').eq('status', 'Ativo').order('nome'),
+        supa.from('turmas').select('id, curso_nome, identificador, status, data_fim').order('curso_nome').range(0, 1999),
+        supa.from('instrutores').select('id, nome').order('nome')
+      ]);
+
+      cursosMemoria = resCursos.data || [];
+      turmasMemoria = (resTurmas.data || []).filter(turmaVigente);
+      instrutoresMemoria = resInst.data || [];
+
+      const selCurso = document.getElementById('mov-curso-select');
+      selCurso.innerHTML = '<option value="">Uso Administrativo / Geral</option>' +
+        cursosMemoria.map(c => `<option value="${escapeHtml(c.nome)}">${escapeHtml(c.nome)}</option>`).join('');
+
+      const selInst = document.getElementById('mov-instrutor-select');
+      selInst.innerHTML = '<option value="">Secretaria / Almoxarifado</option>' +
+        instrutoresMemoria.map(i => `<option value="${escapeHtml(i.nome)}">${escapeHtml(i.nome)}</option>`).join('');
+    }
+
+    function formatarIdentificadorTurmaEstoque(identificador) {
+      const raw = String(identificador || '').trim();
+      if (!raw) return '';
+      const normCod = (v) => {
+        let s = String(v || '').trim().replace(/\s+/g, ' ').replace(/^turma\s*[-:º°]?\s*/i, '').trim();
+        if (!s) return '';
+        if (/^\d+$/.test(s)) return s.padStart(2, '0');
+        const m = s.match(/^(\d+)([\s\-]?[a-zA-Z0-9]+)$/);
+        if (m && m[1].length === 1) return m[1].padStart(2, '0') + m[2].toUpperCase();
+        return s.toUpperCase();
+      };
+      const idxPar = raw.indexOf('(');
+      if (idxPar !== -1) {
+        const cod = normCod(raw.slice(0, idxPar));
+        return cod ? `TURMA ${cod} ${raw.slice(idxPar).trim()}` : raw;
+      }
+      const cod = normCod(raw);
+      return cod ? `TURMA ${cod}` : raw;
+    }
+
+    function atualizarTurmasMovimentacao(cursoNome) {
+      const selTurma = document.getElementById('mov-turma-select');
+      selTurma.innerHTML = '<option value="">Sem turma específica</option>';
+      if (!cursoNome) return;
+      const turmasCurso = turmasMemoria.filter(t => normalizarTexto(t.curso_nome) === normalizarTexto(cursoNome));
+      selTurma.innerHTML += turmasCurso.map(t => {
+        const labelFmt = formatarIdentificadorTurmaEstoque(t.identificador) || t.identificador;
+        return `<option value="${escapeHtml(labelFmt)}">${escapeHtml(labelFmt)}</option>`;
+      }).join('');
+    }
+
+    async function carregarEstoque() {
+      const { data, error } = await supa.from('estoque_insumos').select('*').order('item', { ascending: true }).range(0, 2999);
+      if (error) {
+        console.error('[Kitsune Estoque] Falha ao carregar inventário:', error);
+        return;
+      }
+      itensEstoque = (data || []).map(classificarItemEstoque);
+      atualizarKpis();
+      renderizarTabelaCatalogo();
+    }
+
+    function atualizarKpis() {
+      const total = itensEstoque.length;
+      const zerados = itensEstoque.filter(i => i._situacao === 'zerado').length;
+      const baixos = itensEstoque.filter(i => i._situacao === 'baixo').length;
+      const validade = itensEstoque.filter(i => i._alertaValidade).length;
+
+      document.getElementById('kpi-total-itens').innerText = total;
+      document.getElementById('kpi-zerados').innerText = zerados;
+      document.getElementById('kpi-baixo').innerText = baixos;
+      document.getElementById('kpi-validade').innerText = validade;
+    }
+
+    function selecionarKpiEstoque(chave) {
+      document.querySelectorAll('.kpi-card').forEach(b => b.classList.toggle('is-active', b.dataset.kpi === chave));
+      document.getElementById('filtro-situacao-estoque').value = chave;
+      alternarAbaEstoque('tab-catalogo');
+      renderizarTabelaCatalogo();
+    }
+
+    function sincronizarSituacaoComKpi() {
+      const val = document.getElementById('filtro-situacao-estoque').value;
+      document.querySelectorAll('.kpi-card').forEach(b => b.classList.toggle('is-active', b.dataset.kpi === val));
+      renderizarTabelaCatalogo();
+    }
+
+    function limparFiltrosCatalogo() {
+      document.getElementById('busca-estoque').value = '';
+      document.getElementById('filtro-categoria-estoque').value = '';
+      selecionarKpiEstoque('todos');
+    }
+
+    function alternarAbaEstoque(tabId) {
+      document.querySelectorAll('.est-tab-btn').forEach(b => b.classList.toggle('is-active', b.dataset.tab === tabId));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('is-active', p.id === tabId));
+      if (tabId === 'tab-extrato') carregarExtratoUnificado();
+      if (tabId === 'tab-relatorio') processarRelatorioConsumo();
+    }
+
+    function renderizarTabelaCatalogo() {
+      const tbody = document.getElementById('lista-estoque-body');
+      const termo = normalizarTexto(document.getElementById('busca-estoque').value || '');
+      const cat = document.getElementById('filtro-categoria-estoque').value;
+      const sit = document.getElementById('filtro-situacao-estoque').value;
+
+      const filtrados = itensEstoque.filter(i => {
+        if (cat && (i.categoria || 'Geral') !== cat) return false;
+        if (sit === 'zerado' && i._situacao !== 'zerado') return false;
+        if (sit === 'baixo' && i._situacao !== 'baixo') return false;
+        if (sit === 'normal' && i._situacao !== 'normal') return false;
+        if (sit === 'validade' && !i._alertaValidade) return false;
+        if (termo) {
+          const alvo = normalizarTexto(`${i.item} ${i.categoria || ''} ${i.unidade || ''}`);
+          if (!alvo.includes(termo)) return false;
+        }
+        return true;
+      });
+
+      if (filtrados.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 2rem; color: var(--text-muted);">Nenhum insumo localizado com os filtros atuais.</td></tr>';
+        return;
+      }
+
+      const ehAdmin = isAdmin();
+      tbody.innerHTML = filtrados.map(i => {
+        const idEsc = escapeHtml(i.id);
+        const nomeEsc = escapeHtml(i.item);
+        const rowClass = i._situacao === 'zerado' ? 'row-zerado' : (i._situacao === 'baixo' ? 'row-baixo' : '');
+        const valTag = i._validadeStatus === 'vencido'
+          ? '<br><span class="val-alert-tag">VENCIDO</span>'
+          : (i._validadeStatus === 'proximo' ? '<br><span class="val-alert-tag">Vence em breve</span>' : '');
+
+        const btnAdminHtml = ehAdmin
+          ? `<button type="button" class="act-btn admin-only" title="Editar insumo (Admin)" onclick="abrirModalEditarItem('${idEsc}')">Editar</button>
+             <button type="button" class="act-btn act-btn--danger admin-only" title="Excluir insumo (Admin)" onclick="excluirItem('${idEsc}', '${nomeEsc}')">Excluir</button>`
+          : '';
+
+        return `
+          <tr class="${rowClass}">
+            <td><strong>${nomeEsc}</strong></td>
+            <td><span class="cat-pill">${escapeHtml(i.categoria || 'Geral')}</span></td>
+            <td style="text-align: center; font-weight: 800; font-variant-numeric: tabular-nums;">${i._saldo} <span style="font-weight:500;font-size:0.75rem;color:var(--text-muted);">${escapeHtml(i.unidade || 'UN')}</span></td>
+            <td style="text-align: center; color: var(--text-muted); font-variant-numeric: tabular-nums;">${i._minimo}</td>
+            <td>${escapeHtml(i._validadeLabel)}${valTag}</td>
+            <td><span class="sit-badge sit-badge--${i._situacao}">${escapeHtml(i._situacaoLabel)}</span></td>
+            <td class="no-print" style="text-align: right;">
+              <div class="row-actions">
+                <button type="button" class="act-btn act-btn--in" onclick="abrirModalMovimentacao('${idEsc}', 'ENTRADA')">+ Entrada</button>
+                <button type="button" class="act-btn act-btn--out" ${i._saldo <= 0 ? 'disabled title="Sem saldo disponível"' : ''} onclick="abrirModalMovimentacao('${idEsc}', 'SAIDA')">− Saída</button>
+                <button type="button" class="act-btn act-btn--hist" title="Ver extrato deste item" onclick="abrirExtratoDoItem('${nomeEsc}')">Extrato</button>
+                ${btnAdminHtml}
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    // --- Modal de Movimentação Rápida (Entrada & Saída) ---
+    function abrirModalMovimentacao(itemId, modo) {
+      const selItem = document.getElementById('mov-item-select');
+      selItem.innerHTML = '<option value="">Selecione o insumo...</option>' +
+        itensEstoque.map(i =>
+          `<option value="${escapeHtml(i.id)}">${escapeHtml(i.item)} (Saldo: ${i._saldo} ${escapeHtml(i.unidade || 'UN')})</option>`
+        ).join('');
+
+      if (itemId) selItem.value = String(itemId);
+      document.getElementById('mov-qtd').value = '';
+      document.getElementById('mov-obs-entrada').value = '';
+      document.getElementById('mov-finalidade').value = '';
+      document.getElementById('mov-curso-select').value = '';
+      atualizarTurmasMovimentacao('');
+      document.getElementById('mov-instrutor-select').value = '';
+      document.getElementById('mov-imprimir-recibo').checked = false;
+
+      definirModoMovimentacao(modo || 'ENTRADA');
+      document.getElementById('modal-movimentacao').classList.add('is-open');
+      setTimeout(() => document.getElementById('mov-qtd').focus(), 60);
+    }
+
+    function fecharModalMovimentacao() {
+      document.getElementById('modal-movimentacao').classList.remove('is-open');
+    }
+
+    function definirModoMovimentacao(modo) {
+      modoMovimentacao = modo === 'SAIDA' ? 'SAIDA' : 'ENTRADA';
+      const isEntrada = modoMovimentacao === 'ENTRADA';
+
+      document.getElementById('btnModeEntrada').className = 'mov-mode-btn' + (isEntrada ? ' is-active-in' : '');
+      document.getElementById('btnModeSaida').className = 'mov-mode-btn' + (!isEntrada ? ' is-active-out' : '');
+      document.getElementById('mov-modal-titulo').innerText = isEntrada ? 'Registrar Entrada Rápida' : 'Registrar Saída Rápida';
+      document.getElementById('mov-wrap-motivo').style.display = isEntrada ? 'flex' : 'none';
+      document.getElementById('mov-wrap-obs-entrada').style.display = isEntrada ? 'flex' : 'none';
+      document.getElementById('mov-wrap-saida-campos').style.display = isEntrada ? 'none' : 'flex';
+
+      const btnConf = document.getElementById('btnConfirmarMov');
+      btnConf.className = isEntrada ? 'btn-pill-emerald' : 'btn-pill-orange';
+      btnConf.innerText = isEntrada ? 'Confirmar Entrada' : 'Confirmar Saída';
+
+      atualizarPreviewSaldoMov();
+    }
+
+    function atualizarPreviewSaldoMov() {
+      const id = document.getElementById('mov-item-select').value;
+      const qtd = parseFloat(document.getElementById('mov-qtd').value);
+      const item = itensEstoque.find(i => String(i.id) === String(id));
+      const elAtual = document.getElementById('mov-saldo-atual');
+      const elNovo = document.getElementById('mov-saldo-novo');
+      const elErro = document.getElementById('mov-saldo-erro');
+      const btnConf = document.getElementById('btnConfirmarMov');
+
+      elErro.classList.remove('is-visible');
+      elErro.innerText = '';
+
+      if (!item) {
+        elAtual.innerText = '—';
+        elNovo.innerText = '—';
+        btnConf.disabled = true;
+        return;
+      }
+
+      const un = item.unidade || 'UN';
+      elAtual.innerText = `${item._saldo} ${un}`;
+
+      if (isNaN(qtd) || qtd <= 0) {
+        elNovo.innerText = 'Informe uma quantidade > 0';
+        btnConf.disabled = true;
+        return;
+      }
+
+      if (modoMovimentacao === 'SAIDA') {
+        if (qtd > item._saldo) {
+          elNovo.innerText = 'Saldo insuficiente';
+          elErro.innerText = `Saída bloqueada: quantidade solicitada (${qtd} ${un}) excede o saldo disponível (${item._saldo} ${un}).`;
+          elErro.classList.add('is-visible');
+          btnConf.disabled = true;
+          return;
+        }
+        const novo = Number((item._saldo - qtd).toFixed(3));
+        elNovo.innerText = `${novo} ${un}`;
+        btnConf.disabled = false;
+      } else {
+        const novo = Number((item._saldo + qtd).toFixed(3));
+        elNovo.innerText = `${novo} ${un}`;
+        btnConf.disabled = false;
+      }
+    }
+
+    async function confirmarMovimentacao() {
+      const id = document.getElementById('mov-item-select').value;
+      const qtd = parseFloat(document.getElementById('mov-qtd').value);
+      const item = itensEstoque.find(i => String(i.id) === String(id));
+
+      if (!item) { alert('Selecione um insumo.'); return; }
+      if (isNaN(qtd) || qtd <= 0) { alert('Informe uma quantidade positiva válida.'); return; }
+
+      if (modoMovimentacao === 'ENTRADA') {
+        const novoSaldo = Number((item._saldo + qtd).toFixed(3));
+        const motivo = document.getElementById('mov-motivo').value;
+        const obs = document.getElementById('mov-obs-entrada').value.trim();
+
+        const { error } = await supa.from('estoque_insumos').update({ quantidade: novoSaldo }).eq('id', item.id);
+        if (error) { alert('Erro ao registrar entrada: ' + error.message); return; }
+
+        await registrarLogAuditoria('estoque_insumos', 'ENTRADA', item.id, {
+          item: item.item,
+          unidade: item.unidade || 'UN',
+          saldo_anterior: item._saldo,
+          quantidade: qtd,
+          novo_saldo: novoSaldo,
+          motivo: motivo,
+          observacao: obs || null
+        });
+
+        fecharModalMovimentacao();
+        await carregarEstoque();
+        return;
+      }
+
+      // SAÍDA
+      if (qtd > item._saldo) {
+        alert(`Saldo insuficiente! Disponível: ${item._saldo} ${item.unidade || 'UN'}.`);
+        return;
+      }
+
+      const curso = document.getElementById('mov-curso-select').value || 'Uso Geral / Administrativo';
+      const turma = document.getElementById('mov-turma-select').value;
+      const instrutor = document.getElementById('mov-instrutor-select').value || (utilizadorAtual ? utilizadorAtual.email : 'Secretaria CCP');
+      const finalidade = document.getElementById('mov-finalidade').value.trim();
+      const imprimir = document.getElementById('mov-imprimir-recibo').checked;
+
+      const destino = turma ? `${curso} [${turma}]` : (finalidade ? `${curso} (${finalidade})` : curso);
+      const itemRetirado = [{ id: item.id, nome: item.item, unidade: item.unidade || 'UN', qtd: qtd }];
+
+      const { data: novoReg, error: errReg } = await supa
+        .from('registro_retiradas')
+        .insert({ curso: destino, instrutor: instrutor, itens_retirados: itemRetirado })
+        .select()
+        .single();
+
+      if (errReg) {
+        alert('Erro ao registrar saída no histórico: ' + errReg.message);
+        return;
+      }
+
+      const novoSaldo = Math.max(0, Number((item._saldo - qtd).toFixed(3)));
+      const { error: errUpd } = await supa.from('estoque_insumos').update({ quantidade: novoSaldo }).eq('id', item.id);
+      if (errUpd) {
+        alert('Erro ao abater saldo do estoque: ' + errUpd.message);
+        return;
+      }
+
+      await registrarLogAuditoria('registro_retiradas', 'SAIDA', novoReg ? novoReg.id : item.id, {
+        item: item.item,
+        unidade: item.unidade || 'UN',
+        saldo_anterior: item._saldo,
+        quantidade: qtd,
+        novo_saldo: novoSaldo,
+        curso: destino,
+        instrutor: instrutor,
+        finalidade: finalidade || null
+      });
+
+      fecharModalMovimentacao();
+      await carregarEstoque();
+      if (imprimir && novoReg) gerarImpressaoRetirada(novoReg);
+    }
+
+    // --- Modal Novo / Editar Insumo ---
+    function abrirModalNovoItem() {
+      document.getElementById('item-edit-id').value = '';
+      document.getElementById('item-modal-titulo').innerText = 'Cadastrar Novo Insumo';
+      document.getElementById('item-desc').value = '';
+      document.getElementById('item-categoria').value = 'Alimentos';
+      document.getElementById('item-unidade').value = 'UN';
+      document.getElementById('item-qtd').value = '0';
+      document.getElementById('wrap-item-qtd-inicial').style.display = 'flex';
+      document.getElementById('item-minimo').value = '5';
+      document.getElementById('item-sem-validade').checked = false;
+      document.getElementById('item-validade').disabled = false;
+      document.getElementById('item-validade').value = '';
+      document.getElementById('modal-item').classList.add('is-open');
+    }
+
+    function abrirModalEditarItem(id) {
+      if (!verificarPermissaoAdmin()) return;
+      const item = itensEstoque.find(i => String(i.id) === String(id));
+      if (!item) return;
+
+      document.getElementById('item-edit-id').value = item.id;
+      document.getElementById('item-modal-titulo').innerText = 'Editar Cadastro de Insumo (Admin)';
+      document.getElementById('item-desc').value = item.item || '';
+      document.getElementById('item-categoria').value = item.categoria || 'Geral';
+      document.getElementById('item-unidade').value = item.unidade || 'UN';
+      document.getElementById('wrap-item-qtd-inicial').style.display = 'none';
+      document.getElementById('item-minimo').value = item._minimo;
+
+      if (item.validade) {
+        document.getElementById('item-sem-validade').checked = false;
+        document.getElementById('item-validade').disabled = false;
+        document.getElementById('item-validade').value = item.validade;
+      } else {
+        document.getElementById('item-sem-validade').checked = true;
+        document.getElementById('item-validade').disabled = true;
+        document.getElementById('item-validade').value = '';
+      }
+      document.getElementById('modal-item').classList.add('is-open');
+    }
+
+    function alternarSemValidadeModal(semValidade) {
+      const campo = document.getElementById('item-validade');
+      campo.disabled = Boolean(semValidade);
+      if (semValidade) campo.value = '';
+    }
+
+    function fecharModalItem() {
+      document.getElementById('modal-item').classList.remove('is-open');
+    }
+
+    async function salvarItemModal() {
+      const editId = document.getElementById('item-edit-id').value;
+      const item = document.getElementById('item-desc').value.trim().toUpperCase();
+      const categoria = document.getElementById('item-categoria').value;
+      const unidade = document.getElementById('item-unidade').value;
+      const qtd = parseFloat(document.getElementById('item-qtd').value) || 0;
+      const minimo = parseFloat(document.getElementById('item-minimo').value) || 0;
+      const semVal = document.getElementById('item-sem-validade').checked;
+      const validade = semVal ? null : (document.getElementById('item-validade').value || null);
+
+      if (!item) { alert('Informe a descrição do insumo.'); return; }
+
+      if (editId) {
+        if (!verificarPermissaoAdmin()) return;
+        const { error } = await supa
+          .from('estoque_insumos')
+          .update({ item, categoria, unidade, estoque_minimo: minimo, validade })
+          .eq('id', editId);
+        if (error) { alert('Erro ao atualizar insumo: ' + error.message); return; }
+        await registrarLogAuditoria('estoque_insumos', 'UPDATE', editId, { item, categoria, unidade, estoque_minimo: minimo, validade });
+      } else {
+        let res = await supa
+          .from('estoque_insumos')
+          .insert({ item, categoria, quantidade: qtd, unidade, estoque_minimo: minimo, validade })
+          .select()
+          .maybeSingle();
+        if (res.error) {
+          res = await supa.from('estoque_insumos').insert({ item, quantidade: qtd, unidade, validade }).select().maybeSingle();
+        }
+        if (res.error) { alert('Erro ao cadastrar insumo: ' + res.error.message); return; }
+        await registrarLogAuditoria('estoque_insumos', 'INSERT', res.data ? res.data.id : item, { item, categoria, quantidade: qtd, unidade, estoque_minimo: minimo, validade });
+      }
+
+      fecharModalItem();
+      await carregarEstoque();
+    }
+
+    async function excluirItem(id, nome) {
+      if (!verificarPermissaoAdmin()) return;
+      if (!confirm(`Deseja realmente excluir "${nome}" do estoque?`)) return;
+      const { error } = await supa.from('estoque_insumos').delete().eq('id', id);
+      if (error) { alert('Erro ao excluir: ' + error.message); return; }
+      await registrarLogAuditoria('estoque_insumos', 'DELETE', id, { item: nome });
+      await carregarEstoque();
+    }
+
+    async function limparTodosZeradosGlobal() {
+      if (!verificarPermissaoAdmin()) return;
+      const zerados = itensEstoque.filter(i => i._saldo <= 0);
+      if (zerados.length === 0) { alert('Nenhum item com saldo zerado no inventário.'); return; }
+      if (!confirm(`Excluir definitivamente ${zerados.length} item(ns) com saldo ZERO?`)) return;
+
+      const { error } = await supa.from('estoque_insumos').delete().in('id', zerados.map(z => z.id));
+      if (error) { alert('Erro ao limpar zerados: ' + error.message); return; }
+
+      await registrarLogAuditoria('estoque_insumos', 'DELETE_ZERADOS', `lote_${zerados.length}`, {
+        quantidade_lotes: zerados.length,
+        itens: zerados.map(z => z.item)
+      });
+      await carregarEstoque();
+    }
+
+    // --- Extrato Unificado de Movimentações (Saídas + Entradas/Auditoria) ---
+    function abrirExtratoDoItem(nomeItem) {
+      document.getElementById('extrato-busca').value = nomeItem;
+      document.getElementById('extrato-tipo').value = 'todos';
+      alternarAbaEstoque('tab-extrato');
+    }
+
+    function limparFiltrosExtrato() {
+      document.getElementById('extrato-busca').value = '';
+      document.getElementById('extrato-tipo').value = 'todos';
+      document.getElementById('extrato-data-ini').value = '';
+      document.getElementById('extrato-data-fim').value = '';
+      renderizarExtrato();
+    }
+
+    async function carregarExtratoUnificado() {
+      const [resRet, resLogs] = await Promise.all([
+        supa.from('registro_retiradas').select('*').order('data_retirada', { ascending: false }).range(0, 499),
+        supa.from('logs_auditoria').select('*').in('tabela_afetada', ['estoque_insumos', 'registro_retiradas']).order('created_at', { ascending: false }).range(0, 499)
+          .then(r => r).catch(() => ({ data: [] }))
+      ]);
+
+      retiradasMemoria = resRet.data || [];
+      const logsRaw = (resLogs && resLogs.data) ? resLogs.data : [];
+
+      const movs = [];
+
+      retiradasMemoria.forEach(r => {
+        const itensArr = Array.isArray(r.itens_retirados) ? r.itens_retirados : [];
+        const resumoItens = itensArr.map(it => `${it.nome} (−${it.qtd} ${it.unidade || 'UN'})`).join(', ');
+        movs.push({
+          dataIso: r.data_retirada || '',
+          tipo: 'SAIDA',
+          tipoLabel: 'Saída',
+          badgeClass: 'sit-badge--saida',
+          descricaoItens: resumoItens || 'Retirada registrada',
+          destino: r.curso || 'Uso Geral',
+          responsavel: r.instrutor || 'Secretaria CCP',
+          retiradaId: r.id
+        });
+      });
+
+      logsRaw.forEach(l => {
+        const acao = String(l.acao || '').toUpperCase();
+        if (acao === 'SAIDA') return; // Já exibido de forma completa via registro_retiradas
+        let det = {};
+        try { det = l.detalhes ? JSON.parse(l.detalhes) : {}; } catch (_) {}
+
+        const isEntrada = acao === 'ENTRADA';
+        const desc = isEntrada
+          ? `${det.item || l.registro_id || 'Insumo'} (+${det.quantidade || det.quantidade_adicionada || ''} ${det.unidade || ''}) → Saldo: ${det.novo_saldo ?? '-'}`
+          : `${acao}: ${det.item || l.registro_id || 'Operação de estoque'}`;
+
+        movs.push({
+          dataIso: l.created_at || l.data_hora || '',
+          tipo: isEntrada ? 'ENTRADA' : 'AUDITORIA',
+          tipoLabel: isEntrada ? 'Entrada' : acao,
+          badgeClass: isEntrada ? 'sit-badge--entrada' : 'sit-badge--audit',
+          descricaoItens: desc,
+          destino: det.motivo || det.curso || 'Almoxarifado CCP',
+          responsavel: det.usuario_email || det.perfil || 'Sistema',
+          retiradaId: null
+        });
+      });
+
+      movs.sort((a, b) => new Date(b.dataIso || 0) - new Date(a.dataIso || 0));
+      extratoUnificado = movs;
+      renderizarExtrato();
+    }
+
+    function renderizarExtrato() {
+      const tbody = document.getElementById('lista-extrato-body');
+      const termo = normalizarTexto(document.getElementById('extrato-busca').value || '');
+      const tipo = document.getElementById('extrato-tipo').value;
+      const dtIni = document.getElementById('extrato-data-ini').value;
+      const dtFim = document.getElementById('extrato-data-fim').value;
+
+      const filtrados = extratoUnificado.filter(m => {
+        if (tipo !== 'todos' && m.tipo !== tipo) return false;
+        if (dtIni && m.dataIso && m.dataIso.slice(0, 10) < dtIni) return false;
+        if (dtFim && m.dataIso && m.dataIso.slice(0, 10) > dtFim) return false;
+        if (termo) {
+          const alvo = normalizarTexto(`${m.descricaoItens} ${m.destino} ${m.responsavel} ${m.tipoLabel}`);
+          if (!alvo.includes(termo)) return false;
+        }
+        return true;
+      });
+
+      if (filtrados.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 2rem; color: var(--text-muted);">Nenhuma movimentação localizada.</td></tr>';
+        return;
+      }
+
+      const ehAdmin = isAdmin();
+      tbody.innerHTML = filtrados.map(m => {
+        const dtFmt = m.dataIso ? new Date(m.dataIso).toLocaleString('pt-BR') : '—';
+        let acoesHtml = '<span style="color:var(--text-muted);font-size:0.75rem;">—</span>';
+        if (m.retiradaId) {
+          const idEsc = escapeHtml(m.retiradaId);
+          acoesHtml = `<div class="row-actions">
+            <button type="button" class="act-btn" onclick="reimprimirRetiradaPorId('${idEsc}')">Recibo</button>
+            ${ehAdmin ? `<button type="button" class="act-btn act-btn--danger admin-only" onclick="estornarRetiradaPorId('${idEsc}')">Estornar</button>` : ''}
+          </div>`;
+        }
+        return `
+          <tr>
+            <td style="white-space: nowrap; font-size: 0.79rem;">${escapeHtml(dtFmt)}</td>
+            <td><span class="sit-badge ${m.badgeClass}">${escapeHtml(m.tipoLabel)}</span></td>
+            <td style="font-weight: 600;">${escapeHtml(m.descricaoItens)}</td>
+            <td>${escapeHtml(m.destino)}</td>
+            <td style="font-size: 0.8rem; color: var(--text-muted);">${escapeHtml(m.responsavel)}</td>
+            <td class="no-print" style="text-align: right;">${acoesHtml}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function reimprimirRetiradaPorId(id) {
+      const reg = retiradasMemoria.find(r => String(r.id) === String(id));
+      if (reg) gerarImpressaoRetirada(reg);
+    }
+
+    async function estornarRetiradaPorId(id) {
+      if (!verificarPermissaoAdmin()) return;
+      const reg = retiradasMemoria.find(r => String(r.id) === String(id));
+      if (!reg) return;
+      if (!confirm('Confirma o estorno desta saída?\nOs itens serão devolvidos ao saldo do estoque.')) return;
+
+      const itensArr = Array.isArray(reg.itens_retirados) ? reg.itens_retirados : [];
+      for (const c of itensArr) {
+        const { data: itemDb } = await supa.from('estoque_insumos').select('quantidade').eq('id', c.id).maybeSingle();
+        if (itemDb) {
+          await supa.from('estoque_insumos').update({ quantidade: (Number(itemDb.quantidade) || 0) + Number(c.qtd) }).eq('id', c.id);
+        }
+      }
+
+      const { error } = await supa.from('registro_retiradas').delete().eq('id', id);
+      if (error) { alert('Erro ao estornar saída: ' + error.message); return; }
+
+      await registrarLogAuditoria('registro_retiradas', 'ESTORNO', id, {
+        curso: reg.curso,
+        instrutor: reg.instrutor,
+        itens_estornados: itensArr
+      });
+
+      await carregarEstoque();
+      await carregarExtratoUnificado();
+    }
+
+    // --- Relatório de Consumo por Curso ---
+    async function processarRelatorioConsumo() {
+      const tbody = document.getElementById('tbody-relatorio-consumo');
+      const { data: retiradas, error } = await supa.from('registro_retiradas').select('*').range(0, 1999);
+      if (error || !retiradas || retiradas.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; padding: 2rem; color: var(--text-muted);">Sem movimentações de consumo registradas.</td></tr>';
+        return;
+      }
+
+      const map = {};
+      retiradas.forEach(r => {
+        const curso = String(r.curso || 'Uso Geral').split(' [')[0].trim();
+        if (!map[curso]) map[curso] = { saidas: 0, itens: {} };
+        map[curso].saidas++;
+        (Array.isArray(r.itens_retirados) ? r.itens_retirados : []).forEach(it => {
+          map[curso].itens[it.nome] = (map[curso].itens[it.nome] || 0) + (Number(it.qtd) || 0);
+        });
+      });
+
+      tbody.innerHTML = Object.keys(map).sort().map(c => {
+        const info = map[c];
+        const resumo = Object.entries(info.itens).map(([k, v]) => `<strong>${escapeHtml(k)}:</strong> ${v}`).join(' • ');
+        return `<tr>
+          <td><strong>${escapeHtml(c)}</strong></td>
+          <td style="text-align:center;"><span class="cat-pill">${info.saidas} saída(s)</span></td>
+          <td style="font-size:0.82rem;">${resumo || '—'}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    // --- Impressões Oficiais ---
+    function obterUrlBrasaoImpressao() {
+      return new URL('../assets/img/image_773d3e.png', window.location.href).href;
+    }
+
+    function gerarImpressaoRetirada(registro) {
+      const janela = window.open('', '_blank', 'width=900,height=700');
+      if (!janela) { alert('Autorize pop-ups para imprimir o comprovante.'); return; }
+      const dt = registro.data_retirada ? new Date(registro.data_retirada).toLocaleString('pt-BR') : new Date().toLocaleString('pt-BR');
+      const linhas = (Array.isArray(registro.itens_retirados) ? registro.itens_retirados : [])
+        .map(it => `<tr><td>${escapeHtml(it.nome)}</td><td style="text-align:center;">${it.qtd}</td><td style="text-align:center;">${escapeHtml(it.unidade || 'UN')}</td></tr>`).join('');
+      janela.document.open();
+      janela.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Recibo de Saída - CCP</title><style>body{font-family:Arial,sans-serif;margin:25px;color:#000;background:#fff}.header{text-align:center;border-bottom:2px solid #000;padding-bottom:12px;margin-bottom:20px}.header img{max-height:75px;margin-bottom:8px}table{width:100%;border-collapse:collapse;margin:20px 0 40px;font-size:11pt}th,td{border:1px solid #000;padding:8px;text-align:left}th{background:#f2f2f2}.sigs{display:flex;justify-content:space-around;margin-top:60px}.sig-line{width:40%;border-top:1px solid #000;text-align:center;padding-top:5px;font-size:10pt}</style></head><body><div class="header"><img src="${obterUrlBrasaoImpressao()}" onerror="this.style.display='none'"><div><strong>PREFEITURA DE IGUABA GRANDE • SDETR</strong></div><div>Centro de Capacitação Profissional • Comprovante de Retirada</div></div><p><strong>Data/Hora:</strong> ${escapeHtml(dt)}<br><strong>Destino / Turma:</strong> ${escapeHtml(registro.curso)}<br><strong>Responsável:</strong> ${escapeHtml(registro.instrutor)}</p><table><thead><tr><th>Insumo</th><th style="text-align:center;width:110px;">Qtd</th><th style="text-align:center;width:90px;">Unidade</th></tr></thead><tbody>${linhas}</tbody></table><div class="sigs"><div class="sig-line">Responsável / Instrutor</div><div class="sig-line">Almoxarifado CCP</div></div><script>window.onload=function(){setTimeout(function(){window.print();},350);};<\/script></body></html>`);
+      janela.document.close();
+    }
+
+    function imprimirEstoque() {
+      const janela = window.open('', '_blank', 'width=900,height=700');
+      if (!janela) { alert('Autorize pop-ups para imprimir o inventário.'); return; }
+      const dt = new Date().toLocaleDateString('pt-BR');
+      const linhas = itensEstoque.map(i => `<tr><td>${escapeHtml(i.item)}</td><td>${escapeHtml(i.categoria || 'Geral')}</td><td style="text-align:center;">${i._saldo}</td><td style="text-align:center;">${escapeHtml(i.unidade || 'UN')}</td><td style="text-align:center;">${escapeHtml(i._validadeLabel)}</td><td style="text-align:center;">${escapeHtml(i._situacaoLabel)}</td></tr>`).join('');
+      janela.document.open();
+      janela.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Inventário Geral - CCP</title><style>body{font-family:Arial,sans-serif;margin:25px;color:#000;background:#fff}.header{text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:20px}.header img{max-height:75px;margin-bottom:8px}table{width:100%;border-collapse:collapse;font-size:10pt}th,td{border:1px solid #000;padding:7px;text-align:left}th{background:#f2f2f2}</style></head><body><div class="header"><img src="${obterUrlBrasaoImpressao()}" onerror="this.style.display='none'"><div><strong>INVENTÁRIO DE ALMOXARIFADO • CCP IGUABA GRANDE</strong></div><div>Emitido em: ${escapeHtml(dt)}</div></div><table><thead><tr><th>Insumo</th><th>Categoria</th><th style="text-align:center;">Saldo</th><th style="text-align:center;">Unidade</th><th style="text-align:center;">Validade</th><th style="text-align:center;">Situação</th></tr></thead><tbody>${linhas}</tbody></table><script>window.onload=function(){setTimeout(function(){window.print();},350);};<\/script></body></html>`);
+      janela.document.close();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        fecharModalMovimentacao();
+        fecharModalItem();
+      }
+    });
+  </script>
+</body>
+</html>

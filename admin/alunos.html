@@ -1,0 +1,4768 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestão de Alunos — Kitsune Acadêmico | Prefeitura de Iguaba Grande</title>
+  <link rel="stylesheet" href="../assets/css/kitsune-theme.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+  <script src="../assets/js/supabase-client.js"></script>
+  <script src="../assets/js/kitsune-academico.js"></script>
+  <script src="../assets/js/kitsune-shell.js"></script>
+  <style>
+    /* ========================================================================
+       Kitsune Acadêmico — Gestão de Alunos (Padrão Visual Kitsune Premium)
+       ======================================================================== */
+    :root {
+      --primary-color: var(--kitsune-primary, #0F2537);
+      --accent-color: var(--kitsune-accent, #E86332);
+      --accent-secondary: var(--kitsune-secondary, #F28C52);
+      --secondary-color: var(--kitsune-success, #15803D);
+      --bg-color: #F4F7FA;
+      --card-bg: rgba(255, 255, 255, 0.82);
+      --card-bg-strong: rgba(255, 255, 255, 0.95);
+      --bg-input: rgba(255, 255, 255, 0.94);
+      --text-color: var(--kitsune-text, #0F2537);
+      --text-muted: var(--kitsune-text-muted, #475569);
+      --label-color: #334155;
+      --border-color: rgba(15, 37, 55, 0.12);
+      --border-hover: rgba(232, 99, 50, 0.55);
+      --glass-shadow: 0 8px 28px rgba(15, 37, 55, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      --glass-shadow-hover: 0 14px 32px rgba(15, 37, 55, 0.12), 0 0 0 1px rgba(232, 99, 50, 0.25);
+      --invalid-bg: rgba(185, 28, 28, 0.06);
+      --invalid-border: var(--kitsune-error, #B91C1C);
+      --valid-bg: rgba(21, 128, 61, 0.05);
+      --valid-border: rgba(21, 128, 61, 0.45);
+      --table-row-hover: rgba(232, 99, 50, 0.05);
+      --table-head-bg: rgba(15, 37, 55, 0.04);
+      --modal-backdrop: rgba(8, 21, 33, 0.62);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --primary-color: #93C5FD;
+      --accent-color: #E86332;
+      --accent-secondary: #F28C52;
+      --secondary-color: #4ADE80;
+      --bg-color: #091724;
+      --card-bg: rgba(17, 36, 54, 0.68);
+      --card-bg-strong: rgba(15, 33, 50, 0.94);
+      --bg-input: rgba(12, 28, 43, 0.92);
+      --text-color: #F1F5F9;
+      --text-muted: #94A3B8;
+      --label-color: #CBD5E1;
+      --border-color: rgba(255, 255, 255, 0.12);
+      --border-hover: rgba(232, 99, 50, 0.72);
+      --glass-shadow: 0 10px 32px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      --glass-shadow-hover: 0 18px 38px rgba(0, 0, 0, 0.52), 0 0 22px rgba(232, 99, 50, 0.16);
+      --invalid-bg: rgba(239, 68, 68, 0.12);
+      --invalid-border: #F87171;
+      --valid-bg: rgba(16, 185, 129, 0.1);
+      --valid-border: rgba(74, 222, 128, 0.42);
+      --table-row-hover: rgba(232, 99, 50, 0.1);
+      --table-head-bg: rgba(9, 23, 36, 0.62);
+      --modal-backdrop: rgba(4, 10, 18, 0.76);
+    }
+
+    body {
+      font-family: var(--font-body, 'Inter', 'Segoe UI', sans-serif);
+      background-color: var(--bg-color);
+      background-image:
+        radial-gradient(ellipse 68% 48% at 88% 8%, rgba(232, 99, 50, 0.08), transparent 62%),
+        radial-gradient(ellipse 55% 45% at 12% 92%, rgba(15, 37, 55, 0.08), transparent 64%),
+        radial-gradient(rgba(15, 37, 55, 0.05) 1px, transparent 0),
+        linear-gradient(160deg, #F8FAFC 0%, #EEF3F8 52%, #F4F7FB 100%);
+      background-size: 100% 100%, 100% 100%, 26px 26px, 100% 100%;
+      background-attachment: fixed;
+      margin: 0;
+      color: var(--text-color);
+    }
+
+    [data-theme="dark"] body,
+    html[data-theme="dark"] body {
+      background-color: #091724;
+      background-image:
+        radial-gradient(ellipse 62% 45% at 84% 12%, rgba(232, 99, 50, 0.15), transparent 60%),
+        radial-gradient(ellipse 52% 44% at 14% 86%, rgba(242, 140, 82, 0.09), transparent 62%),
+        radial-gradient(ellipse 75% 55% at 50% 45%, rgba(25, 56, 82, 0.34), transparent 72%),
+        linear-gradient(168deg, #081521 0%, #0F2537 48%, #0B1B2B 100%);
+      background-size: 100% 100%;
+    }
+
+    /* Camada Atmosférica Kitsune */
+    .alunos-atmosphere {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .alunos-atmosphere::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      background-image: url('../assets/img/instrutor-forest-night.jpg');
+      background-size: cover;
+      background-position: center bottom;
+      mix-blend-mode: luminosity;
+      transition: opacity 0.45s ease;
+    }
+
+    [data-theme="dark"] .alunos-atmosphere::after {
+      opacity: 0.1;
+    }
+
+    .alunos-firefly {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    [data-theme="dark"] .alunos-firefly {
+      background: radial-gradient(circle, #FFD4A3 0%, #E86332 55%, transparent 100%);
+      box-shadow: 0 0 12px 3px rgba(232, 99, 50, 0.5);
+      animation: alunosFirefly 15s ease-in-out infinite;
+    }
+
+    .alunos-firefly:nth-child(1) { width: 6px; height: 6px; left: 8%; top: 75%; animation-delay: 0s; }
+    .alunos-firefly:nth-child(2) { width: 7px; height: 7px; left: 26%; top: 28%; animation-delay: 3s; }
+    .alunos-firefly:nth-child(3) { width: 5px; height: 5px; left: 54%; top: 82%; animation-delay: 6s; }
+    .alunos-firefly:nth-child(4) { width: 7px; height: 7px; left: 80%; top: 24%; animation-delay: 2s; }
+    .alunos-firefly:nth-child(5) { width: 6px; height: 6px; left: 92%; top: 66%; animation-delay: 4.5s; }
+
+    @keyframes alunosFirefly {
+      0%, 100% { transform: translate(0, 0) scale(0.75); opacity: 0.14; }
+      40% { transform: translate(20px, -26px) scale(1.15); opacity: 0.8; }
+      75% { transform: translate(-14px, -42px) scale(0.88); opacity: 0.4; }
+    }
+
+    /* Container Principal */
+    .alunos-workspace {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1360px;
+      margin: 1.15rem auto 2.25rem;
+      padding: 0 1.4rem;
+    }
+
+    /* RBAC Strict: Diretora Somente Leitura */
+    body.diretora-mode .hide-for-diretora {
+      display: none !important;
+    }
+
+    body.admin-mode .admin-only.is-hidden {
+      display: none !important;
+    }
+
+    /* Coluna de checkbox exclusiva para Admin (mantém layout de tabela) */
+    .admin-only-cell {
+      display: none !important;
+      width: 40px;
+      text-align: center;
+    }
+
+    body.admin-mode .admin-only-cell {
+      display: table-cell !important;
+    }
+
+    .admin-checkbox {
+      width: 16px;
+      height: 16px;
+      accent-color: #E86332;
+      cursor: pointer;
+      vertical-align: middle;
+    }
+
+    /* Botão Rápido de Saneamento (Admin) */
+    .btn-saneamento {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.52rem 0.9rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(180, 83, 9, 0.36);
+      background: rgba(180, 83, 9, 0.1);
+      color: #B45309;
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 160ms ease;
+      white-space: nowrap;
+    }
+
+    [data-theme="dark"] .btn-saneamento {
+      color: #FBBF24;
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(251, 191, 36, 0.36);
+    }
+
+    .btn-saneamento:hover,
+    .btn-saneamento.is-active {
+      background: linear-gradient(135deg, #D97706 0%, #B45309 100%);
+      color: #FFFFFF;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(180, 83, 9, 0.32);
+    }
+
+    .btn-saneamento__count {
+      padding: 0.08rem 0.42rem;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.14);
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+
+    /* Barra Contextual de Ações em Lote (Exclusivo Admin) */
+    .bulk-action-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding: 0.68rem 1.15rem;
+      background: linear-gradient(135deg, rgba(15, 37, 55, 0.94) 0%, rgba(25, 56, 82, 0.92) 100%);
+      color: #FFFFFF;
+      border-bottom: 2px solid #E86332;
+    }
+
+    body.admin-mode .bulk-action-bar.is-visible {
+      display: flex !important;
+    }
+
+    .bulk-action-bar__info {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .bulk-action-bar__clear {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: rgba(255, 255, 255, 0.88);
+      border-radius: 999px;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .bulk-action-bar__clear:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .bulk-action-bar__btns {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-pill-emerald {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.52rem 1rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(167, 243, 208, 0.35);
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+      color: #FFFFFF;
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+      transition: transform 160ms ease, filter 160ms ease;
+      white-space: nowrap;
+    }
+
+    .btn-pill-emerald:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+
+    .icon-btn--approve:hover:not(:disabled) {
+      border-color: #10B981;
+      color: #10B981;
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .admin-approve-box {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      border: 1px solid rgba(16, 185, 129, 0.38);
+      background: rgba(16, 185, 129, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    /* Painel Discreto de Diagnóstico do Filtro (Exclusivo Admin) */
+    .admin-diag-strip {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem 1rem;
+      flex-wrap: wrap;
+      padding: 0.55rem 1.15rem;
+      font-size: 0.76rem;
+      background: rgba(15, 37, 55, 0.045);
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-muted);
+    }
+
+    [data-theme="dark"] .admin-diag-strip {
+      background: rgba(9, 23, 36, 0.52);
+    }
+
+    body.admin-mode .admin-diag-strip {
+      display: flex !important;
+    }
+
+    .admin-diag-strip__label {
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-color);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .admin-diag-strip__items {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .diag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+      background: var(--card-bg-strong);
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .diag-chip--ok {
+      border-color: rgba(21, 128, 61, 0.35);
+      color: var(--secondary-color);
+    }
+
+    .diag-chip--warn {
+      border-color: rgba(180, 83, 9, 0.35);
+      color: #B45309;
+    }
+
+    [data-theme="dark"] .diag-chip--warn {
+      color: #FBBF24;
+    }
+
+    .diag-chip--err {
+      border-color: rgba(185, 28, 28, 0.35);
+      color: #DC2626;
+    }
+
+    [data-theme="dark"] .diag-chip--err {
+      color: #F87171;
+    }
+
+    /* 1. Cabeçalho Operacional com Identidade Kitsune */
+    .alunos-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+      border-radius: 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--accent-color);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .alunos-hero__left {
+      min-width: 0;
+      flex: 1 1 320px;
+    }
+
+    .alunos-hero__eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.35rem;
+    }
+
+    .alunos-hero__title {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: clamp(1.25rem, 2vw, 1.62rem);
+      font-weight: 800;
+      color: var(--text-color);
+      line-height: 1.2;
+    }
+
+    .alunos-hero__subtitle {
+      margin: 0.2rem 0 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .alunos-hero__right {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    /* Micro-widget Mascote Kitsune */
+    .kitsune-micro-widget {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.45rem 0.78rem;
+      border-radius: 14px;
+      background: var(--card-bg-strong);
+      border: 1px solid rgba(232, 99, 50, 0.28);
+      box-shadow: 0 4px 14px rgba(15, 37, 55, 0.08);
+    }
+
+    .kitsune-micro-widget__avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--accent-color);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .kitsune-micro-widget__avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 16%;
+      transform: scale(1.12);
+    }
+
+    .kitsune-micro-widget__info {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+    }
+
+    .kitsune-micro-widget__top {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-color);
+    }
+
+    .kitsune-micro-widget__summary {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-color);
+    }
+
+    /* Botão Pílula Laranja Principal */
+    .btn-pill-orange {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.62rem 1.2rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 232, 210, 0.3);
+      background: linear-gradient(135deg, #E86332 0%, #C84B1E 100%);
+      color: #FFFFFF;
+      font-family: var(--font-body);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(232, 99, 50, 0.34);
+      transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+      white-space: nowrap;
+    }
+
+    .btn-pill-orange:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow: 0 8px 20px rgba(232, 99, 50, 0.46);
+    }
+
+    .btn-pill-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.52rem 1rem;
+      border-radius: 9999px;
+      border: 1px solid var(--border-color);
+      background: var(--card-bg-strong);
+      color: var(--text-color);
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 180ms ease, color 180ms ease, transform 180ms ease;
+      white-space: nowrap;
+    }
+
+    .btn-pill-secondary:hover:not(:disabled) {
+      border-color: var(--accent-color);
+      color: var(--accent-color);
+      transform: translateY(-1px);
+    }
+
+    .btn-pill-danger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.56rem 1.05rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      background: linear-gradient(135deg, #DC2626 0%, #991B1B 100%);
+      color: #FFFFFF;
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 180ms ease, filter 180ms ease;
+      white-space: nowrap;
+    }
+
+    .btn-pill-danger:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    /* Banner Somente Leitura Diretora */
+    .diretora-readonly-banner {
+      display: none;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+      padding: 0.72rem 1rem;
+      border-radius: 12px;
+      background: rgba(180, 83, 9, 0.12);
+      color: #B45309;
+      border: 1px solid rgba(180, 83, 9, 0.35);
+      backdrop-filter: blur(8px);
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    [data-theme="dark"] .diretora-readonly-banner {
+      background: rgba(245, 158, 11, 0.16);
+      color: #FCD34D;
+      border-color: rgba(251, 191, 36, 0.36);
+    }
+
+    .diretora-readonly-banner.is-visible {
+      display: flex;
+    }
+
+    /* 2. 4 Cards de KPIs Interativos */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .kpi-card {
+      position: relative;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.95rem 1.1rem;
+      border-radius: 16px;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-color);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      cursor: pointer;
+      color: inherit;
+      font-family: inherit;
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-hover);
+      box-shadow: var(--glass-shadow-hover);
+    }
+
+    .kpi-card.is-active {
+      border-color: #E86332;
+      box-shadow: 0 0 0 2px rgba(232, 99, 50, 0.24), var(--glass-shadow-hover);
+      background: var(--card-bg-strong);
+    }
+
+    .kpi-card__meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .kpi-card__label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .kpi-card__value {
+      font-family: var(--font-heading);
+      font-size: 1.72rem;
+      font-weight: 800;
+      color: var(--text-color);
+      line-height: 1.15;
+      margin-top: 0.15rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-card__hint {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    .kpi-card__icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid transparent;
+    }
+
+    .kpi-card__icon--total {
+      background: linear-gradient(145deg, rgba(15, 37, 55, 0.14), rgba(15, 37, 55, 0.05));
+      border-color: rgba(15, 37, 55, 0.18);
+      color: var(--primary-color);
+    }
+
+    [data-theme="dark"] .kpi-card__icon--total {
+      background: linear-gradient(145deg, rgba(96, 165, 250, 0.22), rgba(59, 130, 246, 0.08));
+      border-color: rgba(96, 165, 250, 0.3);
+      color: #93C5FD;
+    }
+
+    .kpi-card__icon--ativo {
+      background: linear-gradient(145deg, rgba(21, 128, 61, 0.16), rgba(21, 128, 61, 0.06));
+      border-color: rgba(21, 128, 61, 0.28);
+      color: var(--secondary-color);
+    }
+
+    .kpi-card__icon--espera {
+      background: linear-gradient(145deg, rgba(232, 99, 50, 0.18), rgba(242, 140, 82, 0.08));
+      border-color: rgba(232, 99, 50, 0.32);
+      color: var(--accent-color);
+    }
+
+    .kpi-card__icon--concluido {
+      background: linear-gradient(145deg, rgba(2, 132, 199, 0.16), rgba(56, 189, 248, 0.06));
+      border-color: rgba(2, 132, 199, 0.28);
+      color: #0284C7;
+    }
+
+    [data-theme="dark"] .kpi-card__icon--concluido {
+      color: #38BDF8;
+    }
+
+    /* 3. Barra de Busca Instantânea e Filtros Combinados */
+    .filters-glass {
+      padding: 0.9rem 1.1rem;
+      margin-bottom: 1rem;
+      border-radius: 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: minmax(240px, 1.8fr) repeat(3, minmax(150px, 1fr)) auto;
+      gap: 0.7rem;
+      align-items: end;
+    }
+
+    .filter-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+      min-width: 0;
+    }
+
+    .filter-field label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .filter-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .filter-input-wrap svg {
+      position: absolute;
+      left: 0.75rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .filter-input,
+    .filter-select {
+      width: 100%;
+      padding: 0.56rem 0.75rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-color);
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      transition: border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .filter-input--search {
+      padding-left: 2.25rem;
+    }
+
+    .filter-input:focus,
+    .filter-select:focus {
+      outline: none;
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px rgba(232, 99, 50, 0.18);
+    }
+
+    .filter-select option {
+      background-color: var(--kitsune-surface);
+      color: var(--text-color);
+    }
+
+    /* 4. Painel da Tabela de Alunos */
+    .table-glass-panel {
+      border-radius: 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      overflow: hidden;
+    }
+
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding: 0.78rem 1.15rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .table-toolbar__left {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .table-toolbar__dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-color);
+      box-shadow: 0 0 0 3px rgba(232, 99, 50, 0.22);
+    }
+
+    .table-toolbar__title {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text-color);
+    }
+
+    .table-toolbar__count {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .alunos-table-wrap {
+      overflow-x: auto;
+    }
+
+    .alunos-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    .alunos-table thead th {
+      text-align: left;
+      padding: 0.72rem 1rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--table-head-bg);
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    .alunos-table tbody tr {
+      border-bottom: 1px solid var(--border-color);
+      transition: background-color 160ms ease;
+    }
+
+    .alunos-table tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    .alunos-table tbody tr:hover {
+      background: var(--table-row-hover);
+    }
+
+    .alunos-table td {
+      padding: 0.72rem 1rem;
+      vertical-align: middle;
+      color: var(--text-color);
+    }
+
+    .student-cell {
+      display: flex;
+      align-items: center;
+      gap: 0.72rem;
+      min-width: 220px;
+    }
+
+    .student-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0F2537 0%, #E86332 100%);
+      color: #FFFFFF;
+      font-family: var(--font-heading);
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(15, 37, 55, 0.22);
+      letter-spacing: 0.02em;
+    }
+
+    .student-name {
+      font-weight: 700;
+      color: var(--text-color);
+      line-height: 1.25;
+      cursor: pointer;
+    }
+
+    .student-name:hover {
+      color: var(--accent-color);
+    }
+
+    .student-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 0.1rem;
+    }
+
+    .mono-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-color);
+      white-space: nowrap;
+    }
+
+    .protocol-pill {
+      display: inline-block;
+      margin-top: 0.16rem;
+      padding: 0.08rem 0.42rem;
+      border-radius: 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: rgba(15, 37, 55, 0.08);
+      color: var(--text-muted);
+    }
+
+    [data-theme="dark"] .protocol-pill {
+      background: rgba(255, 255, 255, 0.08);
+      color: #CBD5E1;
+    }
+
+    .course-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      max-width: 240px;
+      padding: 0.22rem 0.58rem;
+      border-radius: 8px;
+      background: rgba(15, 37, 55, 0.07);
+      border: 1px solid var(--border-color);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-color);
+    }
+
+    [data-theme="dark"] .course-pill {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .course-pill__text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .course-more-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.12rem 0.42rem;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: rgba(232, 99, 50, 0.14);
+      color: var(--accent-color);
+      margin-left: 0.3rem;
+    }
+
+    /* Badges Semânticos de Status */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      padding: 0.24rem 0.62rem;
+      border-radius: 9999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status-badge--ativo {
+      background: rgba(21, 128, 61, 0.14);
+      color: #15803D;
+      border: 1px solid rgba(21, 128, 61, 0.28);
+    }
+
+    [data-theme="dark"] .status-badge--ativo {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ADE80;
+    }
+
+    .status-badge--concluido {
+      background: rgba(2, 132, 199, 0.14);
+      color: #0369A1;
+      border: 1px solid rgba(2, 132, 199, 0.28);
+    }
+
+    [data-theme="dark"] .status-badge--concluido {
+      background: rgba(56, 189, 248, 0.18);
+      color: #38BDF8;
+    }
+
+    .status-badge--espera {
+      background: rgba(232, 99, 50, 0.14);
+      color: #C2410C;
+      border: 1px solid rgba(232, 99, 50, 0.28);
+    }
+
+    [data-theme="dark"] .status-badge--espera {
+      background: rgba(245, 158, 11, 0.18);
+      color: #FBBF24;
+    }
+
+    .status-badge--evadido {
+      background: rgba(185, 28, 28, 0.12);
+      color: #B91C1C;
+      border: 1px solid rgba(185, 28, 28, 0.26);
+    }
+
+    [data-theme="dark"] .status-badge--evadido {
+      background: rgba(248, 113, 113, 0.18);
+      color: #F87171;
+    }
+
+    /* Botões de Ação Rápida na Linha */
+    .row-actions {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.32rem;
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid var(--border-color);
+      background: var(--card-bg-strong);
+      color: var(--text-color);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+    }
+
+    .icon-btn:hover:not(:disabled):not(.is-disabled) {
+      transform: translateY(-2px);
+      border-color: var(--accent-color);
+      color: var(--accent-color);
+    }
+
+    .icon-btn--whatsapp:hover:not(.is-disabled) {
+      border-color: #16A34A;
+      color: #16A34A;
+      background: rgba(22, 163, 74, 0.1);
+    }
+
+    .icon-btn--danger:hover:not(:disabled) {
+      border-color: #DC2626;
+      color: #DC2626;
+      background: rgba(220, 38, 38, 0.12);
+    }
+
+    .icon-btn.is-disabled,
+    .icon-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    /* Paginação */
+    .table-pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding: 0.72rem 1.15rem;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .pagination-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    /* 5. Drawer / Modal Amplo do Prontuário com Abas */
+    .dossier-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .dossier-overlay.is-open {
+      display: flex;
+    }
+
+    .dossier-drawer {
+      width: min(860px, 100vw);
+      height: 100vh;
+      background: var(--card-bg-strong);
+      border-left: 1px solid var(--border-color);
+      box-shadow: -18px 0 50px rgba(0, 0, 0, 0.36);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: drawerSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes drawerSlideIn {
+      from { transform: translateX(36px); opacity: 0.6; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .dossier-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.35rem;
+      border-bottom: 1px solid var(--border-color);
+      background: linear-gradient(135deg, rgba(15, 37, 55, 0.96) 0%, rgba(22, 52, 76, 0.94) 100%);
+      color: #FFFFFF;
+    }
+
+    .dossier-header__identity {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      min-width: 0;
+    }
+
+    .dossier-header__avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #E86332 0%, #F28C52 100%);
+      color: #FFFFFF;
+      font-family: var(--font-heading);
+      font-weight: 800;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .dossier-header__avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .dossier-header__title {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dossier-header__meta {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.18rem;
+      font-size: 0.76rem;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .dossier-close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 160ms ease;
+    }
+
+    .dossier-close-btn:hover {
+      background: rgba(232, 99, 50, 0.85);
+    }
+
+    /* Barra de Abas do Prontuário */
+    .dossier-tabs {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.6rem 1.35rem;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--table-head-bg);
+      overflow-x: auto;
+    }
+
+    .dossier-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.48rem 0.9rem;
+      border-radius: 9999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 160ms ease;
+    }
+
+    .dossier-tab:hover {
+      color: var(--text-color);
+      background: rgba(232, 99, 50, 0.08);
+    }
+
+    .dossier-tab.is-active {
+      background: linear-gradient(135deg, #E86332 0%, #D45425 100%);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(232, 99, 50, 0.3);
+    }
+
+    /* Corpo Rolável do Prontuário */
+    .dossier-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.25rem 1.35rem;
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.is-active {
+      display: block;
+    }
+
+    .form-section-title {
+      font-family: var(--font-heading);
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-color);
+      margin: 0 0 0.8rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .dossier-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .dossier-field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--label-color);
+    }
+
+    .dossier-field input[type="text"],
+    .dossier-field input[type="date"],
+    .dossier-field input[type="file"],
+    .dossier-field input[type="email"],
+    .dossier-field select,
+    .dossier-field textarea {
+      width: 100%;
+      padding: 0.58rem 0.75rem;
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      background: var(--bg-input);
+      color: var(--text-color);
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .dossier-field input:focus,
+    .dossier-field select:focus,
+    .dossier-field textarea:focus {
+      outline: none;
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px rgba(232, 99, 50, 0.18);
+    }
+
+    .dossier-field input[readonly],
+    .dossier-field input:disabled,
+    .dossier-field select:disabled,
+    .dossier-field textarea:disabled {
+      opacity: 0.75;
+      cursor: not-allowed;
+    }
+
+    .dossier-field .input-invalid {
+      background-color: var(--invalid-bg) !important;
+      border-color: var(--invalid-border) !important;
+    }
+
+    .dossier-field .input-valid {
+      background-color: var(--valid-bg) !important;
+      border-color: var(--valid-border) !important;
+    }
+
+    /* Histórico Acadêmico na Aba 2 */
+    .historico-box {
+      padding: 1rem;
+      border-radius: 12px;
+      background: var(--table-head-bg);
+      border: 1px solid var(--border-color);
+    }
+
+    .historico-table-wrap {
+      overflow-x: auto;
+      margin-top: 0.75rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+    }
+
+    .styled-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    .styled-table th {
+      padding: 0.62rem 0.75rem;
+      background: var(--table-head-bg);
+      color: var(--text-color);
+      font-weight: 700;
+      border-bottom: 1.5px solid var(--border-color);
+    }
+
+    .styled-table td {
+      padding: 0.62rem 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-color);
+    }
+
+    .admin-cursos-box {
+      margin-top: 1rem;
+      padding: 0.9rem;
+      border-radius: 10px;
+      border: 1px dashed rgba(220, 38, 38, 0.55);
+      background: rgba(220, 38, 38, 0.08);
+    }
+
+    /* Aba 4: Cards de Emissão de Documentos */
+    .docs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+
+    .doc-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 1rem;
+      border-radius: 14px;
+      background: var(--table-head-bg);
+      border: 1px solid var(--border-color);
+      transition: border-color 180ms ease, transform 180ms ease;
+    }
+
+    .doc-card:hover {
+      border-color: var(--accent-color);
+      transform: translateY(-2px);
+    }
+
+    .doc-card__title {
+      margin: 0 0 0.25rem;
+      font-family: var(--font-heading);
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-color);
+    }
+
+    .doc-card__desc {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Rodapé Fixo do Drawer */
+    .dossier-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding: 0.85rem 1.35rem;
+      border-top: 1px solid var(--border-color);
+      background: var(--table-head-bg);
+    }
+
+    .dossier-footer__actions {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    /* Responsividade */
+    @media (max-width: 1120px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .filters-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .alunos-workspace {
+        padding: 0 0.85rem;
+      }
+      .kpi-grid,
+      .filters-grid,
+      .form-grid-2,
+      .form-grid-3,
+      .docs-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ========================================================================
+       BLINDAGEM TOTAL DE IMPRESSÃO (@media print) — A4 / 3 VIAS + JsBarcode
+       ======================================================================== */
+    #print-area {
+      display: none;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+
+    @media print {
+      :root,
+      html,
+      html[data-theme="dark"],
+      [data-theme="dark"] {
+        color-scheme: light !important;
+        --kitsune-bg: #ffffff !important;
+        --kitsune-surface: #ffffff !important;
+        --kitsune-text: #000000 !important;
+        --kitsune-text-muted: #333333 !important;
+        --kitsune-border: #cccccc !important;
+      }
+
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+
+      html,
+      html[data-theme="dark"],
+      body,
+      body.kitsune-shell-active {
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+        background-image: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        color: #000000 !important;
+        min-height: auto !important;
+      }
+
+      .no-print,
+      .alunos-atmosphere,
+      .kitsune-topbar,
+      #kitsune-shell-topbar,
+      .kitsune-footer,
+      .footer-kitsune,
+      #kitsune-shell-footer,
+      #main-content,
+      #prontuario-modal {
+        display: none !important;
+      }
+
+      #print-area {
+        display: block !important;
+        width: 100%;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 12px;
+        color: #000000 !important;
+        background-color: #ffffff !important;
+      }
+
+      [data-theme="dark"] #print-area,
+      [data-theme="dark"] #print-area h1,
+      [data-theme="dark"] #print-area h2,
+      [data-theme="dark"] #print-area p,
+      [data-theme="dark"] #print-area td,
+      [data-theme="dark"] #print-area th {
+        color: #000000 !important;
+      }
+
+      body.print-only-ficha #print-cart,
+      body.print-only-ficha #print-historico {
+        display: none !important;
+      }
+
+      body.print-only-cart #print-ficha,
+      body.print-only-cart #print-historico {
+        display: none !important;
+      }
+
+      body.print-only-historico #print-ficha,
+      body.print-only-historico #print-cart {
+        display: none !important;
+      }
+
+      body.print-only-cart .page-break,
+      body.print-only-historico .page-break {
+        page-break-before: auto !important;
+        break-before: auto !important;
+        padding-top: 0 !important;
+      }
+
+      .header-print {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        border-bottom: 2px solid #000;
+        padding-bottom: 10px;
+        margin-bottom: 15px;
+      }
+
+      .header-content {
+        flex-grow: 1;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .header-text-default h1 {
+        font-size: 16px;
+        margin: 0;
+        text-transform: uppercase;
+        color: #000 !important;
+      }
+
+      .header-text-default h2 {
+        font-size: 15px;
+        margin: 8px 0 0 0;
+        border: none;
+        font-weight: bold;
+        text-transform: uppercase;
+        color: #000 !important;
+      }
+
+      .photo-box {
+        width: 3cm;
+        height: 4cm;
+        border: 1px solid #000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background: #fff;
+      }
+
+      .photo-box img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: cover;
+      }
+
+      .section-title {
+        background-color: #f0f0f0 !important;
+        border: 1px solid #000;
+        padding: 5px;
+        font-weight: bold;
+        margin-top: 15px;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+        color: #000 !important;
+      }
+
+      .data-row {
+        display: flex;
+        border-bottom: 1px solid #ccc;
+        padding: 4px 0;
+      }
+
+      .data-col {
+        flex: 1;
+        padding-right: 10px;
+      }
+
+      .data-label {
+        font-weight: bold;
+        display: block;
+        font-size: 10px;
+        color: #555 !important;
+      }
+
+      .data-value {
+        display: block;
+        font-size: 13px;
+        margin-top: 2px;
+        min-height: 15px;
+        color: #000 !important;
+      }
+
+      .signatures {
+        margin-top: 40px;
+        display: flex;
+        justify-content: space-between;
+        text-align: center;
+      }
+
+      .sig-line {
+        width: 45%;
+        border-top: 1px solid #000;
+        padding-top: 5px;
+        color: #000 !important;
+      }
+
+      .termo {
+        font-size: 10px;
+        text-align: center;
+        margin-top: 25px;
+        font-style: italic;
+        color: #000 !important;
+      }
+
+      .page-break {
+        page-break-before: always;
+        break-before: page;
+        padding-top: 10px;
+      }
+
+      .instrucao-corte {
+        font-size: 10px;
+        color: #555 !important;
+        text-align: center;
+        margin-bottom: 15px;
+        font-style: italic;
+      }
+
+      .historico-table th {
+        background-color: #f0f0f0 !important;
+        color: #000 !important;
+        font-weight: bold;
+        border: 1px solid #000 !important;
+      }
+
+      .historico-table td {
+        border: 1px solid #000;
+        padding: 6px;
+        font-size: 12px;
+        height: 25px;
+        vertical-align: middle;
+        color: #000 !important;
+        background-color: #fff !important;
+      }
+
+      /* Carteirinha Estudantil */
+      .carteirinha-container {
+        width: 17cm;
+        height: 6.5cm;
+        border: 2px solid #333;
+        border-radius: 6px;
+        margin: 0 auto;
+        display: flex;
+        box-sizing: border-box;
+        background-color: #fff !important;
+        overflow: hidden;
+      }
+
+      .carteirinha-lado {
+        width: 50%;
+        height: 100%;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        background-color: #fff !important;
+      }
+
+      .carteirinha-frente {
+        border-right: 1px dashed #999;
+      }
+
+      .c-cabecalho {
+        background-color: #004494 !important;
+        color: #ffffff !important;
+        text-align: center;
+        padding: 6px 0;
+      }
+
+      .c-cabecalho h3,
+      [data-theme="dark"] #print-area .c-cabecalho h3 {
+        margin: 0;
+        font-size: 11px;
+        font-weight: bold;
+        text-transform: uppercase;
+        color: #ffffff !important;
+      }
+
+      .c-cabecalho h4,
+      [data-theme="dark"] #print-area .c-cabecalho h4 {
+        margin: 1px 0 0 0;
+        font-size: 9px;
+        font-weight: normal;
+        color: #eaf4fc !important;
+      }
+
+      .c-body-frente {
+        display: flex;
+        padding: 8px;
+        height: calc(100% - 30px);
+        box-sizing: border-box;
+        gap: 10px;
+      }
+
+      .c-coluna-foto {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 3cm;
+        flex-shrink: 0;
+      }
+
+      .c-foto-mini {
+        width: 3cm;
+        height: 4cm;
+        border: 1px solid #999;
+        background-color: #f9f9f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+
+      .c-foto-mini img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .c-validade {
+        font-size: 8px;
+        font-weight: bold;
+        color: #444 !important;
+        margin-top: 4px;
+        text-align: center;
+      }
+
+      .c-coluna-dados {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        overflow: hidden;
+      }
+
+      .c-nome {
+        font-size: 13px;
+        font-weight: 900;
+        color: #000 !important;
+        text-transform: uppercase;
+        line-height: 1.1;
+        margin-bottom: 6px;
+      }
+
+      .c-docs {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 6px;
+        border-bottom: 1px dotted #ccc;
+        padding-bottom: 4px;
+      }
+
+      .c-doc-item {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .c-lbl {
+        font-size: 8px;
+        color: #666 !important;
+        font-weight: bold;
+        text-transform: uppercase;
+      }
+
+      .c-val {
+        font-size: 11px;
+        font-weight: bold;
+        color: #222 !important;
+      }
+
+      .c-cursos-box {
+        margin-bottom: 6px;
+        flex-grow: 1;
+      }
+
+      .c-cursos-txt {
+        font-size: 10px;
+        font-weight: bold;
+        color: #004494 !important;
+        line-height: 1.2;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .c-alerta-box {
+        background-color: #fff0f0 !important;
+        border: 1px solid #ffcccc;
+        border-radius: 4px;
+        padding: 6px;
+        margin-top: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .c-alerta-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2px;
+        border-bottom: 1px solid #ffcccc;
+        padding-bottom: 2px;
+      }
+
+      .c-alerta-titulo {
+        font-size: 9px;
+        font-weight: bold;
+        color: #cc0000 !important;
+      }
+
+      .c-badge-sangue {
+        background-color: #cc0000 !important;
+        color: #ffffff !important;
+        padding: 2px 5px;
+        border-radius: 3px;
+        font-size: 9px;
+        font-weight: bold;
+      }
+
+      .c-alerta-linha {
+        font-size: 9px;
+        color: #333 !important;
+        line-height: 1.1;
+        display: flex;
+      }
+
+      .c-alerta-lbl {
+        font-weight: bold;
+        width: 55px;
+        flex-shrink: 0;
+      }
+
+      .c-alerta-val {
+        font-weight: normal;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .c-body-verso {
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        height: calc(100% - 30px);
+        box-sizing: border-box;
+      }
+
+      .c-assinaturas {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-top: auto;
+        margin-bottom: 15px;
+      }
+
+      .c-ass-bloco {
+        width: 90%;
+        text-align: center;
+        position: relative;
+      }
+
+      .c-ass-linha-container {
+        height: 1.5cm;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        position: relative;
+        margin-bottom: 3px;
+      }
+
+      .c-ass-linha {
+        border-bottom: 1px solid #000;
+        width: 100%;
+        position: absolute;
+        bottom: 0;
+        z-index: 0;
+      }
+
+      .c-ass-img {
+        max-height: 100%;
+        max-width: 100%;
+        z-index: 1;
+        position: relative;
+      }
+
+      .c-ass-texto {
+        font-size: 10px;
+        color: #111 !important;
+        font-weight: bold;
+        line-height: 1.2;
+      }
+
+      .c-ass-subtexto {
+        font-size: 9px;
+        color: #444 !important;
+      }
+
+      .c-barcode-container {
+        text-align: center;
+        margin-top: auto;
+        width: 100%;
+      }
+
+      .c-barcode-container svg {
+        max-height: 55px;
+        width: 95%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Camada Atmosférica Kitsune -->
+  <div class="alunos-atmosphere no-print" aria-hidden="true">
+    <span class="alunos-firefly"></span>
+    <span class="alunos-firefly"></span>
+    <span class="alunos-firefly"></span>
+    <span class="alunos-firefly"></span>
+    <span class="alunos-firefly"></span>
+  </div>
+
+  <!-- ======================================================================
+       Workspace Operacional — Gestão de Alunos (#main-content)
+       ====================================================================== -->
+  <main class="alunos-workspace no-print" id="main-content">
+    <!-- 1. Cabeçalho Operacional -->
+    <section class="alunos-hero" aria-label="Cabeçalho do módulo Gestão de Alunos">
+      <div class="alunos-hero__left">
+        <div class="alunos-hero__eyebrow">
+          <span class="badge badge-accent">Kitsune Acadêmico</span>
+          <span class="badge badge-primary">CCP &bull; SDETR Iguaba Grande</span>
+        </div>
+        <h1 class="alunos-hero__title">Gestão de Alunos &bull; Prontuário Discente</h1>
+        <p class="alunos-hero__subtitle">
+          Consulta instantânea, dossiê acadêmico completo e emissão de ficha cadastral, histórico e carteirinha em 3 vias.
+        </p>
+      </div>
+
+      <div class="alunos-hero__right">
+        <div class="kitsune-micro-widget" aria-live="polite">
+          <div class="kitsune-micro-widget__avatar">
+            <img
+              src="../assets/img/logo-kitsune.png"
+              alt="Mascote Kitsune"
+              onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='../assets/img/logo-kitsune.png.jpg';}else{this.style.display='none';}"
+            >
+          </div>
+          <div class="kitsune-micro-widget__info">
+            <span class="kitsune-micro-widget__top">Perfil: <strong id="user-profile-display">—</strong></span>
+            <span class="kitsune-micro-widget__summary" id="kitsune-base-summary">Sincronizando base...</span>
+          </div>
+        </div>
+
+        <button type="button" id="btnNovoAluno" class="btn-pill-orange hide-for-diretora" onclick="abrirNovoAluno()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Novo Aluno</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Aviso de Modo Somente Leitura (Diretora) -->
+    <div id="diretora-readonly-banner" class="diretora-readonly-banner" role="status" aria-live="polite">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span>Modo Somente Leitura (Diretora): criação, edição e exclusão de cadastros estão bloqueadas. Pesquisa, filtros, prontuário em leitura e impressão permanecem liberados.</span>
+    </div>
+
+    <!-- 2. 4 Cards de KPIs Interativos (Filtros Rápidos com 1 Clique) -->
+    <section class="kpi-grid" aria-label="Indicadores rápidos de alunos">
+      <button type="button" class="kpi-card is-active" data-kpi="todos" onclick="selecionarKpi('todos')">
+        <div class="kpi-card__meta">
+          <span class="kpi-card__label">Total de Alunos</span>
+          <span class="kpi-card__value" id="kpi-total">0</span>
+          <span class="kpi-card__hint">Exibir toda a base</span>
+        </div>
+        <span class="kpi-card__icon kpi-card__icon--total" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+      </button>
+
+      <button type="button" class="kpi-card" data-kpi="ativo" onclick="selecionarKpi('ativo')">
+        <div class="kpi-card__meta">
+          <span class="kpi-card__label">Matrículas Ativas</span>
+          <span class="kpi-card__value" id="kpi-ativos">0</span>
+          <span class="kpi-card__hint">Em curso no CCP</span>
+        </div>
+        <span class="kpi-card__icon kpi-card__icon--ativo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </span>
+      </button>
+
+      <button type="button" class="kpi-card" data-kpi="espera" onclick="selecionarKpi('espera')">
+        <div class="kpi-card__meta">
+          <span class="kpi-card__label">Lista de Espera / Pendentes</span>
+          <span class="kpi-card__value" id="kpi-espera">0</span>
+          <span class="kpi-card__hint">Sem turma ativa vinculada</span>
+        </div>
+        <span class="kpi-card__icon kpi-card__icon--espera" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </span>
+      </button>
+
+      <button type="button" class="kpi-card" data-kpi="concluido" onclick="selecionarKpi('concluido')">
+        <div class="kpi-card__meta">
+          <span class="kpi-card__label">Concluintes</span>
+          <span class="kpi-card__value" id="kpi-concluintes">0</span>
+          <span class="kpi-card__hint">Turmas encerradas</span>
+        </div>
+        <span class="kpi-card__icon kpi-card__icon--concluido" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        </span>
+      </button>
+    </section>
+
+    <!-- 3. Barra de Busca Instantânea + Filtros Combinados -->
+    <section class="filters-glass" aria-label="Busca e filtros de alunos">
+      <div class="filters-grid">
+        <div class="filter-field">
+          <label for="filtroBusca">Busca Instantânea (Nome, CPF ou Matrícula)</label>
+          <div class="filter-input-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="filtroBusca" class="filter-input filter-input--search" placeholder="Digite nome, CPF (com ou sem pontuação) ou protocolo..." oninput="aplicarFiltros(true)">
+          </div>
+        </div>
+
+        <div class="filter-field">
+          <label for="filtroCurso">Curso</label>
+          <select id="filtroCurso" class="filter-select" onchange="onCursoFiltroChange()">
+            <option value="">Todos os cursos</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="filtroTurma">Turma / Turno</label>
+          <select id="filtroTurma" class="filter-select" onchange="aplicarFiltros(true)">
+            <option value="">Todas as turmas / turnos</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="filtroStatus">Status</label>
+          <select id="filtroStatus" class="filter-select" onchange="sincronizarStatusComKpi()">
+            <option value="todos">Todos os status</option>
+            <option value="ativo">Ativo</option>
+            <option value="espera">Lista de Espera / Pendente</option>
+            <option value="concluido">Concluído</option>
+            <option value="evadido">Evadido / Inativo</option>
+          </select>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+          <button type="button" id="btnFiltroSaneamento" class="btn-saneamento admin-only" onclick="alternarFiltroSaneamento()" title="Filtrar alunos sem curso/turma ou registros de teste/incompletos (Exclusivo Admin)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span>Sem Vínculo / Revisão</span>
+            <span class="btn-saneamento__count" id="saneamento-count">0</span>
+          </button>
+
+          <button type="button" class="btn-pill-secondary" onclick="limparFiltros()" title="Limpar todos os filtros">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            <span>Limpar Filtros</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Tabela de Alunos com Ações Rápidas -->
+    <section class="table-glass-panel" aria-label="Lista de alunos cadastrados">
+      <!-- Barra Contextual de Ações em Lote (Exclusivo Admin) -->
+      <div id="bulk-action-bar" class="bulk-action-bar" role="region" aria-label="Ações administrativas em lote">
+        <div class="bulk-action-bar__info">
+          <span id="bulk-selected-count">0 aluno(s) selecionado(s)</span>
+          <span id="bulk-target-turma" class="badge badge-accent" style="display: none; font-size: 0.7rem;"></span>
+          <button type="button" class="bulk-action-bar__clear" onclick="limparSelecaoLote()">Desmarcar todos</button>
+        </div>
+        <div class="bulk-action-bar__btns">
+          <button type="button" id="btnBulkAprovarTurma" class="btn-pill-emerald" onclick="aprovarSelecionadosEmLote()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Aprovar / Concluir Turma (Admin)</span>
+          </button>
+          <button type="button" class="btn-pill-danger" onclick="excluirSelecionadosEmLote()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+            <span>Excluir Selecionados (Limpeza)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="table-toolbar">
+        <div class="table-toolbar__left">
+          <span class="table-toolbar__dot" aria-hidden="true"></span>
+          <h2 class="table-toolbar__title">Base Discente do CCP</h2>
+        </div>
+        <span class="table-toolbar__count" id="tabela-contador">Carregando registros...</span>
+      </div>
+
+      <!-- Diagnóstico Rápido do Recorte Atual (Exclusivo Admin) -->
+      <div id="admin-diagnostico-panel" class="admin-diag-strip admin-only" role="status" aria-live="polite">
+        <span class="admin-diag-strip__label">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          Auditoria do Filtro
+        </span>
+        <div class="admin-diag-strip__items">
+          <span class="diag-chip">Retornados: <strong id="diag-total">0</strong></span>
+          <span class="diag-chip diag-chip--ok">Turma ativa válida: <strong id="diag-turma-ativa">0</strong></span>
+          <span class="diag-chip diag-chip--warn">Sem turma / encerrada: <strong id="diag-sem-turma-enc">0</strong></span>
+          <span class="diag-chip diag-chip--err">Teste / inconsistência: <strong id="diag-teste-incons">0</strong></span>
+        </div>
+      </div>
+
+      <div class="alunos-table-wrap">
+        <table class="alunos-table">
+          <thead>
+            <tr>
+              <th class="admin-only-cell">
+                <input type="checkbox" id="chkSelecionarTodos" class="admin-checkbox" title="Selecionar todos os alunos filtrados" aria-label="Selecionar todos os alunos visíveis (filtrados)" onchange="alternarSelecionarTodos(this.checked)">
+              </th>
+              <th>Aluno</th>
+              <th>CPF / Matrícula</th>
+              <th>Curso / Turma</th>
+              <th>Telefone / WhatsApp</th>
+              <th>Status</th>
+              <th style="text-align: right;">Ações Rápidas</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-alunos-body">
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                Carregando base de alunos da nuvem...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-pagination" id="tabela-paginacao">
+        <span id="paginacao-info">Página 1 de 1</span>
+        <div class="pagination-controls">
+          <button type="button" class="btn-pill-secondary" id="btnPagAnterior" onclick="mudarPagina(-1)">&larr; Anterior</button>
+          <button type="button" class="btn-pill-secondary" id="btnPagProxima" onclick="mudarPagina(1)">Próxima &rarr;</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================
+       Drawer / Modal Amplo: Prontuário / Dossiê do Aluno em 4 Abas
+       ====================================================================== -->
+  <div id="prontuario-modal" class="dossier-overlay no-print" role="dialog" aria-modal="true" aria-labelledby="dossier-title" onclick="if(event.target === this) fecharProntuario();">
+    <div class="dossier-drawer">
+      <div class="dossier-header">
+        <div class="dossier-header__identity">
+          <div class="dossier-header__avatar" id="dossier-avatar">AL</div>
+          <div style="min-width: 0;">
+            <h2 id="dossier-title" class="dossier-header__title">Novo Cadastro de Aluno</h2>
+            <div class="dossier-header__meta">
+              <span id="dossier-subtitle">Preencha os dados cadastrais para gravar na nuvem</span>
+              <span id="dossier-mode-badge" class="badge badge-accent">Novo</span>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="dossier-close-btn" onclick="fecharProntuario()" aria-label="Fechar prontuário">&times;</button>
+      </div>
+
+      <!-- Abas do Prontuário -->
+      <nav class="dossier-tabs" role="tablist" aria-label="Seções do prontuário do aluno">
+        <button type="button" class="dossier-tab is-active" role="tab" data-tab="aba-dados" onclick="alternarAba('aba-dados')">
+          1. Dados Cadastrais &amp; Endereço
+        </button>
+        <button type="button" class="dossier-tab" role="tab" data-tab="aba-academico" onclick="alternarAba('aba-academico')">
+          2. Vínculo Acadêmico &amp; Frequência
+        </button>
+        <button type="button" class="dossier-tab" role="tab" data-tab="aba-observacoes" onclick="alternarAba('aba-observacoes')">
+          3. Saúde &amp; Ocorrências
+        </button>
+        <button type="button" class="dossier-tab" role="tab" data-tab="aba-documentos" onclick="alternarAba('aba-documentos')">
+          4. Emissão de Documentos
+        </button>
+      </nav>
+
+      <!-- Formulário Integrado do Prontuário -->
+      <form id="cadastroForm" class="dossier-body" onsubmit="event.preventDefault();">
+        <!-- ABA 1: DADOS CADASTRAIS & ENDEREÇO -->
+        <div id="aba-dados" class="tab-pane is-active">
+          <h3 class="form-section-title">Identificação Civil</h3>
+          <div class="form-grid-2">
+            <div class="dossier-field">
+              <label for="dataCadastro">Data do Cadastro / Atualização</label>
+              <input type="date" id="dataCadastro" readonly>
+            </div>
+            <div class="dossier-field">
+              <label for="fotoUpload">Foto 3x4 (Para Ficha e Carteirinha)</label>
+              <input type="file" id="fotoUpload" accept="image/*">
+            </div>
+          </div>
+
+          <div class="dossier-field">
+            <label for="nome">Nome Completo *</label>
+            <input type="text" id="nome" class="form-valida" placeholder="Nome completo do aluno">
+          </div>
+
+          <div class="form-grid-3">
+            <div class="dossier-field">
+              <label for="cpf">CPF (Chave Única) *</label>
+              <input type="text" id="cpf" maxlength="14" placeholder="000.000.000-00" class="form-valida" oninput="this.value = aplicarMascaraCPF(this.value)">
+            </div>
+            <div class="dossier-field">
+              <label for="nascimento">Data de Nascimento</label>
+              <input type="date" id="nascimento" class="form-valida">
+            </div>
+            <div class="dossier-field">
+              <label for="sexo">Sexo</label>
+              <select id="sexo" class="form-valida">
+                <option value="">Selecione...</option>
+                <option value="Masculino">Masculino</option>
+                <option value="Feminino">Feminino</option>
+                <option value="Outro">Outro</option>
+              </select>
+            </div>
+          </div>
+
+          <h3 class="form-section-title" style="margin-top: 0.9rem;">Contato &amp; Escolaridade</h3>
+          <div class="form-grid-3">
+            <div class="dossier-field">
+              <label for="telefone">Telefone / WhatsApp</label>
+              <input type="text" id="telefone" maxlength="15" placeholder="(00) 00000-0000" class="form-valida" oninput="this.value = aplicarMascaraTelefone(this.value)">
+            </div>
+            <div class="dossier-field">
+              <label for="email">E-mail</label>
+              <input type="email" id="email" placeholder="exemplo@email.com" class="form-valida">
+            </div>
+            <div class="dossier-field">
+              <label for="escolaridade">Escolaridade</label>
+              <select id="escolaridade" class="form-valida">
+                <option value="">Selecione...</option>
+                <option value="Ensino Fundamental Incompleto">Ensino Fundamental Incompleto</option>
+                <option value="Ensino Fundamental Completo">Ensino Fundamental Completo</option>
+                <option value="Ensino Médio Incompleto">Ensino Médio Incompleto</option>
+                <option value="Ensino Médio Completo">Ensino Médio Completo</option>
+                <option value="Ensino Superior Incompleto">Ensino Superior Incompleto</option>
+                <option value="Ensino Superior Completo">Ensino Superior Completo</option>
+              </select>
+            </div>
+          </div>
+
+          <h3 class="form-section-title" style="margin-top: 0.9rem;">Endereço Residencial</h3>
+          <div class="form-grid-3">
+            <div class="dossier-field">
+              <label for="cep">CEP</label>
+              <input type="text" id="cep" maxlength="10" placeholder="00.000-000" class="form-valida" oninput="this.value = aplicarMascaraCEP(this.value)">
+            </div>
+            <div class="dossier-field">
+              <label for="cidade">Cidade</label>
+              <input type="text" id="cidade" value="Iguaba Grande" class="form-valida">
+            </div>
+            <div class="dossier-field">
+              <label for="bairro">Bairro</label>
+              <select id="bairro" class="form-valida">
+                <option value="">Selecione um bairro...</option>
+                <option value="Balneário dos Signos">Balneário dos Signos</option>
+                <option value="Canellas City">Canellas City</option>
+                <option value="Centro">Centro</option>
+                <option value="Cidade Nova">Cidade Nova</option>
+                <option value="Coqueiros">Coqueiros</option>
+                <option value="Estação">Estação</option>
+                <option value="Igarapiapunha">Igarapiapunha</option>
+                <option value="Iguaba Pequena">Iguaba Pequena</option>
+                <option value="Jardim Solares">Jardim Solares</option>
+                <option value="Lagoinha">Lagoinha</option>
+                <option value="Laguna Azul">Laguna Azul</option>
+                <option value="Nova Iguaba">Nova Iguaba</option>
+                <option value="Parque dos Desejos">Parque dos Desejos</option>
+                <option value="Parque Tamariz">Parque Tamariz</option>
+                <option value="Pedreira">Pedreira</option>
+                <option value="Sapeatiba Mirim">Sapeatiba Mirim</option>
+                <option value="São Miguel">São Miguel</option>
+                <option value="Ubás">Ubás</option>
+                <option value="União">União</option>
+                <option value="Vila dos Coqueiros">Vila dos Coqueiros</option>
+                <option value="Vila Nova">Vila Nova</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="dossier-field">
+              <label for="logradouro">Logradouro (Rua, Avenida, Número)</label>
+              <input type="text" id="logradouro" placeholder="Rua, Avenida, nº..." class="form-valida">
+            </div>
+            <div class="dossier-field">
+              <label for="referencia">Ponto de Referência</label>
+              <input type="text" id="referencia" class="form-valida">
+            </div>
+          </div>
+        </div>
+
+        <!-- ABA 2: VÍNCULO ACADÊMICO & FREQUÊNCIA -->
+        <div id="aba-academico" class="tab-pane">
+          <div class="historico-box">
+            <h3 class="form-section-title" style="margin-bottom: 0.4rem;">Histórico de Cursos, Turmas, Frequência e Notas</h3>
+            <p style="font-size: 0.8rem; margin: 0; color: var(--text-muted);">
+              Consolidado em tempo real a partir das tabelas de turmas, presenças e avaliações do Kitsune Acadêmico.
+            </p>
+
+            <div class="historico-table-wrap">
+              <table class="styled-table">
+                <thead>
+                  <tr>
+                    <th style="text-align: left;">Curso / Turma</th>
+                    <th style="text-align: center; width: 16%;">Frequência</th>
+                    <th style="text-align: center; width: 16%;">Média</th>
+                    <th style="text-align: center; width: 22%;">Situação</th>
+                  </tr>
+                </thead>
+                <tbody id="lista-historico-cursos">
+                  <tr>
+                    <td colspan="4" style="text-align: center; padding: 16px; color: var(--text-muted);">
+                      Selecione um aluno para consultar o histórico acadêmico.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Aprovação Administrativa Direta por Turma (Exclusivo Admin) -->
+            <div id="admin-aprovar-box" class="admin-only flex-role is-hidden admin-approve-box">
+              <div style="flex: 1 1 260px; min-width: 0;">
+                <strong style="display: block; font-size: 0.84rem; color: var(--secondary-color);">Aprovação Administrativa por Turma (Admin)</strong>
+                <span id="admin-aprovar-desc" style="font-size: 0.76rem; color: var(--text-muted);">Selecione a turma específica para concluir o vínculo sem dependência de lançamento de diário.</span>
+                <div style="margin-top: 0.5rem;">
+                  <select id="selectTurmaAprovarDrawer" style="width: 100%; padding: 0.45rem 0.65rem; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.45); background: var(--bg-input); color: var(--text-color); font-size: 0.8rem;" onchange="atualizarEstadoBotaoAprovarDrawer()">
+                    <option value="">Selecione a turma do aluno...</option>
+                  </select>
+                </div>
+              </div>
+              <button type="button" id="btnAprovarAdminDrawer" class="btn-pill-emerald" onclick="aprovarAlunoAtualDrawer()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Aprovar Turma (Admin)</span>
+              </button>
+            </div>
+
+            <!-- Edição Avançada de Cursos (Exclusivo Admin) -->
+            <div id="admin-editar-cursos-sec" class="admin-only block-role is-hidden admin-cursos-box">
+              <label for="inputCursosRaw" style="display: block; color: var(--kitsune-error, #DC2626); font-size: 0.84rem; font-weight: 700; margin-bottom: 0.25rem;">
+                Edição Avançada de Cursos (Exclusivo Admin)
+              </label>
+              <p style="font-size: 0.75rem; margin: 0 0 0.65rem; color: var(--text-muted);">
+                Corrija nomenclaturas ou remova vínculos inválidos separando os cursos com o caractere " | ".
+              </p>
+              <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+                <input type="text" id="inputCursosRaw" style="flex: 1 1 260px; padding: 0.52rem 0.7rem; border-radius: 8px; border: 1px solid rgba(220,38,38,0.5); background: var(--bg-input); color: var(--text-color);" placeholder="Ex: PADEIRO 01 (MANHÃ) | MANICURE 02">
+                <button type="button" class="btn-pill-danger" onclick="salvarEdicaoCursos()">Salvar Correção</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ABA 3: SAÚDE, OCORRÊNCIAS & OBSERVAÇÕES -->
+        <div id="aba-observacoes" class="tab-pane">
+          <h3 class="form-section-title">Informações de Saúde &amp; Assistência Social</h3>
+          <div class="form-grid-2">
+            <div class="dossier-field">
+              <label for="tipoSanguineo">Tipo Sanguíneo</label>
+              <select id="tipoSanguineo" class="form-valida">
+                <option value="Não Informado">Não Informado</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+            </div>
+            <div class="dossier-field">
+              <label for="cadunico">Cadastrado no CadÚnico? (Informe o NIS se sim)</label>
+              <input type="text" id="cadunico" value="Não" class="form-valida">
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="dossier-field">
+              <label for="alergia">Possui alguma alergia? Qual?</label>
+              <input type="text" id="alergia" value="Não" class="form-valida">
+            </div>
+            <div class="dossier-field">
+              <label for="medicamento">Faz uso de medicamento? Qual?</label>
+              <input type="text" id="medicamento" value="Não" class="form-valida">
+            </div>
+          </div>
+
+          <h3 class="form-section-title" style="margin-top: 1rem;">Ocorrências &amp; Observações da Secretaria</h3>
+          <div class="dossier-field">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.2rem;">
+              <label for="observacoes" style="margin: 0;">Histórico de Anotações Administrativas</label>
+              <button type="button" class="btn-pill-secondary hide-for-diretora" style="padding: 0.25rem 0.7rem; font-size: 0.74rem;" onclick="inserirCarimboOcorrencia()">
+                + Registrar Data/Hora
+              </button>
+            </div>
+            <textarea id="observacoes" rows="6" placeholder="Registre ocorrências, entregas de documentos, justificativas ou observações relevantes..." class="form-valida"></textarea>
+          </div>
+        </div>
+
+        <!-- ABA 4: EMISSÃO DE DOCUMENTOS -->
+        <div id="aba-documentos" class="tab-pane">
+          <h3 class="form-section-title">Central de Impressão A4 (3 Vias Oficiais)</h3>
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1rem;">
+            Os documentos abaixo são gerados com cabeçalho oficial da Prefeitura de Iguaba Grande / SDETR e código de barras CODE128 (JsBarcode).
+          </p>
+
+          <div class="docs-grid">
+            <div class="doc-card">
+              <div>
+                <h4 class="doc-card__title">Ficha Cadastral (1ª Via)</h4>
+                <p class="doc-card__desc">Dados civis, endereço, escolaridade, informações médicas, termo de veracidade e campos de assinatura.</p>
+              </div>
+              <button type="button" class="btn-pill-secondary" id="btnActionPrintFicha" onclick="gerarImpressao('ficha')">
+                Imprimir Ficha Cadastral
+              </button>
+            </div>
+
+            <div class="doc-card">
+              <div>
+                <h4 class="doc-card__title">Histórico / Declaração (2ª Via)</h4>
+                <p class="doc-card__desc">Desempenho acadêmico com cursos, turmas, percentual de frequência, média das notas e situação final.</p>
+              </div>
+              <button type="button" class="btn-pill-secondary" id="btnActionPrintHist" onclick="gerarImpressao('historico')">
+                Imprimir Histórico
+              </button>
+            </div>
+
+            <div class="doc-card">
+              <div>
+                <h4 class="doc-card__title">Carteirinha Estudantil (3ª Via)</h4>
+                <p class="doc-card__desc">Frente e verso em formato 17cm × 6,5cm com foto 3×4, alerta médico, assinatura da coordenação e código de barras.</p>
+              </div>
+              <button type="button" class="btn-pill-secondary" id="btnActionPrintCart" onclick="gerarImpressao('cart')">
+                Imprimir Carteirinha
+              </button>
+            </div>
+
+            <div class="doc-card" style="border-color: rgba(232, 99, 50, 0.45);">
+              <div>
+                <h4 class="doc-card__title">Pacote Completo (3 Vias)</h4>
+                <p class="doc-card__desc">Emite Ficha Cadastral, Histórico Acadêmico e Carteirinha Estudantil em sequência pronta para impressão A4.</p>
+              </div>
+              <button type="button" class="btn-pill-orange" id="btnActionPrintAll" onclick="gerarImpressao('todas')">
+                Imprimir Todas as 3 Vias
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <!-- Rodapé Fixo do Drawer -->
+      <div class="dossier-footer">
+        <div class="dossier-footer__actions">
+          <button type="button" class="btn-pill-danger admin-only is-hidden" id="btnActionDelete" onclick="excluirAluno()">
+            Excluir Definitivamente
+          </button>
+        </div>
+
+        <div class="dossier-footer__actions">
+          <button type="button" class="btn-pill-secondary" id="btnActionCancel" onclick="fecharProntuario()">
+            Fechar
+          </button>
+          <button type="button" class="btn-pill-orange hide-for-diretora" id="btnActionSave" onclick="gerarImpressao('nenhuma')">
+            Salvar na Nuvem
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       Módulo de Impressão (3 Vias: Ficha Cadastral, Histórico e Carteirinha)
+       ====================================================================== -->
+  <div id="print-area">
+    <!-- 1ª VIA: FICHA DE CADASTRO -->
+    <div id="print-ficha">
+      <div class="header-print">
+        <div class="header-content">
+          <img id="print-cabecalho-img" src="../assets/img/image_773d3e.png" alt="Cabeçalho Institucional" style="max-width: 100%; max-height: 100px; display: block; margin: 0 auto;">
+          <div id="header-text-default" class="header-text-default">
+            <h2>FICHA DE CADASTRO - CCP</h2>
+          </div>
+        </div>
+        <div class="photo-box"><img id="print-img-ficha" src="" alt="Foto"></div>
+      </div>
+
+      <div class="section-title">Dados do Cadastro</div>
+      <div class="data-row"><div class="data-col"><span class="data-label">CPF</span><span class="data-value" id="p-cpf"></span></div><div class="data-col"><span class="data-label">Data</span><span class="data-value" id="p-dataCadastro"></span></div></div>
+
+      <div class="section-title">Dados Pessoais</div>
+      <div class="data-row"><div class="data-col" style="flex: 2;"><span class="data-label">Nome Completo</span><span class="data-value" id="p-nome"></span></div></div>
+      <div class="data-row"><div class="data-col"><span class="data-label">Data de Nascimento</span><span class="data-value" id="p-nascimento"></span></div><div class="data-col"><span class="data-label">Sexo</span><span class="data-value" id="p-sexo"></span></div></div>
+
+      <div class="section-title">Dados de Contato e Endereço</div>
+      <div class="data-row"><div class="data-col"><span class="data-label">Telefone</span><span class="data-value" id="p-telefone"></span></div><div class="data-col"><span class="data-label">E-mail</span><span class="data-value" id="p-email"></span></div></div>
+      <div class="data-row"><div class="data-col" style="flex: 2;"><span class="data-label">Logradouro</span><span class="data-value" id="p-logradouro"></span></div><div class="data-col"><span class="data-label">Bairro</span><span class="data-value" id="p-bairro"></span></div></div>
+      <div class="data-row"><div class="data-col"><span class="data-label">CEP</span><span class="data-value" id="p-cep"></span></div><div class="data-col"><span class="data-label">Cidade</span><span class="data-value" id="p-cidade"></span></div><div class="data-col"><span class="data-label">Referência</span><span class="data-value" id="p-referencia"></span></div></div>
+
+      <div class="section-title">Escolaridade</div>
+      <div class="data-row"><div class="data-col"><span class="data-label">Nível Selecionado</span><span class="data-value" id="p-escolaridade"></span></div></div>
+
+      <div class="section-title">Informações de Saúde e Sociais</div>
+      <div class="data-row"><div class="data-col"><span class="data-label">Tipo Sanguíneo</span><span class="data-value" id="p-tipoSanguineo"></span></div><div class="data-col"><span class="data-label">CadÚnico / NIS</span><span class="data-value" id="p-cadunico"></span></div></div>
+      <div class="data-row"><div class="data-col"><span class="data-label">Alergias</span><span class="data-value" id="p-alergia"></span></div><div class="data-col"><span class="data-label">Medicamentos</span><span class="data-value" id="p-medicamento"></span></div></div>
+
+      <div class="section-title">Informações Adicionais</div>
+      <div class="data-row"><div class="data-col"><span class="data-label">Observações Gerais</span><span class="data-value" id="p-observacoes"></span></div></div>
+
+      <div class="termo">Ao assinar este formulário, declaro que as informações são verdadeiras.</div>
+      <div class="signatures"><div class="sig-line">Assinatura do Aluno</div><div class="sig-line">Assinatura do Funcionário</div></div>
+    </div>
+
+    <!-- 2ª VIA: HISTÓRICO DO ALUNO -->
+    <div id="print-historico" class="page-break">
+      <div class="header-print">
+        <div class="header-content">
+          <img id="print-cabecalho-historico" src="../assets/img/image_773d3e.png" alt="Cabeçalho Institucional" style="max-width: 100%; max-height: 100px; display: block; margin: 0 auto;">
+          <div class="header-text-default">
+            <h2>HISTÓRICO DO ALUNO - CCP</h2>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">Dados do Aluno</div>
+      <div class="data-row"><div class="data-col" style="flex: 2;"><span class="data-label">Nome Completo</span><span class="data-value" id="h-nome"></span></div></div>
+      <div class="data-row">
+        <div class="data-col"><span class="data-label">CPF</span><span class="data-value" id="h-cpf"></span></div>
+        <div class="data-col"><span class="data-label">Telefone</span><span class="data-value" id="h-telefone"></span></div>
+        <div class="data-col"><span class="data-label">E-mail</span><span class="data-value" id="h-email"></span></div>
+      </div>
+
+      <div class="section-title">Desempenho Acadêmico (Cursos e Turmas)</div>
+      <table class="styled-table historico-table" style="width: 100%; margin-top: 10px; border-collapse: collapse;">
+        <thead>
+          <tr>
+            <th style="border: 1px solid #000; padding: 5px; text-align: left; font-size: 11px; width: 40%;">Curso / Turma</th>
+            <th style="border: 1px solid #000; padding: 5px; text-align: center; font-size: 11px; width: 20%;">Frequência (%)</th>
+            <th style="border: 1px solid #000; padding: 5px; text-align: center; font-size: 11px; width: 20%;">Média das Notas</th>
+            <th style="border: 1px solid #000; padding: 5px; text-align: center; font-size: 11px; width: 20%;">Situação</th>
+          </tr>
+        </thead>
+        <tbody id="h-cursos-tbody"></tbody>
+      </table>
+
+      <div class="termo" style="margin-top: 30px;">Declaramos para os devidos fins que o aluno supracitado possui os registros acadêmicos acima detalhados, sujeitos a preenchimento e verificação da coordenação.</div>
+
+      <div style="margin-top: 60px; display: flex; justify-content: center;">
+        <div style="width: 50%; border-top: 1px solid #000; padding-top: 5px; text-align: center; font-size: 12px; font-weight: bold;">
+          Assinatura da Coordenação
+        </div>
+      </div>
+    </div>
+
+    <!-- 3ª VIA: CARTEIRINHA ESTUDANTIL (FRENTE + VERSO COM CÓDIGO DE BARRAS) -->
+    <div id="print-cart" class="page-break">
+      <div class="instrucao-corte">Recorte na linha pontilhada e dobre ao meio para formar a carteirinha.</div>
+      <div class="carteirinha-container">
+        <div class="carteirinha-lado carteirinha-frente">
+          <div class="c-cabecalho"><h3>Prefeitura de Iguaba Grande</h3><h4>Centro de Capacitação Profissional</h4></div>
+          <div class="c-body-frente">
+            <div class="c-coluna-foto">
+              <div class="c-foto-mini"><img id="print-img-cart" src="" alt="Foto"></div>
+              <div class="c-validade">Validade: 31/12/2026</div>
+            </div>
+            <div class="c-coluna-dados">
+              <div class="c-nome" id="c-nome"></div>
+              <div class="c-docs">
+                <div class="c-doc-item"><span class="c-lbl">CPF</span><span class="c-val" id="c-cpf"></span></div>
+                <div class="c-doc-item" style="text-align: right;"><span class="c-lbl">Nasc.</span><span class="c-val" id="c-nascimento"></span></div>
+              </div>
+              <div class="c-cursos-box"><span class="c-lbl">CURSOS / TURMAS ATIVOS</span><div class="c-cursos-txt" id="c-cursos-lista"></div></div>
+              <div class="c-alerta-box">
+                <div class="c-alerta-header"><span class="c-alerta-titulo">⚠ INFORMAÇÕES MÉDICAS</span><span class="c-badge-sangue" id="c-sangue-badge"></span></div>
+                <div class="c-alerta-linha"><span class="c-alerta-lbl">Alergias:</span><span class="c-alerta-val" id="c-alergia-cart"></span></div>
+                <div class="c-alerta-linha"><span class="c-alerta-lbl">Uso Med.:</span><span class="c-alerta-val" id="c-medicamento-cart"></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="carteirinha-lado carteirinha-verso">
+          <div class="c-cabecalho"><h3>Identificação Estudantil</h3><h4>Válido para o semestre vigente</h4></div>
+          <div class="c-body-verso">
+            <div class="c-barcode-container"><svg id="barcode"></svg></div>
+            <div class="c-assinaturas">
+              <div class="c-ass-bloco">
+                <div class="c-ass-linha-container">
+                  <img id="print-ass-img" class="c-ass-img" src="../assets/img/asseliz.png" alt="Assinatura">
+                  <div class="c-ass-linha"></div>
+                </div>
+                <div class="c-ass-texto">Elizetth dos Santos Peixoto</div><div class="c-ass-subtexto">Coordenadora do CCP</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Conexão Supabase Centralizada (SGE / Kitsune Acadêmico) ---
+    const supa = window.kitsuneSgeClient;
+
+    let utilizadorAtual = null;
+    let nivelAcessoUsuario = null;
+    let todosAlunosNuvem = [];
+    let alunosFiltrados = [];
+    let turmasCache = [];
+    let alunoEditandoCpf = null;
+    let cursosAtuaisAluno = "";
+    let kpiAtivo = 'todos';
+    let filtroSaneamentoAtivo = false;
+    let cpfsSelecionados = new Set();
+    let paginaAtual = 1;
+    const ITENS_POR_PAGINA = 25;
+    const MSG_APROVACAO_ADMIN = 'Aprovação administrativa direta pelo Admin (dispensa de lançamento de diário)';
+
+    const CAMPOS_EDITAVEIS_FORM = [
+      'fotoUpload', 'nome', 'nascimento', 'sexo', 'cpf', 'telefone', 'email',
+      'cep', 'cidade', 'logradouro', 'bairro', 'referencia',
+      'escolaridade', 'tipoSanguineo', 'cadunico', 'alergia',
+      'medicamento', 'observacoes'
+    ];
+
+    // --- Utilitários de Formatação e Segurança ---
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalizarTexto(str) {
+      return String(str || '')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function obterIniciais(nome) {
+      const partes = String(nome || '').trim().split(/\s+/).filter(Boolean);
+      if (partes.length === 0) return 'AL';
+      if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
+      return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
+    }
+
+    function gerarProtocoloAluno(aluno) {
+      if (aluno.matricula) return String(aluno.matricula);
+      if (aluno.id) return 'CCP-' + String(aluno.id).padStart(4, '0');
+      const digitos = String(aluno.cpf || '').replace(/\D/g, '');
+      return digitos ? 'CCP-' + digitos.slice(-6) : 'CCP-000000';
+    }
+
+    function formatarNomeCurso(textoBruto) {
+      if (!textoBruto) return "";
+      return textoBruto
+        .replace(/[\[\]()]/g, '')
+        .replace(/TURMA\s?/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function formatarCursoCarteirinha(textoBruto) {
+      if (!textoBruto) return "";
+      return textoBruto
+        .replace(/\(.*?\)/g, '')
+        .replace(/[\[\]]/g, '')
+        .replace(/TURMA\s?/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function extrairCursoETurma(entry) {
+      const match = entry.match(/(.*?)\s+\[(.*?)\]/);
+      if (match) {
+        return {
+          curso: match[1].trim(),
+          turma: match[2].replace(/TURMA\s?/gi, '').trim()
+        };
+      }
+      return { curso: formatarNomeCurso(entry), turma: '' };
+    }
+
+    function turmaEstaEmAndamento(turma) {
+      if (!turma) return false;
+      const st = normalizarTexto(turma.status || '');
+      if (st.includes('inativ') || st.includes('encerrad') || st.includes('conclu') || st.includes('cancelad') || st.includes('arquivad')) {
+        return false;
+      }
+      if (turma.data_fim) {
+        const dataFim = new Date(turma.data_fim + 'T23:59:59-03:00');
+        if (!isNaN(dataFim.getTime()) && new Date() > dataFim) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function normalizarCodigoTurma(raw) {
+      let s = String(raw || '').trim().replace(/\s+/g, ' ');
+      s = s.replace(/^turma\s*[-:º°]?\s*/i, '').trim();
+      if (!s) return '';
+      if (/^\d+$/.test(s)) return s.padStart(2, '0');
+      const m = s.match(/^(\d+)([\s\-]?[a-zA-Z0-9]+)$/);
+      if (m && m[1].length === 1) return m[1].padStart(2, '0') + m[2].toUpperCase();
+      return s.toUpperCase();
+    }
+
+    function formatarIdentificadorTurmaExibicao(identificador) {
+      const raw = String(identificador || '').trim();
+      if (!raw) return '';
+      const idxPar = raw.indexOf('(');
+      if (idxPar !== -1) {
+        const base = raw.slice(0, idxPar).trim();
+        const resto = raw.slice(idxPar).trim();
+        const cod = normalizarCodigoTurma(base);
+        return cod ? `TURMA ${cod} ${resto}` : raw;
+      }
+      const cod = normalizarCodigoTurma(raw);
+      return cod ? `TURMA ${cod}` : raw;
+    }
+
+    function normalizarIdentificadorTurmaComparacao(identificador) {
+      let s = normalizarTexto(identificador || '');
+      s = s.replace(/^turma\s*[-:º°]?\s*/i, '').trim();
+      if (!s) return '';
+      s = s.replace(/^(\d)(?=\b|\s|\(|-|[a-z]|$)/, '0$1');
+      return s;
+    }
+
+    function localizarTurmaNoCache(cursoNome, turmaLabel, turmaIdExplicito) {
+      if (!turmasCache || turmasCache.length === 0) return null;
+
+      if (turmaIdExplicito) {
+        const byId = turmasCache.find(t => String(t.id) === String(turmaIdExplicito));
+        if (byId) return byId;
+      }
+
+      const cursoNorm = normalizarTexto(cursoNome || '');
+      const turmaNorm = normalizarIdentificadorTurmaComparacao(turmaLabel || '');
+      if (!cursoNorm || !turmaNorm) return null;
+
+      // Prioriza turmas vigentes/em andamento antes de encerradas/inativas para evitar sombreamento
+      const candidatas = turmasCache
+        .filter(t => normalizarTexto(t.curso_nome || '') === cursoNorm)
+        .sort((a, b) => Number(turmaEstaEmAndamento(b)) - Number(turmaEstaEmAndamento(a)));
+      if (candidatas.length === 0) return null;
+
+      // 1. Correspondência exata de identificador normalizado (priorizando vigente)
+      const exata = candidatas.find(t => normalizarIdentificadorTurmaComparacao(t.identificador || '') === turmaNorm);
+      if (exata) return exata;
+
+      // 2. Correspondência pelo identificador base (ex.: "01" em "TURMA 01 (MANHÃ - SEG)")
+      const identBase = turmaNorm.split(' ')[0];
+      if (!identBase) return null;
+      const porBase = candidatas.filter(t => {
+        const tIdent = normalizarIdentificadorTurmaComparacao(t.identificador || '');
+        const tBase = tIdent.split(' ')[0];
+        return tIdent === identBase || tBase === identBase || tIdent.startsWith(identBase + ' ');
+      });
+      if (porBase.length <= 1) return porBase[0] || null;
+      const porTurno = porBase.find(t => t.turno && turmaNorm.includes(normalizarTexto(t.turno)));
+      return porTurno || porBase[0];
+    }
+
+    function extrairAprovacoesAdmin(observacoes) {
+      const linhas = String(observacoes || '').split(/\r?\n/);
+      let globalLegada = false;
+      const turmasIds = new Set();
+      const turmasChaves = new Set();
+
+      linhas.forEach(linha => {
+        const norm = normalizarTexto(linha);
+        if (!norm.includes('aprovacao administrativa direta pelo admin')) return;
+
+        const matchTurma = linha.match(/\|\s*Turma:\s*([^\n\r]+)/i);
+        if (!matchTurma) {
+          globalLegada = true;
+          return;
+        }
+
+        const bloco = matchTurma[1].trim();
+        const idMatch = bloco.match(/\(ID:\s*([^)]+)\)/i);
+        if (idMatch && idMatch[1]) {
+          turmasIds.add(String(idMatch[1]).trim());
+        }
+        const textoSemId = bloco.replace(/\(ID:\s*[^)]+\)/i, '').trim();
+        if (textoSemId) {
+          turmasChaves.add(normalizarTexto(textoSemId));
+        }
+      });
+
+      return { globalLegada, turmasIds, turmasChaves };
+    }
+
+    function chaveVinculoTurma(curso, turmaLabel) {
+      return normalizarTexto(`${curso || ''} [${turmaLabel || ''}]`);
+    }
+
+    function vinculoFoiAprovadoAdmin(v, aprovacoes) {
+      if (!aprovacoes) return false;
+      if (aprovacoes.globalLegada) return true;
+      if (v.turmaId && aprovacoes.turmasIds.has(String(v.turmaId))) return true;
+      const chave = chaveVinculoTurma(v.curso, v.turmaLabel);
+      if (aprovacoes.turmasChaves.has(chave)) return true;
+      for (const ch of aprovacoes.turmasChaves) {
+        if (v.cursoNorm && v.turmaNorm && ch.includes(v.cursoNorm) && ch.includes(v.turmaNorm)) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function classificarAluno(aluno) {
+      const vinculosParsed = window.KitsuneAcademico.parseVinculosAluno(aluno, turmasCache);
+      const cursosBrutos = String(aluno.cursos || '')
+        .split('|')
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const statusExplicit = normalizarTexto(aluno.status || '');
+      const aprovacoesAdmin = window.KitsuneAcademico.extrairAprovacoesAdmin(aluno.observacoes);
+      const aprovadoGlobalLegado =
+        aprovacoesAdmin.globalLegada ||
+        statusExplicit === 'concluido' ||
+        statusExplicit === 'aprovado';
+
+      let temAtivo = false;
+      let temConcluido = false;
+      let todosInativos = vinculosParsed.length > 0;
+      const cursosNomes = [];
+      const turmasLabels = [];
+      const vinculos = [];
+
+      vinculosParsed.forEach(vp => {
+        if (!vp.inativo) todosInativos = false;
+        if (vp.curso) cursosNomes.push(vp.curso);
+        if (vp.turma) turmasLabels.push(vp.turma);
+        if (vp.emAndamento) temAtivo = true;
+        if (vp.concluido) temConcluido = true;
+
+        vinculos.push({
+          raw: vp.raw,
+          curso: vp.curso,
+          cursoNorm: vp.cursoNorm,
+          turmaLabel: vp.turma,
+          turmaNorm: vp.turmaNorm,
+          turnoNorm: normalizarTexto((vp.turmaObj && vp.turmaObj.turno) || vp.turma || vp.raw),
+          turmaId: vp.turmaId,
+          emAndamento: vp.emAndamento,
+          encerrada: vp.concluido,
+          inativo: vp.inativo,
+          semTurma: !vp.turmaObj && !vp.inativo && !vp.concluido,
+          aprovadoAdmin: vp.aprovadoAdmin,
+          status: vp.status
+        });
+      });
+
+      const aprovadoAdmin = vinculos.some(v => v.aprovadoAdmin) || aprovadoGlobalLegado;
+
+      let statusKey = 'espera';
+      let statusLabel = 'Lista de Espera';
+
+      if (temAtivo) {
+        statusKey = 'ativo';
+        statusLabel = 'Ativo';
+      } else if (aprovadoAdmin) {
+        statusKey = 'concluido';
+        statusLabel = 'Concluído';
+      } else if (statusExplicit.includes('espera') || statusExplicit.includes('pendente')) {
+        statusKey = 'espera';
+        statusLabel = 'Lista de Espera';
+      } else if (statusExplicit.includes('evadid') || statusExplicit.includes('cancelad') || statusExplicit.includes('inativ')) {
+        statusKey = 'evadido';
+        statusLabel = 'Evadido';
+      } else if (statusExplicit.includes('conclu')) {
+        statusKey = 'concluido';
+        statusLabel = 'Concluído';
+      } else if (cursosBrutos.length === 0 && vinculos.length === 0) {
+        statusKey = 'espera';
+        statusLabel = 'Lista de Espera';
+      } else if (todosInativos && cursosBrutos.length > 0) {
+        statusKey = 'evadido';
+        statusLabel = 'Evadido';
+      } else if (temConcluido) {
+        statusKey = 'concluido';
+        statusLabel = 'Concluído';
+      } else {
+        // Possui string legada em cursos mas sem nenhuma turma ativa ou encerrada válida
+        statusKey = 'espera';
+        statusLabel = 'Lista de Espera';
+      }
+
+      const cpfDigits = String(aluno.cpf || '').replace(/\D/g, '');
+      const nomeNorm = normalizarTexto(aluno.nome || '');
+      const temTurmaAtivaValida = vinculos.some(v => v.turmaId && v.emAndamento);
+      const semTurmaValida = vinculos.length === 0 || vinculos.every(v => v.semTurma || !v.turmaId);
+      const apenasTurmaEncerrada = !temTurmaAtivaValida && vinculos.some(v => v.encerrada);
+      const cpfInvalido = !window.KitsuneAcademico.isValidCPF(aluno.cpf);
+      const nomeTeste = !nomeNorm || /\b(teste|test|asdf|xxx|aaa)\b/i.test(nomeNorm);
+      const indTesteInconsistencia = cpfInvalido || nomeTeste || (cursosBrutos.length > 0 && semTurmaValida);
+
+      return {
+        ...aluno,
+        _protocolo: gerarProtocoloAluno(aluno),
+        _statusKey: statusKey,
+        _statusLabel: statusLabel,
+        _aprovadoAdmin: aprovadoAdmin,
+        _aprovacoesAdmin: aprovacoesAdmin,
+        _vinculos: vinculos,
+        _temTurmaAtivaValida: temTurmaAtivaValida,
+        _semTurmaOuEncerrada: semTurmaValida || apenasTurmaEncerrada,
+        _indTesteInconsistencia: indTesteInconsistencia,
+        _saneamento: semTurmaValida || cpfInvalido || nomeTeste,
+        _cursosList: cursosBrutos,
+        _cursosNomes: [...new Set(cursosNomes)],
+        _turmasLabels: [...new Set(turmasLabels)],
+        _cpfDigits: cpfDigits,
+        _nomeNorm: nomeNorm
+      };
+    }
+
+    function parseFiltroTurmaValue(rawVal) {
+      const val = String(rawVal || '').trim();
+      if (!val) return { tipo: 'todos', valor: '', turmaObj: null };
+      if (val.startsWith('turno:')) {
+        return { tipo: 'turno', valor: normalizarTexto(val.slice(6)), turmaObj: null };
+      }
+      if (val.startsWith('turma:')) {
+        const idStr = val.slice(6);
+        const turmaObj = turmasCache.find(t => String(t.id) === idStr) || null;
+        return { tipo: 'turma_id', valor: idStr, turmaObj: turmaObj };
+      }
+      if (val.startsWith('turmaKey:')) {
+        const parts = val.slice(9).split('::');
+        return {
+          tipo: 'turma_key',
+          cursoNorm: parts[0] || '',
+          turmaNorm: parts[1] || '',
+          turmaObj: null
+        };
+      }
+      return { tipo: 'texto', valor: normalizarTexto(val), turmaObj: null };
+    }
+
+    function vinculoCorrespondeFiltroTurma(v, filtroTurmaParsed) {
+      if (!filtroTurmaParsed || filtroTurmaParsed.tipo === 'todos') return true;
+      if (filtroTurmaParsed.tipo === 'turno') {
+        return v.turnoNorm.includes(filtroTurmaParsed.valor) ||
+          v.turmaNorm.includes(filtroTurmaParsed.valor) ||
+          normalizarTexto(v.raw).includes(filtroTurmaParsed.valor);
+      }
+      if (filtroTurmaParsed.tipo === 'turma_id') {
+        if (v.turmaId && String(v.turmaId) === String(filtroTurmaParsed.valor)) return true;
+        if (filtroTurmaParsed.turmaObj) {
+          const tObj = filtroTurmaParsed.turmaObj;
+          const tCursoNorm = normalizarTexto(tObj.curso_nome || '');
+          const tIdentNorm = normalizarIdentificadorTurmaComparacao(tObj.identificador || '');
+          return v.cursoNorm === tCursoNorm && (v.turmaNorm === tIdentNorm || v.turmaNorm.split(' ')[0] === tIdentNorm.split(' ')[0]);
+        }
+        return false;
+      }
+      if (filtroTurmaParsed.tipo === 'turma_key') {
+        return v.cursoNorm === filtroTurmaParsed.cursoNorm && v.turmaNorm === normalizarIdentificadorTurmaComparacao(filtroTurmaParsed.turmaNorm);
+      }
+      return v.turmaNorm.includes(filtroTurmaParsed.valor) || normalizarTexto(v.raw).includes(filtroTurmaParsed.valor);
+    }
+
+    function obterStatusNoRecorte(aluno, cursoSelNorm, turmaSelRaw) {
+      const filtroTurma = parseFiltroTurmaValue(turmaSelRaw);
+      if (!cursoSelNorm && filtroTurma.tipo === 'todos') {
+        return {
+          statusKey: aluno._statusKey,
+          temTurmaAtivaValida: aluno._temTurmaAtivaValida,
+          semTurmaOuEncerrada: aluno._semTurmaOuEncerrada,
+          vinculosMatch: aluno._vinculos || []
+        };
+      }
+
+      const vinculosMatch = (aluno._vinculos || []).filter(v => {
+        if (cursoSelNorm && v.cursoNorm !== cursoSelNorm) return false;
+        if (!vinculoCorrespondeFiltroTurma(v, filtroTurma)) return false;
+        return true;
+      });
+
+      if (vinculosMatch.length === 0) {
+        return { statusKey: null, temTurmaAtivaValida: false, semTurmaOuEncerrada: true, vinculosMatch: [] };
+      }
+
+      const temAtivo = vinculosMatch.some(v => v.turmaId && v.emAndamento);
+      const temEncerrada = vinculosMatch.some(v => v.encerrada || v.aprovadoAdmin);
+      const todosInativos = vinculosMatch.every(v => v.inativo);
+
+      let statusKey = 'espera';
+      if (temAtivo) statusKey = 'ativo';
+      else if (todosInativos) statusKey = 'evadido';
+      else if (temEncerrada) statusKey = 'concluido';
+      else statusKey = 'espera';
+
+      return {
+        statusKey: statusKey,
+        temTurmaAtivaValida: temAtivo,
+        semTurmaOuEncerrada: !temAtivo,
+        vinculosMatch: vinculosMatch
+      };
+    }
+
+    // --- Inicialização Autenticada via KitsuneShell ---
+    document.addEventListener("DOMContentLoaded", () => {
+      window.KitsuneShell.init({
+        activeModule: 'alunos',
+        allowedRoles: ['Admin', 'Operacional', 'Diretora'],
+        onReady: async function (ctx) {
+          utilizadorAtual = ctx.user;
+          const profile = ctx.profile || (
+            window.KitsuneSupabase && typeof window.KitsuneSupabase.getUserProfile === 'function'
+              ? await window.KitsuneSupabase.getUserProfile(ctx.user)
+              : null
+          );
+
+          nivelAcessoUsuario = (profile && (profile.primaryRole || profile.roleSge)) || 'Operacional';
+
+          const profileDisplay = document.getElementById('user-profile-display');
+          if (profileDisplay) profileDisplay.innerText = nivelAcessoUsuario;
+
+          if (nivelAcessoUsuario === 'Diretora') {
+            document.body.classList.add('diretora-mode');
+            const banner = document.getElementById('diretora-readonly-banner');
+            if (banner) banner.classList.add('is-visible');
+          }
+
+          document.getElementById('dataCadastro').value = new Date().toISOString().split('T')[0];
+
+          const cabecalhoSalvo = localStorage.getItem('ccp_cabecalho');
+          if (cabecalhoSalvo) {
+            document.getElementById('print-cabecalho-img').src = cabecalhoSalvo;
+            document.getElementById('print-cabecalho-historico').src = cabecalhoSalvo;
+          }
+
+          await carregarBaseCompleta();
+        }
+      });
+    });
+
+    async function carregarBaseCompleta() {
+      if (!supa) return;
+      try {
+        const [resTurmas, resAlunos] = await Promise.all([
+          supa.from('turmas').select('id, curso_nome, identificador, turno, status, data_inicio, data_fim').range(0, 1999),
+          supa.from('alunos_ccp').select('*').order('nome', { ascending: true }).range(0, 4999)
+        ]);
+
+        turmasCache = (resTurmas && resTurmas.data) ? resTurmas.data : [];
+        const listaRaw = (resAlunos && resAlunos.data) ? resAlunos.data : [];
+        todosAlunosNuvem = listaRaw.map(classificarAluno);
+
+        // Remove da seleção em lote eventuais CPFs excluídos
+        const cpfsExistentes = new Set(todosAlunosNuvem.map(a => a.cpf).filter(Boolean));
+        cpfsSelecionados.forEach(cpf => {
+          if (!cpfsExistentes.has(cpf)) cpfsSelecionados.delete(cpf);
+        });
+
+        popularFiltrosDinamicos();
+        aplicarFiltros(false);
+      } catch (err) {
+        console.error('[Kitsune Alunos] Erro ao carregar base:', err);
+        document.getElementById('tabela-alunos-body').innerHTML =
+          '<tr><td colspan="7" style="text-align:center; padding: 2rem; color: var(--kitsune-error);">Falha ao carregar alunos da nuvem. Recarregue a página.</td></tr>';
+      }
+    }
+
+    function popularFiltrosDinamicos() {
+      const selCurso = document.getElementById('filtroCurso');
+      const cursoAtual = selCurso.value;
+
+      const cursosMap = new Map();
+      turmasCache.forEach(t => {
+        if (t.curso_nome) {
+          const limpo = t.curso_nome.trim();
+          const chave = normalizarTexto(limpo);
+          if (!cursosMap.has(chave)) cursosMap.set(chave, limpo);
+        }
+      });
+
+      todosAlunosNuvem.forEach(a => {
+        a._cursosNomes.forEach(c => {
+          const limpo = c.trim();
+          const chave = normalizarTexto(limpo);
+          if (limpo && !cursosMap.has(chave)) cursosMap.set(chave, limpo);
+        });
+      });
+
+      const cursosOrdenados = Array.from(cursosMap.values()).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+      selCurso.innerHTML = '<option value="">Todos os cursos</option>' +
+        cursosOrdenados.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
+      if (cursoAtual) selCurso.value = cursoAtual;
+      popularFiltroTurmas(selCurso.value);
+    }
+
+    function formatarRotuloTurmaOpcao(turma, mostrarCurso) {
+      const ident = formatarIdentificadorTurmaExibicao(turma.identificador) || 'Sem identificador';
+      const turno = (turma.turno || '').trim();
+      const jaContemTurno = turno && normalizarTexto(ident).includes(normalizarTexto(turno));
+      const turnoStr = (turno && !jaContemTurno) ? ` (${turno})` : '';
+      const ativa = turmaEstaEmAndamento(turma);
+      const stLower = normalizarTexto(turma.status || '');
+      const situacao = ativa
+        ? 'Em andamento'
+        : (stLower.includes('inativ') ? 'Inativa' : 'Encerrada');
+      const prefixoCurso = mostrarCurso && turma.curso_nome ? `${turma.curso_nome.trim()} • ` : '';
+      return `${prefixoCurso}${ident}${turnoStr} — ${situacao}`;
+    }
+
+    function popularFiltroTurmas(cursoSel) {
+      const selTurma = document.getElementById('filtroTurma');
+      if (!selTurma) return;
+      const turmaAtual = selTurma.value;
+      const cursoSelNorm = normalizarTexto(cursoSel || '');
+
+      const turmasMap = new Map();
+      turmasCache.forEach(t => {
+        if (cursoSelNorm && normalizarTexto(t.curso_nome || '') !== cursoSelNorm) return;
+        const key = t.id ? `id:${t.id}` : `k:${normalizarTexto(t.curso_nome)}::${normalizarTexto(t.identificador)}`;
+        if (!turmasMap.has(key)) turmasMap.set(key, t);
+      });
+
+      const listaTurmas = Array.from(turmasMap.values());
+      const ativas = listaTurmas
+        .filter(turmaEstaEmAndamento)
+        .sort((a, b) => `${a.curso_nome || ''} ${a.identificador || ''}`.localeCompare(`${b.curso_nome || ''} ${b.identificador || ''}`, 'pt-BR'));
+      const encerradas = listaTurmas
+        .filter(t => !turmaEstaEmAndamento(t))
+        .sort((a, b) => `${a.curso_nome || ''} ${a.identificador || ''}`.localeCompare(`${b.curso_nome || ''} ${b.identificador || ''}`, 'pt-BR'));
+
+      const mostrarCurso = !cursoSelNorm;
+      let html = '<option value="">Todas as turmas / turnos</option>';
+
+      if (ativas.length > 0) {
+        html += '<optgroup label="Turmas em Andamento (Ativas)">' +
+          ativas.map(t => {
+            const val = t.id ? `turma:${t.id}` : `turmaKey:${normalizarTexto(t.curso_nome)}::${normalizarTexto(t.identificador)}`;
+            return `<option value="${escapeHtml(val)}">${escapeHtml(formatarRotuloTurmaOpcao(t, mostrarCurso))}</option>`;
+          }).join('') +
+          '</optgroup>';
+      }
+
+      if (encerradas.length > 0) {
+        html += '<optgroup label="Turmas Encerradas / Inativas">' +
+          encerradas.map(t => {
+            const val = t.id ? `turma:${t.id}` : `turmaKey:${normalizarTexto(t.curso_nome)}::${normalizarTexto(t.identificador)}`;
+            return `<option value="${escapeHtml(val)}">${escapeHtml(formatarRotuloTurmaOpcao(t, mostrarCurso))}</option>`;
+          }).join('') +
+          '</optgroup>';
+      }
+
+      html += '<optgroup label="Filtrar por Turno">' +
+        '<option value="turno:MANHÃ">Turno: Manhã</option>' +
+        '<option value="turno:TARDE">Turno: Tarde</option>' +
+        '<option value="turno:NOITE">Turno: Noite</option>' +
+        '</optgroup>';
+
+      selTurma.innerHTML = html;
+
+      const opcoesValidas = Array.from(selTurma.options).map(o => o.value);
+      if (turmaAtual && opcoesValidas.includes(turmaAtual)) {
+        selTurma.value = turmaAtual;
+      } else {
+        selTurma.value = '';
+      }
+    }
+
+    function onCursoFiltroChange() {
+      const cursoSel = document.getElementById('filtroCurso').value;
+      popularFiltroTurmas(cursoSel);
+      aplicarFiltros(true);
+    }
+
+    function atualizarKpis(baseRecorte, cursoSelNorm, turmaSelNorm) {
+      const lista = Array.isArray(baseRecorte) ? baseRecorte : todosAlunosNuvem;
+      const total = lista.length;
+      let ativos = 0;
+      let espera = 0;
+      let concluintes = 0;
+      let saneamento = 0;
+
+      lista.forEach(a => {
+        const st = obterStatusNoRecorte(a, cursoSelNorm, turmaSelNorm).statusKey || a._statusKey;
+        if (st === 'ativo') ativos++;
+        else if (st === 'espera') espera++;
+        else if (st === 'concluido') concluintes++;
+        if (a._saneamento) saneamento++;
+      });
+
+      document.getElementById('kpi-total').innerText = total;
+      document.getElementById('kpi-ativos').innerText = ativos;
+      document.getElementById('kpi-espera').innerText = espera;
+      document.getElementById('kpi-concluintes').innerText = concluintes;
+
+      const sanCountEl = document.getElementById('saneamento-count');
+      if (sanCountEl) sanCountEl.innerText = saneamento;
+
+      const totalGlobal = todosAlunosNuvem.length;
+      const ativosGlobal = todosAlunosNuvem.filter(a => a._statusKey === 'ativo').length;
+      const summaryEl = document.getElementById('kitsune-base-summary');
+      if (summaryEl) {
+        summaryEl.innerText = `${totalGlobal} alunos • ${ativosGlobal} ativos no CCP`;
+      }
+    }
+
+    function atualizarDiagnosticoAdmin(listaExibida, cursoSel, turmaSelRaw, statusSel) {
+      if (nivelAcessoUsuario !== 'Admin') return;
+
+      const cursoSelNorm = normalizarTexto(cursoSel || '');
+      const filtroTurma = parseFiltroTurmaValue(turmaSelRaw || '');
+      const total = listaExibida.length;
+      let comTurmaAtiva = 0;
+      let semTurmaOuEncerrada = 0;
+      let testeOuInconsistencia = 0;
+
+      const diagSemCpfValido = [];
+      const diagCpfsDuplicados = [];
+      const diagFronteira = [];
+      const vistosPorChave = new Map();
+
+      listaExibida.forEach(a => {
+        const rec = obterStatusNoRecorte(a, cursoSelNorm, turmaSelRaw);
+        if (rec.temTurmaAtivaValida) comTurmaAtiva++;
+        else semTurmaOuEncerrada++;
+        if (a._indTesteInconsistencia) testeOuInconsistencia++;
+
+        const cpfDigits = a._cpfDigits || '';
+        const cpfValido = cpfDigits.length === 11 && !/^(\d)\1{10}$/.test(cpfDigits);
+        const chaveUnica = cpfDigits || `SEMCPF:${a._nomeNorm}|${normalizarTexto(a.email || '')}`;
+
+        if (rec.temTurmaAtivaValida) {
+          if (!cpfValido) {
+            diagSemCpfValido.push({ cpf: a.cpf || '(vazio)', nome: a.nome || '(sem nome)', chaveUnica });
+          }
+          if (vistosPorChave.has(chaveUnica)) {
+            diagCpfsDuplicados.push({ chaveUnica, nomes: [vistosPorChave.get(chaveUnica), a.nome || '(sem nome)'] });
+          } else {
+            vistosPorChave.set(chaveUnica, a.nome || '(sem nome)');
+          }
+        }
+
+        const stExp = normalizarTexto(a.status || '');
+        if (stExp && rec.temTurmaAtivaValida && stExp !== 'ativo') {
+          diagFronteira.push({ cpf: a.cpf || '(vazio)', nome: a.nome || '(sem nome)', motivo: `status="${a.status}" com turma vigente` });
+        }
+      });
+
+      const elTotal = document.getElementById('diag-total');
+      const elAtiva = document.getElementById('diag-turma-ativa');
+      const elSemEnc = document.getElementById('diag-sem-turma-enc');
+      const elTeste = document.getElementById('diag-teste-incons');
+
+      if (elTotal) elTotal.innerText = total;
+      if (elAtiva) elAtiva.innerText = comTurmaAtiva;
+      if (elSemEnc) elSemEnc.innerText = semTurmaOuEncerrada;
+      if (elTeste) elTeste.innerText = testeOuInconsistencia;
+
+      const turmasAtivasDoCurso = turmasCache.filter(t =>
+        (!cursoSelNorm || normalizarTexto(t.curso_nome || '') === cursoSelNorm) &&
+        (filtroTurma.tipo !== 'turma_id' || String(t.id) === String(filtroTurma.valor)) &&
+        turmaEstaEmAndamento(t)
+      );
+
+      const turmaDescLog = filtroTurma.turmaObj
+        ? formatarRotuloTurmaOpcao(filtroTurma.turmaObj, true)
+        : (turmaSelRaw || 'Todas');
+
+      console.info(
+        `[Kitsune Auditoria Alunos] Filtro => Curso: "${cursoSel || 'Todos'}" | Turma/Turno: "${turmaDescLog}" | Status: "${statusSel}" | Saneamento: ${filtroSaneamentoAtivo}`,
+        {
+          totalRetornado: total,
+          turmaValidaEmAndamento: comTurmaAtiva,
+          alunosUnicosAtivosPorCpf: vistosPorChave.size,
+          semTurmaOuTurmaEncerrada: semTurmaOuEncerrada,
+          indicioTesteOuInconsistencia: testeOuInconsistencia,
+          turmasAtivasEncontradasNoRecorte: turmasAtivasDoCurso.map(t => `${t.curso_nome} [${t.identificador}] (fim: ${t.data_fim || 'sem data'})`),
+          reconciliacao: {
+            semCpfValido: diagSemCpfValido,
+            cpfsDuplicados: diagCpfsDuplicados,
+            fronteiraVigenciaOuStatus: diagFronteira
+          }
+        }
+      );
+    }
+
+    function alternarFiltroSaneamento() {
+      if (nivelAcessoUsuario !== 'Admin') return;
+      filtroSaneamentoAtivo = !filtroSaneamentoAtivo;
+      const btn = document.getElementById('btnFiltroSaneamento');
+      if (btn) btn.classList.toggle('is-active', filtroSaneamentoAtivo);
+      aplicarFiltros(true);
+    }
+
+    function selecionarKpi(statusKey) {
+      kpiAtivo = statusKey;
+      filtroSaneamentoAtivo = false;
+      const btnSan = document.getElementById('btnFiltroSaneamento');
+      if (btnSan) btnSan.classList.remove('is-active');
+      document.querySelectorAll('.kpi-card').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.kpi === statusKey);
+      });
+      const selStatus = document.getElementById('filtroStatus');
+      if (selStatus) selStatus.value = statusKey;
+      aplicarFiltros(true);
+    }
+
+    function sincronizarStatusComKpi() {
+      const val = document.getElementById('filtroStatus').value;
+      kpiAtivo = val;
+      document.querySelectorAll('.kpi-card').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.kpi === val);
+      });
+      aplicarFiltros(true);
+    }
+
+    function limparFiltros() {
+      document.getElementById('filtroBusca').value = '';
+      document.getElementById('filtroCurso').value = '';
+      popularFiltroTurmas('');
+      document.getElementById('filtroTurma').value = '';
+      document.getElementById('filtroStatus').value = 'todos';
+      filtroSaneamentoAtivo = false;
+      const btnSan = document.getElementById('btnFiltroSaneamento');
+      if (btnSan) btnSan.classList.remove('is-active');
+      selecionarKpi('todos');
+    }
+
+    function aplicarFiltros(resetPagina) {
+      if (resetPagina) paginaAtual = 1;
+
+      const termoRaw = document.getElementById('filtroBusca').value.trim();
+      const termoNorm = normalizarTexto(termoRaw);
+      const termoDigits = termoRaw.replace(/\D/g, '');
+      const cursoSel = document.getElementById('filtroCurso').value;
+      const cursoSelNorm = normalizarTexto(cursoSel);
+      const turmaSelRaw = document.getElementById('filtroTurma').value;
+      const statusSel = document.getElementById('filtroStatus').value;
+
+      // 1. Recorte estrutural (Busca + Curso exato + Turma/Turno exato)
+      const baseRecorte = todosAlunosNuvem.filter(a => {
+        if (cursoSelNorm || turmaSelRaw) {
+          const rec = obterStatusNoRecorte(a, cursoSelNorm, turmaSelRaw);
+          if (!rec.statusKey) return false;
+        }
+
+        if (termoRaw) {
+          const matchNome = a._nomeNorm.includes(termoNorm);
+          const matchCpf = termoDigits.length > 0 && a._cpfDigits.includes(termoDigits);
+          const matchProtocolo = normalizarTexto(a._protocolo).includes(termoNorm);
+          if (!matchNome && !matchCpf && !matchProtocolo) return false;
+        }
+
+        return true;
+      });
+
+      // 2. Atualiza KPIs e #saneamento-count exatamente para o recorte atual
+      atualizarKpis(baseRecorte, cursoSelNorm, turmaSelRaw);
+
+      // 3. Aplica filtro de Status (respeitando o vínculo do curso/turma selecionado) e Saneamento
+      alunosFiltrados = baseRecorte.filter(a => {
+        if (filtroSaneamentoAtivo && nivelAcessoUsuario === 'Admin' && !a._saneamento) return false;
+
+        if (statusSel !== 'todos') {
+          const stRecorte = obterStatusNoRecorte(a, cursoSelNorm, turmaSelRaw).statusKey;
+          if (stRecorte !== statusSel) return false;
+        }
+
+        return true;
+      });
+
+      atualizarDiagnosticoAdmin(alunosFiltrados, cursoSel, turmaSelRaw, statusSel);
+      renderizarTabela();
+    }
+
+    function mudarPagina(delta) {
+      const totalPaginas = Math.max(1, Math.ceil(alunosFiltrados.length / ITENS_POR_PAGINA));
+      paginaAtual = Math.min(totalPaginas, Math.max(1, paginaAtual + delta));
+      renderizarTabela();
+    }
+
+    function renderizarTabela() {
+      const tbody = document.getElementById('tabela-alunos-body');
+      const contador = document.getElementById('tabela-contador');
+      const pagInfo = document.getElementById('paginacao-info');
+      const btnAnt = document.getElementById('btnPagAnterior');
+      const btnProx = document.getElementById('btnPagProxima');
+
+      const totalFiltrado = alunosFiltrados.length;
+      const totalGeral = todosAlunosNuvem.length;
+      contador.innerText = `Exibindo ${totalFiltrado} de ${totalGeral} alunos`;
+
+      const totalPaginas = Math.max(1, Math.ceil(totalFiltrado / ITENS_POR_PAGINA));
+      if (paginaAtual > totalPaginas) paginaAtual = totalPaginas;
+
+      const inicio = (paginaAtual - 1) * ITENS_POR_PAGINA;
+      const fatia = alunosFiltrados.slice(inicio, inicio + ITENS_POR_PAGINA);
+
+      pagInfo.innerText = `Página ${paginaAtual} de ${totalPaginas}`;
+      btnAnt.disabled = paginaAtual <= 1;
+      btnProx.disabled = paginaAtual >= totalPaginas;
+
+      if (fatia.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 2.25rem; color: var(--text-muted);">
+              Nenhum aluno encontrado com os filtros selecionados.
+            </td>
+          </tr>`;
+        atualizarBarraLote();
+        return;
+      }
+
+      const cursoSelNorm = normalizarTexto(document.getElementById('filtroCurso').value || '');
+      const turmaSelRaw = document.getElementById('filtroTurma').value || '';
+      const LABELS_STATUS = {
+        ativo: 'Ativo',
+        espera: 'Lista de Espera',
+        concluido: 'Concluído',
+        evadido: 'Evadido'
+      };
+
+      tbody.innerHTML = fatia.map(a => {
+        const cpfRaw = a.cpf || '';
+        const cpfEsc = escapeHtml(cpfRaw);
+        const nomeEsc = escapeHtml(a.nome || 'Sem nome');
+        const subInfo = escapeHtml(a.bairro || a.email || a.cidade || 'CCP Iguaba Grande');
+        const telDigits = String(a.telefone || '').replace(/\D/g, '');
+        const waHref = telDigits.length >= 10 ? `https://wa.me/55${telDigits}` : '#';
+        const waDisabled = telDigits.length < 10;
+        const isChecked = cpfsSelecionados.has(cpfRaw);
+
+        const recorteRow = obterStatusNoRecorte(a, cursoSelNorm, turmaSelRaw);
+        const rowStatusKey = recorteRow.statusKey || a._statusKey;
+        const rowStatusLabel = LABELS_STATUS[rowStatusKey] || a._statusLabel;
+
+        const primeiroCurso = a._cursosList.length > 0 ? formatarNomeCurso(a._cursosList[0]) : 'Sem curso vinculado';
+        const extrasCount = a._cursosList.length > 1 ? a._cursosList.length - 1 : 0;
+
+        const btnAprovarHtml = rowStatusKey === 'ativo'
+          ? `<button type="button" class="icon-btn icon-btn--approve admin-only" title="Aprovar Aluno (Admin)" onclick="aprovarAlunoAdminIndividual('${cpfEsc}', '${nomeEsc}')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>`
+          : '';
+
+        return `
+          <tr>
+            <td class="admin-only-cell">
+              <input type="checkbox" class="admin-checkbox" ${isChecked ? 'checked' : ''} aria-label="Selecionar ${nomeEsc}" onchange="alternarSelecionarAluno('${cpfEsc}', this.checked)">
+            </td>
+            <td>
+              <div class="student-cell">
+                <span class="student-avatar">${escapeHtml(obterIniciais(a.nome))}</span>
+                <div style="min-width:0;">
+                  <div class="student-name" onclick="abrirProntuarioPorCpf('${cpfEsc}')">${nomeEsc}</div>
+                  <div class="student-sub">${subInfo}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="mono-code">${cpfEsc || '—'}</div>
+              <span class="protocol-pill">${escapeHtml(a._protocolo)}</span>
+            </td>
+            <td>
+              <div style="display:flex; align-items:center; flex-wrap:wrap;">
+                <span class="course-pill" title="${escapeHtml(a.cursos || 'Sem curso')}">
+                  <span class="course-pill__text">${escapeHtml(primeiroCurso)}</span>
+                </span>
+                ${extrasCount > 0 ? `<span class="course-more-badge" title="${extrasCount} curso(s) adicional(is)">+${extrasCount}</span>` : ''}
+              </div>
+            </td>
+            <td>
+              <span class="mono-code" style="font-size:0.8rem;">${escapeHtml(a.telefone || 'Não informado')}</span>
+            </td>
+            <td>
+              <span class="status-badge status-badge--${rowStatusKey}">${escapeHtml(rowStatusLabel)}</span>
+            </td>
+            <td style="text-align: right;">
+              <div class="row-actions">
+                ${btnAprovarHtml}
+                <button type="button" class="icon-btn" title="Abrir Prontuário / Dossiê" onclick="abrirProntuarioPorCpf('${cpfEsc}')">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+                <a href="${waHref}" ${waDisabled ? 'aria-disabled="true" tabindex="-1"' : 'target="_blank" rel="noopener noreferrer"'} class="icon-btn icon-btn--whatsapp ${waDisabled ? 'is-disabled' : ''}" title="${waDisabled ? 'Telefone não cadastrado' : 'Conversar no WhatsApp'}">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                </a>
+                <button type="button" class="icon-btn" title="Imprimir Carteirinha (3ª via)" onclick="imprimirRapidoPorCpf('${cpfEsc}', 'cart')">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                </button>
+                <button type="button" class="icon-btn" title="Imprimir Ficha Cadastral" onclick="imprimirRapidoPorCpf('${cpfEsc}', 'ficha')">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                </button>
+                <button type="button" class="icon-btn icon-btn--danger admin-only" title="Excluir Aluno (Admin)" onclick="excluirAlunoPorCpf('${cpfEsc}', '${nomeEsc}')">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                </button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+
+      atualizarBarraLote();
+    }
+
+    // --- Seleção Múltipla, Auditoria & Ações em Lote (Exclusivo Admin) ---
+    async function registrarAuditoriaAdmin(acao, registroId, detalhesObj) {
+      if (!supa) return;
+      try {
+        const userId = utilizadorAtual ? utilizadorAtual.id : null;
+        const userEmail = utilizadorAtual ? utilizadorAtual.email : null;
+        const payload = {
+          usuario_id: userId,
+          tabela_afetada: 'alunos_ccp',
+          acao: acao,
+          registro_id: registroId ? String(registroId) : null,
+          detalhes: JSON.stringify({
+            usuario_email: userEmail || null,
+            perfil: nivelAcessoUsuario || null,
+            ...(detalhesObj || {})
+          })
+        };
+        const res = await supa.from('logs_auditoria').insert(payload);
+        if (res && res.error) {
+          await supa.from('logs_auditoria').insert({
+            usuario_id: userId,
+            tabela_afetada: 'alunos_ccp',
+            acao: acao,
+            registro_id: registroId ? String(registroId) : null
+          });
+        }
+      } catch (_) {}
+    }
+
+    function alternarSelecionarAluno(cpf, checked) {
+      if (nivelAcessoUsuario !== 'Admin' || !cpf) return;
+      if (checked) cpfsSelecionados.add(cpf);
+      else cpfsSelecionados.delete(cpf);
+      atualizarBarraLote();
+    }
+
+    function alternarSelecionarTodos(checked) {
+      if (nivelAcessoUsuario !== 'Admin') return;
+      if (checked) {
+        alunosFiltrados.forEach(a => { if (a.cpf) cpfsSelecionados.add(a.cpf); });
+      } else {
+        alunosFiltrados.forEach(a => { if (a.cpf) cpfsSelecionados.delete(a.cpf); });
+      }
+      renderizarTabela();
+    }
+
+    function limparSelecaoLote() {
+      cpfsSelecionados.clear();
+      renderizarTabela();
+    }
+
+    function resolverTurmaAlvoDoFiltro() {
+      const turmaSelRaw = document.getElementById('filtroTurma') ? document.getElementById('filtroTurma').value : '';
+      const parsed = parseFiltroTurmaValue(turmaSelRaw);
+      if (parsed.tipo === 'turma_id' && parsed.turmaObj) {
+        const t = parsed.turmaObj;
+        return {
+          curso: (t.curso_nome || '').trim(),
+          turmaLabel: (t.identificador || '').trim(),
+          turmaId: t.id || null,
+          rotulo: `${(t.curso_nome || '').trim()} [${(t.identificador || '').trim()}]`
+        };
+      }
+      return null;
+    }
+
+    function atualizarBarraLote() {
+      const bar = document.getElementById('bulk-action-bar');
+      const countEl = document.getElementById('bulk-selected-count');
+      const targetEl = document.getElementById('bulk-target-turma');
+      const chkAll = document.getElementById('chkSelecionarTodos');
+      if (!bar || !countEl) return;
+
+      if (nivelAcessoUsuario !== 'Admin') {
+        bar.classList.remove('is-visible');
+        return;
+      }
+
+      const qtd = cpfsSelecionados.size;
+      countEl.innerText = `${qtd} aluno(s) selecionado(s)`;
+      bar.classList.toggle('is-visible', qtd > 0);
+
+      if (targetEl) {
+        const turmaFiltro = resolverTurmaAlvoDoFiltro();
+        if (turmaFiltro) {
+          targetEl.style.display = 'inline-flex';
+          targetEl.innerText = `Turma alvo: ${turmaFiltro.rotulo}`;
+        } else {
+          const selecionados = todosAlunosNuvem.filter(a => cpfsSelecionados.has(a.cpf));
+          const turmasAtivasUnicas = new Map();
+          selecionados.forEach(a => {
+            (a._vinculos || []).filter(v => v.turmaId && v.emAndamento).forEach(v => {
+              const k = v.turmaId ? `id:${v.turmaId}` : chaveVinculoTurma(v.curso, v.turmaLabel);
+              if (!turmasAtivasUnicas.has(k)) {
+                turmasAtivasUnicas.set(k, `${v.curso} [${v.turmaLabel}]`);
+              }
+            });
+          });
+          if (turmasAtivasUnicas.size === 1) {
+            targetEl.style.display = 'inline-flex';
+            targetEl.innerText = `Turma alvo: ${Array.from(turmasAtivasUnicas.values())[0]}`;
+          } else if (turmasAtivasUnicas.size > 1) {
+            targetEl.style.display = 'inline-flex';
+            targetEl.innerText = `Seleção mista (${turmasAtivasUnicas.size} turmas) — filtre 1 turma`;
+          } else {
+            targetEl.style.display = 'none';
+          }
+        }
+      }
+
+      if (chkAll) {
+        const filtradosValidos = alunosFiltrados.filter(a => Boolean(a.cpf));
+        const todosMarcados = filtradosValidos.length > 0 && filtradosValidos.every(a => cpfsSelecionados.has(a.cpf));
+        chkAll.checked = todosMarcados;
+        chkAll.indeterminate = !todosMarcados && filtradosValidos.some(a => cpfsSelecionados.has(a.cpf));
+      }
+    }
+
+    async function aprovarAlunoAdminNoBanco(aluno, turmaAlvo) {
+      if (nivelAcessoUsuario !== 'Admin' || !aluno || !aluno.cpf || !turmaAlvo) return { ok: false, error: 'Turma alvo não informada.' };
+      const agora = new Date();
+      const rotuloTurma = turmaAlvo.rotulo || `${turmaAlvo.curso || ''} [${turmaAlvo.turmaLabel || ''}]`.trim();
+      const sufixoId = turmaAlvo.turmaId ? ` (ID: ${turmaAlvo.turmaId})` : '';
+      const carimbo = `[${agora.toLocaleDateString('pt-BR')} ${agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}] ${MSG_APROVACAO_ADMIN} | Turma: ${rotuloTurma}${sufixoId}`;
+
+      const obsAtual = String(aluno.observacoes || '').trim();
+      const chaveBuscaObs = normalizarTexto(rotuloTurma);
+      const jaRegistrado = obsAtual.split(/\r?\n/).some(l => {
+        const ln = normalizarTexto(l);
+        return ln.includes('aprovacao administrativa direta pelo admin') &&
+          (ln.includes(chaveBuscaObs) || (turmaAlvo.turmaId && ln.includes(`(id: ${String(turmaAlvo.turmaId).toLowerCase()})`)));
+      });
+      const novaObs = jaRegistrado ? obsAtual : (obsAtual ? obsAtual + '\n' + carimbo : carimbo);
+
+      // Verifica se todos os demais vínculos não-inativos do aluno já estão encerrados/concluídos
+      const outrosAtivos = (aluno._vinculos || []).some(v => {
+        if (!v.emAndamento || !v.turmaId) return false;
+        const mesmoId = turmaAlvo.turmaId && String(v.turmaId) === String(turmaAlvo.turmaId);
+        const mesmaChave = chaveVinculoTurma(v.curso, v.turmaLabel) === chaveVinculoTurma(turmaAlvo.curso, turmaAlvo.turmaLabel);
+        return !mesmoId && !mesmaChave;
+      });
+
+      let res = null;
+      if (!outrosAtivos) {
+        res = await supa.from('alunos_ccp').update({ status: 'Concluído', observacoes: novaObs }).eq('cpf', aluno.cpf);
+        if (res && res.error) {
+          // Fallback automático caso a coluna 'status' não exista no schema de alunos_ccp
+          res = await supa.from('alunos_ccp').update({ observacoes: novaObs }).eq('cpf', aluno.cpf);
+        }
+      } else {
+        // Mantém o aluno ativo nos outros cursos enquanto conclui especificamente a turma alvo
+        res = await supa.from('alunos_ccp').update({ observacoes: novaObs }).eq('cpf', aluno.cpf);
+      }
+
+      if (res && res.error) {
+        return { ok: false, error: res.error.message };
+      }
+
+      await registrarAuditoriaAdmin('APROVACAO_ADMINISTRATIVA_TURMA', aluno.cpf, {
+        nome: aluno.nome || null,
+        curso: turmaAlvo.curso || null,
+        turma_identificador: turmaAlvo.turmaLabel || null,
+        turma_id: turmaAlvo.turmaId || null,
+        motivo: MSG_APROVACAO_ADMIN
+      });
+
+      return { ok: true, observacoes: novaObs };
+    }
+
+    async function aprovarAlunoAdminIndividual(cpf, nome) {
+      if (nivelAcessoUsuario !== 'Admin' || !cpf) return;
+      const aluno = todosAlunosNuvem.find(a => a.cpf === cpf);
+      if (!aluno) return;
+
+      const vinculosAtivos = (aluno._vinculos || []).filter(v => v.turmaId && v.emAndamento);
+      const turmaFiltro = resolverTurmaAlvoDoFiltro();
+      let turmaAlvo = null;
+
+      if (turmaFiltro) {
+        const matchFiltro = vinculosAtivos.find(v =>
+          (turmaFiltro.turmaId && String(v.turmaId) === String(turmaFiltro.turmaId)) ||
+          chaveVinculoTurma(v.curso, v.turmaLabel) === chaveVinculoTurma(turmaFiltro.curso, turmaFiltro.turmaLabel)
+        );
+        if (matchFiltro) {
+          turmaAlvo = {
+            curso: matchFiltro.curso,
+            turmaLabel: matchFiltro.turmaLabel,
+            turmaId: matchFiltro.turmaId,
+            rotulo: `${matchFiltro.curso} [${matchFiltro.turmaLabel}]`
+          };
+        }
+      }
+
+      if (!turmaAlvo && vinculosAtivos.length === 1) {
+        const v = vinculosAtivos[0];
+        turmaAlvo = {
+          curso: v.curso,
+          turmaLabel: v.turmaLabel,
+          turmaId: v.turmaId,
+          rotulo: `${v.curso} [${v.turmaLabel}]`
+        };
+      }
+
+      if (!turmaAlvo) {
+        // Aluno com múltiplas turmas ativas ou sem turma definida: abre o prontuário na Aba 2 para escolha explícita
+        await abrirProntuarioPorCpf(cpf);
+        alternarAba('aba-academico');
+        alert('Selecione explicitamente a turma desejada no painel "Aprovação Administrativa por Turma" para concluir o vínculo.');
+        return;
+      }
+
+      if (!confirm(`Confirmar Aprovação Administrativa por Turma?\n\n• Aluno: ${nome || cpf}\n• Turma: ${turmaAlvo.rotulo}\n\nO vínculo desta turma será concluído sem dependência de lançamento de diário.`)) {
+        return;
+      }
+
+      const resultado = await aprovarAlunoAdminNoBanco(aluno, turmaAlvo);
+      if (!resultado.ok) {
+        alert('Erro ao aprovar aluno: ' + (resultado.error || 'Falha desconhecida.'));
+        return;
+      }
+
+      await carregarBaseCompleta();
+      if (alunoEditandoCpf === cpf) {
+        document.getElementById('observacoes').value = resultado.observacoes;
+        ajustarPermissoesDrawer();
+        const alunoAtualizado = todosAlunosNuvem.find(a => a.cpf === cpf);
+        await renderizarHistoricoCursos(alunoAtualizado ? alunoAtualizado.cursos : aluno.cursos, cpf);
+      }
+      alert(`Turma "${turmaAlvo.rotulo}" concluída com sucesso para ${nome || cpf}!`);
+    }
+
+    async function aprovarAlunoAtualDrawer() {
+      if (nivelAcessoUsuario !== 'Admin' || !alunoEditandoCpf) return;
+      const aluno = todosAlunosNuvem.find(a => a.cpf === alunoEditandoCpf);
+      if (!aluno) return;
+
+      const sel = document.getElementById('selectTurmaAprovarDrawer');
+      const idx = sel ? sel.value : '';
+      if (idx === '' || !aluno._vinculos || !aluno._vinculos[Number(idx)]) {
+        alert('Selecione uma turma válida do aluno antes de confirmar a aprovação administrativa.');
+        return;
+      }
+
+      const v = aluno._vinculos[Number(idx)];
+      if (!v.emAndamento) {
+        alert('A turma selecionada não está em andamento ou já foi concluída.');
+        return;
+      }
+
+      const turmaAlvo = {
+        curso: v.curso,
+        turmaLabel: v.turmaLabel,
+        turmaId: v.turmaId,
+        rotulo: `${v.curso} [${v.turmaLabel}]`
+      };
+
+      const nomeAtual = document.getElementById('nome').value || alunoEditandoCpf;
+      if (!confirm(`Confirmar Aprovação Administrativa por Turma?\n\n• Aluno: ${nomeAtual}\n• Turma: ${turmaAlvo.rotulo}\n\nO vínculo desta turma será concluído sem dependência de lançamento de diário.`)) {
+        return;
+      }
+
+      const resultado = await aprovarAlunoAdminNoBanco(aluno, turmaAlvo);
+      if (!resultado.ok) {
+        alert('Erro ao aprovar turma: ' + (resultado.error || 'Falha desconhecida.'));
+        return;
+      }
+
+      await carregarBaseCompleta();
+      document.getElementById('observacoes').value = resultado.observacoes;
+      ajustarPermissoesDrawer();
+      const alunoAtualizado = todosAlunosNuvem.find(a => a.cpf === alunoEditandoCpf);
+      await renderizarHistoricoCursos(alunoAtualizado ? alunoAtualizado.cursos : aluno.cursos, alunoEditandoCpf);
+      alert(`Turma "${turmaAlvo.rotulo}" concluída com sucesso para ${nomeAtual}!`);
+    }
+
+    async function aprovarSelecionadosEmLote() {
+      if (nivelAcessoUsuario !== 'Admin' || cpfsSelecionados.size === 0) return;
+      const selecionados = todosAlunosNuvem.filter(a => cpfsSelecionados.has(a.cpf));
+      if (selecionados.length === 0) return;
+
+      let turmaAlvoLote = resolverTurmaAlvoDoFiltro();
+
+      if (!turmaAlvoLote) {
+        // Verifica se todos os selecionados pertencem exatamente à mesma única turma ativa
+        const mapaTurmas = new Map();
+        selecionados.forEach(a => {
+          (a._vinculos || []).filter(v => v.turmaId && v.emAndamento).forEach(v => {
+            const k = v.turmaId ? `id:${v.turmaId}` : chaveVinculoTurma(v.curso, v.turmaLabel);
+            if (!mapaTurmas.has(k)) {
+              mapaTurmas.set(k, {
+                curso: v.curso,
+                turmaLabel: v.turmaLabel,
+                turmaId: v.turmaId,
+                rotulo: `${v.curso} [${v.turmaLabel}]`
+              });
+            }
+          });
+        });
+
+        if (mapaTurmas.size === 0) {
+          alert('Nenhum dos alunos selecionados possui vínculo ativo em turma em andamento para aprovar.');
+          return;
+        }
+        if (mapaTurmas.size > 1) {
+          const listaTurmas = Array.from(mapaTurmas.values()).map(t => `• ${t.rotulo}`).join('\n');
+          alert(`Seleção mista de turmas detectada (${mapaTurmas.size} turmas diferentes):\n\n${listaTurmas}\n\nPara evitar aprovação indevida, selecione primeiro a turma específica no filtro "Turma / Turno" e tente novamente.`);
+          return;
+        }
+        turmaAlvoLote = Array.from(mapaTurmas.values())[0];
+      }
+
+      // Filtra apenas os selecionados que realmente têm vínculo ativo na turma alvo
+      const elegiveis = selecionados.filter(a =>
+        (a._vinculos || []).some(v =>
+          v.turmaId && v.emAndamento &&
+          ((turmaAlvoLote.turmaId && String(v.turmaId) === String(turmaAlvoLote.turmaId)) ||
+            chaveVinculoTurma(v.curso, v.turmaLabel) === chaveVinculoTurma(turmaAlvoLote.curso, turmaAlvoLote.turmaLabel))
+        )
+      );
+
+      if (elegiveis.length === 0) {
+        alert(`Nenhum dos alunos selecionados está ativo na turma "${turmaAlvoLote.rotulo}".`);
+        return;
+      }
+
+      const ignorados = selecionados.length - elegiveis.length;
+      const msgIgnorados = ignorados > 0 ? `\n(${ignorados} selecionado(s) já concluído(s) ou sem vínculo ativo nesta turma serão ignorados.)` : '';
+
+      if (!confirm(`Confirmar Aprovação Administrativa em Lote por Turma?\n\n• Turma alvo: ${turmaAlvoLote.rotulo}\n• Alunos a concluir: ${elegiveis.length}${msgIgnorados}\n\nA dispensa de diário será registrada em observacoes e logs_auditoria.`)) {
+        return;
+      }
+
+      let sucesso = 0;
+      let falhas = 0;
+      for (const aluno of elegiveis) {
+        const r = await aprovarAlunoAdminNoBanco(aluno, turmaAlvoLote);
+        if (r.ok) sucesso++;
+        else falhas++;
+      }
+
+      cpfsSelecionados.clear();
+      await carregarBaseCompleta();
+      alert(`Aprovação em lote concluída para "${turmaAlvoLote.rotulo}"!\n• Concluídos com sucesso: ${sucesso}${falhas > 0 ? '\n• Falhas: ' + falhas : ''}`);
+    }
+
+    async function verificarDependenciasPedagogicasCpfs(cpfs) {
+      if (!Array.isArray(cpfs) || cpfs.length === 0) return { presencas: 0, notas: 0 };
+      try {
+        const [resPres, resNotas] = await Promise.all([
+          supa.from('presencas').select('id', { count: 'exact', head: true }).in('aluno_cpf', cpfs),
+          supa.from('notas_avaliacoes').select('id', { count: 'exact', head: true }).in('aluno_cpf', cpfs)
+        ]);
+        return {
+          presencas: (resPres && typeof resPres.count === 'number') ? resPres.count : 0,
+          notas: (resNotas && typeof resNotas.count === 'number') ? resNotas.count : 0
+        };
+      } catch (err) {
+        console.warn('[Kitsune Alunos] Não foi possível verificar dependências pedagógicas:', err);
+        return { presencas: 0, notas: 0 };
+      }
+    }
+
+    async function excluirSelecionadosEmLote() {
+      if (nivelAcessoUsuario !== 'Admin' || cpfsSelecionados.size === 0) return;
+      const selecionados = todosAlunosNuvem.filter(a => cpfsSelecionados.has(a.cpf));
+      if (selecionados.length === 0) return;
+
+      const cpfs = selecionados.map(a => a.cpf);
+      const deps = await verificarDependenciasPedagogicasCpfs(cpfs);
+
+      const amostraNomes = selecionados.slice(0, 10).map(a => `• ${a.nome || 'Sem nome'} (${a.cpf})`).join('\n');
+      const restante = selecionados.length > 10 ? `\n... e mais ${selecionados.length - 10} aluno(s).` : '';
+      const avisoDeps = (deps.presencas > 0 || deps.notas > 0)
+        ? `\n\n⚠️ ALERTA DE DEPENDÊNCIAS PEDAGÓGICAS:\nForam encontrados ${deps.presencas} registro(s) em presencas e ${deps.notas} registro(s) em notas_avaliacoes vinculados a estes CPFs.`
+        : '';
+
+      if (!confirm(`ATENÇÃO — LIMPEZA DEFINITIVA EM LOTE\n\nDeseja excluir permanentemente ${selecionados.length} aluno(s) da tabela alunos_ccp?\n\n${amostraNomes}${restante}${avisoDeps}\n\nEsta ação não pode ser desfeita.`)) {
+        return;
+      }
+
+      if (deps.presencas > 0 || deps.notas > 0) {
+        const confirmacaoExtra = prompt('CONFIRMAÇÃO EXPLÍCITA DE ADMIN:\nEstes alunos possuem presenças ou notas registradas no diário.\nDigite EXCLUIR para confirmar a remoção definitiva:');
+        if (String(confirmacaoExtra || '').trim().toUpperCase() !== 'EXCLUIR') {
+          alert('Exclusão em lote cancelada.');
+          return;
+        }
+      }
+
+      const { error } = await supa.from('alunos_ccp').delete().in('cpf', cpfs);
+      if (error) {
+        alert('Erro ao excluir registros em lote: ' + error.message);
+        return;
+      }
+
+      await registrarAuditoriaAdmin('EXCLUSAO_LOTE_SANEAMENTO', cpfs.join(','), {
+        quantidade: cpfs.length,
+        nomes: selecionados.slice(0, 20).map(a => a.nome || a.cpf)
+      });
+
+      cpfsSelecionados.clear();
+      await carregarBaseCompleta();
+      alert(`${cpfs.length} registro(s) excluído(s) definitivamente com sucesso.`);
+    }
+
+    // --- Controle do Prontuário / Drawer ---
+    function alternarAba(tabId) {
+      document.querySelectorAll('.dossier-tab').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.tab === tabId);
+      });
+      document.querySelectorAll('.tab-pane').forEach(pane => {
+        pane.classList.toggle('is-active', pane.id === tabId);
+      });
+    }
+
+    function definirCamposSomenteLeitura(bloqueado) {
+      CAMPOS_EDITAVEIS_FORM.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = Boolean(bloqueado);
+      });
+    }
+
+    function ajustarPermissoesDrawer() {
+      const isDiretora = nivelAcessoUsuario === 'Diretora';
+      const isAdmin = nivelAcessoUsuario === 'Admin';
+      const adminCursosSec = document.getElementById('admin-editar-cursos-sec');
+      const adminAprovarBox = document.getElementById('admin-aprovar-box');
+      const btnAprovarDrawer = document.getElementById('btnAprovarAdminDrawer');
+      const adminAprovarDesc = document.getElementById('admin-aprovar-desc');
+      const btnDelete = document.getElementById('btnActionDelete');
+      const btnSave = document.getElementById('btnActionSave');
+      const modeBadge = document.getElementById('dossier-mode-badge');
+
+      definirCamposSomenteLeitura(isDiretora);
+
+      if (btnSave) {
+        btnSave.style.display = isDiretora ? 'none' : '';
+        btnSave.disabled = isDiretora;
+      }
+
+      if (isAdmin && alunoEditandoCpf) {
+        adminCursosSec.classList.remove('is-hidden');
+        btnDelete.classList.remove('is-hidden');
+        if (adminAprovarBox) {
+          adminAprovarBox.classList.remove('is-hidden');
+          const alunoObj = todosAlunosNuvem.find(a => a.cpf === alunoEditandoCpf);
+          const selTurmaDrawer = document.getElementById('selectTurmaAprovarDrawer');
+          if (selTurmaDrawer) {
+            const vinculos = (alunoObj && alunoObj._vinculos) ? alunoObj._vinculos : [];
+            const turmaFiltro = resolverTurmaAlvoDoFiltro();
+            let idxPreSel = '';
+
+            if (vinculos.length === 0) {
+              selTurmaDrawer.innerHTML = '<option value="">Nenhum vínculo de turma encontrado</option>';
+              selTurmaDrawer.disabled = true;
+            } else {
+              selTurmaDrawer.disabled = false;
+              selTurmaDrawer.innerHTML = '<option value="">Selecione a turma do aluno...</option>' +
+                vinculos.map((v, i) => {
+                  const st = v.inativo
+                    ? 'Inativo/Desistente'
+                    : (v.aprovadoAdmin ? 'Concluído (Admin)' : (v.emAndamento ? 'Em andamento' : (v.encerrada ? 'Encerrada' : 'Sem turma válida')));
+                  const podeAprovar = Boolean(v.turmaId && v.emAndamento);
+                  if (podeAprovar && turmaFiltro &&
+                    ((turmaFiltro.turmaId && String(v.turmaId) === String(turmaFiltro.turmaId)) ||
+                      chaveVinculoTurma(v.curso, v.turmaLabel) === chaveVinculoTurma(turmaFiltro.curso, turmaFiltro.turmaLabel))) {
+                    idxPreSel = String(i);
+                  } else if (podeAprovar && idxPreSel === '') {
+                    idxPreSel = String(i);
+                  }
+                  return `<option value="${i}" ${podeAprovar ? '' : 'disabled'}>${escapeHtml(v.curso || 'Curso')} [${escapeHtml(v.turmaLabel || 'Sem turma')}] — ${st}</option>`;
+                }).join('');
+              selTurmaDrawer.value = idxPreSel;
+            }
+          }
+          atualizarEstadoBotaoAprovarDrawer();
+        }
+      } else {
+        adminCursosSec.classList.add('is-hidden');
+        btnDelete.classList.add('is-hidden');
+        if (adminAprovarBox) adminAprovarBox.classList.add('is-hidden');
+      }
+
+      if (modeBadge) {
+        if (isDiretora) {
+          modeBadge.className = 'badge badge-warning';
+          modeBadge.innerText = 'Somente Leitura';
+        } else if (alunoEditandoCpf) {
+          modeBadge.className = 'badge badge-success';
+          modeBadge.innerText = 'Edição Ativa';
+        } else {
+          modeBadge.className = 'badge badge-accent';
+          modeBadge.innerText = 'Novo Cadastro';
+        }
+      }
+    }
+
+    function atualizarEstadoBotaoAprovarDrawer() {
+      const btnAprovarDrawer = document.getElementById('btnAprovarAdminDrawer');
+      const adminAprovarDesc = document.getElementById('admin-aprovar-desc');
+      const sel = document.getElementById('selectTurmaAprovarDrawer');
+      if (!btnAprovarDrawer || !sel) return;
+
+      const alunoObj = todosAlunosNuvem.find(a => a.cpf === alunoEditandoCpf);
+      const vinculos = (alunoObj && alunoObj._vinculos) ? alunoObj._vinculos : [];
+      const idx = sel.value;
+      const vSel = idx !== '' ? vinculos[Number(idx)] : null;
+      const podeAprovar = Boolean(vSel && vSel.turmaId && vSel.emAndamento);
+
+      btnAprovarDrawer.disabled = !podeAprovar;
+      const span = btnAprovarDrawer.querySelector('span');
+      if (span) {
+        span.innerText = podeAprovar ? 'Aprovar Turma (Admin)' : 'Sem Turma Ativa Selecionada';
+      }
+      if (adminAprovarDesc) {
+        adminAprovarDesc.innerText = podeAprovar
+          ? `Conclui o vínculo em "${vSel.curso} [${vSel.turmaLabel}]" sem dependência de lançamento de diário.`
+          : 'Selecione uma turma em andamento para aprovar/concluir administrativamente.';
+      }
+    }
+
+    function abrirNovoAluno() {
+      if (nivelAcessoUsuario === 'Diretora') return;
+      limparFormulario();
+      document.getElementById('dossier-avatar').innerText = '+';
+      document.getElementById('dossier-title').innerText = 'Novo Cadastro de Aluno';
+      document.getElementById('dossier-subtitle').innerText = 'Preencha os dados cadastrais para gravar na nuvem';
+      alternarAba('aba-dados');
+      ajustarPermissoesDrawer();
+      document.getElementById('prontuario-modal').classList.add('is-open');
+    }
+
+    function fecharProntuario() {
+      document.getElementById('prontuario-modal').classList.remove('is-open');
+    }
+
+    function preencherFormularioComDados(dados) {
+      document.getElementById('dataCadastro').value = formatarDataISO(dados.data_cadastro) || new Date().toISOString().split('T')[0];
+      document.getElementById('nome').value = dados.nome || '';
+      document.getElementById('cpf').value = dados.cpf || '';
+      document.getElementById('telefone').value = dados.telefone || '';
+      document.getElementById('email').value = dados.email || '';
+      document.getElementById('cep').value = dados.cep || '';
+      document.getElementById('cidade').value = dados.cidade || 'Iguaba Grande';
+      document.getElementById('logradouro').value = dados.logradouro || '';
+      document.getElementById('nascimento').value = formatarDataISO(dados.nascimento) || '';
+      document.getElementById('sexo').value = dados.sexo || '';
+      document.getElementById('bairro').value = dados.bairro || '';
+      document.getElementById('referencia').value = dados.referencia || '';
+      document.getElementById('escolaridade').value = dados.escolaridade || '';
+      document.getElementById('tipoSanguineo').value = dados.tipo_sanguineo || 'Não Informado';
+      document.getElementById('cadunico').value = dados.cadunico || 'Não';
+      document.getElementById('alergia').value = dados.alergia || 'Não';
+      document.getElementById('medicamento').value = dados.medicamento || 'Não';
+      document.getElementById('observacoes').value = dados.observacoes || '';
+      document.getElementById('inputCursosRaw').value = dados.cursos || '';
+
+      alunoEditandoCpf = dados.cpf;
+      cursosAtuaisAluno = dados.cursos || '';
+
+      document.getElementById('dossier-avatar').innerText = obterIniciais(dados.nome);
+      document.getElementById('dossier-title').innerText = dados.nome || 'Prontuário do Aluno';
+      document.getElementById('dossier-subtitle').innerText = `CPF: ${dados.cpf || '—'} • ${gerarProtocoloAluno(dados)}`;
+      atualizarCoresValidacao();
+    }
+
+    async function abrirProntuarioPorCpf(cpf) {
+      const { data: dados, error } = await supa.from('alunos_ccp').select('*').eq('cpf', cpf).single();
+      if (error || !dados) {
+        alert('Não foi possível carregar o prontuário deste aluno.');
+        return;
+      }
+
+      document.getElementById('print-img-ficha').src = '';
+      document.getElementById('print-img-cart').src = '';
+      document.getElementById('fotoUpload').value = '';
+
+      preencherFormularioComDados(dados);
+      alternarAba('aba-dados');
+      ajustarPermissoesDrawer();
+      document.getElementById('prontuario-modal').classList.add('is-open');
+
+      await renderizarHistoricoCursos(dados.cursos, dados.cpf);
+    }
+
+    async function imprimirRapidoPorCpf(cpf, modo) {
+      const { data: dados, error } = await supa.from('alunos_ccp').select('*').eq('cpf', cpf).single();
+      if (error || !dados) {
+        alert('Cadastro não encontrado para impressão.');
+        return;
+      }
+      preencherFormularioComDados(dados);
+      await gerarImpressao(modo, true);
+    }
+
+    function inserirCarimboOcorrencia() {
+      if (nivelAcessoUsuario === 'Diretora') return;
+      const obsEl = document.getElementById('observacoes');
+      const agora = new Date();
+      const stamp = `[${agora.toLocaleDateString('pt-BR')} ${agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}] `;
+      obsEl.value = (obsEl.value.trim() ? obsEl.value.trim() + '\n' : '') + stamp;
+      obsEl.focus();
+      atualizarCoresValidacao();
+    }
+
+    async function salvarEdicaoCursos() {
+      if (nivelAcessoUsuario !== 'Admin' || !alunoEditandoCpf) return;
+      const novaStringRaw = document.getElementById('inputCursosRaw').value;
+
+      if (confirm('ATENÇÃO: Confirma a alteração direta no histórico deste aluno? O histórico visual será recarregado.')) {
+        const { error } = await supa.from('alunos_ccp').update({ cursos: novaStringRaw }).eq('cpf', alunoEditandoCpf);
+        if (error) {
+          alert('Erro ao atualizar o histórico de cursos: ' + error.message);
+        } else {
+          alert('Histórico do aluno corrigido com sucesso!');
+          await renderizarHistoricoCursos(novaStringRaw, alunoEditandoCpf);
+          await carregarBaseCompleta();
+        }
+      }
+    }
+
+    async function renderizarHistoricoCursos(cursosString, cpfAluno) {
+      cursosAtuaisAluno = cursosString || '';
+      const tbody = document.getElementById('lista-historico-cursos');
+
+      if (!cursosString || cursosString.trim() === '') {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 15px; color: var(--text-muted);">Nenhum curso registrado no histórico acadêmico.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 15px; color: var(--primary-color);">Calculando histórico, aguarde...</td></tr>';
+
+      const cursosBrutos = cursosString.split('|').map(s => s.trim()).filter(Boolean);
+      const cursosMap = new Map();
+
+      for (const c of cursosBrutos) {
+        const cFormatado = formatarNomeCurso(c);
+        const chave = cFormatado.toUpperCase();
+        if (!cursosMap.has(chave)) cursosMap.set(chave, { formatado: cFormatado, originais: [c] });
+        else cursosMap.get(chave).originais.push(c);
+      }
+
+      const cursosUnificados = Array.from(cursosMap.values());
+      let html = '';
+
+      for (const ct of cursosUnificados) {
+        let freqFormatada = '-'; let mediaFormatada = '-'; let situacaoFormatada = '';
+        let freqValor = 0; let mediaValor = 0; let hasData = false; let isCursando = false;
+        let isDesistente = false;
+
+        try {
+          for (const orig of ct.originais) {
+            const parsedOrig = window.KitsuneAcademico.parseVinculosAluno(orig, '', turmasCache)[0];
+            if (parsedOrig && parsedOrig.inativo) isDesistente = true;
+            if (parsedOrig && parsedOrig.curso && parsedOrig.turma && !parsedOrig.espera) {
+              const nomeConsulta = parsedOrig.curso;
+              const identCompleto = parsedOrig.turma.replace(/TURMA\s?/gi, '').trim();
+              const identBase = identCompleto.split(' ')[0];
+
+              const { data: turmasCurso } = await supa.from('turmas')
+                .select('identificador, data_fim, status')
+                .eq('curso_nome', nomeConsulta);
+
+              if (turmasCurso && turmasCurso.length > 0) {
+                const identCompNorm = normalizarIdentificadorTurmaComparacao(identCompleto);
+                const identBaseNorm = identCompNorm.split(' ')[0];
+                const turmaData = turmasCurso.find(t => normalizarIdentificadorTurmaComparacao(t.identificador) === identCompNorm) ||
+                  turmasCurso.find(t => {
+                    const tNorm = normalizarIdentificadorTurmaComparacao(t.identificador);
+                    return tNorm === identBaseNorm || tNorm.startsWith(identBaseNorm + ' ');
+                  });
+
+                if (turmaData && window.KitsuneAcademico.turmaEstaEmAndamento(turmaData) && !isDesistente) {
+                  isCursando = true;
+                }
+              }
+            }
+          }
+
+          const { data: presTodas } = await supa.from('presencas').select('aluno_cpf, status, data_aula').in('turma_identificador', ct.originais);
+          if (presTodas && presTodas.length > 0) {
+            const presValidas = presTodas.filter(p => p.status !== 'Cancelada');
+            const totalAulas = [...new Set(presValidas.map(p => p.data_aula))].length;
+            const presAluno = presValidas.filter(p => p.aluno_cpf === cpfAluno && ['P', 'A', 'SE', 'FJ'].includes(p.status)).length;
+            if (totalAulas > 0) {
+              freqValor = Math.round((presAluno / totalAulas) * 100);
+              freqFormatada = freqValor + '%';
+              hasData = true;
+            }
+          }
+
+          const { data: avals } = await supa.from('avaliacoes').select('id').in('turma_identificador', ct.originais);
+          if (avals && avals.length > 0) {
+            const avalIds = avals.map(a => a.id);
+            const { data: notas } = await supa.from('notas_avaliacoes').select('avaliacao_id, nota, faltou').in('avaliacao_id', avalIds).eq('aluno_cpf', cpfAluno);
+            if (notas && notas.length > 0) {
+              const avalsLancadas = [...new Set(notas.map(n => n.avaliacao_id))].length;
+              let soma = 0;
+              notas.forEach(n => { soma += (n.faltou || !n.nota) ? 0 : parseFloat(n.nota); });
+              if (avalsLancadas > 0) {
+                mediaValor = soma / avalsLancadas;
+                mediaFormatada = mediaValor.toFixed(1);
+                hasData = true;
+              }
+            }
+          }
+
+          const alunoCache = todosAlunosNuvem.find(a => a.cpf === cpfAluno);
+          const aprovacoesAluno = alunoCache ? alunoCache._aprovacoesAdmin : extrairAprovacoesAdmin(document.getElementById('observacoes').value);
+          const parsedCt = extrairCursoETurma(ct.originais[0] || '');
+          const turmaCt = localizarTurmaNoCache(parsedCt.curso, parsedCt.turma, null);
+          const aprovadoAdmin = vinculoFoiAprovadoAdmin({
+            curso: parsedCt.curso,
+            cursoNorm: normalizarTexto(parsedCt.curso),
+            turmaLabel: turmaCt ? (turmaCt.identificador || parsedCt.turma) : parsedCt.turma,
+            turmaNorm: normalizarIdentificadorTurmaComparacao(turmaCt ? (turmaCt.identificador || parsedCt.turma) : parsedCt.turma),
+            turmaId: turmaCt ? turmaCt.id : null
+          }, aprovacoesAluno);
+
+          if (isDesistente) {
+            situacaoFormatada = '<span class="status-badge status-badge--evadido">Desistente</span>';
+          } else if (aprovadoAdmin) {
+            situacaoFormatada = '<span class="status-badge status-badge--ativo">Aprovado (Admin)</span>';
+          } else if (isCursando) {
+            situacaoFormatada = '<span class="status-badge status-badge--espera">Cursando</span>';
+          } else if (hasData && mediaFormatada !== '-' && freqFormatada !== '-') {
+            situacaoFormatada = (mediaValor >= 50 && freqValor >= 75)
+              ? '<span class="status-badge status-badge--ativo">Aprovado</span>'
+              : '<span class="status-badge status-badge--evadido">Reprovado</span>';
+          } else {
+            situacaoFormatada = '<span class="status-badge status-badge--concluido">Pendente</span>';
+          }
+        } catch (e) {
+          console.error('Falha ao puxar histórico do grupo de turmas: ' + ct.formatado);
+        }
+
+        html += `<tr>
+          <td style="font-weight: 700;">${escapeHtml(ct.formatado)}</td>
+          <td style="text-align: center;">${freqFormatada}</td>
+          <td style="text-align: center;">${mediaFormatada}</td>
+          <td style="text-align: center;">${situacaoFormatada}</td>
+        </tr>`;
+      }
+      tbody.innerHTML = html;
+    }
+
+    async function excluirAluno() {
+      if (nivelAcessoUsuario !== 'Admin' || !alunoEditandoCpf) return;
+      await excluirAlunoPorCpf(alunoEditandoCpf, document.getElementById('nome').value);
+    }
+
+    async function excluirAlunoPorCpf(cpf, nome) {
+      if (nivelAcessoUsuario !== 'Admin' || !cpf) return;
+      const deps = await verificarDependenciasPedagogicasCpfs([cpf]);
+      const temDeps = deps.presencas > 0 || deps.notas > 0;
+      const avisoDeps = temDeps
+        ? `\n\n⚠️ ALERTA DE DEPENDÊNCIAS PEDAGÓGICAS:\nEste aluno possui ${deps.presencas} registro(s) em presencas e ${deps.notas} registro(s) em notas_avaliacoes.`
+        : '';
+
+      if (confirm(`ATENÇÃO: Deseja realmente excluir definitivamente o cadastro de "${nome || cpf}"?${avisoDeps}\n\nEsta ação não pode ser desfeita.`)) {
+        if (temDeps) {
+          const confirmacaoExtra = prompt(`CONFIRMAÇÃO EXPLÍCITA DE ADMIN:\n"${nome || cpf}" possui histórico no diário (${deps.presencas} presenças, ${deps.notas} notas).\nDigite EXCLUIR para confirmar a remoção definitiva:`);
+          if (String(confirmacaoExtra || '').trim().toUpperCase() !== 'EXCLUIR') {
+            alert('Exclusão cancelada.');
+            return;
+          }
+        }
+        const { error } = await supa.from('alunos_ccp').delete().eq('cpf', cpf);
+        if (error) {
+          alert('Erro ao excluir cadastro: ' + error.message);
+        } else {
+          await registrarAuditoriaAdmin('EXCLUSAO_ALUNO', cpf, {
+            nome: nome || cpf,
+            presencas_vinculadas: deps.presencas,
+            notas_vinculadas: deps.notas
+          });
+          alert('Cadastro excluído com sucesso do banco de dados.');
+          fecharProntuario();
+          limparFormulario();
+          await carregarBaseCompleta();
+        }
+      }
+    }
+
+    // --- Máscaras e Validação Visual ---
+    function aplicarMascaraCPF(v) {
+      v = v.replace(/\D/g, "");
+      if (v.length > 11) v = v.substring(0, 11);
+      v = v.replace(/(\d{3})(\d)/, "$1.$2");
+      v = v.replace(/(\d{3})(\d)/, "$1.$2");
+      v = v.replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+      return v;
+    }
+    function aplicarMascaraTelefone(v) {
+      v = v.replace(/\D/g, "");
+      v = v.replace(/^(\d{2})(\d)/g, "($1) $2");
+      v = v.replace(/(\d{5})(\d)/, "$1-$2");
+      return v;
+    }
+    function aplicarMascaraCEP(v) {
+      v = v.replace(/\D/g, "");
+      v = v.replace(/^(\d{2})(\d)/, "$1.$2");
+      v = v.replace(/\.(\d{3})(\d)/, ".$1-$2");
+      return v;
+    }
+    function formatarDataBR(dataISO) {
+      if (!dataISO) return "";
+      const partes = dataISO.split('-');
+      return partes.length !== 3 ? dataISO : `${partes[2]}/${partes[1]}/${partes[0]}`;
+    }
+    function formatarDataISO(dataBR) {
+      if (!dataBR || !dataBR.includes('/')) return dataBR;
+      const parts = dataBR.split('/');
+      return parts.length === 3 ? `${parts[2]}-${parts[1]}-${parts[0]}` : dataBR;
+    }
+
+    function atualizarCoresValidacao() {
+      document.querySelectorAll('.form-valida').forEach(campo => {
+        if (campo.value.trim() === '') {
+          campo.classList.add('input-invalid');
+          campo.classList.remove('input-valid');
+        } else {
+          campo.classList.add('input-valid');
+          campo.classList.remove('input-invalid');
+        }
+      });
+    }
+
+    document.getElementById('cadastroForm').addEventListener('input', atualizarCoresValidacao);
+    document.getElementById('cadastroForm').addEventListener('change', atualizarCoresValidacao);
+
+    document.getElementById('fotoUpload').addEventListener('change', function (event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          document.getElementById('print-img-ficha').src = e.target.result;
+          document.getElementById('print-img-cart').src = e.target.result;
+          document.getElementById('dossier-avatar').innerHTML = `<img src="${e.target.result}" alt="Foto 3x4">`;
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // --- Transação Direta Supabase (Validação Estrita + Insert/Update + Impressão Dinâmica em 3 Vias) ---
+    async function gerarImpressao(modoImpressao, apenasImprimir) {
+      const cpfInput = document.getElementById('cpf').value.trim();
+      const nomeInput = document.getElementById('nome').value.trim();
+
+      if (!apenasImprimir) {
+        if (!nomeInput || nomeInput.length < 3 || !nomeInput.includes(' ')) {
+          alert('Atenção! Informe o Nome Completo do aluno antes de salvar.');
+          alternarAba('aba-dados');
+          document.getElementById('nome').focus();
+          return;
+        }
+        if (!window.KitsuneAcademico.isValidCPF(cpfInput)) {
+          alert('Atenção! O CPF informado é inválido (dígitos verificadores incorretos). Corrija antes de salvar.');
+          alternarAba('aba-dados');
+          document.getElementById('cpf').focus();
+          return;
+        }
+      } else if (cpfInput === '' || cpfInput.length < 14) {
+        alert('Atenção! O preenchimento completo do CPF é obrigatório.');
+        alternarAba('aba-dados');
+        return;
+      }
+
+      const camposTextuais = [
+        'nome', 'sexo', 'cpf', 'telefone', 'email', 'cep', 'cidade',
+        'logradouro', 'bairro', 'referencia', 'escolaridade', 'tipoSanguineo',
+        'medicamento', 'alergia', 'cadunico', 'observacoes'
+      ];
+      const dadosAluno = {};
+
+      camposTextuais.forEach(campo => {
+        const el = document.getElementById(campo);
+        if (el) {
+          dadosAluno[campo] = el.value;
+          const pEl = document.getElementById('p-' + campo);
+          if (pEl) pEl.innerText = el.value;
+        }
+      });
+
+      const dataCadastroBR = formatarDataBR(document.getElementById('dataCadastro').value);
+      const dataNascimentoBR = formatarDataBR(document.getElementById('nascimento').value);
+      document.getElementById('p-dataCadastro').innerText = dataCadastroBR;
+      document.getElementById('p-nascimento').innerText = dataNascimentoBR;
+
+      document.getElementById('h-nome').innerText = dadosAluno.nome;
+      document.getElementById('h-cpf').innerText = dadosAluno.cpf;
+      document.getElementById('h-telefone').innerText = dadosAluno.telefone || '-';
+      document.getElementById('h-email').innerText = dadosAluno.email || '-';
+
+      const cpfLimpo = dadosAluno.cpf.replace(/\D/g, '');
+      if (cpfLimpo.length > 0 && typeof JsBarcode === 'function') {
+        JsBarcode("#barcode", cpfLimpo, {
+          format: "CODE128",
+          width: 1.5,
+          height: 50,
+          displayValue: true,
+          fontSize: 13,
+          margin: 0,
+          background: "#ffffff",
+          lineColor: "#000000"
+        });
+      }
+
+      const strCursosDB = cursosAtuaisAluno || '';
+      const cursosBrutos = strCursosDB.split('|').map(s => s.trim()).filter(Boolean);
+      const cursosMap = new Map();
+
+      for (const c of cursosBrutos) {
+        const cFormatado = formatarNomeCurso(c);
+        const chave = cFormatado.toUpperCase();
+        if (!cursosMap.has(chave)) cursosMap.set(chave, { formatado: cFormatado, originais: [c] });
+        else cursosMap.get(chave).originais.push(c);
+      }
+
+      document.getElementById('c-nome').innerText = dadosAluno.nome;
+      document.getElementById('c-cpf').innerText = dadosAluno.cpf;
+      document.getElementById('c-nascimento').innerText = dataNascimentoBR;
+      document.getElementById('c-sangue-badge').innerText = dadosAluno.tipoSanguineo;
+      document.getElementById('c-alergia-cart').innerText = dadosAluno.alergia;
+      document.getElementById('c-medicamento-cart').innerText = dadosAluno.medicamento;
+
+      let htmlCursosHist = '';
+      const cursosUnificados = Array.from(cursosMap.values());
+      const cursosCursandoCarteirinha = [];
+
+      if (cursosUnificados.length === 0) {
+        htmlCursosHist = '<tr><td colspan="4" style="text-align: center; height: 35px; color: #555;">Nenhum curso matriculado.</td></tr>';
+      } else {
+        document.getElementById('h-cursos-tbody').innerHTML = '<tr><td colspan="4" style="text-align: center;">Calculando histórico, aguarde...</td></tr>';
+
+        for (const ct of cursosUnificados) {
+          let freqFormatada = ''; let mediaFormatada = ''; let situacaoFormatada = '';
+          let freqValor = 0; let mediaValor = 0; let hasData = false; let isCursando = false;
+          let isDesistente = false;
+
+          if (modoImpressao === 'historico' || modoImpressao === 'todas' || modoImpressao === 'cart') {
+            try {
+              for (const orig of ct.originais) {
+                const parsedOrig = window.KitsuneAcademico.parseVinculosAluno(orig, dadosAluno.observacoes || '', turmasCache)[0];
+                if (parsedOrig && parsedOrig.inativo) isDesistente = true;
+                if (parsedOrig && parsedOrig.curso && parsedOrig.turma && !parsedOrig.espera) {
+                  const nomeConsulta = parsedOrig.curso;
+                  const identCompleto = parsedOrig.turma.replace(/TURMA\s?/gi, '').trim();
+                  const identBase = identCompleto.split(' ')[0];
+
+                  const { data: turmasCurso } = await supa.from('turmas')
+                    .select('identificador, data_fim, status')
+                    .eq('curso_nome', nomeConsulta);
+
+                  if (turmasCurso && turmasCurso.length > 0) {
+                    const identCompNorm = normalizarIdentificadorTurmaComparacao(identCompleto);
+                    const identBaseNorm = identCompNorm.split(' ')[0];
+                    const turmaData = turmasCurso.find(t => normalizarIdentificadorTurmaComparacao(t.identificador) === identCompNorm) ||
+                      turmasCurso.find(t => {
+                        const tNorm = normalizarIdentificadorTurmaComparacao(t.identificador);
+                        return tNorm === identBaseNorm || tNorm.startsWith(identBaseNorm + ' ');
+                      });
+
+                    if (turmaData && window.KitsuneAcademico.turmaEstaEmAndamento(turmaData) && !isDesistente) {
+                      isCursando = true;
+                    }
+                  }
+                }
+              }
+
+              const { data: presTodas } = await supa.from('presencas').select('aluno_cpf, status, data_aula').in('turma_identificador', ct.originais);
+              if (presTodas && presTodas.length > 0) {
+                const presValidas = presTodas.filter(p => p.status !== 'Cancelada');
+                const totalAulas = [...new Set(presValidas.map(p => p.data_aula))].length;
+                const presAluno = presValidas.filter(p => p.aluno_cpf === dadosAluno.cpf && ['P', 'A', 'SE', 'FJ'].includes(p.status)).length;
+                if (totalAulas > 0) {
+                  freqValor = Math.round((presAluno / totalAulas) * 100);
+                  freqFormatada = freqValor + '%';
+                  hasData = true;
+                }
+              }
+
+              const { data: avals } = await supa.from('avaliacoes').select('id').in('turma_identificador', ct.originais);
+              if (avals && avals.length > 0) {
+                const avalIds = avals.map(a => a.id);
+                const { data: notas } = await supa.from('notas_avaliacoes').select('avaliacao_id, nota, faltou').in('avaliacao_id', avalIds).eq('aluno_cpf', dadosAluno.cpf);
+                if (notas && notas.length > 0) {
+                  const avalsLancadas = [...new Set(notas.map(n => n.avaliacao_id))].length;
+                  let soma = 0;
+                  notas.forEach(n => { soma += (n.faltou || !n.nota) ? 0 : parseFloat(n.nota); });
+                  if (avalsLancadas > 0) {
+                    mediaValor = soma / avalsLancadas;
+                    mediaFormatada = mediaValor.toFixed(1);
+                    hasData = true;
+                  }
+                }
+              }
+
+              const parsedPrintFirst = window.KitsuneAcademico.parseVinculosAluno(ct.originais[0] || '', dadosAluno.observacoes || '', turmasCache)[0];
+              const aprovadoAdminPrint = Boolean(parsedPrintFirst && parsedPrintFirst.aprovadoAdmin);
+
+              if (isDesistente) {
+                situacaoFormatada = 'Desistente';
+              } else if (aprovadoAdminPrint) {
+                situacaoFormatada = 'Aprovado (Admin)';
+              } else if (isCursando) {
+                situacaoFormatada = 'Cursando';
+                cursosCursandoCarteirinha.push(formatarCursoCarteirinha(ct.originais[0]));
+              } else if (hasData && mediaFormatada !== '' && freqFormatada !== '') {
+                situacaoFormatada = (mediaValor >= 50 && freqValor >= 75) ? 'Aprovado' : 'Reprovado';
+              } else {
+                situacaoFormatada = 'Pendente';
+              }
+            } catch (e) {
+              console.error('Falha ao puxar histórico da turma: ' + ct.formatado);
+            }
+          }
+
+          htmlCursosHist += `<tr>
+            <td style="font-weight: bold;">${escapeHtml(ct.formatado)}</td>
+            <td style="text-align: center;">${freqFormatada}</td>
+            <td style="text-align: center;">${mediaFormatada}</td>
+            <td style="text-align: center; font-weight: bold; text-transform: uppercase;">${situacaoFormatada}</td>
+          </tr>`;
+        }
+      }
+
+      document.getElementById('c-cursos-lista').innerHTML =
+        cursosCursandoCarteirinha.length === 0 ? 'Nenhum curso ativo' : cursosCursandoCarteirinha.join('<br>');
+
+      for (let i = 0; i < 3; i++) {
+        htmlCursosHist += '<tr><td style="border: 1px dashed #ccc;"></td><td style="border: 1px dashed #ccc;"></td><td style="border: 1px dashed #ccc;"></td><td style="border: 1px dashed #ccc;"></td></tr>';
+      }
+      document.getElementById('h-cursos-tbody').innerHTML = htmlCursosHist;
+
+      const dbPayload = {
+        cpf: dadosAluno.cpf,
+        nome: dadosAluno.nome,
+        nascimento: dataNascimentoBR,
+        sexo: dadosAluno.sexo,
+        telefone: dadosAluno.telefone,
+        email: dadosAluno.email,
+        cep: dadosAluno.cep,
+        cidade: dadosAluno.cidade,
+        logradouro: dadosAluno.logradouro,
+        bairro: dadosAluno.bairro,
+        referencia: dadosAluno.referencia,
+        escolaridade: dadosAluno.escolaridade,
+        cursos: strCursosDB,
+        tipo_sanguineo: dadosAluno.tipoSanguineo,
+        cadunico: dadosAluno.cadunico,
+        alergia: dadosAluno.alergia,
+        medicamento: dadosAluno.medicamento,
+        observacoes: dadosAluno.observacoes,
+        data_cadastro: dataCadastroBR
+      };
+
+      // Regra Estrita RBAC: Diretora nunca grava/sobrescreve no banco
+      let realizarUpsert = !apenasImprimir;
+      if (nivelAcessoUsuario === 'Diretora') {
+        realizarUpsert = false;
+        if (modoImpressao === 'nenhuma') {
+          return alert('Ação bloqueada: o perfil Diretora opera em modo somente leitura.');
+        }
+      }
+
+      if (realizarUpsert) {
+        const cpfFormatadoAlvo = window.KitsuneAcademico.maskCPF(dadosAluno.cpf);
+        const cpfDigitosAlvo = window.KitsuneAcademico.onlyDigits(dadosAluno.cpf);
+        dbPayload.cpf = cpfFormatadoAlvo;
+        dadosAluno.cpf = cpfFormatadoAlvo;
+
+        if (!alunoEditandoCpf) {
+          // Novo cadastro: verifica explicitamente se CPF já existe para impedir sobrescrita acidental
+          const { data: existentes } = await supa
+            .from('alunos_ccp')
+            .select('cpf, nome')
+            .in('cpf', [cpfFormatadoAlvo, cpfDigitosAlvo])
+            .limit(1);
+
+          const existente = (Array.isArray(existentes) && existentes.length > 0)
+            ? existentes[0]
+            : todosAlunosNuvem.find(a => window.KitsuneAcademico.onlyDigits(a.cpf) === cpfDigitosAlvo);
+
+          if (existente) {
+            const abrirExistente = confirm(
+              `CPF JÁ CADASTRADO!\n\nJá existe uma ficha para o CPF ${existente.cpf} em nome de "${existente.nome || 'Sem nome'}".\n\nPara evitar sobrescrita acidental, este novo cadastro foi bloqueado.\nDeseja abrir a ficha existente agora?`
+            );
+            if (abrirExistente) {
+              await abrirProntuarioPorCpf(existente.cpf);
+            }
+            return;
+          }
+
+          const { error: insertError } = await supa.from('alunos_ccp').insert(dbPayload);
+          if (insertError) return alert('Falha ao gravar novo aluno: ' + insertError.message);
+          alunoEditandoCpf = cpfFormatadoAlvo;
+        } else {
+          // Edição de ficha existente: se mudou o CPF, garante que não pertence a outro aluno
+          if (window.KitsuneAcademico.onlyDigits(alunoEditandoCpf) !== cpfDigitosAlvo) {
+            const { data: conflito } = await supa
+              .from('alunos_ccp')
+              .select('cpf, nome')
+              .in('cpf', [cpfFormatadoAlvo, cpfDigitosAlvo])
+              .limit(1);
+            if (Array.isArray(conflito) && conflito.length > 0) {
+              alert(`Não é possível alterar o CPF para ${cpfFormatadoAlvo}: já pertence a "${conflito[0].nome || conflito[0].cpf}".`);
+              return;
+            }
+          }
+          const { error: updateError } = await supa
+            .from('alunos_ccp')
+            .update(dbPayload)
+            .eq('cpf', alunoEditandoCpf);
+          if (updateError) return alert('Falha ao atualizar ficha do aluno: ' + updateError.message);
+          alunoEditandoCpf = cpfFormatadoAlvo;
+        }
+
+        await carregarBaseCompleta();
+      }
+
+      if (modoImpressao === 'ficha') document.body.classList.add('print-only-ficha');
+      else if (modoImpressao === 'cart') document.body.classList.add('print-only-cart');
+      else if (modoImpressao === 'historico') document.body.classList.add('print-only-historico');
+
+      if (modoImpressao !== 'nenhuma') {
+        window.print();
+      } else {
+        alert(`Dados de ${dadosAluno.nome} gravados na nuvem com sucesso.`);
+        fecharProntuario();
+      }
+
+      document.body.classList.remove('print-only-ficha', 'print-only-cart', 'print-only-historico');
+    }
+
+    function limparFormulario() {
+      document.getElementById('cadastroForm').reset();
+      document.getElementById('print-img-ficha').src = '';
+      document.getElementById('print-img-cart').src = '';
+      document.getElementById('h-cursos-tbody').innerHTML = '';
+      document.getElementById('c-cursos-lista').innerText = '';
+
+      document.getElementById('dataCadastro').value = new Date().toISOString().split('T')[0];
+      document.getElementById('cidade').value = 'Iguaba Grande';
+      document.getElementById('tipoSanguineo').value = 'Não Informado';
+      document.getElementById('medicamento').value = 'Não';
+      document.getElementById('alergia').value = 'Não';
+      document.getElementById('cadunico').value = 'Não';
+
+      document.getElementById('lista-historico-cursos').innerHTML =
+        '<tr><td colspan="4" style="text-align: center; padding: 15px; color: var(--text-muted);">Selecione um aluno para consultar o histórico acadêmico.</td></tr>';
+
+      document.getElementById('inputCursosRaw').value = '';
+      document.getElementById('admin-editar-cursos-sec').classList.add('is-hidden');
+      const adminAprovarBox = document.getElementById('admin-aprovar-box');
+      if (adminAprovarBox) adminAprovarBox.classList.add('is-hidden');
+      document.getElementById('btnActionDelete').classList.add('is-hidden');
+
+      alunoEditandoCpf = null;
+      cursosAtuaisAluno = '';
+      atualizarCoresValidacao();
+    }
+
+    // Fechar drawer com ESC
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') fecharProntuario();
+    });
+  </script>
+</body>
+</html>

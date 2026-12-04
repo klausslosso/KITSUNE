@@ -1,0 +1,2358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Emissão de Certificados • Plataforma Kitsune</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    };
+  </script>
+
+  <!-- Google Fonts (Identidade Kitsune + Fontes dos Certificados) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Great+Vibes&family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Pinyon+Script&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+
+  <!-- Tema Oficial Kitsune -->
+  <link rel="stylesheet" href="../assets/css/kitsune-theme.css">
+
+  <!-- Supabase JS Client v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- QRCode.js Library (Geração local instantânea e offline de QR Code) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Ocultar seta nativa do navegador para os selects com ícone customizado */
+    select.appearance-none {
+      -webkit-appearance: none !important;
+      -moz-appearance: none !important;
+      appearance: none !important;
+    }
+    select.appearance-none::-ms-expand {
+      display: none !important;
+    }
+
+    /* Estilos de Perfis e Permissões */
+    .admin-only {
+      display: none !important;
+    }
+    body.admin-mode .admin-only {
+      display: block !important;
+    }
+    body.admin-mode .admin-only.inline-flex {
+      display: inline-flex !important;
+    }
+    body.admin-mode .admin-only.flex {
+      display: flex !important;
+    }
+
+    /* Sub-barra de ações e superfícies — Identidade Kitsune Premium */
+    @media screen {
+      body {
+        font-family: var(--font-body, 'Inter', sans-serif);
+        background-image:
+          radial-gradient(ellipse 68% 48% at 88% 8%, rgba(232, 99, 50, 0.08), transparent 62%),
+          radial-gradient(rgba(15, 37, 55, 0.045) 1px, transparent 0),
+          linear-gradient(160deg, #F8FAFC 0%, #EEF3F8 55%, #F4F7FB 100%);
+        background-size: 100% 100%, 26px 26px, 100% 100%;
+        background-attachment: fixed;
+      }
+
+      html[data-theme="dark"] body, html.dark body {
+        background-image:
+          radial-gradient(ellipse 62% 45% at 84% 12%, rgba(232, 99, 50, 0.14), transparent 60%),
+          linear-gradient(168deg, #081521 0%, #0F2537 52%, #0B1B2B 100%) !important;
+        background-size: 100% 100%;
+      }
+
+      .cert-toolbar {
+        background-color: rgba(255, 255, 255, 0.86);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid rgba(15, 37, 55, 0.12);
+        box-shadow: 0 4px 16px rgba(15, 37, 55, 0.06);
+      }
+
+      html[data-theme="dark"] .cert-toolbar,
+      html.dark .cert-toolbar {
+        background-color: rgba(17, 36, 54, 0.78);
+        border-bottom-color: rgba(255, 255, 255, 0.12);
+      }
+
+      aside .bg-white, #batchModal .bg-white {
+        background-color: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-radius: 16px;
+        border-color: rgba(15, 37, 55, 0.12);
+        box-shadow: 0 8px 26px rgba(15, 37, 55, 0.07);
+      }
+
+      html[data-theme="dark"] aside .bg-white, html.dark aside .bg-white,
+      html[data-theme="dark"] #batchModal .bg-white, html.dark #batchModal .bg-white {
+        background-color: rgba(17, 36, 54, 0.78) !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
+      }
+    }
+
+    .cert-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.42rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--kitsune-primary);
+      background-color: rgba(15, 37, 55, 0.06);
+      border: 1px solid var(--kitsune-border);
+      text-decoration: none;
+      transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    }
+
+    .cert-back-link:hover {
+      border-color: var(--kitsune-accent);
+      color: var(--kitsune-accent);
+      background-color: var(--kitsune-accent-bg);
+    }
+
+    html[data-theme="dark"] .cert-back-link,
+    html.dark .cert-back-link {
+      color: #E2E8F0;
+      background-color: rgba(255, 255, 255, 0.06);
+      border-color: var(--kitsune-border);
+    }
+
+    html[data-theme="dark"] .cert-back-link:hover,
+    html.dark .cert-back-link:hover {
+      color: var(--kitsune-secondary);
+      border-color: var(--kitsune-secondary);
+    }
+
+    /* --- Suporte Completo a Modo Escuro (Dark Mode) --- */
+    html[data-theme="dark"], html.dark {
+      color-scheme: dark;
+    }
+
+    html[data-theme="dark"] body, html.dark body {
+      background-color: var(--kitsune-bg) !important;
+      color: var(--kitsune-text) !important;
+    }
+
+    html[data-theme="dark"] aside .bg-white, html.dark aside .bg-white,
+    html[data-theme="dark"] #batchModal .bg-white, html.dark #batchModal .bg-white {
+      background-color: var(--kitsune-surface) !important;
+      border-color: var(--kitsune-border) !important;
+      color: var(--kitsune-text) !important;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45) !important;
+    }
+
+    html[data-theme="dark"] aside .border-b, html.dark aside .border-b,
+    html[data-theme="dark"] aside .border-t, html.dark aside .border-t,
+    html[data-theme="dark"] #batchModal .border-b, html.dark #batchModal .border-b,
+    html[data-theme="dark"] #batchModal .border-t, html.dark #batchModal .border-t {
+      border-color: var(--kitsune-border) !important;
+    }
+
+    html[data-theme="dark"] input:not(.a4-landscape input), html.dark input:not(.a4-landscape input),
+    html[data-theme="dark"] select:not(.a4-landscape select), html.dark select:not(.a4-landscape select),
+    html[data-theme="dark"] textarea, html.dark textarea {
+      background-color: #0B1926 !important;
+      border-color: var(--kitsune-border) !important;
+      color: #f8fafc !important;
+    }
+
+    html[data-theme="dark"] input[readonly], html.dark input[readonly] {
+      background-color: #0F2537 !important;
+      color: #94a3b8 !important;
+      border-color: var(--kitsune-border) !important;
+    }
+
+    html[data-theme="dark"] .bg-slate-50, html.dark .bg-slate-50 {
+      background-color: #0B1926 !important;
+      border-color: var(--kitsune-border) !important;
+      color: #f8fafc !important;
+    }
+
+    html[data-theme="dark"] .bg-slate-100, html.dark .bg-slate-100 {
+      background-color: #0F2537 !important;
+      color: #cbd5e1 !important;
+    }
+
+    html[data-theme="dark"] .text-slate-800, html.dark .text-slate-800 {
+      color: #f8fafc !important;
+    }
+
+    html[data-theme="dark"] .text-slate-700, html.dark .text-slate-700 {
+      color: #e2e8f0 !important;
+    }
+
+    html[data-theme="dark"] .text-slate-600, html.dark .text-slate-600,
+    html[data-theme="dark"] .text-slate-500, html.dark .text-slate-500 {
+      color: #94a3b8 !important;
+    }
+
+    html[data-theme="dark"] #adminStudentScopeWrapper, html.dark #adminStudentScopeWrapper {
+      background-color: #193852 !important;
+      border-color: #F28C52 !important;
+    }
+
+    html[data-theme="dark"] #adminStudentScopeWrapper label span, html.dark #adminStudentScopeWrapper label span {
+      color: #f8fafc !important;
+    }
+
+    html[data-theme="dark"] #courseCustomInput, html.dark #courseCustomInput,
+    html[data-theme="dark"] #versoTemplateSelect, html.dark #versoTemplateSelect,
+    html[data-theme="dark"] #curriculumInputAdmin, html.dark #curriculumInputAdmin {
+      background-color: #14263a !important;
+      border-color: #d97706 !important;
+      color: #fef08a !important;
+    }
+
+    html[data-theme="dark"] #certDataHeaderAdmin, html.dark #certDataHeaderAdmin {
+      background-color: #451a03 !important;
+      color: #fde047 !important;
+      border-color: #a16207 !important;
+    }
+
+    /* ===================================================================== */
+    /* ISOLAMENTO ABSOLUTO DO CERTIFICADO A4 (SEM VAZAMENTO DE TEMA ESCURO)  */
+    /* ===================================================================== */
+    .a4-landscape,
+    .a4-landscape *,
+    html[data-theme="dark"] .a4-landscape,
+    html.dark .a4-landscape,
+    html[data-theme="dark"] .a4-landscape *,
+    html.dark .a4-landscape * {
+      color-scheme: light !important;
+    }
+
+    /* Medidas estritas para A4 Paisagem (297mm x 210mm) */
+    .a4-landscape {
+      width: 297mm;
+      height: 210mm;
+      min-width: 297mm;
+      min-height: 210mm;
+      max-width: 297mm;
+      max-height: 210mm;
+      position: relative;
+      box-sizing: border-box;
+      overflow: hidden;
+      background-color: #ffffff !important;
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+      background-position: center;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    /* Imagens de fundo oficiais */
+    .bg-cert-front {
+      background-image: url('../assets/img/bg_frente.jpg');
+    }
+
+    .bg-cert-back {
+      background-image: url('../assets/img/UNHAS%20EM%20GEL%20-%20VERSO.jpg');
+    }
+
+    /* Regras de Impressão A4 Paisagem */
+    @page {
+      size: 297mm 210mm;
+      margin: 0;
+    }
+
+    @media print {
+      html, body,
+      html[data-theme="dark"] body,
+      html.dark body {
+        width: 297mm !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body.kitsune-shell-active {
+        padding-top: 0 !important;
+      }
+
+      .no-print,
+      header,
+      footer,
+      aside,
+      #batchModal,
+      #kitsune-shell-topbar,
+      #kitsune-shell-footer,
+      .kitsune-topbar,
+      .footer-kitsune {
+        display: none !important;
+      }
+
+      #appContainer {
+        display: block !important;
+      }
+
+      main {
+        display: block !important;
+        width: 297mm !important;
+        max-width: 297mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        gap: 0 !important;
+      }
+
+      section {
+        display: block !important;
+        width: 297mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        gap: 0 !important;
+      }
+
+      .print-container {
+        display: block !important;
+        width: 297mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 0 !important;
+      }
+
+      body.batch-printing #printContainer {
+        display: none !important;
+      }
+
+      body.batch-printing #batchPrintContainer {
+        display: block !important;
+        width: 297mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 0 !important;
+      }
+
+      body:not(.batch-printing) #batchPrintContainer {
+        display: none !important;
+      }
+
+      .a4-landscape {
+        width: 297mm !important;
+        height: 209.5mm !important;
+        min-height: 209.5mm !important;
+        max-height: 209.5mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        overflow: hidden !important;
+        position: relative !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      .print-page-break {
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+
+      .print-page-break:last-child,
+      .a4-landscape:last-child,
+      #printContainer > div:last-child,
+      #batchPrintContainer > div:last-child {
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
+    }
+
+    /* Estilização da barra de rolagem */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    html[data-theme="dark"] ::-webkit-scrollbar-track {
+      background: #0B1926;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    html[data-theme="dark"] ::-webkit-scrollbar-thumb {
+      background: #233E58;
+    }
+  </style>
+</head>
+<body class="kitsune-auth-pending bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- CONTAINER DO SISTEMA (VISÍVEL APÓS VALIDAÇÃO DE SESSÃO E PERFIL) -->
+  <div id="appContainer" class="flex-1 flex flex-col">
+
+    <!-- BARRA DE AÇÕES DO EMISSOR DE CERTIFICADOS (NO-PRINT) -->
+    <div class="cert-toolbar no-print w-full">
+      <div class="max-w-[1700px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- Esquerda: Botão Voltar + Identificação do Submódulo -->
+        <div class="flex flex-wrap items-center gap-3">
+          <a href="secretaria.html" class="cert-back-link" title="Voltar para Secretaria CCP">
+            <span aria-hidden="true">&larr;</span>
+            <span>Voltar para Secretaria CCP</span>
+          </a>
+
+          <div class="hidden sm:block h-5 w-px bg-slate-200 dark:bg-slate-700"></div>
+
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-lg bg-[#0F2537] text-white flex items-center justify-center shadow-sm">
+              <i data-lucide="award" class="w-5 h-5 text-[#F28C52]"></i>
+            </div>
+            <div>
+              <h1 class="font-bold text-sm sm:text-base leading-tight text-[#0F2537] dark:text-slate-100 m-0">Emissor de Certificados</h1>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 m-0">Kitsune Certifica &bull; Submódulo da Secretaria CCP</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Direita: Perfil, Status SDETR, Modo de Visualização e Impressão -->
+        <div class="flex items-center flex-wrap gap-2">
+          <!-- Badge Operador / Perfil -->
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs">
+            <i data-lucide="user-check" class="w-3.5 h-3.5 text-[#E86332]"></i>
+            <span class="text-slate-500">Perfil:</span>
+            <span id="user-profile-display" class="font-bold text-slate-800">-</span>
+            <span id="adminBadgeTag" class="hidden bg-[#E86332] text-white font-black text-[10px] px-1.5 py-0.5 rounded tracking-wider shadow-sm">ADMIN</span>
+          </div>
+
+          <!-- Status SDETR -->
+          <div id="supabaseStatusBadge" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs">
+            <span id="supabaseStatusDot" class="w-2 h-2 rounded-full bg-yellow-400 animate-pulse"></span>
+            <span id="supabaseStatusText" class="font-medium text-slate-700">SDETR: Conectando...</span>
+            <button type="button" onclick="carregarDadosSupabase(true)" title="Sincronizar com o SDETR" class="ml-1 text-slate-500 hover:text-[#E86332] transition cursor-pointer">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- Alternador Frente / Verso / Ambos -->
+          <div class="bg-slate-100 p-1 rounded-lg border border-slate-200 flex text-xs font-medium">
+            <button type="button" id="viewFrontBtn" onclick="setViewMode('front')" class="px-3 py-1 rounded-md transition text-slate-600 hover:text-slate-900 cursor-pointer">
+              Frente
+            </button>
+            <button type="button" id="viewBackBtn" onclick="setViewMode('back')" class="px-3 py-1 rounded-md transition text-slate-600 hover:text-slate-900 cursor-pointer">
+              Verso
+            </button>
+            <button type="button" id="viewBothBtn" onclick="setViewMode('both')" class="px-3 py-1 rounded-md transition bg-[#E86332] text-white shadow font-semibold cursor-pointer">
+              Frente &amp; Verso
+            </button>
+          </div>
+
+          <!-- Imprimir Individual -->
+          <button type="button" onclick="imprimirIndividual()" class="flex items-center space-x-1.5 bg-[#E86332] hover:bg-[#D45425] text-white font-bold px-4 py-2 rounded-lg shadow-sm transition active:scale-95 text-xs sm:text-sm cursor-pointer">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>Imprimir / PDF</span>
+          </button>
+
+          <!-- Impressão em Lote -->
+          <button type="button" onclick="toggleBatchModal(true)" class="flex items-center space-x-1.5 bg-[#0F2537] hover:bg-[#193852] text-white px-3.5 py-2 rounded-lg shadow-sm transition text-xs sm:text-sm font-semibold cursor-pointer">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Impressão em Lote</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTEÚDO PRINCIPAL (SPLIT: CONTROLE + PREVIEW) -->
+    <main class="flex-1 max-w-[1700px] w-full mx-auto p-4 flex flex-col lg:flex-row gap-6">
+
+      <!-- PAINEL LATERAL ESQUERDO (NO-PRINT) -->
+      <aside class="no-print w-full lg:w-96 flex-shrink-0 space-y-4">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-4 transition-colors">
+
+          <div class="flex items-center justify-between border-b pb-3">
+            <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+              <i data-lucide="award" class="w-4 h-4 text-[#E86332]"></i>
+              Emissão de Certificados
+            </span>
+            <span class="text-[11px] font-semibold bg-[#FFF1EB] text-[#E86332] px-2 py-0.5 rounded-full flex items-center gap-1">
+              <i data-lucide="database" class="w-3 h-3"></i> SDETR
+            </span>
+          </div>
+
+          <!-- Seletor de Curso -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider">Curso</label>
+              <label id="adminCourseFilterToggle" class="admin-only hidden items-center gap-1 text-[11px] font-medium text-amber-700 cursor-pointer">
+                <input type="checkbox" id="chkTodosCursosAdmin" onchange="toggleCursosInativosAdmin()" class="rounded text-amber-600 focus:ring-amber-500">
+                <span>Incluir Inativos</span>
+              </label>
+            </div>
+            <div class="relative">
+              <select id="courseSelect" onchange="onCourseChange()" class="w-full appearance-none bg-slate-50 border border-slate-300 rounded-lg py-2 pl-3 pr-8 text-sm focus:ring-2 focus:ring-[#E86332] focus:outline-none font-medium text-slate-800">
+                <option value="">Carregando cursos...</option>
+              </select>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-2.5 top-3 pointer-events-none"></i>
+            </div>
+
+            <!-- Campo Exclusivo Admin: Digitar Curso Livremente -->
+            <div id="adminCourseCustomWrapper" class="admin-only hidden mt-2">
+              <label class="block text-[11px] font-bold text-amber-800 uppercase tracking-wider mb-1 flex items-center gap-1">
+                <i data-lucide="edit-3" class="w-3 h-3 text-amber-600"></i>
+                Nome do Curso no Certificado (Edição Livre)
+              </label>
+              <input type="text" id="courseCustomInput" oninput="onCourseCustomInput()" placeholder="Digite qualquer curso livremente..." class="w-full bg-amber-50/70 border border-amber-300 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-800 focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            </div>
+
+            <!-- Seletor Exclusivo Admin: Modelo do Verso (Fundo) -->
+            <div id="adminVersoSelectWrapper" class="admin-only hidden mt-2">
+              <label class="block text-[11px] font-bold text-amber-800 uppercase tracking-wider mb-1 flex items-center gap-1">
+                <i data-lucide="image" class="w-3.5 h-3.5 text-amber-600"></i>
+                Modelo do Verso (Imagem de Fundo)
+              </label>
+              <div class="relative">
+                <select id="versoTemplateSelect" onchange="onVersoTemplateChange()" class="w-full appearance-none bg-amber-50/70 border border-amber-300 rounded-lg py-1.5 pl-2.5 pr-8 text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                  <option value="auto">Automático (Detectar pelo Curso)</option>
+                </select>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-amber-600 absolute right-2.5 top-2.5 pointer-events-none"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Seletor de Turma -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Turma / Turno</label>
+            <div class="relative">
+              <select id="turmaSelect" onchange="onTurmaChange()" class="w-full appearance-none bg-slate-50 border border-slate-300 rounded-lg py-2 pl-3 pr-8 text-sm focus:ring-2 focus:ring-[#E86332] focus:outline-none font-medium text-slate-800">
+                <option value="">Todas as Turmas Ativas</option>
+              </select>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-2.5 top-3 pointer-events-none"></i>
+            </div>
+          </div>
+
+          <!-- Seletor de Aluno -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider">Aluno(a) Formando</label>
+              <span id="studentCountBadge" class="text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">0 alunos</span>
+            </div>
+
+            <!-- Controle Exclusivo Admin de Escopo de Alunos -->
+            <div id="adminStudentScopeWrapper" class="admin-only hidden mb-2 p-2 bg-amber-50/80 border border-amber-200 rounded-lg space-y-1">
+              <div class="text-[10px] font-bold text-amber-900 uppercase tracking-wider flex items-center gap-1">
+                <i data-lucide="users" class="w-3 h-3 text-amber-700"></i>
+                Origem dos Alunos (Admin):
+              </div>
+              <div class="flex items-center gap-3">
+                <label class="flex items-center gap-1.5 text-xs text-slate-700 font-medium cursor-pointer">
+                  <input type="radio" name="adminStudentScope" value="turma" checked onchange="onAdminStudentScopeChange()" class="text-[#E86332] focus:ring-[#E86332]">
+                  <span>Alunos do Curso</span>
+                </label>
+                <label class="flex items-center gap-1.5 text-xs text-slate-700 font-medium cursor-pointer">
+                  <input type="radio" name="adminStudentScope" value="todos" onchange="onAdminStudentScopeChange()" class="text-[#E86332] focus:ring-[#E86332]">
+                  <span>Qualquer Aluno da Base</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="relative mb-2">
+              <input type="text" id="studentSearchInput" oninput="onStudentSearchInput()" placeholder="Buscar por nome ou CPF..." class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-[#E86332] focus:outline-none">
+            </div>
+
+            <div class="relative">
+              <select id="studentSelect" onchange="onStudentChange()" class="w-full appearance-none bg-slate-50 border border-slate-300 rounded-lg py-2 pl-3 pr-8 text-sm focus:ring-2 focus:ring-[#E86332] focus:outline-none font-medium text-slate-800">
+                <option value="">Aguardando seleção...</option>
+              </select>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-2.5 top-3 pointer-events-none"></i>
+            </div>
+          </div>
+
+          <!-- Dados do Certificado -->
+          <div class="pt-3 border-t border-slate-200 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div id="certDataHeaderNormal" class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                <i data-lucide="lock" class="w-3.5 h-3.5 text-[#E86332]"></i>
+                <span>Dados do Certificado (Somente Leitura)</span>
+              </div>
+              <div id="certDataHeaderAdmin" class="hidden flex items-center gap-1.5 text-[11px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full">
+                <i data-lucide="unlock" class="w-3 h-3 text-amber-600"></i>
+                <span>Admin: Edição Livre Desbloqueada</span>
+              </div>
+              <button id="btnRestaurarAdmin" type="button" onclick="restaurarDadosOriginais()" title="Restaurar dados originais do curso e aluno" class="admin-only hidden text-[11px] text-slate-500 hover:text-[#E86332] flex items-center gap-1 underline font-medium cursor-pointer">
+                <i data-lucide="rotate-ccw" class="w-3 h-3"></i> Restaurar
+              </button>
+            </div>
+
+            <!-- Nome no Certificado -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Nome no Certificado</label>
+                <span id="adminHintNome" class="admin-only hidden text-[10px] text-amber-700 font-medium">Edição Livre</span>
+              </div>
+              <input type="text" id="studentNameInput" oninput="onStudentNameDirectInput()" readonly class="w-full bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 text-sm font-bold text-slate-700 cursor-not-allowed select-none focus:outline-none transition" placeholder="Nome Completo">
+            </div>
+
+            <!-- Carga Horária -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 uppercase">Carga Horária</label>
+                <input type="text" id="courseHoursInput" oninput="onHoursDirectInput()" readonly class="w-full bg-slate-100 border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-700 cursor-not-allowed select-none focus:outline-none transition">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 uppercase">Horas por Extenso</label>
+                <input type="text" id="courseHoursExtInput" oninput="onHoursExtDirectInput()" readonly class="w-full bg-slate-100 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-700 cursor-not-allowed select-none focus:outline-none transition">
+              </div>
+            </div>
+
+            <!-- Período -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 uppercase">Início</label>
+                <input type="text" id="courseStartInput" oninput="onPeriodDirectInput()" readonly class="w-full bg-slate-100 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-700 cursor-not-allowed select-none focus:outline-none transition" placeholder="DD/MM/AAAA">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 uppercase">Término</label>
+                <input type="text" id="courseEndInput" oninput="onPeriodDirectInput()" readonly class="w-full bg-slate-100 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-700 cursor-not-allowed select-none focus:outline-none transition" placeholder="DD/MM/AAAA">
+              </div>
+            </div>
+
+            <!-- Data de Emissão do Certificado -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-[11px] font-semibold text-slate-500 uppercase">Data de Emissão</label>
+                <span id="adminHintEmissao" class="admin-only hidden text-[10px] text-amber-700 font-medium">Edição Livre</span>
+              </div>
+              <input type="text" id="certIssueDateInput" oninput="onIssueDateDirectInput()" readonly class="w-full bg-slate-100 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-700 cursor-not-allowed select-none focus:outline-none transition" placeholder="DD/MM/AAAA">
+            </div>
+
+            <!-- Instrutor(a) e Tratamento -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Instrutor(a) Responsável</label>
+                <input type="text" id="instructorNameInput" oninput="onInstructorDirectInput()" readonly class="w-full bg-slate-100 border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-700 cursor-not-allowed select-none focus:outline-none transition">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Tratamento</label>
+                <select id="instructorGenderSelect" onchange="onInstructorGenderChange()" class="w-full bg-slate-100 border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-1 focus:ring-[#E86332] transition">
+                  <option value="F">Instrutora (Feminino)</option>
+                  <option value="M">Instrutor (Masculino)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Código de Validação / Registro -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-[11px] font-semibold text-slate-500 uppercase">Código de Registro / Validação</label>
+                <a id="btnTestarValidacao" href="https://klausslosso.github.io/VERIFICA-O-CERTIFICADOS-CCP-IGUABA-GRANDE-RJ/" target="_blank" rel="noopener noreferrer" class="text-[11px] text-[#E86332] hover:text-[#D45425] font-medium underline flex items-center gap-1">
+                  Testar Validação <i data-lucide="external-link" class="w-3 h-3"></i>
+                </a>
+              </div>
+              <input type="text" id="certCodeInput" oninput="onCertCodeDirectInput()" readonly class="w-full bg-slate-100 border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-mono font-bold text-[#0F2537] cursor-not-allowed select-none focus:outline-none transition">
+              <div class="mt-2">
+                <button type="button" onclick="salvarCertificadoAtualManual()" class="w-full py-2 px-3 bg-[#15803D] hover:bg-emerald-800 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition shadow-sm cursor-pointer">
+                  <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+                  Registrar no SDETR (Online)
+                </button>
+              </div>
+              <p id="msgStatusSalvar" class="text-[11px] mt-1.5 font-medium hidden"></p>
+            </div>
+
+            <!-- Grade Curricular (Exclusivo Admin) -->
+            <div id="adminCurriculumWrapper" class="admin-only hidden pt-3 border-t border-slate-200 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label class="block text-[11px] font-bold text-amber-800 uppercase tracking-wider flex items-center gap-1">
+                  <i data-lucide="book-open" class="w-3.5 h-3.5 text-amber-600"></i>
+                  Grade Curricular (Verso)
+                </label>
+                <button type="button" onclick="restaurarGradePadrao()" title="Recarregar tópicos padrão do curso" class="text-[10px] text-amber-700 hover:text-amber-900 underline font-medium cursor-pointer">
+                  Tópicos Padrão
+                </button>
+              </div>
+              <textarea id="curriculumInputAdmin" rows="5" oninput="onCurriculumInputAdmin()" placeholder="Digite um tópico por linha..." class="w-full bg-amber-50/70 border border-amber-300 rounded-lg p-2 text-xs font-medium text-slate-800 focus:ring-2 focus:ring-amber-500 focus:outline-none"></textarea>
+              <p class="text-[10px] text-slate-400">Cada linha digitada será exibida como um item da grade curricular no verso.</p>
+            </div>
+
+          </div>
+
+          <button type="button" onclick="carregarDadosSupabase(true)" class="w-full py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-[#E86332]"></i>
+            Sincronizar SDETR
+          </button>
+
+        </div>
+      </aside>
+
+      <!-- ÁREA DE VISUALIZAÇÃO A4 -->
+      <section class="flex-1 flex flex-col items-center justify-start overflow-auto pb-12">
+
+        <div class="no-print mb-3 text-xs text-slate-500 flex items-center gap-2">
+          <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-[#15803D]"></i>
+          <span>Posicionamento milimétrico ativo sobre a imagem modelo oficial.</span>
+        </div>
+
+        <!-- CONTAINER DE PÁGINAS -->
+        <div id="printContainer" class="print-container flex flex-col items-center gap-8">
+
+          <!-- PÁGINA 1: FRENTE -->
+          <div id="certificateFront" class="a4-landscape bg-cert-front print-page-break shadow-2xl relative select-none">
+
+            <!-- Nome do Aluno (Centralizado sobre a linha verde da imagem) -->
+            <div id="certStudentName" style="position: absolute; top: 92mm; left: 102mm; width: 172mm; text-align: center; font-size: 20pt; font-weight: bold; color: #1a1a1a; text-transform: uppercase; white-space: normal; word-break: normal; overflow-wrap: break-word; font-family: 'Montserrat', Arial, sans-serif;">
+              NOME DO ALUNO
+            </div>
+
+            <!-- Texto Institucional de Conclusão: Justificado e Centralizado na Última Linha -->
+            <div id="certMainText" style="position: absolute; top: 108mm; left: 102mm; width: 172mm; font-size: 10.5pt; line-height: 1.55; text-align: justify; text-align-last: center; color: #222222; font-family: Arial, sans-serif;">
+              concluiu com êxito o curso de qualificação profissional em <b id="certCourseTitle">UNHAS EM GEL</b>, <span id="certInstructorPrefix">ministrado pela instrutora</span> <b id="certInstructorFront">Josiane Rodrigues Santos Pereira</b>, promovido pelo Centro de Capacitação Profissionalizante Lahylton Cézar Santana Neves (CCP) através da Secretaria Municipal de Desenvolvimento Econômico, Trabalho e Renda, com carga horária total de <b id="certHours">60</b> horas (<span id="certHoursExt">sessenta horas</span>), no período de <span id="certPeriod">16/03/2026 a 25/07/2026</span>.
+            </div>
+
+            <!-- Data de Emissão Oficial (Centralizada entre o texto e as assinaturas) -->
+            <div id="certEmissionDateContainer" style="position: absolute; top: 136mm; left: 102mm; width: 172mm; text-align: center; font-size: 10.5pt; color: #222222; font-family: Arial, sans-serif;">
+              Iguaba Grande - RJ, <span id="certEmissionDateDisplay">11 de novembro de 2026</span>.
+            </div>
+
+          </div>
+
+          <!-- PÁGINA 2: VERSO -->
+          <div id="certificateBack" class="a4-landscape bg-cert-back print-page-break shadow-2xl relative select-none">
+
+            <!-- Conteúdo Programático dentro da moldura verde -->
+            <div style="position: absolute; top: 30mm; left: 60mm; width: 177mm; height: 85mm; padding: 6mm; overflow: hidden; box-sizing: border-box;">
+              <div id="backCurriculumContainer" style="height: 100%; overflow: hidden;">
+                <!-- Tabela ou lista inserida dinamicamente -->
+              </div>
+            </div>
+
+            <!-- QR Code de Validação no Canto Inferior Direito -->
+            <div id="certQrCodeBox" style="position: absolute; bottom: 15mm; right: 15mm; width: 28mm; text-align: center;">
+              <div id="qrCodeWrapper" style="width: 24mm; height: 24mm; margin: 0 auto; background: white; padding: 2px; border-radius: 2px; display: flex; align-items: center; justify-content: center;"></div>
+              <div style="font-size: 6.5pt; font-weight: bold; color: #333333; margin-top: 3px; text-transform: uppercase;">Validação Online</div>
+              <div id="certCodeDisplay" style="font-size: 7pt; color: #205c40; font-weight: bold; font-family: monospace;">CCP-2026-0001</div>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- CONTAINER EXCLUSIVO DE IMPRESSÃO EM LOTE (NO-SCREEN) -->
+        <div id="batchPrintContainer" class="hidden print-container flex-col items-center gap-0"></div>
+
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- MODAL: IMPRESSÃO EM LOTE -->
+  <div id="batchModal" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[1100] hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 transition-colors">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2 m-0">
+          <i data-lucide="layers" class="w-5 h-5 text-[#E86332]"></i>
+          Impressão em Lote
+        </h3>
+        <button type="button" onclick="toggleBatchModal(false)" class="text-slate-400 hover:text-slate-600 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="bg-slate-50 p-3 rounded-lg border text-xs space-y-1">
+        <div class="flex justify-between text-slate-700">
+          <span>Curso selecionado:</span>
+          <strong id="batchCourseLabel">-</strong>
+        </div>
+        <div class="flex justify-between text-slate-700">
+          <span>Turma / Escopo:</span>
+          <strong id="batchTurmaLabel">-</strong>
+        </div>
+        <div class="flex justify-between text-slate-700">
+          <span>Total de formandos:</span>
+          <strong id="batchStudentsCount" class="text-[#15803D] font-bold">0 alunos</strong>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Modo de Impressão</label>
+        <select id="batchPrintMode" class="w-full border rounded-lg p-2 text-sm bg-white focus:ring-2 focus:ring-[#E86332] focus:outline-none">
+          <option value="both">Frente &amp; Verso Sequencial (Recomendado)</option>
+          <option value="front">Apenas Frente de Todos</option>
+          <option value="back">Apenas Verso de Todos</option>
+        </select>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-3 border-t">
+        <button type="button" onclick="toggleBatchModal(false)" class="px-4 py-2 border rounded-lg text-sm text-slate-600 hover:bg-slate-100 cursor-pointer">Cancelar</button>
+        <button type="button" id="btnSubmitBatchPrint" onclick="executeBatchPrint()" class="px-4 py-2 bg-[#E86332] hover:bg-[#D45425] text-white rounded-lg text-sm font-semibold flex items-center gap-1.5 shadow cursor-pointer">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          Gerar Lote &amp; Imprimir
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clientes Supabase Centralizados + KitsuneShell -->
+  <script src="../assets/js/supabase-client.js"></script>
+  <script src="../assets/js/kitsune-academico.js"></script>
+  <script src="../assets/js/kitsune-shell.js"></script>
+
+  <!-- JAVASCRIPT: SUPABASE & PREENCHIMENTO DOS CERTIFICADOS -->
+  <script>
+    const supa = window.kitsuneSgeClient;
+    const supaCertificados = window.kitsuneCertificadosClient;
+
+    // Diretório centralizado de imagens dos templates de certificados
+    const CERT_IMG_BASE = '../assets/img/';
+
+    // URL oficial de validação de autenticidade (QR Code)
+    const URL_VALIDACAO_BASE = 'https://klausslosso.github.io/VERIFICA-O-CERTIFICADOS-CCP-IGUABA-GRANDE-RJ/';
+
+    // Modelos de imagens de verso disponíveis fisicamente em assets/img/
+    const MODELOS_VERSO_DISPONIVEIS = [
+      { label: "BARTENDER", file: "BARTENDER - VERSO.jpg" },
+      { label: "CAKE DESIGNER", file: "CAKE DESIGNER - VERSO.jpg" },
+      { label: "CONFEITARIA", file: "CONFEITARIA - VERSO.jpg" },
+      { label: "COSTURA CRIATIVA", file: "COSTURA CRIATIVA - VERSO.jpg" },
+      { label: "LANCHEIRO", file: "LANCHEIRO - VERSO.jpg" },
+      { label: "MANICURE E PEDICURE", file: "MANICURE E PEDICURE - VERSO.jpg" },
+      { label: "MASSOTERAPIA", file: "MASSOTERAPIA - VERSO.jpg" },
+      { label: "MOLDES CORTE E COSTURA", file: "MOLDES CORTE E COSTURA - VERSO.jpg" },
+      { label: "ORGANIZAÇÃO E PRODUÇÃO DE EVENTOS", file: "ORGANIZAÇÃO E PRODUÇÃO DE EVENTOS - VERSO.jpg" },
+      { label: "PADEIRO", file: "PADEIRO - VERSO.jpg" },
+      { label: "RECEPÇÃO", file: "RECEPÇÃO - VERSO.jpg" },
+      { label: "ROUPAS INFANTIS", file: "ROUPAS INFANTIS - VERSO.jpg" },
+      { label: "SHIATSU", file: "SHIATSU - VERSO.jpg" },
+      { label: "UNHAS EM GEL", file: "UNHAS EM GEL - VERSO.jpg" }
+    ];
+
+    let utilizadorAtual = null;
+    let nivelAcessoUsuario = null;
+    let isAdmin = false;
+
+    // Bases completas carregadas do Supabase
+    let todosCursosBase = [];
+    let todasTurmasBase = [];
+    let todosAlunosBase = [];
+    let instrutoresMemoria = [];
+
+    // Listas ativas/filtradas em memória de trabalho
+    let cursosMemoria = [];
+    let turmasMemoria = [];
+    let alunosMemoria = [];
+
+    let selectedCourse = null;
+    let selectedTurma = null;
+    let alunosFiltrados = [];
+    let selectedStudentIndex = 0;
+    let currentViewMode = 'both';
+
+    // --- INICIALIZAÇÃO VIA KITSUNESHELL ---
+    document.addEventListener("DOMContentLoaded", () => {
+      popularSelectModelosVerso();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+      setViewMode('both');
+      const btnTestarInit = document.getElementById('btnTestarValidacao');
+      if (btnTestarInit) btnTestarInit.href = URL_VALIDACAO_BASE;
+
+      window.KitsuneShell.init({
+        activeModule: 'secretaria',
+        allowedRoles: ['Admin', 'Operacional'],
+        onReady: async function (ctx) {
+          utilizadorAtual = ctx ? ctx.user : null;
+          await iniciarSistema();
+        }
+      });
+    });
+
+    async function iniciarSistema() {
+      if (!supa || !utilizadorAtual) {
+        atualizarStatusBadge('error', 'Cliente SGE indisponível');
+        return;
+      }
+
+      let perfilData = null;
+      let perfilError = null;
+
+      try {
+        if (utilizadorAtual.id) {
+          const resId = await supa
+            .from('perfis')
+            .select('nivel_acesso')
+            .eq('id', utilizadorAtual.id)
+            .maybeSingle();
+          if (resId && resId.data) perfilData = resId.data;
+          if (resId && resId.error) perfilError = resId.error;
+        }
+
+        // Fallback por e-mail caso o ID do Auth principal difira da tabela perfis do SGE
+        if (!perfilData && utilizadorAtual.email) {
+          const resEmail = await supa
+            .from('perfis')
+            .select('nivel_acesso')
+            .eq('email', utilizadorAtual.email)
+            .maybeSingle();
+          if (resEmail && resEmail.data) perfilData = resEmail.data;
+          if (resEmail && resEmail.error) console.error("Erro busca por e-mail:", resEmail.error);
+        }
+      } catch (e) {
+        console.error("Erro ao consultar perfil:", e);
+      }
+
+      if (perfilData && perfilData.nivel_acesso) {
+        nivelAcessoUsuario = perfilData.nivel_acesso;
+      } else {
+        console.warn("Perfil não encontrado na tabela perfis, aplicando nível Operacional:", perfilError);
+        nivelAcessoUsuario = 'Operacional';
+      }
+
+      const nivelNorm = (nivelAcessoUsuario || '').trim().toLowerCase();
+
+      // Bloqueio rigoroso: Perfis de Alunos e Instrutor não têm acesso ao Emissor de Certificados
+      if (nivelNorm === 'alunos' || nivelNorm === 'aluno' || nivelNorm === 'instrutor' || nivelNorm === 'instrutores') {
+        alert("Acesso negado: O seu perfil (" + nivelAcessoUsuario + ") não possui autorização para acessar o Emissor de Certificados.");
+        window.location.replace('secretaria.html');
+        return;
+      }
+
+      isAdmin = (nivelNorm === 'admin' || nivelNorm === 'administrador' || nivelNorm === 'adm');
+
+      const profileEl = document.getElementById('user-profile-display');
+      if (profileEl) profileEl.innerText = nivelAcessoUsuario;
+
+      aplicarPermissoesInterface(isAdmin);
+
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+
+      await carregarDadosSupabase();
+    }
+
+    // --- APLICAÇÃO DE PERMISSÕES NA INTERFACE ---
+    function aplicarPermissoesInterface(isAdminUser) {
+      const inputsDesbloqueaveis = [
+        'studentNameInput',
+        'courseHoursInput',
+        'courseHoursExtInput',
+        'courseStartInput',
+        'courseEndInput',
+        'certIssueDateInput',
+        'instructorNameInput',
+        'certCodeInput'
+      ];
+
+      if (isAdminUser) {
+        document.body.classList.add('admin-mode');
+        document.getElementById('certDataHeaderNormal').classList.add('hidden');
+        document.getElementById('certDataHeaderAdmin').classList.remove('hidden');
+        document.getElementById('btnRestaurarAdmin').classList.remove('hidden');
+        document.getElementById('adminBadgeTag').classList.remove('hidden');
+        document.getElementById('adminCourseFilterToggle').classList.remove('hidden');
+        document.getElementById('adminCourseFilterToggle').classList.add('flex');
+        document.getElementById('adminCourseCustomWrapper').classList.remove('hidden');
+        document.getElementById('adminVersoSelectWrapper').classList.remove('hidden');
+        document.getElementById('adminStudentScopeWrapper').classList.remove('hidden');
+        document.getElementById('adminCurriculumWrapper').classList.remove('hidden');
+        document.getElementById('adminHintNome').classList.remove('hidden');
+        document.getElementById('adminHintEmissao').classList.remove('hidden');
+
+        inputsDesbloqueaveis.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.removeAttribute('readonly');
+            el.classList.remove('bg-slate-100', 'border-slate-200', 'cursor-not-allowed', 'select-none');
+            el.classList.add('bg-white', 'border-slate-300', 'focus:ring-2', 'focus:ring-[#E86332]', 'text-slate-800', 'cursor-text');
+          }
+        });
+      } else {
+        document.body.classList.remove('admin-mode');
+        document.getElementById('certDataHeaderNormal').classList.remove('hidden');
+        document.getElementById('certDataHeaderAdmin').classList.add('hidden');
+        document.getElementById('btnRestaurarAdmin').classList.add('hidden');
+        document.getElementById('adminBadgeTag').classList.add('hidden');
+        document.getElementById('adminCourseFilterToggle').classList.add('hidden');
+        document.getElementById('adminCourseFilterToggle').classList.remove('flex');
+        document.getElementById('adminCourseCustomWrapper').classList.add('hidden');
+        document.getElementById('adminVersoSelectWrapper').classList.add('hidden');
+        document.getElementById('adminStudentScopeWrapper').classList.add('hidden');
+        document.getElementById('adminCurriculumWrapper').classList.add('hidden');
+        document.getElementById('adminHintNome').classList.add('hidden');
+        document.getElementById('adminHintEmissao').classList.add('hidden');
+
+        inputsDesbloqueaveis.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.setAttribute('readonly', 'true');
+            el.classList.remove('bg-white', 'border-slate-300', 'focus:ring-2', 'focus:ring-[#E86332]', 'text-slate-800', 'cursor-text');
+            el.classList.add('bg-slate-100', 'border-slate-200', 'cursor-not-allowed', 'select-none');
+          }
+        });
+      }
+    }
+
+    function popularSelectModelosVerso() {
+      const sel = document.getElementById('versoTemplateSelect');
+      if (!sel) return;
+      sel.innerHTML = '<option value="auto">Automático (Detectar pelo Curso)</option>';
+      MODELOS_VERSO_DISPONIVEIS.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.file;
+        opt.textContent = m.label;
+        sel.appendChild(opt);
+      });
+    }
+
+    function onVersoTemplateChange() {
+      updateCurrentData();
+    }
+
+    function getSelectedOrCustomCourseName() {
+      const customInput = document.getElementById('courseCustomInput');
+      if (isAdmin && customInput && customInput.value.trim() !== '') {
+        return customInput.value.trim();
+      }
+      return selectedCourse ? selectedCourse.nome : "UNHAS EM GEL";
+    }
+
+    // --- SINCRONIZAÇÃO, PREVENÇÃO DE DUPLICIDADE E PERSISTÊNCIA NO BANCO DE CERTIFICADOS ---
+    async function verificarDuplicidadeCertificado(codigo, nomeAluno, curso, periodo) {
+      if (!supaCertificados) {
+        return { conflitoCodigo: null, conflitoAlunoCurso: null, indisponivel: true };
+      }
+
+      try {
+        const { data, error } = await supaCertificados.rpc('verificar_duplicidade_certificado', {
+          p_codigo: codigo,
+          p_nome_aluno: nomeAluno,
+          p_curso: curso,
+          p_periodo: periodo || null
+        });
+
+        if (error) {
+          console.warn('RPC verificar_duplicidade_certificado indisponível ou retornou erro:', error.message);
+          return { conflitoCodigo: null, conflitoAlunoCurso: null, indisponivel: true };
+        }
+
+        const lista = Array.isArray(data) ? data : (data ? [data] : []);
+        const conflitoCodigo = lista.find(item => item && item.motivo === 'codigo') || null;
+        const conflitoAlunoCurso = lista.find(item => item && item.motivo === 'aluno_curso') || null;
+
+        return { conflitoCodigo, conflitoAlunoCurso, indisponivel: false };
+      } catch (e) {
+        console.warn('Falha ao consultar duplicidade via RPC:', e);
+        return { conflitoCodigo: null, conflitoAlunoCurso: null, indisponivel: true };
+      }
+    }
+
+    async function salvarCertificadoNoSupabase(dadosCert, allowOverwrite = false) {
+      if (!supaCertificados) {
+        return { sucesso: false, erro: 'Cliente Supabase de Certificados (kitsuneCertificadosClient) indisponível.' };
+      }
+
+      try {
+        const payload = {
+          codigo: dadosCert.codigo,
+          nome_aluno: dadosCert.nome_aluno,
+          curso: dadosCert.curso,
+          carga_horaria: String(dadosCert.carga_horaria),
+          horas_extenso: dadosCert.horas_extenso || '',
+          periodo: dadosCert.periodo || '',
+          data_conclusao: dadosCert.data_conclusao || dadosCert.data_emissao || '',
+          instrutor: dadosCert.instrutor,
+          status: 'ativo'
+        };
+
+        let error = null;
+
+        if (allowOverwrite) {
+          // Usa RPC SECURITY DEFINER para atualização sem exigir SELECT/UPDATE direto para anon
+          const resRpc = await supaCertificados.rpc('atualizar_certificado_por_codigo', {
+            p_codigo: payload.codigo,
+            p_nome_aluno: payload.nome_aluno,
+            p_curso: payload.curso,
+            p_carga_horaria: payload.carga_horaria,
+            p_horas_extenso: payload.horas_extenso,
+            p_periodo: payload.periodo,
+            p_data_conclusao: payload.data_conclusao,
+            p_instrutor: payload.instrutor,
+            p_status: payload.status
+          });
+          error = resRpc.error;
+        } else {
+          const alunoSelecionado = (Array.isArray(alunosFiltrados) && alunosFiltrados[selectedStudentIndex]) || null;
+          const nomeAlvoNorm = String(payload.nome_aluno || '').trim().toLowerCase();
+          let cpfAluno = dadosCert.cpf || '';
+          if (!cpfAluno && alunoSelecionado && alunoSelecionado.cpf && (!nomeAlvoNorm || String(alunoSelecionado.nome || '').trim().toLowerCase() === nomeAlvoNorm)) {
+            cpfAluno = alunoSelecionado.cpf;
+          }
+          if (!cpfAluno && nomeAlvoNorm && Array.isArray(alunosMemoria)) {
+            const matchMemoria = alunosMemoria.find(a => String(a.nome || '').trim().toLowerCase() === nomeAlvoNorm && a.cpf);
+            if (matchMemoria) cpfAluno = matchMemoria.cpf;
+          }
+          if (!cpfAluno && alunoSelecionado && alunoSelecionado.cpf) {
+            cpfAluno = alunoSelecionado.cpf;
+          }
+
+          const resInsert = await supaCertificados.rpc('inserir_certificado_seguro', {
+            p_codigo: payload.codigo,
+            p_nome_aluno: payload.nome_aluno,
+            p_curso: payload.curso,
+            p_carga_horaria: payload.carga_horaria,
+            p_horas_extenso: payload.horas_extenso,
+            p_periodo: payload.periodo,
+            p_data_conclusao: payload.data_conclusao,
+            p_instrutor: payload.instrutor,
+            p_status: payload.status
+          });
+          error = resInsert.error;
+        }
+
+        if (error) {
+          console.error('Erro ao registrar certificado no banco Kitsune Certifica:', error);
+          if (error.code === '23505' || /duplicate key/i.test(String(error.message || ''))) {
+            return {
+              sucesso: false,
+              duplicado: true,
+              erro: 'Certificado duplicado: já existe um registro ativo com este código ou para este aluno no mesmo curso e período.'
+            };
+          }
+          return { sucesso: false, erro: error.message };
+        }
+
+        console.log(`Certificado ${dadosCert.codigo} registrado/sincronizado com sucesso!`);
+        return { sucesso: true };
+      } catch (e) {
+        console.error('Falha de rede ao salvar certificado:', e);
+        return { sucesso: false, erro: e.message };
+      }
+    }
+
+    async function confirmarDuplicidadeComOperador(certCode, studentName, courseName, periodo, statusEl) {
+      const check = await verificarDuplicidadeCertificado(certCode, studentName, courseName, periodo);
+
+      if (check.conflitoCodigo) {
+        const reg = check.conflitoCodigo;
+        const mesmoAluno = (reg.nome_aluno || '').trim().toLowerCase() === studentName.trim().toLowerCase();
+        const mesmoCurso = (reg.curso || '').trim().toLowerCase() === courseName.trim().toLowerCase();
+
+        if (!mesmoAluno || !mesmoCurso) {
+          const confirmar = confirm(
+            `⚠️ ATENÇÃO: O código de registro "${certCode}" JÁ EXISTE na base de certificados!\n\n` +
+            `• Aluno Atualmente Registrado: ${reg.nome_aluno}\n` +
+            `• Curso Atualmente Registrado: ${reg.curso}\n\n` +
+            `Novo Aluno que receberá o código: ${studentName}\n` +
+            `Novo Curso: ${courseName}\n\n` +
+            `Se continuar, o sistema irá SOBRESCREVER o certificado existente com estes novos dados.\n\n` +
+            `Deseja realmente SOBRESCREVER o certificado anterior?`
+          );
+
+          if (!confirmar) {
+            if (statusEl) {
+              statusEl.classList.remove('text-slate-500');
+              statusEl.classList.add('text-amber-700');
+              statusEl.textContent = `Operação cancelada: O código "${certCode}" não foi sobrescrito.`;
+            }
+            return { cancelar: true, allowOverwrite: false };
+          }
+        }
+        return { cancelar: false, allowOverwrite: true };
+      }
+
+      if (check.conflitoAlunoCurso) {
+        const reg = check.conflitoAlunoCurso;
+        const mesmoPeriodo = (reg.periodo || '').trim().toLowerCase() === (periodo || '').trim().toLowerCase();
+        const confirmarDup = confirm(
+          `⚠️ CERTIFICADO JÁ EMITIDO PARA ESTE ALUNO E CURSO!\n\n` +
+          `• Aluno: ${reg.nome_aluno}\n` +
+          `• Curso: ${reg.curso}\n` +
+          `• Período anterior: ${reg.periodo || 'Não informado'}\n` +
+          `• Código já registrado: ${reg.codigo}\n\n` +
+          (mesmoPeriodo
+            ? `Este aluno já possui um certificado ativo exatamente neste mesmo curso e período.\nClique em "Cancelar" para evitar emissão duplicada (ou "OK" para atualizar o código existente "${reg.codigo}").`
+            : `Deseja emitir um novo certificado para este aluno neste curso em outro período?`)
+        );
+
+        if (!confirmarDup) {
+          if (statusEl) {
+            statusEl.classList.remove('text-slate-500');
+            statusEl.classList.add('text-amber-700');
+            statusEl.textContent = `Operação cancelada: "${studentName}" já possui certificado (${reg.codigo}) em ${courseName}.`;
+          }
+          return { cancelar: true, allowOverwrite: false };
+        }
+
+        if (mesmoPeriodo && reg.codigo) {
+          // Reutiliza o código existente para não violar a constraint UNIQUE de aluno+curso+período
+          document.getElementById('certCodeInput').value = reg.codigo;
+          atualizarQrCodePreview(reg.codigo);
+          return { cancelar: false, allowOverwrite: true, codigoAtualizado: reg.codigo };
+        }
+      }
+
+      return { cancelar: false, allowOverwrite: false };
+    }
+
+    async function salvarCertificadoAtualManual() {
+      const studentName = document.getElementById('studentNameInput').value.trim() || "NOME DO ALUNO";
+      const courseName = getSelectedOrCustomCourseName();
+      const hours = document.getElementById('courseHoursInput').value.trim() || "60";
+      const hoursExt = document.getElementById('courseHoursExtInput').value.trim() || "sessenta horas";
+      const start = document.getElementById('courseStartInput').value.trim() || "16/03/2026";
+      const end = document.getElementById('courseEndInput').value.trim() || "25/07/2026";
+      const issueDate = document.getElementById('certIssueDateInput').value.trim() || end;
+      const instructor = document.getElementById('instructorNameInput').value.trim() || "Josiane Rodrigues Santos Pereira";
+      let certCode = document.getElementById('certCodeInput').value.trim() || "CCP-2026-0001";
+      const periodo = `${start} a ${end}`;
+
+      const statusEl = document.getElementById('msgStatusSalvar');
+      statusEl.classList.remove('hidden', 'text-red-600', 'text-emerald-700', 'text-amber-700');
+      statusEl.classList.add('text-slate-500');
+      statusEl.textContent = "Verificando duplicidade na base de certificados...";
+
+      const decisao = await confirmarDuplicidadeComOperador(certCode, studentName, courseName, periodo, statusEl);
+      if (decisao.cancelar) return;
+      if (decisao.codigoAtualizado) certCode = decisao.codigoAtualizado;
+
+      statusEl.textContent = "Gravando na base de certificados...";
+
+      const alunoAtualManual = (Array.isArray(alunosFiltrados) && alunosFiltrados[selectedStudentIndex]) || null;
+      const res = await salvarCertificadoNoSupabase({
+        codigo: certCode,
+        nome_aluno: studentName,
+        cpf: (alunoAtualManual && alunoAtualManual.cpf) || '',
+        curso: courseName,
+        carga_horaria: hours,
+        horas_extenso: hoursExt,
+        periodo: periodo,
+        data_conclusao: end,
+        data_emissao: issueDate,
+        instrutor: instructor
+      }, decisao.allowOverwrite);
+
+      if (res.sucesso) {
+        statusEl.classList.remove('text-slate-500');
+        statusEl.classList.add('text-emerald-700');
+        statusEl.textContent = `✓ Certificado "${certCode}" salvo e ativo no SDETR!`;
+      } else {
+        statusEl.classList.remove('text-slate-500');
+        statusEl.classList.add('text-red-600');
+        statusEl.textContent = `✗ Erro ao salvar no SDETR: ${res.erro}`;
+      }
+    }
+
+    async function imprimirIndividual() {
+      const studentName = document.getElementById('studentNameInput').value.trim() || "NOME DO ALUNO";
+      const courseName = getSelectedOrCustomCourseName();
+      const hours = document.getElementById('courseHoursInput').value.trim() || "60";
+      const hoursExt = document.getElementById('courseHoursExtInput').value.trim() || "sessenta horas";
+      const start = document.getElementById('courseStartInput').value.trim() || "16/03/2026";
+      const end = document.getElementById('courseEndInput').value.trim() || "25/07/2026";
+      const issueDate = document.getElementById('certIssueDateInput').value.trim() || end;
+      const instructor = document.getElementById('instructorNameInput').value.trim() || "Josiane Rodrigues Santos Pereira";
+      let certCode = document.getElementById('certCodeInput').value.trim() || "CCP-2026-0001";
+      const periodo = `${start} a ${end}`;
+
+      const statusEl = document.getElementById('msgStatusSalvar');
+      if (statusEl) {
+        statusEl.classList.remove('hidden', 'text-red-600', 'text-emerald-700', 'text-amber-700');
+        statusEl.classList.add('text-slate-500');
+        statusEl.textContent = "Verificando duplicidade na base de certificados...";
+      }
+
+      const decisao = await confirmarDuplicidadeComOperador(certCode, studentName, courseName, periodo, statusEl);
+      if (decisao.cancelar) return;
+      if (decisao.codigoAtualizado) certCode = decisao.codigoAtualizado;
+
+      if (statusEl) {
+        statusEl.textContent = "Gravando registro no SDETR...";
+      }
+
+      const alunoAtualManual = (Array.isArray(alunosFiltrados) && alunosFiltrados[selectedStudentIndex]) || null;
+      const res = await salvarCertificadoNoSupabase({
+        codigo: certCode,
+        nome_aluno: studentName,
+        cpf: (alunoAtualManual && alunoAtualManual.cpf) || '',
+        curso: courseName,
+        carga_horaria: hours,
+        horas_extenso: hoursExt,
+        periodo: periodo,
+        data_conclusao: end,
+        data_emissao: issueDate,
+        instrutor: instructor
+      }, decisao.allowOverwrite);
+
+      if (statusEl) {
+        if (res.sucesso) {
+          statusEl.classList.remove('text-slate-500');
+          statusEl.classList.add('text-emerald-700');
+          statusEl.textContent = `✓ Certificado "${certCode}" salvo e ativo no SDETR!`;
+        } else {
+          statusEl.classList.remove('text-slate-500');
+          statusEl.classList.add('text-red-600');
+          statusEl.textContent = `✗ Erro ao salvar no SDETR: ${res.erro}`;
+        }
+      }
+
+      window.print();
+    }
+
+    // --- FORMATAÇÃO E UTILIDADES ---
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function gerarCodigoCertificadoUnico(ano) {
+      const anoFinal = ano || new Date().getFullYear();
+      const bytes = new Uint8Array(4);
+      window.crypto.getRandomValues(bytes);
+      const hex = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+      return `CCP-${anoFinal}-${hex}`;
+    }
+
+    function formatarDataBR(dataStr) {
+      if (!dataStr) return '';
+      dataStr = String(dataStr).trim();
+      if (dataStr.includes('-')) {
+        const parts = dataStr.split('T')[0].split('-');
+        if (parts.length === 3) {
+          return `${parts[2].padStart(2, '0')}/${parts[1].padStart(2, '0')}/${parts[0]}`;
+        }
+      }
+      return dataStr;
+    }
+
+    function formatarDataPorExtensoBR(dataStr) {
+      if (!dataStr) return '';
+      dataStr = String(dataStr).trim();
+      let dia, mes, ano;
+      if (dataStr.includes('/')) {
+        const p = dataStr.split('/');
+        if (p.length === 3) {
+          dia = parseInt(p[0], 10);
+          mes = parseInt(p[1], 10);
+          ano = parseInt(p[2], 10);
+        }
+      } else if (dataStr.includes('-')) {
+        const p = dataStr.split('T')[0].split('-');
+        if (p.length === 3) {
+          ano = parseInt(p[0], 10);
+          mes = parseInt(p[1], 10);
+          dia = parseInt(p[2], 10);
+        }
+      }
+      if (!dia || !mes || !ano || isNaN(dia) || isNaN(mes) || isNaN(ano)) {
+        return dataStr;
+      }
+      const meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+      const mesExt = meses[mes - 1] || '';
+      return `${dia} de ${mesExt} de ${ano}`;
+    }
+
+    function numeroPorExtenso(num) {
+      num = parseInt(num, 10);
+      if (isNaN(num) || num <= 0) return '';
+      const unidades = ['', 'uma', 'duas', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove'];
+      const especiais = ['dez', 'onze', 'doze', 'treze', 'quatorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove'];
+      const dezenas = ['', 'dez', 'vinte', 'trinta', 'quarenta', 'cinquenta', 'sessenta', 'setenta', 'oitenta', 'noventa'];
+      const centenas = ['', 'cento', 'duzentas', 'trezentas', 'quatrocentas', 'quinhentas', 'seiscentas', 'setecentas', 'oitocentas', 'novecentas'];
+
+      if (num === 100) return 'cem horas';
+      if (num === 1) return 'uma hora';
+
+      let partes = [];
+      const c = Math.floor(num / 100);
+      const resto = num % 100;
+      const d = Math.floor(resto / 10);
+      const u = resto % 10;
+
+      if (c > 0) partes.push(centenas[c]);
+      if (resto >= 10 && resto < 20) {
+        partes.push(especiais[resto - 10]);
+      } else {
+        if (d > 0) partes.push(dezenas[d]);
+        if (u > 0) partes.push(unidades[u]);
+      }
+      return partes.join(' e ') + ' horas';
+    }
+
+    function parseCurriculum(conteudo) {
+      if (!conteudo) return [];
+      if (Array.isArray(conteudo)) return conteudo;
+      return String(conteudo)
+        .split(/\r?\n|;/)
+        .map(linha => linha.trim())
+        .filter(linha => linha.length > 0);
+    }
+
+    // --- CARREGAMENTO DE DADOS DO SUPABASE ---
+    async function carregarDadosSupabase(isManualSync = false) {
+      atualizarStatusBadge('loading', 'Carregando dados do SDETR...');
+
+      try {
+        const [resCursos, resTurmas, resAlunos, resInstrutores] = await Promise.all([
+          supa.from('cursos').select('*').order('nome'),
+          supa.from('turmas').select('*').order('curso_nome'),
+          supa.from('alunos_ccp').select('cpf, nome, telefone, email, cursos, data_cadastro').range(0, 4999),
+          supa.from('instrutores').select('id, nome').order('nome')
+        ]);
+
+        if (resCursos.error) throw resCursos.error;
+
+        todosCursosBase = resCursos.data || [];
+        todasTurmasBase = resTurmas.data || [];
+        todosAlunosBase = resAlunos.data || [];
+        instrutoresMemoria = resInstrutores.data || [];
+
+        atualizarListasMemoriaPorPerfil();
+
+        localStorage.removeItem('ccp_supabase_cache');
+
+        atualizarStatusBadge('success', `Conectado (${cursosMemoria.length} cursos, ${alunosMemoria.length} alunos)`);
+        popularSelectCursos();
+
+        if (isManualSync) {
+          alert(`Sincronização com SDETR concluída com sucesso!\n• ${cursosMemoria.length} cursos disponíveis\n• ${turmasMemoria.length} turmas disponíveis\n• ${alunosMemoria.length} alunos cadastrados`);
+        }
+      } catch (err) {
+        console.error("Erro ao carregar dados do SDETR:", err);
+        localStorage.removeItem('ccp_supabase_cache');
+        atualizarStatusBadge('error', 'Falha ao conectar no SDETR');
+      }
+    }
+
+    function atualizarListasMemoriaPorPerfil() {
+      const chkInativos = document.getElementById('chkTodosCursosAdmin');
+      const incluirInativos = isAdmin && chkInativos && chkInativos.checked;
+
+      if (incluirInativos) {
+        cursosMemoria = [...todosCursosBase];
+        turmasMemoria = [...todasTurmasBase];
+      } else {
+        cursosMemoria = todosCursosBase.filter(c => {
+          const st = (c.status || '').trim().toLowerCase();
+          return st !== 'inativo' && st !== 'desativado';
+        });
+        turmasMemoria = todasTurmasBase.filter(t => {
+          const st = (t.status || '').trim().toLowerCase();
+          return st !== 'inativo' && st !== 'desativado';
+        });
+      }
+
+      alunosMemoria = todosAlunosBase;
+    }
+
+    function toggleCursosInativosAdmin() {
+      atualizarListasMemoriaPorPerfil();
+      popularSelectCursos();
+    }
+
+    function atualizarStatusBadge(status, texto) {
+      const dot = document.getElementById('supabaseStatusDot');
+      const textEl = document.getElementById('supabaseStatusText');
+      if (textEl) textEl.textContent = `SDETR: ${texto}`;
+      if (!dot) return;
+      dot.className = 'w-2 h-2 rounded-full';
+      if (status === 'loading') dot.classList.add('bg-yellow-400', 'animate-pulse');
+      else if (status === 'success') dot.classList.add('bg-emerald-500');
+      else if (status === 'warning') dot.classList.add('bg-amber-400');
+      else dot.classList.add('bg-red-500');
+    }
+
+    function popularSelectCursos() {
+      const select = document.getElementById('courseSelect');
+      const cursoAtualId = select.value;
+      select.innerHTML = '';
+      if (cursosMemoria.length === 0) {
+        select.innerHTML = '<option value="">Nenhum curso localizado</option>';
+        return;
+      }
+
+      cursosMemoria.forEach(curso => {
+        const opt = document.createElement('option');
+        opt.value = curso.id;
+        const st = (curso.status || '').trim().toLowerCase();
+        const isInativo = (st === 'inativo' || st === 'desativado');
+        opt.textContent = isInativo ? `${curso.nome} [INATIVO]` : curso.nome;
+        select.appendChild(opt);
+      });
+
+      const existeAtual = cursosMemoria.some(c => String(c.id) === String(cursoAtualId));
+      if (existeAtual) {
+        select.value = cursoAtualId;
+      } else {
+        const cursoUnhas = cursosMemoria.find(c => c.nome.toLowerCase().includes('unha'));
+        select.value = cursoUnhas ? cursoUnhas.id : cursosMemoria[0].id;
+      }
+      onCourseChange();
+    }
+
+    function onCourseChange() {
+      const selectCurso = document.getElementById('courseSelect');
+      const cursoId = selectCurso.value;
+      selectedCourse = cursosMemoria.find(c => String(c.id) === String(cursoId)) || cursosMemoria[0];
+      if (!selectedCourse) return;
+
+      const customInput = document.getElementById('courseCustomInput');
+      if (customInput) customInput.value = selectedCourse.nome;
+
+      popularSelectTurmas();
+    }
+
+    function popularSelectTurmas() {
+      const selectTurma = document.getElementById('turmaSelect');
+      selectTurma.innerHTML = '';
+
+      const chkInativos = document.getElementById('chkTodosCursosAdmin');
+      const incluirInativos = isAdmin && chkInativos && chkInativos.checked;
+
+      let turmasDoCurso = turmasMemoria.filter(t => {
+        if (!selectedCourse || t.curso_nome !== selectedCourse.nome) return false;
+        if (!incluirInativos) {
+          const st = (t.status || '').trim().toLowerCase();
+          return st !== 'inativo' && st !== 'desativado';
+        }
+        return true;
+      });
+
+      const optTodas = document.createElement('option');
+      optTodas.value = "";
+      optTodas.textContent = `Todas as Turmas (${turmasDoCurso.length})`;
+      selectTurma.appendChild(optTodas);
+
+      turmasDoCurso.forEach(turma => {
+        const opt = document.createElement('option');
+        opt.value = turma.id;
+        const st = (turma.status || '').trim().toLowerCase();
+        const isInativo = (st === 'inativo' || st === 'desativado');
+        const identFmt = certFormatarIdentificadorTurmaExibicao(turma.identificador) || turma.identificador;
+        opt.textContent = isInativo ? `${identFmt} [INATIVA]` : identFmt;
+        selectTurma.appendChild(opt);
+      });
+
+      selectTurma.value = "";
+      onTurmaChange();
+    }
+
+    function onTurmaChange() {
+      const selectTurma = document.getElementById('turmaSelect');
+      const turmaId = selectTurma.value;
+      selectedTurma = turmaId ? turmasMemoria.find(t => String(t.id) === String(turmaId)) : null;
+
+      const carga = selectedCourse.carga_horaria || "60";
+      document.getElementById('courseHoursInput').value = carga;
+      document.getElementById('courseHoursExtInput').value = numeroPorExtenso(carga);
+
+      let dataInicio = "";
+      let dataFim = "";
+      let instrutor = "";
+
+      if (selectedTurma) {
+        dataInicio = formatarDataBR(selectedTurma.data_inicio);
+        dataFim = formatarDataBR(selectedTurma.data_fim);
+        instrutor = selectedTurma.instrutor || "";
+      } else {
+        const turmasDoCurso = turmasMemoria.filter(t => t.curso_nome === selectedCourse.nome);
+        const tValida = turmasDoCurso.find(t => t.data_inicio || t.data_fim || t.instrutor);
+        if (tValida) {
+          dataInicio = formatarDataBR(tValida.data_inicio);
+          dataFim = formatarDataBR(tValida.data_fim);
+          instrutor = tValida.instrutor || "";
+        }
+      }
+
+      document.getElementById('courseStartInput').value = dataInicio || '16/03/2026';
+      document.getElementById('courseEndInput').value = dataFim || '25/07/2026';
+
+      const hoje = new Date();
+      const diaHoje = String(hoje.getDate()).padStart(2, '0');
+      const mesHoje = String(hoje.getMonth() + 1).padStart(2, '0');
+      const anoHoje = hoje.getFullYear();
+      const dataEmissaoPadrao = dataFim || `${diaHoje}/${mesHoje}/${anoHoje}`;
+      document.getElementById('certIssueDateInput').value = dataEmissaoPadrao;
+
+      const instrutorFinal = instrutor || 'Josiane Rodrigues Santos Pereira';
+      document.getElementById('instructorNameInput').value = instrutorFinal;
+      atualizarGeneroInstrutorPorNome(instrutorFinal);
+
+      renderCurriculum(selectedCourse);
+      filtrarEPopularAlunos();
+    }
+
+    // --- PADRONIZAÇÃO E MATCHING RETROCOMPATÍVEL DE TURMAS ---
+    function certNormalizarTexto(str) {
+      return String(str || '').trim().replace(/\s+/g, ' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function certNormalizarCodigoTurma(raw) {
+      let s = String(raw || '').trim().replace(/\s+/g, ' ');
+      s = s.replace(/^turma\s*[-:º°]?\s*/i, '').trim();
+      if (!s) return '';
+      if (/^\d+$/.test(s)) return s.padStart(2, '0');
+      const m = s.match(/^(\d+)([\s\-]?[a-zA-Z0-9]+)$/);
+      if (m && m[1].length === 1) return m[1].padStart(2, '0') + m[2].toUpperCase();
+      return s.toUpperCase();
+    }
+
+    function certFormatarIdentificadorTurmaExibicao(identificador) {
+      const raw = String(identificador || '').trim();
+      if (!raw) return '';
+      const idxPar = raw.indexOf('(');
+      if (idxPar !== -1) {
+        const base = raw.slice(0, idxPar).trim();
+        const resto = raw.slice(idxPar).trim();
+        const cod = certNormalizarCodigoTurma(base);
+        return cod ? `TURMA ${cod} ${resto}` : raw;
+      }
+      const cod = certNormalizarCodigoTurma(raw);
+      return cod ? `TURMA ${cod}` : raw;
+    }
+
+    function certNormalizarIdentificadorTurmaComparacao(identificador) {
+      let s = certNormalizarTexto(identificador || '');
+      s = s.replace(/^turma\s*[-:º°]?\s*/i, '').trim();
+      if (!s) return '';
+      s = s.replace(/^(\d)(?=\b|\s|\(|-|[a-z]|$)/, '0$1');
+      return s;
+    }
+
+    function certVinculoCorrespondeTurma(entry, cursoNome, identificadorTurma, apenasAtivos) {
+      return window.KitsuneAcademico.vinculoCorrespondeTurma(entry, cursoNome, identificadorTurma, {
+        apenasAtivos: Boolean(apenasAtivos)
+      });
+    }
+
+    // --- FILTRAGEM E SELEÇÃO DE ALUNOS ---
+    function onAdminStudentScopeChange() {
+      filtrarEPopularAlunos();
+    }
+
+    function filtrarEPopularAlunos() {
+      const adminScopeEl = document.querySelector('input[name="adminStudentScope"]:checked');
+      const scopeTodos = isAdmin && adminScopeEl && adminScopeEl.value === 'todos';
+      const chkInativos = document.getElementById('chkTodosCursosAdmin');
+      const incluirInativos = isAdmin && chkInativos && chkInativos.checked;
+
+      if (scopeTodos) {
+        if (!incluirInativos) {
+          alunosFiltrados = alunosMemoria.filter(aluno => {
+            if (!aluno.cursos) return true;
+            const vincs = window.KitsuneAcademico.parseVinculosAluno(aluno, turmasMemoria);
+            const todosInativos = vincs.length > 0 && vincs.every(v => v.inativo);
+            return !todosInativos;
+          });
+        } else {
+          alunosFiltrados = [...alunosMemoria];
+        }
+      } else {
+        if (!selectedCourse) return;
+        const apenasAtivos = !incluirInativos;
+        const cursoNome = selectedCourse.nome;
+        const cursoNormAlvo = window.KitsuneAcademico.normalizarTexto(cursoNome);
+
+        if (selectedTurma) {
+          alunosFiltrados = alunosMemoria.filter(aluno => {
+            if (!aluno.cursos) return false;
+            const vincs = window.KitsuneAcademico.parseVinculosAluno(aluno, turmasMemoria);
+            return vincs.some(v => window.KitsuneAcademico.vinculoCorrespondeTurma(v, cursoNome, selectedTurma.identificador, { apenasAtivos: apenasAtivos }));
+          });
+        } else {
+          alunosFiltrados = alunosMemoria.filter(aluno => {
+            if (!aluno.cursos) return false;
+            const vincs = window.KitsuneAcademico.parseVinculosAluno(aluno, turmasMemoria);
+            return vincs.some(v => {
+              if (v.cursoNorm !== cursoNormAlvo || v.espera) return false;
+              if (apenasAtivos && v.inativo) return false;
+              return true;
+            });
+          });
+        }
+      }
+
+      alunosFiltrados.sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
+
+      const countBadge = document.getElementById('studentCountBadge');
+      if (countBadge) {
+        countBadge.textContent = `${alunosFiltrados.length} ${alunosFiltrados.length === 1 ? 'aluno' : 'alunos'}`;
+      }
+
+      popularSelectAlunos(alunosFiltrados);
+    }
+
+    function popularSelectAlunos(listaAlunos) {
+      const select = document.getElementById('studentSelect');
+      const termoBusca = (document.getElementById('studentSearchInput').value || '').trim().toLowerCase();
+      select.innerHTML = '';
+
+      let listaVisivel = listaAlunos;
+      if (termoBusca) {
+        listaVisivel = listaAlunos.filter(a => {
+          const nomeMatch = (a.nome || '').toLowerCase().includes(termoBusca);
+          const cpfMatch = (a.cpf || '').replace(/\D/g, '').includes(termoBusca.replace(/\D/g, ''));
+          return nomeMatch || (termoBusca.replace(/\D/g, '').length >= 3 && cpfMatch);
+        });
+      }
+
+      if (listaVisivel.length === 0) {
+        select.innerHTML = '<option value="">Nenhum aluno encontrado</option>';
+        if (!isAdmin) {
+          document.getElementById('studentNameInput').value = "";
+        }
+        updateCurrentData();
+        return;
+      }
+
+      listaVisivel.forEach((aluno, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        const cpfInfo = aluno.cpf ? ` (CPF: ${aluno.cpf.slice(0, 3)}...${aluno.cpf.slice(-2)})` : '';
+        opt.textContent = `${idx + 1}. ${aluno.nome}${cpfInfo}`;
+        select.appendChild(opt);
+      });
+
+      selectedStudentIndex = 0;
+      select.value = 0;
+      document.getElementById('studentNameInput').value = listaVisivel[0].nome;
+
+      const anoAtual = new Date().getFullYear();
+      document.getElementById('certCodeInput').value = gerarCodigoCertificadoUnico(anoAtual);
+
+      updateCurrentData();
+    }
+
+    function onStudentSearchInput() {
+      popularSelectAlunos(alunosFiltrados);
+    }
+
+    function onStudentChange() {
+      const select = document.getElementById('studentSelect');
+      const termoBusca = (document.getElementById('studentSearchInput').value || '').trim().toLowerCase();
+      let listaVisivel = alunosFiltrados;
+      if (termoBusca) {
+        listaVisivel = alunosFiltrados.filter(a => {
+          const nomeMatch = (a.nome || '').toLowerCase().includes(termoBusca);
+          const cpfMatch = (a.cpf || '').replace(/\D/g, '').includes(termoBusca.replace(/\D/g, ''));
+          return nomeMatch || (termoBusca.replace(/\D/g, '').length >= 3 && cpfMatch);
+        });
+      }
+
+      const idx = parseInt(select.value, 10);
+      if (!isNaN(idx) && listaVisivel[idx]) {
+        selectedStudentIndex = idx;
+        document.getElementById('studentNameInput').value = listaVisivel[idx].nome;
+        const anoAtual = new Date().getFullYear();
+        document.getElementById('certCodeInput').value = gerarCodigoCertificadoUnico(anoAtual);
+        updateCurrentData();
+      }
+    }
+
+    // --- FORMATAÇÃO DE NOMES E QR CODES ---
+    function aplicarNomeNoCertificado(elemento, nome) {
+      if (!elemento) return;
+      const textoLimpo = (nome || "NOME DO ALUNO").trim();
+      elemento.textContent = textoLimpo;
+      elemento.style.whiteSpace = 'normal';
+      elemento.style.wordBreak = 'normal';
+      elemento.style.overflowWrap = 'break-word';
+      elemento.style.textAlign = 'center';
+      elemento.style.textTransform = 'uppercase';
+
+      const len = textoLimpo.length;
+      if (len > 34) {
+        elemento.style.top = '88mm';
+        elemento.style.fontSize = '14pt';
+        elemento.style.lineHeight = '1.15';
+      } else if (len > 22) {
+        elemento.style.top = '90mm';
+        elemento.style.fontSize = '16.5pt';
+        elemento.style.lineHeight = '1.15';
+      } else {
+        elemento.style.top = '92mm';
+        elemento.style.fontSize = '20pt';
+        elemento.style.lineHeight = '1.2';
+      }
+    }
+
+    function atualizarQrCodePreview(certCode) {
+      const urlValidar = `${URL_VALIDACAO_BASE}?codigo=${encodeURIComponent(certCode)}`;
+      const qrWrapper = document.getElementById('qrCodeWrapper');
+      const certDisplay = document.getElementById('certCodeDisplay');
+      if (certDisplay) certDisplay.textContent = certCode;
+
+      const btnTestar = document.getElementById('btnTestarValidacao');
+      if (btnTestar) btnTestar.href = urlValidar;
+
+      if (!qrWrapper) return;
+      qrWrapper.innerHTML = '';
+
+      if (typeof QRCode !== 'undefined') {
+        try {
+          new QRCode(qrWrapper, {
+            text: urlValidar,
+            width: 130,
+            height: 130,
+            colorDark: "#000000",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M
+          });
+          const imgOuCanvas = qrWrapper.querySelector('img, canvas');
+          if (imgOuCanvas) {
+            imgOuCanvas.style.width = '24mm';
+            imgOuCanvas.style.height = '24mm';
+            imgOuCanvas.style.display = 'block';
+          }
+        } catch (e) {
+          console.error("Erro ao gerar QRCode local:", e);
+        }
+      } else {
+        console.error("Biblioteca QRCode.js local indisponível.");
+      }
+    }
+
+    async function aguardarImagensCarregadas(container) {
+      if (!container) return;
+      const imagens = Array.from(container.querySelectorAll('img'));
+      if (imagens.length === 0) return;
+
+      const promessas = imagens.map(img => {
+        if (img.complete && img.naturalHeight !== 0) return Promise.resolve();
+        return new Promise(resolve => {
+          img.onload = resolve;
+          img.onerror = resolve;
+          setTimeout(resolve, 3500);
+        });
+      });
+
+      await Promise.all(promessas);
+    }
+
+    // --- FUNÇÕES DE DIGITAÇÃO E EDIÇÃO LIVRE (ADMIN) ---
+    function onStudentNameDirectInput() {
+      const name = document.getElementById('studentNameInput').value || "NOME DO ALUNO";
+      aplicarNomeNoCertificado(document.getElementById('certStudentName'), name);
+    }
+
+    function onCourseCustomInput() {
+      const customVal = document.getElementById('courseCustomInput').value.trim();
+      const cursoCorrespondente = todosCursosBase.find(c => c.nome.toLowerCase() === customVal.toLowerCase());
+      if (cursoCorrespondente) {
+        renderCurriculum(cursoCorrespondente);
+      } else if (selectedCourse) {
+        renderCurriculum(selectedCourse);
+      }
+      updateCurrentData();
+    }
+
+    function onHoursDirectInput() {
+      const horas = document.getElementById('courseHoursInput').value;
+      const extenso = numeroPorExtenso(horas);
+      document.getElementById('courseHoursExtInput').value = extenso;
+      document.getElementById('certHours').textContent = horas;
+      document.getElementById('certHoursExt').textContent = extenso;
+    }
+
+    function onHoursExtDirectInput() {
+      document.getElementById('certHoursExt').textContent = document.getElementById('courseHoursExtInput').value;
+    }
+
+    function onPeriodDirectInput() {
+      const start = document.getElementById('courseStartInput').value;
+      const end = document.getElementById('courseEndInput').value;
+      document.getElementById('certPeriod').textContent = `${start} a ${end}`;
+    }
+
+    function onIssueDateDirectInput() {
+      const emissao = document.getElementById('certIssueDateInput').value;
+      document.getElementById('certEmissionDateDisplay').textContent = formatarDataPorExtensoBR(emissao);
+    }
+
+    // --- CONTROLE E DETECÇÃO DE GÊNERO DO INSTRUTOR ---
+    function detectarGeneroInstrutor(nomeCompleto) {
+      if (!nomeCompleto || typeof nomeCompleto !== 'string') return 'F';
+      const primeiroNome = nomeCompleto.trim().split(/\s+/)[0].toLowerCase()
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+      const nomesMasculinos = new Set([
+        'jean', 'luca', 'lucas', 'alexandre', 'felipe', 'guilherme', 'henrique', 'jorge',
+        'jose', 'andre', 'vicente', 'pierre', 'rene', 'davi', 'yuri', 'giovanni', 'caua',
+        'lahylton', 'klauss', 'klaus', 'almir', 'valter', 'walter', 'arthur', 'artur', 'vitor',
+        'victor', 'igor', 'heitor', 'cesar', 'cezar', 'jair', 'waldir', 'moacir', 'itamar',
+        'gabriel', 'rafael', 'daniel', 'samuel', 'michel', 'miguel', 'manuel', 'manoel',
+        'carlos', 'marcos', 'vinicius', 'matheus', 'douglas', 'jonas', 'moises', 'luis', 'luiz',
+        'denis', 'elvis', 'joaquim', 'willian', 'william', 'alisson', 'renan', 'alan', 'allan',
+        'anderson', 'washington', 'wellington', 'robson', 'cristian', 'jonathan', 'bryan', 'kevin',
+        'david', 'erick', 'eric', 'edson', 'nilton', 'milton', 'elton', 'everton', 'cleber',
+        'fabio', 'rodrigo', 'marcelo', 'paulo', 'pedro', 'tiago', 'thiago', 'bruno', 'diego',
+        'diogo', 'gustavo', 'leonardo', 'leandro', 'fernando', 'ricardo', 'eduardo', 'roberto',
+        'sergio', 'claudio', 'marcio', 'julio', 'otavio', 'flavio', 'caio', 'hugo', 'luciano',
+        'adriano', 'cristiano', 'fabiano', 'juliano', 'renato', 'rogerio', 'ronaldo', 'romario',
+        'rivaldo', 'vanderlei', 'wanderley', 'sidney', 'valmir', 'gilberto', 'adalberto', 'alberto',
+        'norberto', 'umberto', 'benedito', 'sebastiao', 'antonio', 'joao'
+      ]);
+
+      const nomesFemininos = new Set([
+        'josiane', 'cristiane', 'viviane', 'tatiane', 'eliane', 'daiane', 'regiane', 'luciane',
+        'simone', 'aline', 'caroline', 'jaqueline', 'gisele', 'giselle', 'michelle', 'michele',
+        'danielle', 'daniele', 'monique', 'ivone', 'irene', 'marlene', 'denise', 'clarice',
+        'alice', 'rosane', 'rose', 'solange', 'shirley', 'sueli', 'suely', 'roseli', 'rosely',
+        'beatriz', 'elis', 'thais', 'tais', 'lais', 'ines', 'iris', 'isis', 'mercedes', 'gladys',
+        'isabel', 'isabele', 'isabelle', 'raquel', 'rachel', 'elizabeth', 'elisabeth', 'judite',
+        'edith', 'kelly', 'kely', 'mary', 'miriam', 'myriam', 'carmen', 'lilian', 'ester'
+      ]);
+
+      if (nomesFemininos.has(primeiroNome)) return 'F';
+      if (nomesMasculinos.has(primeiroNome)) return 'M';
+
+      if (primeiroNome.endsWith('a') ||
+          primeiroNome.endsWith('ane') ||
+          primeiroNome.endsWith('ene') ||
+          primeiroNome.endsWith('ine') ||
+          primeiroNome.endsWith('ele') ||
+          primeiroNome.endsWith('elle') ||
+          primeiroNome.endsWith('ice') ||
+          primeiroNome.endsWith('ise') ||
+          primeiroNome.endsWith('ete') ||
+          primeiroNome.endsWith('iz') ||
+          primeiroNome.endsWith('is')) {
+        return 'F';
+      }
+
+      return 'M';
+    }
+
+    function atualizarGeneroInstrutorPorNome(nome) {
+      const selectGender = document.getElementById('instructorGenderSelect');
+      if (selectGender) selectGender.value = detectarGeneroInstrutor(nome);
+    }
+
+    function onInstructorGenderChange() {
+      updateCurrentData();
+    }
+
+    function obterPrefixoInstrutor(nomeInstrutor) {
+      const selectGender = document.getElementById('instructorGenderSelect');
+      let genero = selectGender ? selectGender.value : '';
+      if (!genero || (genero !== 'M' && genero !== 'F')) {
+        genero = detectarGeneroInstrutor(nomeInstrutor);
+      }
+      return genero === 'M' ? 'ministrado pelo instrutor' : 'ministrado pela instrutora';
+    }
+
+    function onInstructorDirectInput() {
+      const nome = document.getElementById('instructorNameInput').value;
+      document.getElementById('certInstructorFront').textContent = nome;
+      atualizarGeneroInstrutorPorNome(nome);
+      updateCurrentData();
+    }
+
+    function onCertCodeDirectInput() {
+      const certCode = document.getElementById('certCodeInput').value || "CCP-2026-0001";
+      atualizarQrCodePreview(certCode);
+    }
+
+    // --- EDIÇÃO DA GRADE CURRICULAR (ADMIN) ---
+    function onCurriculumInputAdmin() {
+      const text = document.getElementById('curriculumInputAdmin').value;
+      renderCurriculumFromText(text);
+    }
+
+    function renderCurriculumFromText(text) {
+      const container = document.getElementById('backCurriculumContainer');
+      const topicos = parseCurriculum(text);
+      let itensHtml = '';
+      topicos.forEach(item => {
+        const textoLimpo = item.replace(/^[\s\d\.\-\•\*\–\—\)\:]+/, '').trim();
+        if (textoLimpo) {
+          itensHtml += `
+            <div style="font-size: 8.5pt; color: #222222; text-align: center; line-height: 1.55; font-family: 'Montserrat', Arial, sans-serif; font-weight: 500; margin: 2px 0;">
+              ${escapeHtml(textoLimpo)}
+            </div>
+          `;
+        }
+      });
+
+      container.innerHTML = `
+        <div style="width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; box-sizing: border-box;">
+          <div style="font-size: 11pt; font-weight: 800; color: #1e3a2f; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; font-family: 'Montserrat', Arial, sans-serif; text-align: center;">
+            GRADE CURRICULAR
+          </div>
+          <div style="width: 100%; max-width: 165mm; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+            ${itensHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function restaurarGradePadrao() {
+      if (selectedCourse) renderCurriculum(selectedCourse);
+    }
+
+    function restaurarDadosOriginais() {
+      if (document.getElementById('courseCustomInput') && selectedCourse) {
+        document.getElementById('courseCustomInput').value = selectedCourse.nome;
+      }
+      if (document.getElementById('versoTemplateSelect')) {
+        document.getElementById('versoTemplateSelect').value = 'auto';
+      }
+      onTurmaChange();
+    }
+
+    // --- RENDERIZAÇÃO DA GRADE CURRICULAR E VERSO ---
+    function renderCurriculum(course) {
+      const topicos = parseCurriculum(course ? course.conteudo_programatico : null);
+
+      const listaPadrao = [
+        "Biossegurança e Higienização das Ferramentas",
+        "Anatomia da Unha e Doenças Ungueais",
+        "Preparação, Aplicação de Tips e Gel Moldado",
+        "Técnicas de Lixamento Técnico e Acabamento",
+        "Manutenção, Remoção Correta e Cuidados"
+      ];
+
+      const itens = topicos.length > 0 ? topicos : listaPadrao;
+
+      const textareaAdmin = document.getElementById('curriculumInputAdmin');
+      if (textareaAdmin) textareaAdmin.value = itens.join('\n');
+
+      renderCurriculumFromText(itens.join('\n'));
+    }
+
+    function obterNomeImagemVerso(courseName) {
+      if (!courseName) return 'UNHAS EM GEL - VERSO.jpg';
+      const cursoNorm = courseName.trim().toUpperCase();
+
+      const modeloCorrespondente = MODELOS_VERSO_DISPONIVEIS.find(m =>
+        cursoNorm.includes(m.label) || m.label.includes(cursoNorm)
+      );
+
+      if (modeloCorrespondente) return modeloCorrespondente.file;
+      return `${cursoNorm} - VERSO.jpg`;
+    }
+
+    function aplicarFundoVerso(elementoVerso, courseName) {
+      if (!elementoVerso) return;
+
+      const sel = document.getElementById('versoTemplateSelect');
+      let arquivoVerso = null;
+
+      if (isAdmin && sel && sel.value !== 'auto') {
+        arquivoVerso = sel.value;
+      } else {
+        arquivoVerso = obterNomeImagemVerso(courseName);
+      }
+
+      const caminhoVerso = `${CERT_IMG_BASE}${arquivoVerso}`;
+      const fallbackVerso = `${CERT_IMG_BASE}UNHAS EM GEL - VERSO.jpg`;
+
+      elementoVerso.style.backgroundImage = `url("${encodeURI(caminhoVerso)}")`;
+
+      const img = new Image();
+      img.src = encodeURI(caminhoVerso);
+      img.onerror = function () {
+        elementoVerso.style.backgroundImage = `url("${encodeURI(fallbackVerso)}")`;
+      };
+    }
+
+    // --- ATUALIZAÇÃO DO PREVIEW AO VIVO ---
+    function updateCurrentData() {
+      const studentName = document.getElementById('studentNameInput').value || "NOME DO ALUNO";
+      const courseName = getSelectedOrCustomCourseName();
+      const hours = document.getElementById('courseHoursInput').value || "60";
+      const hoursExt = document.getElementById('courseHoursExtInput').value || "sessenta horas";
+      const start = document.getElementById('courseStartInput').value || "16/03/2026";
+      const end = document.getElementById('courseEndInput').value || "25/07/2026";
+      const issueDate = document.getElementById('certIssueDateInput').value || end;
+      const instructor = document.getElementById('instructorNameInput').value || "Josiane Rodrigues Santos Pereira";
+      const certCode = document.getElementById('certCodeInput').value || "CCP-2026-0001";
+
+      aplicarNomeNoCertificado(document.getElementById('certStudentName'), studentName);
+      document.getElementById('certCourseTitle').textContent = courseName.toUpperCase();
+      const elPrefixo = document.getElementById('certInstructorPrefix');
+      if (elPrefixo) elPrefixo.textContent = obterPrefixoInstrutor(instructor);
+      document.getElementById('certInstructorFront').textContent = instructor;
+      document.getElementById('certHours').textContent = hours;
+      document.getElementById('certHoursExt').textContent = hoursExt;
+      document.getElementById('certPeriod').textContent = `${start} a ${end}`;
+      document.getElementById('certEmissionDateDisplay').textContent = formatarDataPorExtensoBR(issueDate);
+
+      const backDiv = document.getElementById('certificateBack');
+      if (backDiv) aplicarFundoVerso(backDiv, courseName);
+
+      const backCourseLegal = document.getElementById('backCourseLegalName');
+      if (backCourseLegal) backCourseLegal.textContent = courseName;
+      atualizarQrCodePreview(certCode);
+    }
+
+    // --- CONTROLE DE MODO DE VISUALIZAÇÃO ---
+    function setViewMode(mode) {
+      currentViewMode = mode;
+      const front = document.getElementById('certificateFront');
+      const back = document.getElementById('certificateBack');
+
+      const btnFront = document.getElementById('viewFrontBtn');
+      const btnBack = document.getElementById('viewBackBtn');
+      const btnBoth = document.getElementById('viewBothBtn');
+
+      [btnFront, btnBack, btnBoth].forEach(b => {
+        b.className = 'px-3 py-1 rounded-md transition text-slate-600 hover:text-slate-900 cursor-pointer';
+      });
+
+      if (mode === 'front') {
+        front.classList.remove('hidden');
+        back.classList.add('hidden');
+        front.classList.remove('print-page-break');
+        back.classList.remove('print-page-break');
+        btnFront.className = 'px-3 py-1 rounded-md transition bg-[#E86332] text-white shadow font-semibold cursor-pointer';
+      } else if (mode === 'back') {
+        front.classList.add('hidden');
+        back.classList.remove('hidden');
+        front.classList.remove('print-page-break');
+        back.classList.remove('print-page-break');
+        btnBack.className = 'px-3 py-1 rounded-md transition bg-[#E86332] text-white shadow font-semibold cursor-pointer';
+      } else {
+        front.classList.remove('hidden');
+        back.classList.remove('hidden');
+        front.classList.add('print-page-break');
+        back.classList.remove('print-page-break');
+        btnBoth.className = 'px-3 py-1 rounded-md transition bg-[#E86332] text-white shadow font-semibold cursor-pointer';
+      }
+    }
+
+    // --- IMPRESSÃO EM LOTE ---
+    function toggleBatchModal(open) {
+      const modal = document.getElementById('batchModal');
+      if (open) {
+        modal.classList.remove('hidden');
+        const courseName = getSelectedOrCustomCourseName();
+        document.getElementById('batchCourseLabel').textContent = courseName;
+        document.getElementById('batchTurmaLabel').textContent = selectedTurma ? (certFormatarIdentificadorTurmaExibicao(selectedTurma.identificador) || selectedTurma.identificador) : 'Todas as Turmas do Escopo';
+        document.getElementById('batchStudentsCount').textContent = `${alunosFiltrados.length} alunos cadastrados`;
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    async function executeBatchPrint() {
+      if (alunosFiltrados.length === 0) {
+        alert("Não há alunos para gerar nesta seleção!");
+        return;
+      }
+
+      const btnBatch = document.getElementById('btnSubmitBatchPrint');
+      const textoOriginalBtn = btnBatch ? btnBatch.innerHTML : '';
+      if (btnBatch) {
+        btnBatch.disabled = true;
+        btnBatch.innerHTML = '<span class="inline-block animate-spin mr-1">⟳</span> Gerando certificados...';
+      }
+
+      const curriculumContainer = document.getElementById('backCurriculumContainer');
+      const curriculumHtml = curriculumContainer ? curriculumContainer.innerHTML : '';
+
+      const mode = document.getElementById('batchPrintMode').value;
+      const batchPrintContainer = document.getElementById('batchPrintContainer');
+      if (batchPrintContainer) batchPrintContainer.innerHTML = '';
+
+      const courseName = getSelectedOrCustomCourseName();
+      const hours = document.getElementById('courseHoursInput').value || "60";
+      const hoursExt = document.getElementById('courseHoursExtInput').value || "sessenta horas";
+      const start = document.getElementById('courseStartInput').value || "16/03/2026";
+      const end = document.getElementById('courseEndInput').value || "25/07/2026";
+      const issueDate = document.getElementById('certIssueDateInput').value || end;
+      const period = `${start} a ${end}`;
+      const instructor = document.getElementById('instructorNameInput').value;
+      const prefixoInstrutor = obterPrefixoInstrutor(instructor);
+      const anoAtual = new Date().getFullYear();
+
+      const loteCertificados = [];
+
+      alunosFiltrados.forEach((aluno, index) => {
+        const studentName = aluno.nome;
+        const certCode = gerarCodigoCertificadoUnico(anoAtual);
+        const isUltimoAluno = index === alunosFiltrados.length - 1;
+
+        loteCertificados.push({
+          codigo: certCode,
+          nome_aluno: studentName,
+          cpf: aluno.cpf || '',
+          curso: courseName,
+          carga_horaria: String(hours),
+          horas_extenso: hoursExt,
+          periodo: period,
+          data_conclusao: end || issueDate,
+          instrutor: instructor,
+          status: 'ativo'
+        });
+
+        if (mode === 'front' || mode === 'both') {
+          const frontDiv = document.createElement('div');
+          const quebraFront = (mode === 'both' || !isUltimoAluno) ? 'print-page-break' : '';
+          frontDiv.className = `a4-landscape bg-cert-front ${quebraFront} shadow-2xl relative select-none`;
+
+          const nomeDiv = document.createElement('div');
+          nomeDiv.style.cssText = "position: absolute; left: 102mm; width: 172mm; font-weight: bold; color: #1a1a1a; font-family: 'Montserrat', Arial, sans-serif;";
+          aplicarNomeNoCertificado(nomeDiv, studentName);
+          frontDiv.appendChild(nomeDiv);
+
+          const textoDiv = document.createElement('div');
+          textoDiv.style.cssText = "position: absolute; top: 108mm; left: 102mm; width: 172mm; font-size: 10.5pt; line-height: 1.55; text-align: justify; text-align-last: center; color: #222222; font-family: Arial, sans-serif;";
+          textoDiv.innerHTML = `concluiu com êxito o curso de qualificação profissional em <b>${escapeHtml(courseName.toUpperCase())}</b>, ${escapeHtml(prefixoInstrutor)} <b>${escapeHtml(instructor)}</b>, promovido pelo Centro de Capacitação Profissionalizante Lahylton Cézar Santana Neves (CCP) através da Secretaria Municipal de Desenvolvimento Econômico, Trabalho e Renda, com carga horária total de <b>${escapeHtml(hours)}</b> horas (${escapeHtml(hoursExt)}), no período de ${escapeHtml(period)}.`;
+          frontDiv.appendChild(textoDiv);
+
+          const dataDiv = document.createElement('div');
+          dataDiv.style.cssText = "position: absolute; top: 136mm; left: 102mm; width: 172mm; text-align: center; font-size: 10.5pt; color: #222222; font-family: Arial, sans-serif;";
+          dataDiv.textContent = `Iguaba Grande - RJ, ${formatarDataPorExtensoBR(issueDate)}.`;
+          frontDiv.appendChild(dataDiv);
+
+          if (batchPrintContainer) batchPrintContainer.appendChild(frontDiv);
+        }
+
+        if (mode === 'back' || mode === 'both') {
+          const backDiv = document.createElement('div');
+          const quebraBack = (!isUltimoAluno) ? 'print-page-break' : '';
+          backDiv.className = `a4-landscape bg-cert-back ${quebraBack} shadow-2xl relative select-none`;
+          aplicarFundoVerso(backDiv, courseName);
+          const urlValidar = `${URL_VALIDACAO_BASE}?codigo=${encodeURIComponent(certCode)}`;
+
+          const curriculoWrapper = document.createElement('div');
+          curriculoWrapper.style.cssText = "position: absolute; top: 30mm; left: 60mm; width: 177mm; height: 85mm; padding: 6mm; overflow: hidden; box-sizing: border-box;";
+          curriculoWrapper.innerHTML = curriculumHtml;
+          backDiv.appendChild(curriculoWrapper);
+
+          const qrBox = document.createElement('div');
+          qrBox.style.cssText = "position: absolute; bottom: 15mm; right: 15mm; width: 28mm; text-align: center;";
+
+          const qrInner = document.createElement('div');
+          qrInner.style.cssText = "width: 24mm; height: 24mm; margin: 0 auto; background: white; padding: 2px; border-radius: 2px; display: flex; align-items: center; justify-content: center;";
+
+          if (typeof QRCode !== 'undefined') {
+            try {
+              new QRCode(qrInner, {
+                text: urlValidar,
+                width: 130,
+                height: 130,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.M
+              });
+              const item = qrInner.querySelector('img, canvas');
+              if (item) {
+                item.style.width = '24mm';
+                item.style.height = '24mm';
+                item.style.display = 'block';
+              }
+            } catch (e) {
+              console.error("Erro ao gerar QRCode local no lote:", e);
+            }
+          } else {
+            console.error("Biblioteca QRCode.js local indisponível no lote.");
+          }
+
+          qrBox.appendChild(qrInner);
+
+          const leg1 = document.createElement('div');
+          leg1.style.cssText = "font-size: 6.5pt; font-weight: bold; color: #333333; margin-top: 3px; text-transform: uppercase;";
+          leg1.textContent = "Validação Online";
+          qrBox.appendChild(leg1);
+
+          const leg2 = document.createElement('div');
+          leg2.style.cssText = "font-size: 7pt; color: #205c40; font-weight: bold; font-family: monospace;";
+          leg2.textContent = certCode;
+          qrBox.appendChild(leg2);
+
+          backDiv.appendChild(qrBox);
+
+          if (batchPrintContainer) batchPrintContainer.appendChild(backDiv);
+        }
+      });
+
+      document.body.classList.add('batch-printing');
+      if (batchPrintContainer) batchPrintContainer.classList.remove('hidden');
+
+      toggleBatchModal(false);
+
+      if (btnBatch) {
+        btnBatch.disabled = false;
+        btnBatch.innerHTML = textoOriginalBtn;
+      }
+
+      try {
+        if (!supaCertificados) {
+          throw new Error('Cliente Kitsune Certifica (kitsuneCertificadosClient) indisponível.');
+        }
+        let gravados = 0;
+        const duplicados = [];
+        let ultimoErro = null;
+
+        for (const item of loteCertificados) {
+          const { error: itemErr } = await supaCertificados.rpc('inserir_certificado_seguro', {
+            p_codigo: item.codigo,
+            p_nome_aluno: item.nome_aluno,
+            p_curso: item.curso,
+            p_carga_horaria: String(item.carga_horaria || ''),
+            p_horas_extenso: item.horas_extenso || '',
+            p_periodo: item.periodo || '',
+            p_data_conclusao: item.data_conclusao || '',
+            p_instrutor: item.instrutor || '',
+            p_status: item.status || 'ativo'
+          });
+          if (!itemErr) {
+            gravados++;
+          } else if (itemErr.code === '23505' || /duplicate key/i.test(String(itemErr.message || ''))) {
+            duplicados.push(item.nome_aluno);
+          } else {
+            ultimoErro = itemErr;
+          }
+        }
+
+        if (duplicados.length > 0) {
+          alert(
+            `Aviso de duplicidade no lote:\n` +
+            `• ${gravados} novo(s) certificado(s) gravado(s) com sucesso.\n` +
+            `• ${duplicados.length} aluno(s) já possuíam certificado ativo neste curso/período e foram mantidos sem duplicação:\n${duplicados.slice(0, 10).join(', ')}${duplicados.length > 10 ? '...' : ''}`
+          );
+        } else if (ultimoErro) {
+          console.error("Erro ao registrar lote no banco de certificados:", ultimoErro);
+          alert(`Aviso: Ocorreu um erro ao salvar parte do lote na base de certificados: ${ultimoErro.message}\nA impressão continuará.`);
+        } else {
+          console.log(`Lote de ${gravados} certificados registrado com sucesso na base de certificados!`);
+        }
+      } catch (e) {
+        console.error("Falha ao sincronizar lote:", e);
+      }
+
+      const limparModoLote = () => {
+        document.body.classList.remove('batch-printing');
+        if (batchPrintContainer) {
+          batchPrintContainer.classList.add('hidden');
+          batchPrintContainer.innerHTML = '';
+        }
+        window.removeEventListener('afterprint', limparModoLote);
+      };
+
+      window.addEventListener('afterprint', limparModoLote);
+
+      await aguardarImagensCarregadas(batchPrintContainer);
+      await new Promise(r => setTimeout(r, 400));
+
+      setTimeout(() => {
+        window.print();
+        setTimeout(limparModoLote, 1500);
+      }, 300);
+    }
+  </script>
+</body>
+</html>

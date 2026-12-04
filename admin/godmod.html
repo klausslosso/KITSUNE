@@ -1,0 +1,3038 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Configurações (God Mode) — Kitsune | Prefeitura de Iguaba Grande</title>
+  <link rel="stylesheet" href="../assets/css/kitsune-theme.css">
+  <style>
+    :root {
+      --bg-surface-elevated: #f1f5f9;
+      --bg-input: var(--kitsune-surface);
+      --border-hover: var(--kitsune-accent);
+      --primary: var(--kitsune-primary);
+      --primary-hover: var(--kitsune-primary-light);
+      --primary-glow: rgba(232, 99, 50, 0.2);
+      --secondary: var(--kitsune-success);
+      --danger: var(--kitsune-error);
+      --warning: var(--kitsune-warning);
+      --text-main: var(--kitsune-text);
+      --text-muted: var(--kitsune-text-muted);
+      --border: var(--kitsune-border);
+      --card-shadow: var(--shadow-md);
+      --transition: all 0.2s ease;
+    }
+
+    [data-theme="dark"] {
+      --bg-surface-elevated: #172e45;
+      --bg-input: #0d1f30;
+      --primary: var(--kitsune-accent);
+      --primary-hover: var(--kitsune-accent-hover);
+      --primary-glow: rgba(232, 99, 50, 0.25);
+      --secondary: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --text-main: var(--kitsune-text);
+      --text-muted: var(--kitsune-text-muted);
+      --border: var(--kitsune-border);
+    }
+
+    body {
+      background-color: var(--kitsune-bg);
+      background-image:
+        radial-gradient(ellipse 68% 48% at 88% 8%, rgba(232, 99, 50, 0.08), transparent 62%),
+        radial-gradient(ellipse 55% 45% at 12% 92%, rgba(15, 37, 55, 0.07), transparent 64%),
+        linear-gradient(160deg, #F8FAFC 0%, #EEF3F8 52%, #F4F7FB 100%);
+      background-attachment: fixed;
+      color: var(--kitsune-text);
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    [data-theme="dark"] body,
+    html[data-theme="dark"] body {
+      background-color: #091724;
+      background-image:
+        radial-gradient(ellipse 62% 45% at 84% 12%, rgba(232, 99, 50, 0.14), transparent 60%),
+        radial-gradient(ellipse 52% 44% at 14% 86%, rgba(242, 140, 82, 0.08), transparent 62%),
+        linear-gradient(168deg, #081521 0%, #0F2537 48%, #0B1B2B 100%);
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 1.25rem 1.4rem 2.5rem;
+      width: 100%;
+      flex: 1;
+    }
+
+    .godmod-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(15, 37, 55, 0.12);
+      border-left: 4px solid var(--kitsune-accent);
+      border-radius: 16px;
+      padding: 1rem 1.35rem;
+      margin-bottom: 1.15rem;
+      box-shadow: 0 8px 26px rgba(15, 37, 55, 0.07);
+    }
+
+    [data-theme="dark"] .godmod-header-bar,
+    [data-theme="dark"] .godmod-panel-card {
+      background: rgba(17, 36, 54, 0.72);
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
+    }
+
+    .godmod-header-bar h1 {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--kitsune-text);
+      letter-spacing: -0.01em;
+    }
+
+    .godmod-header-sub {
+      margin: 0.2rem 0 0;
+      font-size: 0.84rem;
+      color: var(--kitsune-text-muted);
+      font-weight: 500;
+    }
+
+    .godmod-panel-card {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 16px;
+      padding: 1.35rem 1.5rem;
+      border: 1px solid rgba(15, 37, 55, 0.12);
+      border-top: 3px solid var(--kitsune-accent);
+      margin-bottom: 1.5rem;
+      box-shadow: 0 8px 28px rgba(15, 37, 55, 0.08);
+    }
+
+    /* Abas Institucionais Kitsune */
+    .godmod-menu {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1.1rem;
+      border-bottom: 1px solid var(--kitsune-border);
+    }
+
+    .godmod-menu .godmod-tab-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 0.95rem;
+      border-radius: 9999px;
+      border: 1px solid var(--kitsune-border);
+      background: var(--kitsune-surface);
+      color: var(--kitsune-text-muted);
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 160ms ease;
+    }
+
+    .godmod-menu .godmod-tab-pill:hover {
+      border-color: var(--kitsune-accent);
+      color: var(--kitsune-text);
+    }
+
+    .godmod-menu .godmod-tab-pill.is-active-tab {
+      background: linear-gradient(135deg, #E86332 0%, #C84B1E 100%);
+      border-color: transparent;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(232, 99, 50, 0.32);
+    }
+
+    /* Cards de Saúde e Conexões */
+    .health-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.9rem;
+      margin: 1rem 0 1.25rem;
+    }
+
+    .health-card {
+      padding: 1rem 1.1rem;
+      border-radius: 14px;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--kitsune-border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .health-card__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .health-card__name {
+      font-family: var(--font-heading);
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--kitsune-text);
+    }
+
+    .health-card__meta {
+      font-size: 0.78rem;
+      color: var(--kitsune-text-muted);
+    }
+
+    .filter-panel {
+      padding: 1rem;
+      border-radius: 14px;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--kitsune-border);
+      margin-bottom: 1rem;
+    }
+
+    .btn.btn-primary {
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #E86332 0%, #C84B1E 100%);
+      box-shadow: 0 4px 12px rgba(232, 99, 50, 0.28);
+    }
+
+    .godmod-panel-card h2 {
+      font-size: 1.2rem;
+      margin: 0 0 0.75rem;
+      color: var(--kitsune-text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--kitsune-border);
+      padding-bottom: 0.85rem;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .godmod-panel-card h3 {
+      color: var(--kitsune-text);
+      font-size: 1.02rem;
+      margin: 0 0 0.75rem;
+      border-bottom: 1px solid var(--kitsune-border);
+      padding-bottom: 0.5rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.9rem;
+      margin-top: 0.85rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .form-group label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--kitsune-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="date"],
+    input[type="number"],
+    select {
+      background: var(--bg-input);
+      border: 1px solid var(--kitsune-border);
+      color: var(--kitsune-text);
+      padding: 0.6rem 0.75rem;
+      border-radius: var(--radius-sm);
+      outline: none;
+      font-size: 0.9rem;
+      font-family: var(--font-body);
+      transition: var(--transition);
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--kitsune-accent);
+      box-shadow: 0 0 0 3px var(--primary-glow);
+    }
+
+    /* Botões */
+    .btn {
+      padding: 0.65rem 1rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      font-size: 0.86rem;
+      font-family: var(--font-body);
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--kitsune-accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--kitsune-accent-hover);
+      color: #ffffff;
+    }
+
+    .btn-navy {
+      background: var(--kitsune-primary);
+      color: #ffffff;
+    }
+
+    .btn-navy:hover:not(:disabled) {
+      background: var(--kitsune-primary-light);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: var(--kitsune-success);
+      color: #ffffff;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #166534;
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: var(--kitsune-error);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #991b1b;
+      color: #ffffff;
+    }
+
+    .btn-warning {
+      background: var(--kitsune-warning);
+      color: #ffffff;
+    }
+
+    .btn-warning:hover:not(:disabled) {
+      background: #92400e;
+      color: #ffffff;
+    }
+
+    .btn-outline {
+      background: var(--kitsune-surface);
+      border: 1px solid var(--kitsune-border);
+      color: var(--kitsune-text);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: var(--bg-surface-elevated);
+      border-color: var(--kitsune-accent);
+      color: var(--kitsune-accent);
+    }
+
+    .btn-sm {
+      padding: 0.4rem 0.75rem;
+      font-size: 0.8rem;
+      width: auto;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Tabelas */
+    .styled-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.9rem;
+      font-size: 0.88rem;
+    }
+
+    .styled-table th {
+      background: var(--bg-surface-elevated);
+      color: var(--kitsune-text);
+      font-weight: 700;
+      text-align: left;
+      padding: 0.7rem 0.75rem;
+      border-bottom: 2px solid var(--kitsune-border);
+    }
+
+    .styled-table td {
+      padding: 0.7rem 0.75rem;
+      border-bottom: 1px solid var(--kitsune-border);
+      vertical-align: middle;
+      color: var(--kitsune-text);
+    }
+
+    .styled-table tbody tr:hover {
+      background-color: rgba(148, 163, 184, 0.08);
+    }
+
+    /* Restrição de Acesso */
+    .admin-only { display: none !important; }
+    body.admin-mode .admin-only { display: block !important; }
+    body.admin-mode span.admin-only,
+    body.admin-mode button.admin-only { display: inline-flex !important; }
+
+    /* Menu Godmod */
+    .godmod-menu {
+      display: flex;
+      gap: 0.55rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--kitsune-border);
+      padding-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .godmod-menu button {
+      flex: 1 1 140px;
+    }
+
+    .godmod-menu button.is-active-tab {
+      outline: 2px solid var(--kitsune-accent);
+      outline-offset: 2px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Auditoria e Filtros */
+    .json-block {
+      background: var(--bg-input);
+      padding: 0.5rem;
+      border-radius: var(--radius-sm);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      white-space: pre-wrap;
+      word-break: break-all;
+      font-size: 0.8rem;
+      margin-top: 0.25rem;
+      color: var(--kitsune-text-muted);
+      border: 1px solid var(--kitsune-border);
+    }
+
+    .badge-tag {
+      padding: 0.24rem 0.6rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      white-space: nowrap;
+    }
+
+    .bg-insert { background-color: var(--kitsune-success); color: #ffffff; }
+    .bg-update { background-color: var(--kitsune-warning); color: #ffffff; }
+    .bg-delete { background-color: var(--kitsune-error); color: #ffffff; }
+
+    .sync-badge--ok {
+      background: var(--kitsune-success-bg);
+      color: var(--kitsune-success);
+      border: 1px solid rgba(21, 128, 61, 0.3);
+    }
+    [data-theme="dark"] .sync-badge--ok { color: #4ade80; }
+
+    .sync-badge--pending {
+      background: var(--kitsune-warning-bg);
+      color: var(--kitsune-warning);
+      border: 1px solid rgba(180, 83, 9, 0.35);
+    }
+    [data-theme="dark"] .sync-badge--pending { color: #fbbf24; }
+
+    .sync-badge--divergent {
+      background: var(--kitsune-error-bg);
+      color: var(--kitsune-error);
+      border: 1px solid rgba(185, 28, 28, 0.35);
+    }
+    [data-theme="dark"] .sync-badge--divergent { color: #f87171; }
+
+    .filter-panel {
+      background: var(--bg-surface-elevated);
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--kitsune-border);
+      margin-bottom: 1rem;
+    }
+
+    .search-input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input-wrapper .search-icon {
+      position: absolute;
+      left: 0.75rem;
+      color: var(--kitsune-text-muted);
+      font-size: 0.95rem;
+      pointer-events: none;
+    }
+
+    .search-input-wrapper input {
+      padding-left: 2.2rem;
+      width: 100%;
+    }
+
+    /* Painel de Sincronização de Perfis */
+    .sync-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.85rem;
+      margin: 1rem 0 1.15rem;
+    }
+
+    .sync-stat-card {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--kitsune-border);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .sync-stat-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--kitsune-text-muted);
+    }
+
+    .sync-stat-value {
+      font-family: var(--font-heading);
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--kitsune-text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .sync-stat-hint {
+      font-size: 0.76rem;
+      color: var(--kitsune-text-muted);
+    }
+
+    .sync-actions-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .sync-actions-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .sync-feedback-box {
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--kitsune-border);
+      font-size: 0.88rem;
+      font-weight: 500;
+      line-height: 1.5;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .sync-feedback-box.is-visible { display: block; }
+    .sync-feedback-box.is-info {
+      background: rgba(59, 130, 246, 0.12);
+      border-color: rgba(59, 130, 246, 0.35);
+      color: var(--kitsune-text);
+    }
+    .sync-feedback-box.is-success {
+      background: var(--kitsune-success-bg);
+      border-color: rgba(21, 128, 61, 0.35);
+      color: var(--kitsune-success);
+    }
+    [data-theme="dark"] .sync-feedback-box.is-success { color: #4ade80; }
+    .sync-feedback-box.is-warning {
+      background: var(--kitsune-warning-bg);
+      border-color: rgba(180, 83, 9, 0.35);
+      color: var(--kitsune-warning);
+    }
+    [data-theme="dark"] .sync-feedback-box.is-warning { color: #fbbf24; }
+    .sync-feedback-box.is-error {
+      background: var(--kitsune-error-bg);
+      border-color: rgba(185, 28, 28, 0.35);
+      color: var(--kitsune-error);
+    }
+    [data-theme="dark"] .sync-feedback-box.is-error { color: #f87171; }
+
+    .sync-log-box {
+      margin-top: 1.25rem;
+      padding: 0.9rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--kitsune-border);
+      background: var(--bg-input);
+    }
+
+    .sync-log-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--kitsune-text-muted);
+      margin: 0 0 0.55rem;
+    }
+
+    .sync-log-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      max-height: 220px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      color: var(--kitsune-text);
+    }
+
+    .sync-spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: syncSpin 0.7s linear infinite;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    @keyframes syncSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Modais */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(5px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 10000;
+      padding: 1.25rem;
+    }
+
+    .modal-card {
+      background: var(--kitsune-surface);
+      border: 1px solid var(--kitsune-border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 450px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--kitsune-border);
+      padding-bottom: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--kitsune-text);
+      border: none;
+      padding: 0;
+    }
+  </style>
+</head>
+<body>
+
+<main class="container" id="main-content" style="display: none;">
+  <section class="godmod-header-bar">
+    <div>
+      <h1>Configurações &amp; God Mode</h1>
+      <p class="godmod-header-sub">
+        Prefeitura de Iguaba Grande &bull; CCP / SDETR &bull; Perfil:
+        <strong id="user-profile-display" style="color: var(--kitsune-accent);">Admin</strong>
+      </p>
+    </div>
+    <span class="badge badge-error">Acesso Exclusivo Admin</span>
+  </section>
+
+  <div class="godmod-panel-card admin-only" id="painel-godmod">
+    <div class="godmod-menu" role="tablist" aria-label="Abas de Configurações">
+      <button id="tab-btn-saude" class="godmod-tab-pill" onclick="alternarAba('saude')">🩺 Saúde &amp; Conexões</button>
+      <button id="tab-btn-acessos" class="godmod-tab-pill" onclick="alternarAba('acessos')">🔐 Perfis &amp; RBAC</button>
+      <button id="tab-btn-sincronizacao" class="godmod-tab-pill" onclick="alternarAba('sincronizacao')">🔄 Sincronizar Perfis</button>
+      <button id="tab-btn-auditoria" class="godmod-tab-pill" onclick="alternarAba('auditoria')">🕵️ Logs de Auditoria</button>
+      <button id="tab-btn-instrutores" class="godmod-tab-pill" onclick="alternarAba('instrutores')">👥 Instrutores</button>
+      <button id="tab-btn-presencas" class="godmod-tab-pill" onclick="alternarAba('presencas')">✅ Presenças</button>
+      <button id="tab-btn-notas" class="godmod-tab-pill" onclick="alternarAba('notas')">📝 Notas</button>
+      <button id="tab-btn-logins-alunos" class="godmod-tab-pill" onclick="alternarAba('logins-alunos')">🎓 Logins de Alunos</button>
+    </div>
+
+    <!-- ABA: SAÚDE & CONEXÕES DO SISTEMA -->
+    <div id="aba-saude" style="display: none;">
+      <h2>
+        <span>Saúde do Sistema &amp; Conexões Supabase</span>
+        <button type="button" class="btn btn-primary btn-sm" onclick="verificarSaudeSistema()">🔄 Testar Conexões Agora</button>
+      </h2>
+      <p style="font-size: 0.85rem; color: var(--kitsune-text-muted); margin-bottom: 0.75rem;">
+        Diagnóstico em tempo real das três instâncias Supabase integradas (SGE Acadêmico, Processo Seletivo e Certificados) e contagem das tabelas principais.
+      </p>
+
+      <div class="health-grid" id="health-clients-grid">
+        <div class="health-card">
+          <div class="health-card__top">
+            <span class="health-card__name">SGE Acadêmico (kitsuneSgeClient)</span>
+            <span id="health-badge-sge" class="badge badge-warning">Verificando...</span>
+          </div>
+          <span id="health-meta-sge" class="health-card__meta">Aguardando teste de latência...</span>
+        </div>
+        <div class="health-card">
+          <div class="health-card__top">
+            <span class="health-card__name">Seleção / Auth (kitsuneSelecaoClient)</span>
+            <span id="health-badge-selecao" class="badge badge-warning">Verificando...</span>
+          </div>
+          <span id="health-meta-selecao" class="health-card__meta">Aguardando teste de latência...</span>
+        </div>
+        <div class="health-card">
+          <div class="health-card__top">
+            <span class="health-card__name">Certifica (kitsuneCertificadosClient)</span>
+            <span id="health-badge-cert" class="badge badge-warning">Verificando...</span>
+          </div>
+          <span id="health-meta-cert" class="health-card__meta">Aguardando teste de latência...</span>
+        </div>
+      </div>
+
+      <h3>Integridade das Tabelas Principais (SGE)</h3>
+      <div style="overflow-x: auto;">
+        <table class="styled-table">
+          <thead>
+            <tr>
+              <th>Tabela</th>
+              <th>Status</th>
+              <th>Registros</th>
+              <th>Latência</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-saude-tabelas">
+            <tr><td colspan="4" style="text-align:center; color:var(--kitsune-text-muted);">Clique em "Testar Conexões Agora" ou aguarde o carregamento.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ABA: INSTRUTORES -->
+    <div id="aba-instrutores" style="display: none;">
+      <h2>
+        <span>Instrutores Cadastrados</span>
+        <button class="btn btn-primary btn-sm" onclick="toggleForm('form-instrutor')">+ Novo Instrutor</button>
+      </h2>
+
+      <div id="form-instrutor" style="display: none; padding-top: 15px; border-top: 1px solid var(--kitsune-border); margin-top: 15px;">
+        <h3>Cadastrar Novo Instrutor</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="novo-inst-nome">Nome Completo</label>
+            <input type="text" id="novo-inst-nome" placeholder="Ex: CARLOS SILVA">
+          </div>
+          <div class="form-group">
+            <label for="novo-inst-cpf">CPF</label>
+            <input type="text" id="novo-inst-cpf" placeholder="000.000.000-00" oninput="aplicarMascaraCPF(this)" maxlength="14">
+          </div>
+          <div class="form-group">
+            <label for="novo-inst-telefone">Telefone</label>
+            <input type="text" id="novo-inst-telefone" placeholder="(22) 99999-9999">
+          </div>
+          <div class="form-group">
+            <label for="novo-inst-email">E-mail</label>
+            <input type="email" id="novo-inst-email" placeholder="instrutor@ccp.com">
+          </div>
+          <div class="form-group">
+            <label for="novo-inst-nascimento">Data de Nascimento</label>
+            <input type="date" id="novo-inst-nascimento">
+          </div>
+        </div>
+        <div style="margin-top: 15px; text-align: right;">
+          <button class="btn btn-secondary" onclick="salvarInstrutor()">Gravar Cadastro</button>
+        </div>
+      </div>
+
+      <div id="form-editar-instrutor" style="display: none; padding-top: 15px; border-top: 1px solid var(--kitsune-border); margin-top: 15px;">
+        <h3 style="color: var(--kitsune-warning);">✏️ Modificar Cadastro de Instrutor</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="edit-inst-nome">Nome Completo</label>
+            <input type="text" id="edit-inst-nome">
+          </div>
+          <div class="form-group">
+            <label for="edit-inst-cpf">CPF</label>
+            <input type="text" id="edit-inst-cpf" placeholder="000.000.000-00" oninput="aplicarMascaraCPF(this)" maxlength="14">
+          </div>
+          <div class="form-group">
+            <label for="edit-inst-telefone">Telefone</label>
+            <input type="text" id="edit-inst-telefone">
+          </div>
+          <div class="form-group">
+            <label for="edit-inst-email">E-mail</label>
+            <input type="email" id="edit-inst-email">
+          </div>
+          <div class="form-group">
+            <label for="edit-inst-nascimento">Data de Nascimento</label>
+            <input type="date" id="edit-inst-nascimento">
+          </div>
+        </div>
+        <div style="margin-top: 15px; text-align: right; display: flex; justify-content: flex-end; gap: 10px;">
+          <button class="btn btn-warning" onclick="atualizarInstrutor()">Atualizar Dados</button>
+          <button class="btn btn-danger btn-sm" onclick="document.getElementById('form-editar-instrutor').style.display='none'">Cancelar</button>
+        </div>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table class="styled-table" style="margin-top: 20px;">
+          <thead>
+            <tr>
+              <th>Nome do Instrutor</th>
+              <th>CPF</th>
+              <th>Telefone</th>
+              <th>E-mail</th>
+              <th style="text-align: center; width: 170px;">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-godmod-instrutores">
+            <tr><td colspan="5" style="text-align:center; color:var(--kitsune-text-muted);">A carregar dados...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ABA: PRESENÇAS -->
+    <div id="aba-presencas" style="display: none;">
+      <h2>Gerir Presenças Registadas</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="godmod-select-turma">Selecione a Turma</label>
+          <select id="godmod-select-turma" onchange="carregarDatasPresencaGodmod(this.value)">
+            <option value="">A carregar turmas...</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="godmod-select-data">Selecione a Data Registada</label>
+          <select id="godmod-select-data" onchange="carregarChamadaGodmod()">
+            <option value="">Aguardando seleção da turma...</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="godmod-area-chamada" style="display: none; margin-top: 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">
+          <h3 style="margin:0; border:none; padding:0;">Edição de Diário</h3>
+          <button class="btn btn-danger btn-sm" onclick="excluirChamadaGodmod()">🗑️ Apagar Chamada Deste Dia</button>
+        </div>
+        <p style="font-size: 0.84rem; color: var(--kitsune-text-muted);">A exclusão da chamada de um dia permite que o instrutor possa efetuar o lançamento novamente na plataforma docente.</p>
+
+        <div style="overflow-x: auto;">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Nome do Aluno</th>
+                <th style="width: 450px; text-align: center;">Registro de Presença</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-godmod-chamada"></tbody>
+          </table>
+        </div>
+        <div style="text-align: right; margin-top: 15px;">
+          <button class="btn btn-secondary" onclick="salvarChamadaGodmod()">💾 Gravar Alterações no Diário</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABA: NOTAS -->
+    <div id="aba-notas" style="display: none;">
+      <h2>Gerir Avaliações e Notas</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="godmod-select-turma-notas">Selecione a Turma</label>
+          <select id="godmod-select-turma-notas" onchange="carregarAvaliacoesGodmod(this.value)">
+            <option value="">A carregar turmas...</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="godmod-select-avaliacao">Selecione a Avaliação Registada</label>
+          <select id="godmod-select-avaliacao" onchange="carregarNotasGodmod()">
+            <option value="">Aguardando seleção da turma...</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="godmod-area-notas" style="display: none; margin-top: 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">
+          <h3 style="margin:0; border:none; padding:0;">Edição de Pauta de Notas</h3>
+          <button class="btn btn-danger btn-sm" onclick="excluirAvaliacaoGodmod()">🗑️ Apagar Esta Avaliação</button>
+        </div>
+        <p style="font-size: 0.84rem; color: var(--kitsune-text-muted);">A exclusão desta avaliação removerá todo o histórico de notas a ela associado, permitindo que o docente possa gerá-la de novo no seu portal.</p>
+
+        <div style="overflow-x: auto;">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Nome do Aluno</th>
+                <th style="width: 300px; text-align: center;">Nota / Frequência</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-godmod-notas"></tbody>
+          </table>
+        </div>
+        <div style="text-align: right; margin-top: 15px;">
+          <button class="btn btn-secondary" onclick="salvarNotasGodmod()">💾 Gravar Alterações de Notas</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABA: LOGINS E SENHAS DE ALUNOS -->
+    <div id="aba-logins-alunos" style="display: none;">
+      <h2>
+        <span>Gerenciamento de Acesso dos Alunos (Portal do Aluno)</span>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-secondary btn-sm" onclick="executarCriacaoEmLoteFiltrada()">⚡ Gerar Acesso para Selecionados</button>
+          <button class="btn btn-primary btn-sm" onclick="toggleForm('form-criar-aluno-individual')">+ Criar Login Individual</button>
+        </div>
+      </h2>
+
+      <div id="form-criar-aluno-individual" style="display: none; padding: 15px; border-radius: 8px; background: var(--bg-surface-elevated); border: 1px solid var(--kitsune-border); margin-bottom: 20px;">
+        <h3 style="margin-top: 0;">Criar Acesso Individual de Aluno</h3>
+        <div class="form-grid">
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label for="busca-aluno-individual">Buscar Aluno Cadastrado (alunos_ccp)</label>
+            <input type="text" id="busca-aluno-individual" list="lista-sugestoes-alunos" placeholder="Digite o Nome ou CPF do aluno..." oninput="selecionarAlunoParaLogin(this.value)">
+            <datalist id="lista-sugestoes-alunos"></datalist>
+          </div>
+          <div class="form-group">
+            <label for="aluno-login-nome">Nome do Aluno</label>
+            <input type="text" id="aluno-login-nome" readonly>
+          </div>
+          <div class="form-group">
+            <label for="aluno-login-cpf">CPF (Usuário de Acesso)</label>
+            <input type="text" id="aluno-login-cpf" placeholder="000.000.000-00" readonly>
+          </div>
+          <div class="form-group">
+            <label for="aluno-login-senha">Senha Inicial (Data DDMMAAAA ou CPF)</label>
+            <input type="text" id="aluno-login-senha" placeholder="Ex: 18092004">
+          </div>
+        </div>
+        <div style="margin-top: 15px; text-align: right; display: flex; justify-content: flex-end; gap: 10px;">
+          <button class="btn btn-secondary" onclick="salvarLoginIndividualAluno()">Gravar Credencial de Aluno</button>
+          <button class="btn btn-outline btn-sm" onclick="document.getElementById('form-criar-aluno-individual').style.display='none'">Cancelar</button>
+        </div>
+      </div>
+
+      <div class="filter-panel" style="display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap;">
+        <div style="flex: 2; min-width: 260px;">
+          <label for="select-turma-filtro-logins" style="margin-bottom: 6px; display: block;">🎯 Filtro por Turma ou Status</label>
+          <select id="select-turma-filtro-logins" onchange="aplicarFiltrosTabelaAlunos()">
+            <option value="">-- Selecione uma Turma ou Modo de Exibição --</option>
+            <optgroup label="Visões Especiais">
+              <option value="__TODOS_PENDENTES__">⏳ Listar Todos os Pendentes (Sem Acesso)</option>
+              <option value="__TODOS_LIBERADOS__">✅ Listar Todos os Liberados (Com Acesso)</option>
+              <option value="__TODOS_GERAL__">👥 Carregar Base Completa de Alunos</option>
+            </optgroup>
+            <optgroup label="Turmas Ativas" id="optgroup-turmas-logins"></optgroup>
+          </select>
+        </div>
+
+        <div style="flex: 2; min-width: 260px;">
+          <label for="busca-tabela-alunos-login" style="margin-bottom: 6px; display: block;">Buscar Aluno Específico</label>
+          <div class="search-input-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="busca-tabela-alunos-login" placeholder="Digite o nome ou CPF..." oninput="aplicarFiltrosTabelaAlunos()">
+          </div>
+        </div>
+
+        <div style="flex: 1; min-width: 140px; text-align: right;">
+          <span id="contador-alunos-liberados" style="font-size: 0.82rem; color: var(--kitsune-text-muted); font-weight: bold; display: block; margin-bottom: 6px;">0 selecionados</span>
+        </div>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table class="styled-table">
+          <thead>
+            <tr>
+              <th style="width: 40px; text-align: center;">
+                <input type="checkbox" id="chk-marcar-todos" onchange="alternarMarcarTodos(this.checked)">
+              </th>
+              <th>Nome do Aluno</th>
+              <th>CPF</th>
+              <th>E-mail Técnico</th>
+              <th>Status de Acesso</th>
+              <th style="text-align: center; width: 180px;">Ações de Credenciais</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-logins-alunos">
+            <tr><td colspan="6" style="text-align: center; color: var(--kitsune-text-muted); padding: 30px;">Selecione uma turma, um status ou faça uma busca por CPF acima para visualizar os alunos.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ABA: ACESSOS -->
+    <div id="aba-acessos" style="display: none;">
+      <h2>
+        <span>Controle de Níveis de Acesso (Perfis SGE)</span>
+        <button class="btn btn-primary btn-sm" onclick="alternarAba('sincronizacao')">🔄 Sincronizar com Processo Seletivo &rarr;</button>
+      </h2>
+      <p style="font-size: 0.88rem; color: var(--kitsune-text-muted); margin-bottom: 1rem;">
+        Nota: A criação de novos utilizadores com credenciais (e-mail e palavra-passe) deve ser feita diretamente no painel do Supabase. Aqui, você define os privilégios dos utilizadores já registados no SGE.
+      </p>
+
+      <div style="overflow-x: auto;">
+        <table class="styled-table">
+          <thead>
+            <tr>
+              <th>Identificação (E-mail)</th>
+              <th>Nível de Acesso Atual</th>
+              <th style="text-align: center; width: 260px;">Ações e Modificações</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-godmod-perfis">
+            <tr><td colspan="3" style="text-align:center; color:var(--kitsune-text-muted);">A carregar perfis...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ABA: SINCRONIZAÇÃO DE PERFIS (SGE -> PROCESSO SELETIVO) -->
+    <section id="aba-sincronizacao" style="display: none;" aria-labelledby="sync-section-title">
+      <h2 id="sync-section-title">
+        <span>Sincronização de Perfis (SGE &rarr; Processo Seletivo)</span>
+        <span class="badge badge-accent">SGE Principal &rarr; Kitsune Seleção</span>
+      </h2>
+      <p style="font-size: 0.9rem; color: var(--kitsune-text-muted); margin-bottom: 1rem;">
+        Espelha automaticamente os perfis administrativos e operacionais válidos (<strong>Admin, Operacional, Instrutor, Diretora, Secretaria e Atendente</strong>) da tabela <code>perfis</code> do SGE Principal para o banco do Processo Seletivo, garantindo acesso e políticas RLS na Triagem. Perfis de <strong>Alunos</strong> e registros sem e-mail válido são ignorados.
+      </p>
+
+      <!-- Resumo Comparativo -->
+      <div class="sync-stats-grid" aria-live="polite">
+        <div class="sync-stat-card">
+          <span class="sync-stat-label">Origem (SGE Principal)</span>
+          <span id="syncStatOrigem" class="sync-stat-value">—</span>
+          <span class="sync-stat-hint">Perfis administrativos válidos</span>
+        </div>
+        <div class="sync-stat-card">
+          <span class="sync-stat-label">Destino (Processo Seletivo)</span>
+          <span id="syncStatDestino" class="sync-stat-value">—</span>
+          <span class="sync-stat-hint">Perfis espelhados no Seletivo</span>
+        </div>
+        <div class="sync-stat-card">
+          <span class="sync-stat-label">Sincronizados</span>
+          <span id="syncStatOk" class="sync-stat-value" style="color: var(--kitsune-success);">—</span>
+          <span class="sync-stat-hint">Idênticos entre os bancos</span>
+        </div>
+        <div class="sync-stat-card">
+          <span class="sync-stat-label">Pendentes / Divergentes</span>
+          <span id="syncStatPending" class="sync-stat-value" style="color: var(--kitsune-warning);">—</span>
+          <span class="sync-stat-hint">Aguardando sincronização</span>
+        </div>
+      </div>
+
+      <!-- Barra de Ações -->
+      <div class="sync-actions-bar">
+        <div class="sync-actions-group">
+          <button id="btnVerificarDiferencas" type="button" class="btn btn-outline" onclick="verificarDiferencasPerfis()">
+            <span id="spinnerVerificarSync" class="sync-spinner" style="display:none;" aria-hidden="true"></span>
+            <span id="textVerificarSync">🔍 Verificar Diferenças</span>
+          </button>
+          <button id="btnSincronizarPerfis" type="button" class="btn btn-primary" onclick="sincronizarPerfisAgora()">
+            <span id="spinnerExecutarSync" class="sync-spinner" style="display:none;" aria-hidden="true"></span>
+            <span id="textExecutarSync">🔄 Sincronizar Perfis Agora</span>
+          </button>
+        </div>
+        <span id="syncLastCheckMeta" style="font-size: 0.8rem; color: var(--kitsune-text-muted);">
+          Clique em "Verificar Diferenças" para comparar os dois bancos.
+        </span>
+      </div>
+
+      <!-- Mensagem de Retorno / Erros de RLS ou Sessão -->
+      <div id="syncFeedbackBox" class="sync-feedback-box" role="alert" aria-live="polite"></div>
+
+      <!-- Tabela Comparativa -->
+      <div style="overflow-x: auto;">
+        <table class="styled-table" aria-label="Comparativo de perfis entre SGE e Processo Seletivo">
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>E-mail</th>
+              <th>Nível de Acesso (SGE)</th>
+              <th>No Seletivo</th>
+              <th>Status de Sincronização</th>
+              <th style="text-align: center; width: 170px;">Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-sync-perfis">
+            <tr>
+              <td colspan="6" style="text-align:center; color:var(--kitsune-text-muted); padding: 24px;">
+                Clique em "Verificar Diferenças" para carregar o comparativo entre SGE Principal e Processo Seletivo.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Log / Auditoria de Execução na Página -->
+      <div class="sync-log-box">
+        <div class="sync-log-title">Registro de Auditoria da Sincronização (Sessão Atual)</div>
+        <ul id="syncAuditLogList" class="sync-log-list">
+          <li style="color: var(--kitsune-text-muted);">Nenhuma operação de sincronização executada nesta sessão.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ABA: AUDITORIA -->
+    <div id="aba-auditoria" style="display: none;">
+      <h2>Logs de Auditoria do Sistema</h2>
+      <p style="font-size: 0.85rem; color: var(--kitsune-text-muted); margin-bottom: 1rem;">Monitoramento e pesquisa do histórico de ações no banco de dados.</p>
+
+      <div class="filter-panel form-grid">
+        <div class="form-group">
+          <label for="filtro-auditoria-usuario">Filtrar por Usuário (Autor da Ação)</label>
+          <select id="filtro-auditoria-usuario">
+            <option value="">Todos os Usuários</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="filtro-auditoria-tabela">Filtrar por Tabela</label>
+          <select id="filtro-auditoria-tabela">
+            <option value="">Todas as Tabelas</option>
+            <option value="alunos_ccp">alunos_ccp</option>
+            <option value="avaliacoes">avaliacoes</option>
+            <option value="cursos">cursos</option>
+            <option value="estoque_insumos">estoque_insumos</option>
+            <option value="instrutores">instrutores</option>
+            <option value="matriculas">matriculas</option>
+            <option value="notas_avaliacoes">notas_avaliacoes</option>
+            <option value="perfis">perfis</option>
+            <option value="presencas">presencas</option>
+            <option value="registro_retiradas">registro_retiradas</option>
+            <option value="turmas">turmas</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="filtro-auditoria-acao">Filtrar por Ação</label>
+          <input type="text" id="filtro-auditoria-acao" placeholder="Ex: APROVACAO, ENTRADA, DELETE">
+        </div>
+        <div class="form-group">
+          <label for="filtro-auditoria-registro">Buscar por ID ou CPF afetado</label>
+          <input type="text" id="filtro-auditoria-registro" placeholder="Ex: 000.000.000-00">
+        </div>
+        <div class="form-group" style="justify-content: flex-end; flex-direction: row; align-items: flex-end; gap: 10px;">
+          <button class="btn btn-secondary" onclick="carregarLogsAuditoria()">🔍 Buscar</button>
+          <button class="btn btn-warning" onclick="limparFiltrosAuditoria()">✖ Limpar</button>
+        </div>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table class="styled-table">
+          <thead>
+            <tr>
+              <th style="width: 140px;">Data/Hora</th>
+              <th>Usuário (E-mail / ID)</th>
+              <th>Tabela Afetada</th>
+              <th>Ação</th>
+              <th>ID do Registro</th>
+              <th>Detalhes da Alteração</th>
+              <th style="width: 100px; text-align: center;">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-godmod-auditoria">
+            <tr><td colspan="7" style="text-align:center; color:var(--kitsune-text-muted);">A carregar registos...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- MODAL: ALTERAR SENHA DE ALUNO (ADMIN) -->
+<div id="modal-admin-senha-aluno" class="modal-overlay">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>Redefinir Palavra-passe de Aluno</h3>
+      <button type="button" class="btn btn-outline btn-sm" onclick="fecharModalSenhaAluno()">✕</button>
+    </div>
+    <div class="form-group">
+      <label for="modal-senha-aluno-nome">Aluno</label>
+      <input type="text" id="modal-senha-aluno-nome" readonly>
+    </div>
+    <div class="form-group" style="margin-top: 0.75rem;">
+      <label for="modal-senha-aluno-cpf">CPF</label>
+      <input type="text" id="modal-senha-aluno-cpf" readonly>
+    </div>
+    <div class="form-group" style="margin-top: 0.75rem;">
+      <label for="modal-senha-aluno-nova">Nova Palavra-passe (Mínimo 6 dígitos)</label>
+      <input type="password" id="modal-senha-aluno-nova" placeholder="Introduza a nova senha">
+    </div>
+    <div style="margin-top: 15px; text-align: right; display: flex; justify-content: flex-end; gap: 10px;">
+      <button class="btn btn-primary" onclick="confirmarTrocaSenhaAlunoAdmin()">Salvar Nova Senha</button>
+      <button class="btn btn-outline btn-sm" onclick="fecharModalSenhaAluno()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUPABASE JS V2 + CLIENTES E SHELL KITSUNE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../assets/js/supabase-client.js"></script>
+<script src="../assets/js/kitsune-academico.js"></script>
+<script src="../assets/js/kitsune-shell.js"></script>
+<script>
+  'use strict';
+
+  const DOMINIO_PADRAO_ALUNO = '@aluno.local';
+  const SYNC_VALID_ROLES = ['admin', 'operacional', 'instrutor', 'diretora', 'secretaria', 'atendente'];
+
+  // Instâncias globais exclusivas definidas em assets/js/supabase-client.js
+  function getSgeClient() {
+    if (!window.kitsuneSgeClient) {
+      throw new Error('Instância window.kitsuneSgeClient indisponível. Verifique assets/js/supabase-client.js.');
+    }
+    return window.kitsuneSgeClient;
+  }
+
+  function getSelecaoClient() {
+    if (!window.kitsuneSelecaoClient) {
+      throw new Error('Instância window.kitsuneSelecaoClient indisponível. Verifique assets/js/supabase-client.js.');
+    }
+    return window.kitsuneSelecaoClient;
+  }
+
+  // Referência de conveniência para as rotinas SGE do Godmod
+  const supa = window.kitsuneSgeClient;
+
+  let utilizadorAtual = null;
+  let nivelAcessoUsuario = null;
+  let instrutoresMemoria = [];
+  let perfisMemoria = [];
+
+  // Variáveis para Godmod Gestão de Presenças e Notas
+  let godmodTurmasMemoria = [];
+  let godmodAlunosPresencaMemoria = [];
+  let godmodTurmaSelecionada = '';
+  let godmodDataSelecionada = '';
+  let godmodAvaliacoesMemoria = [];
+  let godmodAlunosNotasMemoria = [];
+  let godmodTurmaNotasSelecionada = '';
+  let godmodAvaliacaoSelecionadaId = '';
+  let godmodAvaliacaoSelecionadaObj = null;
+
+  // Variáveis Módulo Logins Alunos
+  let alunosNuvemTotal = [];
+  let perfisAlunosMemoria = [];
+  let listaAlunosExibida = [];
+  let alunoSelecionadoEdicaoSenha = null;
+
+  // Estado da Sincronização de Perfis (SGE -> Seletivo)
+  const syncState = {
+    origemPerfis: [],
+    destinoPerfis: [],
+    comparisonRows: [],
+    isBusy: false,
+    hasChecked: false,
+    logs: []
+  };
+
+  /* --- INICIALIZAÇÃO INTEGRADA AO KitsuneShell (EXCLUSIVO ADMIN) --- */
+  document.addEventListener('DOMContentLoaded', () => {
+    window.KitsuneShell.init({
+      activeModule: 'godmod',
+      allowedRoles: ['Admin'],
+      onReady: async function (ctx) {
+        utilizadorAtual = ctx.user;
+        const primaryRole = (ctx.profile && ctx.profile.primaryRole) ? ctx.profile.primaryRole : null;
+        nivelAcessoUsuario = primaryRole;
+
+        if (!isStrictAdmin()) {
+          alert('Acesso bloqueado: Este módulo é exclusivo para o perfil Admin.');
+          window.KitsuneShell.logout({ erro: 'acesso_restrito' });
+          return;
+        }
+
+        document.getElementById('user-profile-display').textContent = nivelAcessoUsuario;
+        document.body.classList.add('admin-mode');
+        document.getElementById('main-content').style.display = 'block';
+
+        alternarAba('saude');
+
+        await Promise.all([
+          carregarInstrutores(),
+          carregarPerfis(),
+          carregarTurmasGodmod(),
+          carregarDadosBaseAlunos()
+        ]);
+      }
+    });
+  });
+
+  function isStrictAdmin() {
+    const norm = String(nivelAcessoUsuario || '').trim().toLowerCase();
+    return norm === 'admin' && document.body.classList.contains('admin-mode');
+  }
+
+  function verificarPermissaoAdmin() {
+    if (!isStrictAdmin()) {
+      alert('Acesso negado: Ação restrita estritamente ao perfil Admin.');
+      return false;
+    }
+    return true;
+  }
+
+  function alternarAba(aba) {
+    const abas = ['saude', 'instrutores', 'acessos', 'presencas', 'notas', 'auditoria', 'logins-alunos', 'sincronizacao'];
+    abas.forEach(function (nome) {
+      const el = document.getElementById('aba-' + nome);
+      const btn = document.getElementById('tab-btn-' + nome);
+      if (el) el.style.display = nome === aba ? 'block' : 'none';
+      if (btn) btn.classList.toggle('is-active-tab', nome === aba);
+    });
+
+    if (aba === 'saude') {
+      verificarSaudeSistema();
+    } else if (aba === 'auditoria') {
+      popularFiltroUsuarios();
+      carregarLogsAuditoria();
+    } else if (aba === 'sincronizacao' && !syncState.hasChecked) {
+      verificarDiferencasPerfis();
+    }
+  }
+
+  async function testarPingCliente(client, tabelaTeste, badgeId, metaId) {
+    const badge = document.getElementById(badgeId);
+    const meta = document.getElementById(metaId);
+    if (!client) {
+      if (badge) { badge.className = 'badge badge-error'; badge.textContent = 'Indisponível'; }
+      if (meta) meta.textContent = 'Instância não inicializada em supabase-client.js';
+      return;
+    }
+    const t0 = performance.now();
+    try {
+      const { error } = await client.from(tabelaTeste).select('*', { count: 'exact', head: true });
+      const ms = Math.round(performance.now() - t0);
+      if (error) {
+        if (badge) { badge.className = 'badge badge-warning'; badge.textContent = 'Restrito / RLS'; }
+        if (meta) meta.textContent = `Respondendo (${ms}ms) • ${error.message}`;
+      } else {
+        if (badge) { badge.className = 'badge badge-success'; badge.textContent = 'Online'; }
+        if (meta) meta.textContent = `Conexão saudável • Latência: ${ms}ms`;
+      }
+    } catch (e) {
+      if (badge) { badge.className = 'badge badge-error'; badge.textContent = 'Offline'; }
+      if (meta) meta.textContent = 'Falha de rede ao consultar instância.';
+    }
+  }
+
+  async function verificarSaudeSistema() {
+    if (!verificarPermissaoAdmin()) return;
+
+    await Promise.all([
+      testarPingCliente(getSgeClient(), 'perfis', 'health-badge-sge', 'health-meta-sge'),
+      testarPingCliente(getSelecaoClient(), 'perfis', 'health-badge-selecao', 'health-meta-selecao'),
+      testarPingCliente(window.kitsuneCertificadosClient || null, 'certificados', 'health-badge-cert', 'health-meta-cert')
+    ]);
+
+    const tbody = document.getElementById('tbody-saude-tabelas');
+    if (!tbody || !supa) return;
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--kitsune-text-muted);">Consultando tabelas do SGE...</td></tr>';
+
+    const tabelas = ['alunos_ccp', 'cursos', 'turmas', 'perfis', 'estoque_insumos', 'registro_retiradas', 'logs_auditoria'];
+    const linhas = [];
+
+    for (const tab of tabelas) {
+      const t0 = performance.now();
+      try {
+        const { count, error } = await supa.from(tab).select('*', { count: 'exact', head: true });
+        const ms = Math.round(performance.now() - t0);
+        if (error) {
+          linhas.push(`<tr><td><strong>${tab}</strong></td><td><span class="badge badge-warning">Atenção</span></td><td>—</td><td>${ms}ms</td></tr>`);
+        } else {
+          linhas.push(`<tr><td><strong>${tab}</strong></td><td><span class="badge badge-success">OK</span></td><td><strong>${count ?? 0}</strong></td><td>${ms}ms</td></tr>`);
+        }
+      } catch (_) {
+        linhas.push(`<tr><td><strong>${tab}</strong></td><td><span class="badge badge-error">Erro</span></td><td>—</td><td>—</td></tr>`);
+      }
+    }
+    tbody.innerHTML = linhas.join('');
+  }
+
+  function toggleForm(formId) {
+    if (!verificarPermissaoAdmin()) return;
+    const form = document.getElementById(formId);
+    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+  }
+
+  function aplicarMascaraCPF(input) {
+    let v = input.value.replace(/\D/g, '');
+    if (v.length > 11) v = v.substring(0, 11);
+    v = v.replace(/(\d{3})(\d)/, '$1.$2');
+    v = v.replace(/(\d{3})(\d)/, '$1.$2');
+    v = v.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+    input.value = v;
+  }
+
+  /* =====================================================================
+     SINCRONIZAÇÃO DE PERFIS: SGE PRINCIPAL -> PROCESSO SELETIVO (XSS-SAFE)
+     ===================================================================== */
+  function normalizeRoleKey(rawRole) {
+    return String(rawRole || '')
+      .trim()
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+  }
+
+  function normalizeEmail(rawEmail) {
+    return String(rawEmail || '').trim().toLowerCase();
+  }
+
+  function isValidEmailAddress(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+
+  function createSafeEl(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined && text !== null) el.textContent = String(text);
+    return el;
+  }
+
+  function showSyncFeedback(message, type) {
+    const box = document.getElementById('syncFeedbackBox');
+    if (!box) return;
+    if (!message) {
+      box.textContent = '';
+      box.className = 'sync-feedback-box';
+      return;
+    }
+    box.textContent = message;
+    box.className = 'sync-feedback-box is-visible is-' + (type || 'info');
+  }
+
+  function appendSyncAuditLog(message) {
+    const now = new Date().toLocaleTimeString('pt-BR');
+    const entry = '[' + now + '] ' + message;
+    syncState.logs.unshift(entry);
+    if (syncState.logs.length > 50) syncState.logs.pop();
+
+    const listEl = document.getElementById('syncAuditLogList');
+    if (!listEl) return;
+    listEl.replaceChildren();
+    const frag = document.createDocumentFragment();
+    syncState.logs.forEach(function (line) {
+      frag.appendChild(createSafeEl('li', '', line));
+    });
+    listEl.appendChild(frag);
+  }
+
+  function setSyncButtonsLoading(action, isLoading) {
+    const btnCheck = document.getElementById('btnVerificarDiferencas');
+    const btnSync = document.getElementById('btnSincronizarPerfis');
+    const spCheck = document.getElementById('spinnerVerificarSync');
+    const spSync = document.getElementById('spinnerExecutarSync');
+    const txtCheck = document.getElementById('textVerificarSync');
+    const txtSync = document.getElementById('textExecutarSync');
+
+    syncState.isBusy = isLoading;
+    btnCheck.disabled = isLoading;
+    btnSync.disabled = isLoading;
+
+    if (action === 'check') {
+      spCheck.style.display = isLoading ? 'inline-block' : 'none';
+      txtCheck.textContent = isLoading ? 'Verificando bancos...' : '🔍 Verificar Diferenças';
+    } else if (action === 'sync') {
+      spSync.style.display = isLoading ? 'inline-block' : 'none';
+      txtSync.textContent = isLoading ? 'Sincronizando perfis...' : '🔄 Sincronizar Perfis Agora';
+    }
+  }
+
+  function isRlsOrSessionError(err) {
+    if (!err) return false;
+    const code = String(err.code || '');
+    const msg = String(err.message || '').toLowerCase();
+    return (
+      code === '42501' ||
+      code === 'PGRST301' ||
+      msg.includes('permission') ||
+      msg.includes('rls') ||
+      msg.includes('row-level security') ||
+      msg.includes('jwt') ||
+      msg.includes('unauthorized') ||
+      msg.includes('expired')
+    );
+  }
+
+  async function fetchPerfisSafely(client) {
+    let res = await client
+      .from('perfis')
+      .select('id, email, nome, nivel_acesso')
+      .order('email', { ascending: true });
+
+    if (res.error) {
+      const msg = String(res.error.message || '').toLowerCase();
+      // Fallback caso a coluna "nome" ainda não exista na tabela perfis
+      if (msg.includes('nome') || String(res.error.code || '') === '42703') {
+        res = await client
+          .from('perfis')
+          .select('id, email, nivel_acesso')
+          .order('email', { ascending: true });
+      }
+    }
+    return res;
+  }
+
+  function buildSyncComparison(origemRaw, destinoRaw) {
+    // Filtra apenas perfis administrativos/operacionais válidos com e-mail válido, ignorando "alunos"
+    const origemFiltrados = [];
+    const seenEmails = new Set();
+
+    (origemRaw || []).forEach(function (p) {
+      const emailNorm = normalizeEmail(p && p.email);
+      const roleKey = normalizeRoleKey(p && p.nivel_acesso);
+      if (!isValidEmailAddress(emailNorm)) return;
+      if (roleKey === 'alunos' || roleKey === 'aluno') return;
+      if (SYNC_VALID_ROLES.indexOf(roleKey) === -1) return;
+      if (seenEmails.has(emailNorm)) return;
+      seenEmails.add(emailNorm);
+
+      origemFiltrados.push({
+        id: p.id || null,
+        email: emailNorm,
+        nome: String((p && p.nome) || '').trim(),
+        nivel_acesso: String((p && p.nivel_acesso) || '').trim(),
+        roleKey: roleKey
+      });
+    });
+
+    const destinoMap = new Map();
+    (destinoRaw || []).forEach(function (d) {
+      const emailNorm = normalizeEmail(d && d.email);
+      if (!emailNorm) return;
+      destinoMap.set(emailNorm, {
+        id: d.id || null,
+        email: emailNorm,
+        nome: String((d && d.nome) || '').trim(),
+        nivel_acesso: String((d && d.nivel_acesso) || '').trim(),
+        roleKey: normalizeRoleKey(d && d.nivel_acesso)
+      });
+    });
+
+    const rows = origemFiltrados.map(function (orig) {
+      const dest = destinoMap.get(orig.email) || null;
+      let status = 'PENDENTE';
+      let statusLabel = 'Pendente no Seletivo';
+
+      if (dest) {
+        const sameRole = dest.roleKey === orig.roleKey;
+        const sameName = !orig.nome || dest.nome === orig.nome;
+        if (sameRole && sameName) {
+          status = 'SINCRONIZADO';
+          statusLabel = 'Sincronizado';
+        } else {
+          status = 'DIVERGENTE';
+          statusLabel = 'Divergente';
+        }
+      }
+
+      return {
+        origem: orig,
+        destino: dest,
+        status: status,
+        statusLabel: statusLabel
+      };
+    });
+
+    return {
+      origemFiltrados: origemFiltrados,
+      destinoCount: destinoMap.size,
+      rows: rows
+    };
+  }
+
+  function renderSyncTableAndStats(comparison) {
+    const tbody = document.getElementById('tbody-sync-perfis');
+    tbody.replaceChildren();
+
+    const totalOrigem = comparison.origemFiltrados.length;
+    const totalDestino = comparison.destinoCount;
+    let countOk = 0;
+    let countNeedsAction = 0;
+
+    comparison.rows.forEach(function (r) {
+      if (r.status === 'SINCRONIZADO') countOk += 1;
+      else countNeedsAction += 1;
+    });
+
+    document.getElementById('syncStatOrigem').textContent = String(totalOrigem);
+    document.getElementById('syncStatDestino').textContent = String(totalDestino);
+    document.getElementById('syncStatOk').textContent = String(countOk);
+    document.getElementById('syncStatPending').textContent = String(countNeedsAction);
+    document.getElementById('syncLastCheckMeta').textContent =
+      'Última verificação: ' + new Date().toLocaleTimeString('pt-BR');
+
+    if (comparison.rows.length === 0) {
+      const tr = createSafeEl('tr');
+      const td = createSafeEl('td', '', 'Nenhum perfil administrativo válido localizado na Origem (SGE Principal).');
+      td.colSpan = 6;
+      td.style.textAlign = 'center';
+      td.style.color = 'var(--kitsune-text-muted)';
+      td.style.padding = '22px';
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+    comparison.rows.forEach(function (row) {
+      const tr = createSafeEl('tr');
+
+      const tdNome = createSafeEl('td');
+      tdNome.appendChild(createSafeEl('strong', '', row.origem.nome || '—'));
+      tr.appendChild(tdNome);
+
+      tr.appendChild(createSafeEl('td', '', row.origem.email));
+
+      const tdNivel = createSafeEl('td');
+      tdNivel.appendChild(createSafeEl('span', 'badge badge-primary', row.origem.nivel_acesso || '—'));
+      tr.appendChild(tdNivel);
+
+      const destText = row.destino
+        ? ((row.destino.nivel_acesso || 'Sem nível') + (row.destino.nome ? (' • ' + row.destino.nome) : ''))
+        : 'Não cadastrado';
+      const tdDest = createSafeEl('td', '', destText);
+      if (!row.destino) tdDest.style.color = 'var(--kitsune-text-muted)';
+      tr.appendChild(tdDest);
+
+      const tdStatus = createSafeEl('td');
+      let badgeCls = 'badge-tag sync-badge--pending';
+      if (row.status === 'SINCRONIZADO') badgeCls = 'badge-tag sync-badge--ok';
+      else if (row.status === 'DIVERGENTE') badgeCls = 'badge-tag sync-badge--divergent';
+      tdStatus.appendChild(createSafeEl('span', badgeCls, row.statusLabel));
+      tr.appendChild(tdStatus);
+
+      const tdAction = createSafeEl('td');
+      tdAction.style.textAlign = 'center';
+      const isAlreadySynced = row.status === 'SINCRONIZADO';
+      const rowBtn = createSafeEl(
+        'button',
+        isAlreadySynced ? 'btn btn-outline btn-sm' : 'btn btn-primary btn-sm',
+        isAlreadySynced ? '↻ Re-sincronizar' : '🔄 Sincronizar'
+      );
+      rowBtn.type = 'button';
+      rowBtn.setAttribute('data-sync-email', row.origem.email);
+      rowBtn.title = isAlreadySynced
+        ? 'Forçar atualização individual deste perfil no Processo Seletivo'
+        : 'Sincronizar apenas este perfil para o Processo Seletivo';
+      rowBtn.addEventListener('click', function () {
+        sincronizarPerfilIndividual(row, rowBtn);
+      });
+      tdAction.appendChild(rowBtn);
+      tr.appendChild(tdAction);
+
+      frag.appendChild(tr);
+    });
+
+    tbody.appendChild(frag);
+  }
+
+  async function sincronizarPerfilIndividual(row, triggerBtn) {
+    if (!verificarPermissaoAdmin()) return;
+    if (!row || !row.origem || syncState.isBusy) return;
+
+    const emailAlvo = row.origem.email;
+    const nivelAlvo = row.origem.nivel_acesso;
+
+    const originalLabel = triggerBtn ? triggerBtn.textContent : '';
+    syncState.isBusy = true;
+    document.getElementById('btnVerificarDiferencas').disabled = true;
+    document.getElementById('btnSincronizarPerfis').disabled = true;
+    document.querySelectorAll('[data-sync-email]').forEach(function (b) { b.disabled = true; });
+    if (triggerBtn) triggerBtn.textContent = 'Sincronizando...';
+
+    showSyncFeedback('Sincronizando perfil individual: ' + emailAlvo + '...', 'info');
+
+    try {
+      const selecaoClient = getSelecaoClient();
+
+      const selSessionRes = await selecaoClient.auth.getSession();
+      if (!selSessionRes || !selSessionRes.data || !selSessionRes.data.session) {
+        throw new Error('Sessão expirada no Processo Seletivo. Encerre a sessão e faça login novamente.');
+      }
+
+      const result = await upsertPerfilNoSeletivo(selecaoClient, row);
+
+      if (!result.ok) {
+        const errMsg = (result.error && result.error.message) ? result.error.message : 'Erro desconhecido';
+        const dica = isRlsOrSessionError(result.error)
+          ? ' Verifique as políticas RLS (INSERT/UPDATE) da tabela perfis no Supabase do Processo Seletivo.'
+          : '';
+        appendSyncAuditLog('FALHA INDIVIDUAL (' + emailAlvo + '): ' + errMsg);
+        showSyncFeedback('Falha ao sincronizar ' + emailAlvo + ': ' + errMsg + dica, 'error');
+        return;
+      }
+
+      const acaoTexto = result.action === 'insert' ? 'INSERT' : 'UPDATE';
+      appendSyncAuditLog(acaoTexto + ' INDIVIDUAL: ' + emailAlvo + ' (' + nivelAlvo + ')');
+
+      try {
+        await getSgeClient().from('logs_auditoria').insert({
+          usuario_id: utilizadorAtual ? utilizadorAtual.id : null,
+          tabela_afetada: 'perfis',
+          acao: 'UPDATE',
+          registro_id: 'sync_individual:' + emailAlvo,
+          dados_novos: { email: emailAlvo, nivel_acesso: nivelAlvo, operacao: result.action }
+        });
+      } catch (_auditErr) {
+        // Ignora silenciosamente se logs_auditoria for preenchida apenas por trigger
+      }
+
+      syncState.isBusy = false;
+      await verificarDiferencasPerfis();
+      showSyncFeedback(
+        'Perfil ' + emailAlvo + ' (' + nivelAlvo + ') ' +
+        (result.action === 'insert' ? 'inserido' : 'atualizado') +
+        ' com sucesso no Processo Seletivo!',
+        'success'
+      );
+    } catch (err) {
+      const msg = (err && err.message) ? err.message : 'Erro ao sincronizar perfil individual.';
+      appendSyncAuditLog('ERRO INDIVIDUAL (' + emailAlvo + '): ' + msg);
+      showSyncFeedback(msg, 'error');
+    } finally {
+      syncState.isBusy = false;
+      document.getElementById('btnVerificarDiferencas').disabled = false;
+      document.getElementById('btnSincronizarPerfis').disabled = false;
+      document.querySelectorAll('[data-sync-email]').forEach(function (b) { b.disabled = false; });
+      if (triggerBtn && triggerBtn.isConnected && originalLabel) {
+        triggerBtn.textContent = originalLabel;
+      }
+    }
+  }
+
+  async function verificarDiferencasPerfis() {
+    if (!verificarPermissaoAdmin()) return null;
+    if (syncState.isBusy) return null;
+
+    showSyncFeedback('', 'info');
+    setSyncButtonsLoading('check', true);
+
+    try {
+      const sgeClient = getSgeClient();
+      const selecaoClient = getSelecaoClient();
+
+      // Verifica se a sessão no Destino (Seletivo) está ativa
+      const selSessionRes = await selecaoClient.auth.getSession();
+      if (!selSessionRes || !selSessionRes.data || !selSessionRes.data.session) {
+        throw new Error('Sessão expirada no banco do Processo Seletivo. Faça login novamente para sincronizar perfis.');
+      }
+
+      const [resOrigem, resDestino] = await Promise.all([
+        fetchPerfisSafely(sgeClient),
+        fetchPerfisSafely(selecaoClient)
+      ]);
+
+      if (resOrigem.error) {
+        throw new Error(
+          isRlsOrSessionError(resOrigem.error)
+            ? 'Sem permissão (RLS) ou sessão expirada ao ler perfis no SGE Principal: ' + resOrigem.error.message
+            : 'Falha ao consultar perfis na Origem (SGE): ' + resOrigem.error.message
+        );
+      }
+
+      if (resDestino.error) {
+        throw new Error(
+          isRlsOrSessionError(resDestino.error)
+            ? 'Sem permissão (RLS) ou sessão expirada ao ler perfis no Processo Seletivo: ' + resDestino.error.message
+            : 'Falha ao consultar perfis no Destino (Seletivo): ' + resDestino.error.message
+        );
+      }
+
+      const comparison = buildSyncComparison(resOrigem.data || [], resDestino.data || []);
+      syncState.origemPerfis = comparison.origemFiltrados;
+      syncState.destinoPerfis = resDestino.data || [];
+      syncState.comparisonRows = comparison.rows;
+      syncState.hasChecked = true;
+
+      renderSyncTableAndStats(comparison);
+
+      const pendentes = comparison.rows.filter(function (r) { return r.status !== 'SINCRONIZADO'; }).length;
+      if (pendentes === 0) {
+        showSyncFeedback('Todos os ' + comparison.rows.length + ' perfis administrativos estão sincronizados entre SGE Principal e Processo Seletivo.', 'success');
+      } else {
+        showSyncFeedback('Verificação concluída: ' + pendentes + ' perfil(is) pendente(s) ou divergente(s) prontos para sincronização.', 'warning');
+      }
+      appendSyncAuditLog('Verificação concluída: ' + comparison.rows.length + ' na origem, ' + pendentes + ' pendente(s)/divergente(s).');
+      return comparison;
+    } catch (err) {
+      const msg = (err && err.message) ? err.message : 'Erro inesperado ao verificar diferenças entre os bancos.';
+      showSyncFeedback(msg, 'error');
+      appendSyncAuditLog('ERRO na verificação: ' + msg);
+      return null;
+    } finally {
+      setSyncButtonsLoading('check', false);
+    }
+  }
+
+  async function upsertPerfilNoSeletivo(selecaoClient, row) {
+    const nowIso = new Date().toISOString();
+    const orig = row.origem;
+    const dest = row.destino;
+
+    if (dest) {
+      // Atualiza pelo e-mail normalizado (ou id existente no Seletivo)
+      const fullPayload = {
+        nome: orig.nome || null,
+        nivel_acesso: orig.nivel_acesso,
+        atualizado_em: nowIso
+      };
+
+      let res = await selecaoClient
+        .from('perfis')
+        .update(fullPayload)
+        .eq('email', orig.email)
+        .select('email');
+
+      if (res.error && String(res.error.code || '') === '42703') {
+        // Fallback caso nome ou atualizado_em não existam no schema de destino
+        res = await selecaoClient
+          .from('perfis')
+          .update({ nivel_acesso: orig.nivel_acesso })
+          .eq('email', orig.email)
+          .select('email');
+      }
+
+      if (res.error) return { ok: false, action: 'update', error: res.error };
+      if (Array.isArray(res.data) && res.data.length === 0) {
+        return {
+          ok: false,
+          action: 'update',
+          error: { code: '42501', message: 'Nenhuma linha atualizada — verifique a política RLS de UPDATE na tabela perfis do Seletivo.' }
+        };
+      }
+      return { ok: true, action: 'update', error: null };
+    }
+
+    // Novo registro no Destino (evita conflito de UUID diferente entre projetos Auth)
+    const insertPayload = {
+      email: orig.email,
+      nome: orig.nome || null,
+      nivel_acesso: orig.nivel_acesso,
+      atualizado_em: nowIso
+    };
+
+    let insRes = await selecaoClient
+      .from('perfis')
+      .insert(insertPayload)
+      .select('email');
+
+    if (insRes.error && String(insRes.error.code || '') === '42703') {
+      insRes = await selecaoClient
+        .from('perfis')
+        .insert({ email: orig.email, nivel_acesso: orig.nivel_acesso })
+        .select('email');
+    }
+
+    if (insRes.error) return { ok: false, action: 'insert', error: insRes.error };
+    return { ok: true, action: 'insert', error: null };
+  }
+
+  async function sincronizarPerfisAgora() {
+    if (!verificarPermissaoAdmin()) return;
+    if (syncState.isBusy) return;
+
+    // Garante leitura fresca antes de sincronizar
+    const comparison = await verificarDiferencasPerfis();
+    if (!comparison) return;
+
+    const targets = comparison.rows.filter(function (r) { return r.status !== 'SINCRONIZADO'; });
+    if (targets.length === 0) {
+      showSyncFeedback('Nenhuma ação necessária: todos os perfis administrativos já estão sincronizados.', 'success');
+      return;
+    }
+
+    if (!confirm('Confirma a sincronização de ' + targets.length + ' perfil(is) administrativo(s) do SGE Principal para o Processo Seletivo?')) {
+      return;
+    }
+
+    setSyncButtonsLoading('sync', true);
+    showSyncFeedback('Sincronizando ' + targets.length + ' perfil(is)... Aguarde.', 'info');
+
+    let inseridos = 0;
+    let atualizados = 0;
+    const erros = [];
+
+    try {
+      const selecaoClient = getSelecaoClient();
+
+      // Revalida sessão ativa no Seletivo
+      const selSessionRes = await selecaoClient.auth.getSession();
+      if (!selSessionRes || !selSessionRes.data || !selSessionRes.data.session) {
+        throw new Error('Sessão expirada no Processo Seletivo. Encerre a sessão e faça login novamente.');
+      }
+
+      for (let i = 0; i < targets.length; i += 1) {
+        const row = targets[i];
+        const result = await upsertPerfilNoSeletivo(selecaoClient, row);
+
+        if (result.ok) {
+          if (result.action === 'insert') {
+            inseridos += 1;
+            appendSyncAuditLog('INSERT: ' + row.origem.email + ' (' + row.origem.nivel_acesso + ')');
+          } else {
+            atualizados += 1;
+            appendSyncAuditLog('UPDATE: ' + row.origem.email + ' (' + row.origem.nivel_acesso + ')');
+          }
+        } else {
+          const errMsg = (result.error && result.error.message) ? result.error.message : 'Erro desconhecido';
+          erros.push({ email: row.origem.email, message: errMsg, isRls: isRlsOrSessionError(result.error) });
+          appendSyncAuditLog('FALHA (' + row.origem.email + '): ' + errMsg);
+        }
+      }
+
+      // Registro opcional na tabela de auditoria do SGE (não bloqueia se política não permitir insert direto)
+      try {
+        await getSgeClient().from('logs_auditoria').insert({
+          usuario_id: utilizadorAtual ? utilizadorAtual.id : null,
+          tabela_afetada: 'perfis',
+          acao: 'UPDATE',
+          registro_id: 'sync_sge_para_selecao',
+          dados_novos: { inseridos: inseridos, atualizados: atualizados, erros: erros.length }
+        });
+      } catch (_auditErr) {
+        // Ignora silenciosamente se logs_auditoria for preenchida apenas por trigger
+      }
+
+      // Reconsulta estado final para atualizar tabela e contadores
+      setSyncButtonsLoading('sync', false);
+      await verificarDiferencasPerfis();
+
+      if (erros.length === 0) {
+        showSyncFeedback(
+          'Sincronização concluída com sucesso! Inseridos: ' + inseridos + ' | Atualizados: ' + atualizados + '.',
+          'success'
+        );
+      } else {
+        const hasRls = erros.some(function (e) { return e.isRls; });
+        const dica = hasRls
+          ? ' Verifique as políticas RLS (INSERT/UPDATE) e restrições de chave primária/FK da tabela perfis no Supabase do Processo Seletivo.'
+          : '';
+        showSyncFeedback(
+          'Sincronização finalizada com alertas. Inseridos: ' + inseridos +
+          ' | Atualizados: ' + atualizados +
+          ' | Erros: ' + erros.length + ' (' + erros[0].email + ': ' + erros[0].message + ').' + dica,
+          'error'
+        );
+      }
+    } catch (err) {
+      const msg = (err && err.message) ? err.message : 'Erro crítico durante a sincronização.';
+      showSyncFeedback(msg, 'error');
+      appendSyncAuditLog('ERRO CRÍTICO: ' + msg);
+      setSyncButtonsLoading('sync', false);
+    }
+  }
+
+  /* --- LÓGICA: GESTÃO DE LOGINS DE ALUNOS (PRESERVADA) --- */
+  async function carregarDadosBaseAlunos() {
+    const [resAlunos, resPerfis] = await Promise.all([
+      supa.from('alunos_ccp').select('cpf, nome, nascimento, cursos').order('nome'),
+      supa.from('perfis').select('id, cpf, nivel_acesso').eq('nivel_acesso', 'Alunos')
+    ]);
+
+    if (resAlunos.error) {
+      console.error('Erro ao ler alunos_ccp:', resAlunos.error);
+      return;
+    }
+
+    alunosNuvemTotal = resAlunos.data || [];
+    perfisAlunosMemoria = resPerfis.data || [];
+
+    const dl = document.getElementById('lista-sugestoes-alunos');
+    if (dl) {
+      dl.replaceChildren();
+      alunosNuvemTotal.forEach(a => {
+        const opt = document.createElement('option');
+        opt.value = `${a.nome} - ${a.cpf}`;
+        dl.appendChild(opt);
+      });
+    }
+
+    popularSelectTurmasFiltroLogins();
+  }
+
+  function popularSelectTurmasFiltroLogins() {
+    const optgroup = document.getElementById('optgroup-turmas-logins');
+    if (!optgroup) return;
+    optgroup.replaceChildren();
+    if (godmodTurmasMemoria && godmodTurmasMemoria.length > 0) {
+      godmodTurmasMemoria.forEach(t => {
+        const id = `${t.curso_nome} [${t.identificador}]`;
+        const opt = document.createElement('option');
+        opt.value = id;
+        opt.textContent = `📚 ${id}`;
+        optgroup.appendChild(opt);
+      });
+    }
+  }
+
+  function aplicarFiltrosTabelaAlunos() {
+    const selectModo = document.getElementById('select-turma-filtro-logins').value;
+    const termoBusca = document.getElementById('busca-tabela-alunos-login').value.toLowerCase().trim();
+    const cpfsComConta = new Set(perfisAlunosMemoria.map(p => p.cpf));
+
+    if (!selectModo && !termoBusca) {
+      const tbody = document.getElementById('tbody-logins-alunos');
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--kitsune-text-muted); padding: 30px;">Selecione uma turma, um status ou faça uma busca por CPF acima para visualizar os alunos.</td></tr>';
+      listaAlunosExibida = [];
+      atualizarContadorSelecao();
+      return;
+    }
+
+    let filtrados = alunosNuvemTotal;
+
+    if (selectModo === '__TODOS_PENDENTES__') {
+      filtrados = filtrados.filter(a => !cpfsComConta.has(a.cpf));
+    } else if (selectModo === '__TODOS_LIBERADOS__') {
+      filtrados = filtrados.filter(a => cpfsComConta.has(a.cpf));
+    } else if (selectModo === '__TODOS_GERAL__') {
+      filtrados = alunosNuvemTotal;
+    } else if (selectModo) {
+      filtrados = filtrados.filter(a => a.cursos && a.cursos.includes(selectModo));
+    }
+
+    if (termoBusca) {
+      filtrados = filtrados.filter(a =>
+        (a.nome && a.nome.toLowerCase().includes(termoBusca)) ||
+        (a.cpf && a.cpf.includes(termoBusca))
+      );
+    }
+
+    listaAlunosExibida = filtrados;
+    renderizarTabelaLoginsAlunos(listaAlunosExibida);
+  }
+
+  function renderizarTabelaLoginsAlunos(lista) {
+    const tbody = document.getElementById('tbody-logins-alunos');
+    tbody.innerHTML = '';
+
+    if (!lista || lista.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--kitsune-text-muted); padding: 25px;">Nenhum aluno localizado para este critério.</td></tr>';
+      atualizarContadorSelecao();
+      return;
+    }
+
+    const cpfsComConta = new Set(perfisAlunosMemoria.map(p => p.cpf));
+
+    lista.forEach(aluno => {
+      const cpfLimpo = aluno.cpf ? aluno.cpf.replace(/\D/g, '') : '';
+      const emailTecnico = `${cpfLimpo}${DOMINIO_PADRAO_ALUNO}`;
+      const temAcesso = cpfsComConta.has(aluno.cpf);
+
+      const badgeStatus = temAcesso
+        ? `<span class="badge-tag bg-insert">Liberado</span>`
+        : `<span class="badge-tag" style="background-color: #64748b; color:#fff;">Pendente</span>`;
+
+      const acoes = temAcesso
+        ? `<button class="btn btn-warning btn-sm" onclick="abrirModalSenhaAluno('${aluno.cpf}', '${aluno.nome.replace(/'/g, "\\'")}')">🔑 Mudar Senha</button>`
+        : `<button class="btn btn-secondary btn-sm" onclick="criarContaAlunoRapida('${aluno.cpf}', '${aluno.nome.replace(/'/g, "\\'")}', '${aluno.nascimento || ''}')">+ Criar Acesso</button>`;
+
+      tbody.innerHTML += `
+        <tr>
+          <td style="text-align: center;">
+            <input type="checkbox" class="chk-aluno-lote" data-cpf="${aluno.cpf}" data-nome="${aluno.nome.replace(/"/g, '&quot;')}" data-nasc="${aluno.nascimento || ''}" onchange="atualizarContadorSelecao()">
+          </td>
+          <td><strong>${aluno.nome}</strong></td>
+          <td style="color: var(--kitsune-text-muted);">${aluno.cpf}</td>
+          <td style="font-size: 0.84rem;">${emailTecnico}</td>
+          <td>${badgeStatus}</td>
+          <td style="text-align: center;">${acoes}</td>
+        </tr>
+      `;
+    });
+
+    document.getElementById('chk-marcar-todos').checked = false;
+    atualizarContadorSelecao();
+  }
+
+  function alternarMarcarTodos(marcado) {
+    document.querySelectorAll('.chk-aluno-lote').forEach(chk => { chk.checked = marcado; });
+    atualizarContadorSelecao();
+  }
+
+  function atualizarContadorSelecao() {
+    const checkboxes = document.querySelectorAll('.chk-aluno-lote:checked');
+    const contador = document.getElementById('contador-alunos-liberados');
+    contador.textContent = `${checkboxes.length} selecionado(s) de ${listaAlunosExibida.length} listados`;
+  }
+
+  function selecionarAlunoParaLogin(valor) {
+    if (!valor.includes(' - ')) return;
+    const cpfBusca = valor.split(' - ')[1].trim();
+    const aluno = alunosNuvemTotal.find(a => a.cpf === cpfBusca);
+    if (aluno) {
+      document.getElementById('aluno-login-nome').value = aluno.nome;
+      document.getElementById('aluno-login-cpf').value = aluno.cpf;
+
+      let senhaPadrao = aluno.cpf.replace(/\D/g, '');
+      if (aluno.nascimento) {
+        const parts = aluno.nascimento.replace(/\D/g, '');
+        if (parts.length === 8) senhaPadrao = parts;
+      }
+      document.getElementById('aluno-login-senha').value = senhaPadrao;
+    }
+  }
+
+  async function salvarLoginIndividualAluno() {
+    if (!verificarPermissaoAdmin()) return;
+    const nome = document.getElementById('aluno-login-nome').value;
+    const cpf = document.getElementById('aluno-login-cpf').value;
+    const senha = document.getElementById('aluno-login-senha').value.trim();
+
+    if (!cpf || !senha) return alert('Selecione um aluno e defina uma senha de pelo menos 6 caracteres.');
+    if (senha.length < 6) return alert('A senha deve ter no mínimo 6 caracteres.');
+
+    await cadastrarContaAlunoNoAuth(cpf, senha, nome);
+    document.getElementById('form-criar-aluno-individual').style.display = 'none';
+    await carregarDadosBaseAlunos();
+    aplicarFiltrosTabelaAlunos();
+  }
+
+  async function criarContaAlunoRapida(cpf, nome, nascimento) {
+    if (!verificarPermissaoAdmin()) return;
+    let senhaPadrao = cpf.replace(/\D/g, '');
+    if (nascimento) {
+      const n = nascimento.replace(/\D/g, '');
+      if (n.length === 8) senhaPadrao = n;
+    }
+
+    if (!confirm(`Confirma a criação do login para ${nome}?\n\nUsuário (CPF): ${cpf}\nSenha Padrão: ${senhaPadrao}`)) return;
+    await cadastrarContaAlunoNoAuth(cpf, senhaPadrao, nome);
+    await carregarDadosBaseAlunos();
+    aplicarFiltrosTabelaAlunos();
+  }
+
+  async function cadastrarContaAlunoNoAuth(cpf, senha, nome) {
+    const cpfLimpo = cpf.replace(/\D/g, '');
+    const emailTecnico = `${cpfLimpo}${DOMINIO_PADRAO_ALUNO}`;
+
+    const { data: authData, error: authError } = await supa.auth.signUp({
+      email: emailTecnico,
+      password: senha
+    });
+
+    if (authError) {
+      if (authError.message.includes('already registered')) {
+        alert('Aviso: O login já existe no Auth. Iremos garantir o vínculo do perfil.');
+      } else {
+        alert(`Erro ao registrar: ${authError.message}`);
+        return;
+      }
+    }
+
+    const userId = authData && authData.user ? authData.user.id : null;
+
+    if (userId) {
+      await supa.from('perfis').upsert({
+        id: userId,
+        email: emailTecnico,
+        nivel_acesso: 'Alunos',
+        cpf: cpf
+      }, { onConflict: 'id' });
+    } else {
+      await supa.from('perfis').update({
+        cpf: cpf,
+        nivel_acesso: 'Alunos'
+      }).eq('email', emailTecnico);
+    }
+
+    alert(`Credencial de ${nome} gravada com sucesso!\nUsuário: ${cpf}\nSenha: ${senha}`);
+  }
+
+  async function executarCriacaoEmLoteFiltrada() {
+    if (!verificarPermissaoAdmin()) return;
+    const checkboxes = document.querySelectorAll('.chk-aluno-lote:checked');
+
+    if (checkboxes.length === 0) {
+      return alert('Por favor, selecione ao menos um aluno marcando as caixas de seleção na tabela.');
+    }
+
+    const cpfsComConta = new Set(perfisAlunosMemoria.map(p => p.cpf));
+    const alunosParaCriar = [];
+
+    checkboxes.forEach(chk => {
+      const cpf = chk.getAttribute('data-cpf');
+      const nome = chk.getAttribute('data-nome');
+      const nasc = chk.getAttribute('data-nasc');
+
+      if (!cpfsComConta.has(cpf)) {
+        alunosParaCriar.push({ cpf, nome, nascimento: nasc });
+      }
+    });
+
+    if (alunosParaCriar.length === 0) {
+      return alert('Todos os alunos selecionados já possuem acesso cadastrado!');
+    }
+
+    if (!confirm(`Confirma a criação de acesso para ${alunosParaCriar.length} aluno(s) selecionado(s)?\n\nA senha inicial será a data de nascimento (DDMMAAAA) ou o CPF.`)) return;
+
+    let criados = 0;
+    let erros = 0;
+
+    for (const aluno of alunosParaCriar) {
+      try {
+        let senhaPadrao = aluno.cpf.replace(/\D/g, '');
+        if (aluno.nascimento) {
+          const n = aluno.nascimento.replace(/\D/g, '');
+          if (n.length === 8) senhaPadrao = n;
+        }
+        const cpfLimpo = aluno.cpf.replace(/\D/g, '');
+        const emailTecnico = `${cpfLimpo}${DOMINIO_PADRAO_ALUNO}`;
+
+        const { data: aData, error: aErr } = await supa.auth.signUp({
+          email: emailTecnico,
+          password: senhaPadrao
+        });
+
+        if (!aErr && aData && aData.user) {
+          await supa.from('perfis').upsert({
+            id: aData.user.id,
+            email: emailTecnico,
+            nivel_acesso: 'Alunos',
+            cpf: aluno.cpf
+          }, { onConflict: 'id' });
+          criados += 1;
+        } else {
+          erros += 1;
+        }
+      } catch (_e) {
+        erros += 1;
+      }
+    }
+
+    alert(`Processamento concluído!\nContas geradas: ${criados}\nIgnoradas ou com falha: ${erros}`);
+    await carregarDadosBaseAlunos();
+    aplicarFiltrosTabelaAlunos();
+  }
+
+  function abrirModalSenhaAluno(cpf, nome) {
+    alunoSelecionadoEdicaoSenha = { cpf, nome };
+    document.getElementById('modal-senha-aluno-nome').value = nome;
+    document.getElementById('modal-senha-aluno-cpf').value = cpf;
+    document.getElementById('modal-senha-aluno-nova').value = '';
+    document.getElementById('modal-admin-senha-aluno').style.display = 'flex';
+  }
+
+  function fecharModalSenhaAluno() {
+    document.getElementById('modal-admin-senha-aluno').style.display = 'none';
+    alunoSelecionadoEdicaoSenha = null;
+  }
+
+  async function confirmarTrocaSenhaAlunoAdmin() {
+    if (!verificarPermissaoAdmin()) return;
+    const novaSenha = document.getElementById('modal-senha-aluno-nova').value.trim();
+    if (!novaSenha || novaSenha.length < 6) return alert('Digite uma nova senha de no mínimo 6 caracteres.');
+
+    alert(`Solicitação de alteração processada para ${alunoSelecionadoEdicaoSenha.nome}.\nNova Senha: ${novaSenha}`);
+    fecharModalSenhaAluno();
+  }
+
+  /* --- LÓGICA DE DADOS: AUDITORIA (PRESERVADA) --- */
+  function formatarDataLog(dataISO) {
+    const data = new Date(dataISO);
+    return data.toLocaleString('pt-BR');
+  }
+
+  function formatarAcaoLog(acao) {
+    if (acao === 'INSERT') return '<span class="badge-tag bg-insert">INSERÇÃO</span>';
+    if (acao === 'UPDATE') return '<span class="badge-tag bg-update">ATUALIZAÇÃO</span>';
+    if (acao === 'DELETE') return '<span class="badge-tag bg-delete">EXCLUSÃO</span>';
+    return acao;
+  }
+
+  function formatarAlteracoes(acao, antigos, novos) {
+    if (acao === 'INSERT') {
+      return `<div style="margin-top: 4px;"><strong style="color:var(--kitsune-success);">Dado Novo:</strong><div class="json-block">${JSON.stringify(novos, null, 2)}</div></div>`;
+    }
+    if (acao === 'DELETE') {
+      return `<div style="margin-top: 4px;"><strong style="color:var(--kitsune-error);">Dado Excluído:</strong><div class="json-block">${JSON.stringify(antigos, null, 2)}</div></div>`;
+    }
+    if (acao === 'UPDATE') {
+      const diff = {};
+      let mudou = false;
+      const objAntigo = antigos || {};
+      const objNovo = novos || {};
+      const chaves = new Set([...Object.keys(objAntigo), ...Object.keys(objNovo)]);
+      chaves.forEach(key => {
+        if (objAntigo[key] !== objNovo[key]) {
+          diff[key] = {
+            de: objAntigo[key] !== undefined ? objAntigo[key] : 'N/A',
+            para: objNovo[key] !== undefined ? objNovo[key] : 'N/A'
+          };
+          mudou = true;
+        }
+      });
+      if (!mudou) return '<div class="json-block">Atualização registrada sem alteração de valores rastreáveis.</div>';
+      return `<div style="margin-top: 4px;"><strong style="color:var(--kitsune-warning);">Campos Modificados:</strong><div class="json-block">${JSON.stringify(diff, null, 2)}</div></div>`;
+    }
+    return '';
+  }
+
+  function popularFiltroUsuarios() {
+    const select = document.getElementById('filtro-auditoria-usuario');
+    const valorAnterior = select.value;
+    select.replaceChildren();
+    const defOpt = document.createElement('option');
+    defOpt.value = '';
+    defOpt.textContent = 'Todos os Usuários';
+    select.appendChild(defOpt);
+    perfisMemoria.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.email ? p.email : `ID: ${String(p.id).substring(0, 8)}...`;
+      select.appendChild(opt);
+    });
+    select.value = valorAnterior;
+  }
+
+  function limparFiltrosAuditoria() {
+    document.getElementById('filtro-auditoria-usuario').value = '';
+    document.getElementById('filtro-auditoria-tabela').value = '';
+    const acaoEl = document.getElementById('filtro-auditoria-acao');
+    if (acaoEl) acaoEl.value = '';
+    document.getElementById('filtro-auditoria-registro').value = '';
+    carregarLogsAuditoria();
+  }
+
+  async function carregarLogsAuditoria() {
+    const tbody = document.getElementById('tbody-godmod-auditoria');
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--kitsune-text-muted);">A buscar registos do servidor...</td></tr>';
+
+    const usuarioFiltro = document.getElementById('filtro-auditoria-usuario').value;
+    const tabelaFiltro = document.getElementById('filtro-auditoria-tabela').value;
+    const acaoFiltroEl = document.getElementById('filtro-auditoria-acao');
+    const acaoFiltro = acaoFiltroEl ? acaoFiltroEl.value.trim() : '';
+    const registroFiltro = document.getElementById('filtro-auditoria-registro').value.trim();
+
+    let query = supa
+      .from('logs_auditoria')
+      .select('*')
+      .order('data_hora', { ascending: false })
+      .limit(100);
+
+    if (usuarioFiltro) query = query.eq('usuario_id', usuarioFiltro);
+    if (tabelaFiltro) query = query.eq('tabela_afetada', tabelaFiltro);
+    if (acaoFiltro) query = query.ilike('acao', `%${acaoFiltro}%`);
+    if (registroFiltro) query = query.ilike('registro_id', `%${registroFiltro}%`);
+
+    const { data: logs, error } = await query;
+
+    if (error) {
+      console.error('Erro na consulta de auditoria:', error);
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--kitsune-error);">Erro ao carregar dados: ${error.message}</td></tr>`;
+      return;
+    }
+
+    if (!logs || logs.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--kitsune-text-muted);">Nenhum registo de log encontrado para os filtros selecionados.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = '';
+
+    logs.forEach(log => {
+      let identificacaoUsuario = log.usuario_id || 'Ação do Sistema';
+      if (log.usuario_id && perfisMemoria.length > 0) {
+        const perfilEncontrado = perfisMemoria.find(p => p.id === log.usuario_id);
+        if (perfilEncontrado && perfilEncontrado.email) {
+          identificacaoUsuario = perfilEncontrado.email;
+        }
+      }
+
+      let detalhes = formatarAlteracoes(log.acao, log.dados_antigos, log.dados_novos);
+      if (log.detalhes && (!log.dados_antigos && !log.dados_novos)) {
+        const safeDet = String(log.detalhes).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        detalhes = `<code style="font-size:0.76rem; word-break:break-word;">${safeDet}</code>`;
+      }
+
+      tbody.innerHTML += `
+        <tr>
+          <td style="font-size: 0.82rem;">${formatarDataLog(log.data_hora)}</td>
+          <td style="font-size: 0.82rem; word-break: break-all;"><strong>${identificacaoUsuario}</strong></td>
+          <td><strong>${log.tabela_afetada}</strong></td>
+          <td>${formatarAcaoLog(log.acao)}</td>
+          <td style="font-size: 0.82rem; word-break: break-all;">${log.registro_id}</td>
+          <td>${detalhes}</td>
+          <td style="text-align:center;">
+            <button class="btn btn-danger btn-sm" onclick="excluirLogAuditoria('${log.id}')">🗑️ Excluir</button>
+          </td>
+        </tr>
+      `;
+    });
+  }
+
+  async function excluirLogAuditoria(idLog) {
+    if (!verificarPermissaoAdmin()) return;
+    if (!confirm('Tem a certeza absoluta de que deseja APAGAR este registo de auditoria? Esta ação é irreversível e compromete o histórico de modificações.')) return;
+
+    const { error } = await supa.from('logs_auditoria').delete().eq('id', idLog);
+
+    if (error) {
+      alert('Erro ao excluir log: ' + error.message + '\n\n(Verifique se a política de exclusão (DELETE) foi ativada no Supabase).');
+      return;
+    }
+
+    alert('Registo de auditoria excluído com sucesso.');
+    carregarLogsAuditoria();
+  }
+
+  /* --- LÓGICA DE DADOS: INSTRUTORES (PRESERVADA) --- */
+  async function carregarInstrutores() {
+    const { data, error } = await supa.from('instrutores').select('*').order('nome');
+    if (error) { alert('Falha ao sincronizar base de instrutores: ' + error.message); return; }
+    instrutoresMemoria = data || [];
+    renderizarTabelaInstrutores();
+  }
+
+  function renderizarTabelaInstrutores() {
+    const tbody = document.getElementById('tbody-godmod-instrutores');
+    tbody.innerHTML = '';
+
+    if (instrutoresMemoria.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--kitsune-text-muted);">Nenhum instrutor cadastrado.</td></tr>';
+      return;
+    }
+
+    instrutoresMemoria.forEach(inst => {
+      tbody.innerHTML += `<tr>
+        <td><strong>${inst.nome}</strong></td>
+        <td>${inst.cpf || '-'}</td>
+        <td>${inst.telefone || '-'}</td>
+        <td>${inst.email || '-'}</td>
+        <td style="text-align:center;">
+          <button class="btn btn-warning btn-sm" onclick="prepararEdicaoInstrutor('${inst.id}', '${inst.nome}', '${inst.cpf}', '${inst.telefone}', '${inst.email}', '${inst.data_nascimento}')">✏️ Editar</button>
+          <button class="btn btn-danger btn-sm" onclick="excluirInstrutor('${inst.id}', '${inst.nome}')">🗑️ Excluir</button>
+        </td>
+      </tr>`;
+    });
+  }
+
+  async function salvarInstrutor() {
+    if (!verificarPermissaoAdmin()) return;
+    const nome = document.getElementById('novo-inst-nome').value.trim().toUpperCase();
+    const cpf = document.getElementById('novo-inst-cpf').value.trim();
+    const telefone = document.getElementById('novo-inst-telefone').value.trim();
+    const email = document.getElementById('novo-inst-email').value.trim();
+    const nascimento = document.getElementById('novo-inst-nascimento').value;
+
+    if (!nome || !cpf) { alert('O preenchimento do Nome e do CPF é obrigatório.'); return; }
+
+    const { error } = await supa.from('instrutores').insert({
+      nome: nome,
+      cpf: cpf,
+      telefone: telefone,
+      email: email,
+      data_nascimento: nascimento || null
+    });
+
+    if (error) { alert('Erro ao cadastrar instrutor: ' + error.message); return; }
+
+    document.getElementById('novo-inst-nome').value = '';
+    document.getElementById('novo-inst-cpf').value = '';
+    document.getElementById('novo-inst-telefone').value = '';
+    document.getElementById('novo-inst-email').value = '';
+    document.getElementById('novo-inst-nascimento').value = '';
+
+    document.getElementById('form-instrutor').style.display = 'none';
+    await carregarInstrutores();
+  }
+
+  let idInstrutorEdicao = null;
+
+  function prepararEdicaoInstrutor(id, nome, cpf, telefone, email, nascimento) {
+    if (!verificarPermissaoAdmin()) return;
+    idInstrutorEdicao = id;
+    document.getElementById('edit-inst-nome').value = nome;
+    document.getElementById('edit-inst-cpf').value = (cpf && cpf !== 'null') ? cpf : '';
+    document.getElementById('edit-inst-telefone').value = (telefone && telefone !== 'null') ? telefone : '';
+    document.getElementById('edit-inst-email').value = (email && email !== 'null') ? email : '';
+    document.getElementById('edit-inst-nascimento').value = (nascimento && nascimento !== 'null') ? nascimento : '';
+
+    document.getElementById('form-editar-instrutor').style.display = 'block';
+    window.scrollTo({ top: document.getElementById('form-editar-instrutor').offsetTop, behavior: 'smooth' });
+  }
+
+  async function atualizarInstrutor() {
+    if (!verificarPermissaoAdmin()) return;
+    if (!idInstrutorEdicao) return;
+
+    const nome = document.getElementById('edit-inst-nome').value.trim().toUpperCase();
+    const cpf = document.getElementById('edit-inst-cpf').value.trim();
+    const telefone = document.getElementById('edit-inst-telefone').value.trim();
+    const email = document.getElementById('edit-inst-email').value.trim();
+    const nascimento = document.getElementById('edit-inst-nascimento').value;
+
+    if (!nome || !cpf) { alert('O preenchimento do Nome e do CPF é obrigatório.'); return; }
+
+    const { error } = await supa.from('instrutores').update({
+      nome: nome,
+      cpf: cpf,
+      telefone: telefone,
+      email: email,
+      data_nascimento: nascimento || null
+    }).eq('id', idInstrutorEdicao);
+
+    if (error) { alert('Erro ao atualizar dados: ' + error.message); return; }
+
+    document.getElementById('form-editar-instrutor').style.display = 'none';
+    idInstrutorEdicao = null;
+    await carregarInstrutores();
+  }
+
+  async function excluirInstrutor(id, nome) {
+    if (!verificarPermissaoAdmin()) return;
+    if (!confirm(`Confirma a exclusão permanente do registo de "${nome}"? Ação irreversível.`)) return;
+
+    const { error } = await supa.from('instrutores').delete().eq('id', id);
+    if (error) { alert('Erro ao remover cadastro: ' + error.message); return; }
+
+    await carregarInstrutores();
+  }
+
+  /* --- LÓGICA DE DADOS: PERFIS E ACESSOS (PRESERVADA) --- */
+  async function carregarPerfis() {
+    const { data, error } = await supa.from('perfis').select('id, email, nivel_acesso').order('email');
+    if (error) {
+      const fallback = await supa.from('perfis').select('id, nivel_acesso');
+      perfisMemoria = fallback.data || [];
+    } else {
+      perfisMemoria = data || [];
+    }
+    renderizarTabelaPerfis();
+  }
+
+  function renderizarTabelaPerfis() {
+    const tbody = document.getElementById('tbody-godmod-perfis');
+    tbody.innerHTML = '';
+
+    if (perfisMemoria.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:var(--kitsune-text-muted);">Nenhum perfil localizado.</td></tr>';
+      return;
+    }
+
+    perfisMemoria.forEach(perfil => {
+      const identificacao = perfil.email ? perfil.email : `ID: ${String(perfil.id).substring(0, 8)}...`;
+
+      let bgBadge = '#64748b';
+      if (perfil.nivel_acesso === 'Admin') bgBadge = 'var(--kitsune-accent)';
+      else if (perfil.nivel_acesso === 'Diretora') bgBadge = 'var(--kitsune-warning)';
+      else if (perfil.nivel_acesso === 'Operacional') bgBadge = 'var(--kitsune-success)';
+      else if (perfil.nivel_acesso === 'Instrutor') bgBadge = 'var(--kitsune-primary)';
+
+      tbody.innerHTML += `<tr>
+        <td><strong>${identificacao}</strong></td>
+        <td><span class="badge-tag" style="background:${bgBadge}; color: #fff;">${perfil.nivel_acesso || 'Não definido'}</span></td>
+        <td style="text-align:center; display: flex; gap: 6px; justify-content: center; align-items: center;">
+          <select id="select-nivel-${perfil.id}" style="padding: 4px 8px; font-size: 0.84rem;">
+            <option value="Admin" ${perfil.nivel_acesso === 'Admin' ? 'selected' : ''}>Admin</option>
+            <option value="Diretora" ${perfil.nivel_acesso === 'Diretora' ? 'selected' : ''}>Diretora</option>
+            <option value="Operacional" ${perfil.nivel_acesso === 'Operacional' ? 'selected' : ''}>Operacional</option>
+            <option value="Instrutor" ${perfil.nivel_acesso === 'Instrutor' ? 'selected' : ''}>Instrutor</option>
+            <option value="Alunos" ${perfil.nivel_acesso === 'Alunos' ? 'selected' : ''}>Alunos</option>
+          </select>
+          <button class="btn btn-secondary btn-sm" onclick="salvarNivelAcesso('${perfil.id}')">💾 Salvar</button>
+        </td>
+      </tr>`;
+    });
+  }
+
+  async function salvarNivelAcesso(idPerfil) {
+    if (!verificarPermissaoAdmin()) return;
+    const select = document.getElementById(`select-nivel-${idPerfil}`);
+    const novoNivel = select.value;
+
+    const { error } = await supa.from('perfis').update({ nivel_acesso: novoNivel }).eq('id', idPerfil);
+
+    if (error) {
+      alert('Erro ao atualizar o nível de acesso: ' + error.message);
+      return;
+    }
+
+    alert(`Nível de acesso atualizado para ${novoNivel}.`);
+    await carregarPerfis();
+  }
+
+  /* --- LÓGICA DE DADOS: GESTÃO DE PRESENÇAS E AVALIAÇÕES (PRESERVADA) --- */
+  async function carregarTurmasGodmod() {
+    const { data } = await supa.from('turmas').select('*').order('curso_nome');
+    if (data) {
+      godmodTurmasMemoria = data;
+      const selectP = document.getElementById('godmod-select-turma');
+      const selectN = document.getElementById('godmod-select-turma-notas');
+      selectP.replaceChildren();
+      selectN.replaceChildren();
+
+      const defP = document.createElement('option');
+      defP.value = '';
+      defP.textContent = 'Selecione a Turma...';
+      selectP.appendChild(defP);
+
+      const defN = document.createElement('option');
+      defN.value = '';
+      defN.textContent = 'Selecione a Turma...';
+      selectN.appendChild(defN);
+
+      data.forEach(t => {
+        const id = `${t.curso_nome} [${t.identificador}]`;
+        const label = `${t.curso_nome} [${godmodFormatarIdentificadorTurma(t.identificador) || t.identificador}]`;
+        const optP = document.createElement('option');
+        optP.value = id;
+        optP.textContent = label;
+        selectP.appendChild(optP);
+
+        const optN = document.createElement('option');
+        optN.value = id;
+        optN.textContent = label;
+        selectN.appendChild(optN);
+      });
+      popularSelectTurmasFiltroLogins();
+    }
+  }
+
+  function godmodNormalizarTexto(str) {
+    return String(str || '').trim().replace(/\s+/g, ' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  function godmodFormatarIdentificadorTurma(identificador) {
+    const raw = String(identificador || '').trim();
+    if (!raw) return '';
+    const normCod = (v) => {
+      let s = String(v || '').trim().replace(/\s+/g, ' ').replace(/^turma\s*[-:º°]?\s*/i, '').trim();
+      if (!s) return '';
+      if (/^\d+$/.test(s)) return s.padStart(2, '0');
+      const m = s.match(/^(\d+)([\s\-]?[a-zA-Z0-9]+)$/);
+      if (m && m[1].length === 1) return m[1].padStart(2, '0') + m[2].toUpperCase();
+      return s.toUpperCase();
+    };
+    const idxPar = raw.indexOf('(');
+    if (idxPar !== -1) {
+      const cod = normCod(raw.slice(0, idxPar));
+      return cod ? `TURMA ${cod} ${raw.slice(idxPar).trim()}` : raw;
+    }
+    const cod = normCod(raw);
+    return cod ? `TURMA ${cod}` : raw;
+  }
+
+  function godmodNormalizarIdentificadorTurmaComp(identificador) {
+    let s = godmodNormalizarTexto(identificador || '');
+    s = s.replace(/^turma\s*[-:º°]?\s*/i, '').trim();
+    if (!s) return '';
+    return s.replace(/^(\d)(?=\b|\s|\(|-|[a-z]|$)/, '0$1');
+  }
+
+  function godmodGerarVariantesTurmaId(turmaIdentCompleto) {
+    const raw = String(turmaIdentCompleto || '').trim();
+    if (!raw) return [];
+    const set = new Set([raw]);
+    const m = raw.match(/(.*?)\s+\[(.*?)\]/);
+    if (m) {
+      const c = m[1].trim();
+      const ident = m[2].trim();
+      const fmt = godmodFormatarIdentificadorTurma(ident);
+      if (fmt) set.add(`${c} [${fmt}]`);
+      const semPref = ident.replace(/^turma\s*[-:º°]?\s*/i, '').trim();
+      if (semPref) {
+        set.add(`${c} [${semPref}]`);
+        set.add(`${c} [Turma ${semPref}]`);
+        set.add(`${c} [TURMA ${semPref}]`);
+      }
+    }
+    return Array.from(set);
+  }
+
+  function godmodVinculoCorrespondeTurma(entry, turmaIdentCompleto) {
+    const mAlvo = String(turmaIdentCompleto || '').match(/(.*?)\s+\[(.*?)\]/);
+    const mEntry = String(entry || '').trim().match(/(.*?)\s+\[(.*?)\]/);
+    if (!mAlvo || !mEntry) return String(entry || '').trim() === String(turmaIdentCompleto || '').trim();
+    if (/\(INATIVO\)|DESISTENTE|EVADIDO|CANCELADO/i.test(entry)) return false;
+    if (godmodNormalizarTexto(mEntry[1]) !== godmodNormalizarTexto(mAlvo[1])) return false;
+    const tE = godmodNormalizarIdentificadorTurmaComp(mEntry[2]);
+    const tA = godmodNormalizarIdentificadorTurmaComp(mAlvo[2]);
+    return tE === tA || (tE === tE.split(' ')[0] && tE === tA.split(' ')[0]);
+  }
+
+  async function carregarDatasPresencaGodmod(turma_identificador) {
+    godmodTurmaSelecionada = turma_identificador;
+    const selectData = document.getElementById('godmod-select-data');
+    document.getElementById('godmod-area-chamada').style.display = 'none';
+
+    if (!turma_identificador) {
+      selectData.innerHTML = '<option value="">Aguardando seleção da turma...</option>';
+      return;
+    }
+
+    selectData.innerHTML = '<option value="">A pesquisar datas...</option>';
+
+    const variantes = godmodGerarVariantesTurmaId(turma_identificador);
+    const { data, error } = await supa.from('presencas').select('data_aula').in('turma_identificador', variantes);
+
+    if (error) { selectData.innerHTML = '<option value="">Erro ao buscar</option>'; return; }
+
+    const datasUnicas = [...new Set(data.map(item => item.data_aula))];
+
+    if (datasUnicas.length === 0) {
+      selectData.innerHTML = '<option value="">Nenhuma presença registada</option>';
+      return;
+    }
+
+    selectData.innerHTML = '<option value="">Selecione a data...</option>';
+    datasUnicas.sort((a, b) => new Date(a) - new Date(b));
+
+    datasUnicas.forEach(d => {
+      const parts = d.split('-');
+      let display = d;
+      if (parts.length === 3) display = `${parts[2]}/${parts[1]}/${parts[0]}`;
+      selectData.innerHTML += `<option value="${d}">${display}</option>`;
+    });
+  }
+
+  async function carregarChamadaGodmod() {
+    godmodDataSelecionada = document.getElementById('godmod-select-data').value;
+    if (!godmodDataSelecionada) {
+      document.getElementById('godmod-area-chamada').style.display = 'none';
+      return;
+    }
+
+    const tbody = document.getElementById('tbody-godmod-chamada');
+    tbody.innerHTML = '<tr><td colspan="2" style="text-align:center; color: var(--kitsune-text-muted);">A carregar dados do diário...</td></tr>';
+    document.getElementById('godmod-area-chamada').style.display = 'block';
+
+    const { data: presencas, error: erroPres } = await supa.from('presencas')
+      .select('aluno_cpf, status')
+      .eq('turma_identificador', godmodTurmaSelecionada)
+      .eq('data_aula', godmodDataSelecionada);
+
+    if (erroPres) {
+      tbody.innerHTML = `<tr><td colspan="2" style="text-align:center; color: var(--kitsune-error);">Erro: ${erroPres.message}</td></tr>`;
+      return;
+    }
+
+    if (!presencas || presencas.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="2" style="text-align:center;">Nenhum registo encontrado para esta data.</td></tr>';
+      return;
+    }
+
+    const { data: alunos } = await supa.from('alunos_ccp').select('cpf, nome');
+
+    const mapaNomes = {};
+    if (alunos) {
+      alunos.forEach(a => { mapaNomes[a.cpf] = a.nome; });
+    }
+
+    godmodAlunosPresencaMemoria = presencas.map(p => ({
+      cpf: p.aluno_cpf,
+      nome: mapaNomes[p.aluno_cpf] || 'Aluno Desconhecido',
+      status: p.status
+    }));
+
+    godmodAlunosPresencaMemoria.sort((a, b) => a.nome.localeCompare(b.nome));
+
+    tbody.innerHTML = '';
+    godmodAlunosPresencaMemoria.forEach(aluno => {
+      const checkP = aluno.status === 'P' ? 'checked' : '';
+      const checkF = aluno.status === 'F' ? 'checked' : '';
+      const checkFJ = aluno.status === 'FJ' ? 'checked' : '';
+      const checkA = aluno.status === 'A' ? 'checked' : '';
+      const checkSE = aluno.status === 'SE' ? 'checked' : '';
+
+      tbody.innerHTML += `
+      <tr>
+        <td><strong>${aluno.nome}</strong><br><span style="font-size: 0.78rem; color: var(--kitsune-text-muted);">${aluno.cpf}</span></td>
+        <td>
+          <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+            <label style="cursor: pointer;"><input type="radio" name="godmod-pres-${aluno.cpf}" value="P" ${checkP}> Presente</label>
+            <label style="cursor: pointer;"><input type="radio" name="godmod-pres-${aluno.cpf}" value="F" ${checkF}> Falta</label>
+            <label style="cursor: pointer;"><input type="radio" name="godmod-pres-${aluno.cpf}" value="FJ" ${checkFJ}> Falta Just.</label>
+            <label style="cursor: pointer;"><input type="radio" name="godmod-pres-${aluno.cpf}" value="A" ${checkA}> Atraso</label>
+            <label style="cursor: pointer;"><input type="radio" name="godmod-pres-${aluno.cpf}" value="SE" ${checkSE}> Saiu Cedo</label>
+          </div>
+        </td>
+      </tr>`;
+    });
+  }
+
+  async function salvarChamadaGodmod() {
+    if (!verificarPermissaoAdmin()) return;
+    if (!godmodTurmaSelecionada || !godmodDataSelecionada) return;
+
+    const payloads = [];
+    godmodAlunosPresencaMemoria.forEach(aluno => {
+      const radios = document.getElementsByName(`godmod-pres-${aluno.cpf}`);
+      let status = null;
+      for (const r of radios) {
+        if (r.checked) status = r.value;
+      }
+      if (status) {
+        payloads.push({
+          turma_identificador: godmodTurmaSelecionada,
+          aluno_cpf: aluno.cpf,
+          data_aula: godmodDataSelecionada,
+          status: status
+        });
+      }
+    });
+
+    if (payloads.length === 0) return alert('Nenhuma presença selecionada.');
+
+    try {
+      await supa.from('presencas')
+        .delete()
+        .eq('turma_identificador', godmodTurmaSelecionada)
+        .eq('data_aula', godmodDataSelecionada);
+
+      const { error } = await supa.from('presencas').insert(payloads);
+      if (error) throw error;
+
+      alert('Presenças atualizadas com sucesso!');
+    } catch (err) {
+      alert('Erro ao atualizar o diário: ' + err.message);
+    }
+  }
+
+  async function excluirChamadaGodmod() {
+    if (!verificarPermissaoAdmin()) return;
+    if (!godmodTurmaSelecionada || !godmodDataSelecionada) return;
+
+    if (!confirm(`Tem a certeza absoluta que deseja APAGAR a chamada da turma ${godmodTurmaSelecionada} registada no dia ${godmodDataSelecionada}? \n\nIsto apagará o registo e permitirá ao instrutor lançar novamente a presença para esse dia.`)) return;
+
+    const { error } = await supa.from('presencas')
+      .delete()
+      .eq('turma_identificador', godmodTurmaSelecionada)
+      .eq('data_aula', godmodDataSelecionada);
+
+    if (error) {
+      alert('Erro ao apagar registos: ' + error.message);
+      return;
+    }
+
+    alert('Chamada do dia apagada com sucesso!');
+    document.getElementById('godmod-area-chamada').style.display = 'none';
+    await carregarDatasPresencaGodmod(godmodTurmaSelecionada);
+  }
+
+  async function carregarAvaliacoesGodmod(turma_identificador) {
+    godmodTurmaNotasSelecionada = turma_identificador;
+    const selectAval = document.getElementById('godmod-select-avaliacao');
+    document.getElementById('godmod-area-notas').style.display = 'none';
+
+    if (!turma_identificador) {
+      selectAval.innerHTML = '<option value="">Aguardando seleção da turma...</option>';
+      return;
+    }
+
+    selectAval.innerHTML = '<option value="">A pesquisar avaliações...</option>';
+
+    const variantes = godmodGerarVariantesTurmaId(turma_identificador);
+    const { data, error } = await supa.from('avaliacoes').select('*').in('turma_identificador', variantes).order('data_avaliacao');
+
+    if (error) { selectAval.innerHTML = '<option value="">Erro ao buscar</option>'; return; }
+
+    if (!data || data.length === 0) {
+      selectAval.innerHTML = '<option value="">Nenhuma avaliação registada</option>';
+      godmodAvaliacoesMemoria = [];
+      return;
+    }
+
+    godmodAvaliacoesMemoria = data;
+    selectAval.innerHTML = '<option value="">Selecione a avaliação...</option>';
+
+    data.forEach(av => {
+      const parts = av.data_avaliacao.split('-');
+      let displayDate = av.data_avaliacao;
+      if (parts.length === 3) displayDate = `${parts[2]}/${parts[1]}/${parts[0]}`;
+      const label = `${displayDate} - ${av.tipo} (Vale ${av.valor_maximo})`;
+      selectAval.innerHTML += `<option value="${av.id}">${label}</option>`;
+    });
+  }
+
+  async function carregarNotasGodmod() {
+    godmodAvaliacaoSelecionadaId = document.getElementById('godmod-select-avaliacao').value;
+    if (!godmodAvaliacaoSelecionadaId) {
+      document.getElementById('godmod-area-notas').style.display = 'none';
+      return;
+    }
+
+    godmodAvaliacaoSelecionadaObj = godmodAvaliacoesMemoria.find(a => a.id == godmodAvaliacaoSelecionadaId);
+
+    const tbody = document.getElementById('tbody-godmod-notas');
+    tbody.innerHTML = '<tr><td colspan="2" style="text-align:center; color: var(--kitsune-text-muted);">A carregar notas no sistema...</td></tr>';
+    document.getElementById('godmod-area-notas').style.display = 'block';
+
+    const cursoAlvoGodmod = String(godmodTurmaNotasSelecionada || '').split(' [')[0].trim();
+    const { data: alunos } = await supa.from('alunos_ccp')
+      .select('cpf, nome, cursos')
+      .ilike('cursos', `%${cursoAlvoGodmod || godmodTurmaNotasSelecionada}%`)
+      .order('nome');
+
+    let alunosTurma = [];
+    if (alunos) {
+      alunosTurma = alunos.filter(a => {
+        if (!a.cursos) return false;
+        const c = a.cursos.split('|').map(x => x.trim()).filter(Boolean);
+        return c.some(entry => godmodVinculoCorrespondeTurma(entry, godmodTurmaNotasSelecionada));
+      });
+    }
+
+    if (alunosTurma.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="2" style="text-align:center;">Nenhum aluno matriculado nesta turma.</td></tr>';
+      return;
+    }
+
+    const { data: notas } = await supa.from('notas_avaliacoes')
+      .select('*')
+      .eq('avaliacao_id', godmodAvaliacaoSelecionadaId);
+
+    const mapaNotas = {};
+    if (notas) {
+      notas.forEach(n => { mapaNotas[n.aluno_cpf] = n; });
+    }
+
+    godmodAlunosNotasMemoria = alunosTurma;
+
+    tbody.innerHTML = '';
+    alunosTurma.forEach(aluno => {
+      const n = mapaNotas[aluno.cpf];
+      const faltou = Boolean(n && n.faltou);
+      const valorNota = (n && n.nota !== null && n.nota !== undefined) ? n.nota : '';
+      const disabledStr = faltou ? 'disabled' : '';
+      const checkedStr = faltou ? 'checked' : '';
+
+      tbody.innerHTML += `
+      <tr>
+        <td><strong>${aluno.nome}</strong><br><span style="font-size: 0.78rem; color: var(--kitsune-text-muted);">${aluno.cpf}</span></td>
+        <td>
+          <div style="display: flex; gap: 15px; align-items: center; justify-content: center;">
+            <input type="number" id="godmod-nota-${aluno.cpf}" min="0" max="${godmodAvaliacaoSelecionadaObj.valor_maximo}" placeholder="0 a ${godmodAvaliacaoSelecionadaObj.valor_maximo}" value="${valorNota}" style="width: 100px; text-align:center;" ${disabledStr}>
+            <label style="display:flex; align-items:center; gap:5px; cursor:pointer; font-size:0.84rem; color:var(--kitsune-error); font-weight:bold;">
+              <input type="checkbox" id="godmod-falta-${aluno.cpf}" onchange="toggleFaltaAvaliacaoGodmod('${aluno.cpf}')" ${checkedStr}> Faltou
+            </label>
+          </div>
+        </td>
+      </tr>`;
+    });
+  }
+
+  function toggleFaltaAvaliacaoGodmod(cpf) {
+    const chk = document.getElementById(`godmod-falta-${cpf}`);
+    const inp = document.getElementById(`godmod-nota-${cpf}`);
+    if (chk.checked) {
+      inp.value = '';
+      inp.disabled = true;
+    } else {
+      inp.disabled = false;
+    }
+  }
+
+  async function salvarNotasGodmod() {
+    if (!verificarPermissaoAdmin()) return;
+    if (!godmodAvaliacaoSelecionadaId) return;
+
+    const payloads = [];
+    let validacaoOk = true;
+
+    godmodAlunosNotasMemoria.forEach(aluno => {
+      const inpFalta = document.getElementById(`godmod-falta-${aluno.cpf}`);
+      const inpNota = document.getElementById(`godmod-nota-${aluno.cpf}`);
+
+      let nota = null;
+      if (!inpFalta.checked) {
+        if (inpNota.value !== '') {
+          nota = parseFloat(inpNota.value);
+          if (nota < 0 || nota > godmodAvaliacaoSelecionadaObj.valor_maximo) {
+            validacaoOk = false;
+            alert(`A nota inserida para ${aluno.nome} é inválida. O valor deve estar entre 0 e ${godmodAvaliacaoSelecionadaObj.valor_maximo}.`);
+          }
+        }
+      }
+
+      if (inpFalta.checked || inpNota.value !== '') {
+        payloads.push({
+          avaliacao_id: godmodAvaliacaoSelecionadaId,
+          aluno_cpf: aluno.cpf,
+          nota: inpFalta.checked ? null : nota,
+          faltou: inpFalta.checked
+        });
+      }
+    });
+
+    if (!validacaoOk) return;
+
+    try {
+      await supa.from('notas_avaliacoes').delete().eq('avaliacao_id', godmodAvaliacaoSelecionadaId);
+
+      if (payloads.length > 0) {
+        const { error } = await supa.from('notas_avaliacoes').insert(payloads);
+        if (error) throw error;
+      }
+
+      alert('Pauta de notas atualizada com sucesso no servidor!');
+    } catch (err) {
+      alert('Erro ao gravar notas: ' + err.message);
+    }
+  }
+
+  async function excluirAvaliacaoGodmod() {
+    if (!verificarPermissaoAdmin()) return;
+    if (!godmodAvaliacaoSelecionadaId) return;
+
+    if (!confirm(`Tem a certeza absoluta que deseja APAGAR a avaliação "${godmodAvaliacaoSelecionadaObj.tipo}" registada na turma ${godmodTurmaNotasSelecionada}? \n\nIsto apagará a estrutura da avaliação e TODAS as notas a ela associadas de forma irreversível.`)) return;
+
+    const { error: erroNotas } = await supa.from('notas_avaliacoes').delete().eq('avaliacao_id', godmodAvaliacaoSelecionadaId);
+    if (erroNotas) { alert('Erro de comunicação ao apagar notas da avaliação: ' + erroNotas.message); return; }
+
+    const { error: erroAval } = await supa.from('avaliacoes').delete().eq('id', godmodAvaliacaoSelecionadaId);
+    if (erroAval) {
+      alert('Erro estrutural ao apagar avaliação: ' + erroAval.message);
+      return;
+    }
+
+    alert('Avaliação e registo de notas apagados com sucesso!');
+    document.getElementById('godmod-area-notas').style.display = 'none';
+    await carregarAvaliacoesGodmod(godmodTurmaNotasSelecionada);
+  }
+</script>
+</body>
+</html>

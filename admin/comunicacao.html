@@ -1,0 +1,1938 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Central de Comunicação — WhatsApp | Kitsune CCP</title>
+  <link rel="stylesheet" href="../assets/css/kitsune-theme.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../assets/js/supabase-client.js"></script>
+  <script src="../assets/js/kitsune-academico.js"></script>
+  <script src="../assets/js/kitsune-shell.js"></script>
+  <style>
+    /* ========================================================================
+       Kitsune Operações — Central de Comunicação WhatsApp (Padrão Kitsune)
+       ======================================================================== */
+    :root {
+      --primary-color: var(--kitsune-primary, #0F2537);
+      --accent-color: var(--kitsune-accent, #E86332);
+      --wa-color: #10B981;
+      --wa-hover: #059669;
+      --bg-color: #F4F7FA;
+      --card-bg: rgba(255, 255, 255, 0.84);
+      --card-bg-strong: rgba(255, 255, 255, 0.96);
+      --bg-input: rgba(255, 255, 255, 0.95);
+      --text-color: #0F2537;
+      --text-muted: #475569;
+      --label-color: #334155;
+      --border-color: rgba(15, 37, 55, 0.12);
+      --border-hover: rgba(232, 99, 50, 0.55);
+      --glass-shadow: 0 8px 28px rgba(15, 37, 55, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      --wa-bubble-bg: #DCF8C6;
+      --wa-bubble-text: #111B21;
+      --wa-stage-bg: #EFEAE2;
+      --row-hover: rgba(232, 99, 50, 0.05);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --primary-color: #93C5FD;
+      --accent-color: #E86332;
+      --wa-color: #10B981;
+      --wa-hover: #059669;
+      --bg-color: #091724;
+      --card-bg: rgba(17, 36, 54, 0.68);
+      --card-bg-strong: rgba(15, 33, 50, 0.94);
+      --bg-input: rgba(12, 28, 43, 0.92);
+      --text-color: #F1F5F9;
+      --text-muted: #94A3B8;
+      --label-color: #CBD5E1;
+      --border-color: rgba(255, 255, 255, 0.12);
+      --border-hover: rgba(232, 99, 50, 0.72);
+      --glass-shadow: 0 10px 32px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      --wa-bubble-bg: #005C4B;
+      --wa-bubble-text: #E9EDEF;
+      --wa-stage-bg: #0B141A;
+      --row-hover: rgba(232, 99, 50, 0.1);
+    }
+
+    body {
+      font-family: var(--font-body, 'Inter', 'Segoe UI', sans-serif);
+      background-color: var(--bg-color);
+      background-image:
+        radial-gradient(ellipse 68% 48% at 88% 8%, rgba(232, 99, 50, 0.08), transparent 62%),
+        radial-gradient(ellipse 55% 45% at 12% 92%, rgba(16, 185, 129, 0.07), transparent 64%),
+        radial-gradient(rgba(15, 37, 55, 0.05) 1px, transparent 0),
+        linear-gradient(160deg, #F8FAFC 0%, #EEF3F8 52%, #F4F7FB 100%);
+      background-size: 100% 100%, 100% 100%, 26px 26px, 100% 100%;
+      background-attachment: fixed;
+      margin: 0;
+      color: var(--text-color);
+    }
+
+    [data-theme="dark"] body,
+    html[data-theme="dark"] body {
+      background-color: #091724;
+      background-image:
+        radial-gradient(ellipse 62% 45% at 84% 12%, rgba(232, 99, 50, 0.14), transparent 60%),
+        radial-gradient(ellipse 52% 44% at 14% 86%, rgba(16, 185, 129, 0.1), transparent 62%),
+        linear-gradient(168deg, #081521 0%, #0F2537 48%, #0B1B2B 100%);
+      background-size: 100% 100%;
+    }
+
+    .com-workspace {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1360px;
+      margin: 1.1rem auto 2.25rem;
+      padding: 0 1.4rem;
+    }
+
+    /* Cabeçalho Operacional */
+    .com-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: 0.95rem 1.25rem;
+      margin-bottom: 1rem;
+      border-radius: 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--accent-color);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .com-hero__eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.3rem;
+    }
+
+    .com-hero__title {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: clamp(1.22rem, 2vw, 1.55rem);
+      font-weight: 800;
+      color: var(--text-color);
+      line-height: 1.2;
+    }
+
+    .com-hero__sub {
+      margin: 0.2rem 0 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .kitsune-micro-widget {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.45rem 0.78rem;
+      border-radius: 14px;
+      background: var(--card-bg-strong);
+      border: 1px solid rgba(232, 99, 50, 0.28);
+    }
+
+    .kitsune-micro-widget__avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--accent-color);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .kitsune-micro-widget__avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 16%;
+      transform: scale(1.12);
+    }
+
+    .kitsune-micro-widget__top {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-color);
+    }
+
+    .kitsune-micro-widget__summary {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-color);
+    }
+
+    /* Barra de Filtros de Segmentação */
+    .filters-glass {
+      padding: 0.95rem 1.15rem;
+      margin-bottom: 1rem;
+      border-radius: 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.5fr) repeat(3, minmax(160px, 1fr)) auto;
+      gap: 0.75rem;
+      align-items: end;
+    }
+
+    .filter-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+      min-width: 0;
+    }
+
+    .filter-field label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .com-input,
+    .com-select,
+    .com-textarea {
+      width: 100%;
+      padding: 0.56rem 0.75rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-color);
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .com-input:focus,
+    .com-select:focus,
+    .com-textarea:focus {
+      outline: none;
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px rgba(232, 99, 50, 0.18);
+    }
+
+    .com-select option {
+      background: var(--kitsune-surface);
+      color: var(--text-color);
+    }
+
+    .filters-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+      padding-top: 0.7rem;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.8rem;
+    }
+
+    .filter-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text-color);
+      user-select: none;
+    }
+
+    .filter-toggle input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent-color);
+      cursor: pointer;
+    }
+
+    .kpi-chips {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .kpi-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.62rem;
+      border-radius: 999px;
+      background: var(--card-bg-strong);
+      border: 1px solid var(--border-color);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-color);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-chip--ok {
+      border-color: rgba(16, 185, 129, 0.38);
+      color: #059669;
+    }
+
+    [data-theme="dark"] .kpi-chip--ok {
+      color: #34D399;
+    }
+
+    .kpi-chip--warn {
+      border-color: rgba(180, 83, 9, 0.38);
+      color: #B45309;
+    }
+
+    [data-theme="dark"] .kpi-chip--warn {
+      color: #FBBF24;
+    }
+
+    /* Layout Principal em 2 Colunas */
+    .com-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .glass-panel {
+      border-radius: 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding: 0.85rem 1.15rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .panel-header__title {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-color);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .panel-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-color);
+      box-shadow: 0 0 0 3px rgba(232, 99, 50, 0.22);
+    }
+
+    .panel-body {
+      padding: 1rem 1.15rem;
+    }
+
+    /* Banner de Aviso de Telefones Ausentes/Inválidos */
+    .phone-warning-banner {
+      display: none;
+      align-items: center;
+      gap: 0.55rem;
+      margin: 0.75rem 1.15rem 0;
+      padding: 0.6rem 0.85rem;
+      border-radius: 10px;
+      background: rgba(180, 83, 9, 0.12);
+      border: 1px solid rgba(180, 83, 9, 0.34);
+      color: #B45309;
+      font-size: 0.79rem;
+      font-weight: 600;
+    }
+
+    [data-theme="dark"] .phone-warning-banner {
+      background: rgba(245, 158, 11, 0.14);
+      color: #FCD34D;
+    }
+
+    .phone-warning-banner.is-visible {
+      display: flex;
+    }
+
+    /* Lista de Destinatários */
+    .recipients-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      padding: 0.65rem 1.15rem;
+      border-bottom: 1px solid var(--border-color);
+      background: rgba(15, 37, 55, 0.03);
+      font-size: 0.8rem;
+    }
+
+    [data-theme="dark"] .recipients-toolbar {
+      background: rgba(9, 23, 36, 0.42);
+    }
+
+    .recipients-list {
+      max-height: 540px;
+      overflow-y: auto;
+    }
+
+    .recipient-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.68rem 1.15rem;
+      border-bottom: 1px solid var(--border-color);
+      transition: background-color 140ms ease;
+    }
+
+    .recipient-item:last-child {
+      border-bottom: none;
+    }
+
+    .recipient-item:hover {
+      background: var(--row-hover);
+    }
+
+    .recipient-item.is-selected {
+      background: rgba(16, 185, 129, 0.09);
+    }
+
+    .recipient-item.is-invalid-phone {
+      opacity: 0.68;
+    }
+
+    .recipient-left {
+      display: flex;
+      align-items: center;
+      gap: 0.68rem;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .recipient-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0F2537 0%, #E86332 100%);
+      color: #FFFFFF;
+      font-family: var(--font-heading);
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .recipient-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .recipient-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-color);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+
+    .recipient-name:hover {
+      color: var(--accent-color);
+    }
+
+    .recipient-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      margin-top: 0.14rem;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    .phone-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.08rem 0.45rem;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.12);
+      color: #059669;
+    }
+
+    [data-theme="dark"] .phone-pill {
+      color: #34D399;
+    }
+
+    .phone-pill--invalid {
+      background: rgba(185, 28, 28, 0.12);
+      color: #DC2626;
+    }
+
+    [data-theme="dark"] .phone-pill--invalid {
+      color: #F87171;
+    }
+
+    .status-tag {
+      padding: 0.08rem 0.46rem;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+
+    .status-tag--ativo { background: rgba(21, 128, 61, 0.14); color: #15803D; }
+    [data-theme="dark"] .status-tag--ativo { color: #4ADE80; }
+    .status-tag--concluido { background: rgba(2, 132, 199, 0.14); color: #0369A1; }
+    [data-theme="dark"] .status-tag--concluido { color: #38BDF8; }
+    .status-tag--espera { background: rgba(232, 99, 50, 0.14); color: #C2410C; }
+    [data-theme="dark"] .status-tag--espera { color: #FBBF24; }
+    .status-tag--evadido { background: rgba(185, 28, 28, 0.12); color: #B91C1C; }
+    [data-theme="dark"] .status-tag--evadido { color: #F87171; }
+
+    /* Botões Pílula */
+    .btn-pill-whatsapp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.62rem 1.2rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(167, 243, 208, 0.35);
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+      color: #FFFFFF;
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.32);
+      transition: transform 160ms ease, filter 160ms ease;
+    }
+
+    .btn-pill-whatsapp:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    .btn-pill-whatsapp:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-pill-orange {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.55rem 1.05rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 232, 210, 0.3);
+      background: linear-gradient(135deg, #E86332 0%, #C84B1E 100%);
+      color: #FFFFFF;
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 160ms ease, filter 160ms ease;
+    }
+
+    .btn-pill-orange:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+
+    .btn-pill-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.48rem 0.92rem;
+      border-radius: 9999px;
+      border: 1px solid var(--border-color);
+      background: var(--card-bg-strong);
+      color: var(--text-color);
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 160ms ease, color 160ms ease;
+      white-space: nowrap;
+    }
+
+    .btn-pill-secondary:hover:not(:disabled) {
+      border-color: var(--accent-color);
+      color: var(--accent-color);
+    }
+
+    /* Pré-visualização WhatsApp & Chips de Variáveis */
+    .var-chips {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+      margin: 0.45rem 0 0.7rem;
+    }
+
+    .var-chip {
+      padding: 0.16rem 0.52rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: var(--card-bg-strong);
+      color: var(--accent-color);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.71rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .var-chip:hover {
+      border-color: var(--accent-color);
+      background: rgba(232, 99, 50, 0.12);
+    }
+
+    .wa-preview-stage {
+      margin-top: 0.75rem;
+      padding: 0.85rem;
+      border-radius: 12px;
+      background: var(--wa-stage-bg);
+      border: 1px solid var(--border-color);
+    }
+
+    .wa-preview-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 0.45rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .wa-bubble {
+      background: var(--wa-bubble-bg);
+      color: var(--wa-bubble-text);
+      padding: 0.72rem 0.9rem;
+      border-radius: 10px 10px 2px 10px;
+      font-size: 0.83rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    /* Fila de Envio em Grupo */
+    .queue-box {
+      margin-top: 0.9rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--card-bg-strong);
+      overflow: hidden;
+      display: none;
+    }
+
+    .queue-box.is-visible {
+      display: block;
+    }
+
+    .queue-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.6rem 0.85rem;
+      background: rgba(16, 185, 129, 0.12);
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .queue-list {
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .queue-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.5rem 0.85rem;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.79rem;
+    }
+
+    .queue-row:last-child {
+      border-bottom: none;
+    }
+
+    .queue-row.is-sent {
+      opacity: 0.65;
+    }
+
+    @media (max-width: 1120px) {
+      .filters-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .com-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .com-workspace {
+        padding: 0 0.85rem;
+      }
+      .filters-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="com-workspace" id="main-content">
+    <!-- Cabeçalho Operacional -->
+    <section class="com-hero" aria-label="Cabeçalho da Central de Comunicação">
+      <div>
+        <div class="com-hero__eyebrow">
+          <span class="badge badge-accent">Kitsune Operações</span>
+          <span class="badge badge-primary">CCP &bull; SDETR Iguaba Grande</span>
+          <span id="badge-templates-origem" class="badge badge-success">Templates carregando...</span>
+        </div>
+        <h1 class="com-hero__title">Central de Comunicação &bull; WhatsApp Institucional</h1>
+        <p class="com-hero__sub">
+          Segmentação fiel por curso, turma vigente/encerrada e status do aluno, com envio individual ou fila personalizada por turma.
+        </p>
+      </div>
+
+      <div class="kitsune-micro-widget" aria-live="polite">
+        <div class="kitsune-micro-widget__avatar">
+          <img
+            src="../assets/img/logo-kitsune.png"
+            alt="Mascote Kitsune"
+            onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='../assets/img/logo-kitsune.png.jpg';}else{this.style.display='none';}"
+          >
+        </div>
+        <div>
+          <span class="kitsune-micro-widget__top">Perfil: <strong id="user-profile-display">—</strong></span>
+          <span class="kitsune-micro-widget__summary" id="com-base-summary">Sincronizando base...</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filtros de Segmentação Alinhados a Alunos e Cursos -->
+    <section class="filters-glass" aria-label="Filtros de segmentação de destinatários">
+      <div class="filters-grid">
+        <div class="filter-field">
+          <label for="filtroBusca">Buscar Aluno (Nome, CPF ou Telefone)</label>
+          <input type="text" id="filtroBusca" class="com-input" placeholder="Digite nome, CPF ou telefone..." oninput="aplicarFiltrosComunicacao()">
+        </div>
+
+        <div class="filter-field">
+          <label for="filtroCurso">Curso</label>
+          <select id="filtroCurso" class="com-select" onchange="onCursoComChange()">
+            <option value="">Todos os cursos</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="filtroTurma">Turma / Turno</label>
+          <select id="filtroTurma" class="com-select" onchange="aplicarFiltrosComunicacao()">
+            <option value="">Todas as turmas / turnos</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="filtroStatus">Status no Recorte</label>
+          <select id="filtroStatus" class="com-select" onchange="aplicarFiltrosComunicacao()">
+            <option value="ativo" selected>Ativo (Turmas vigentes)</option>
+            <option value="espera">Lista de Espera / Pendente</option>
+            <option value="concluido">Concluído</option>
+            <option value="evadido">Evadido / Inativo</option>
+            <option value="todos">Todos os status</option>
+          </select>
+        </div>
+
+        <button type="button" class="btn-pill-secondary" onclick="limparFiltrosCom()">Limpar Filtros</button>
+      </div>
+
+      <div class="filters-footer">
+        <label class="filter-toggle" title="Evita incluir registros de teste, sem CPF válido ou sem vínculo de turma por engano">
+          <input type="checkbox" id="chkOcultarInconsistentes" checked onchange="aplicarFiltrosComunicacao()">
+          <span>Ocultar registros inconsistentes / sem vínculo</span>
+        </label>
+
+        <div class="kpi-chips">
+          <span class="kpi-chip">No recorte: <strong id="chip-total">0</strong></span>
+          <span class="kpi-chip kpi-chip--ok">WhatsApp válido: <strong id="chip-validos">0</strong></span>
+          <span class="kpi-chip kpi-chip--warn">Sem telefone / inválido: <strong id="chip-invalidos">0</strong></span>
+          <span class="kpi-chip" style="border-color: rgba(232,99,50,0.4);">Selecionados: <strong id="chip-selecionados">0</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workspace em 2 Colunas: Destinatários + Mensagem/Preview -->
+    <div class="com-grid">
+      <!-- Coluna Esquerda: Lista de Destinatários -->
+      <section class="glass-panel" aria-label="Destinatários segmentados">
+        <div class="panel-header">
+          <h2 class="panel-header__title">
+            <span class="panel-dot" aria-hidden="true"></span>
+            Passo 1: Selecione os Destinatários
+          </h2>
+          <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+            <button type="button" class="btn-pill-secondary" onclick="selecionarTodosValidos(true)">Selecionar válidos</button>
+            <button type="button" class="btn-pill-secondary" onclick="selecionarTodosValidos(false)">Limpar seleção</button>
+          </div>
+        </div>
+
+        <div id="phone-warning-banner" class="phone-warning-banner" role="status" aria-live="polite">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span id="phone-warning-text"></span>
+        </div>
+
+        <div class="recipients-toolbar">
+          <span id="recipients-subtitle" style="color: var(--text-muted); font-weight: 600;">Carregando base de alunos...</span>
+          <span style="font-size: 0.74rem; color: var(--text-muted);">Clique no nome para pré-visualizar</span>
+        </div>
+
+        <div id="recipients-list" class="recipients-list">
+          <div style="padding: 2rem; text-align: center; color: var(--text-muted); font-size: 0.85rem;">
+            Sincronizando alunos e turmas...
+          </div>
+        </div>
+      </section>
+
+      <!-- Coluna Direita: Template, Pré-visualização e Disparo -->
+      <section class="glass-panel" aria-label="Composição e pré-visualização da mensagem">
+        <div class="panel-header">
+          <h2 class="panel-header__title">
+            <span class="panel-dot" style="background: #10B981; box-shadow: 0 0 0 3px rgba(16,185,129,0.22);" aria-hidden="true"></span>
+            Passo 2: Template &amp; Pré-visualização WhatsApp
+          </h2>
+          <span id="preview-target-badge" class="badge badge-primary">Nenhum destinatário</span>
+        </div>
+
+        <div class="panel-body">
+          <div class="filter-field" style="margin-bottom: 0.75rem;">
+            <label for="select-template">Template Dinâmico (templates_whatsapp / Padrão CCP)</label>
+            <select id="select-template" class="com-select" onchange="aplicarTemplateSelecionado()">
+              <option value="">Selecione um template ou escreva livremente...</option>
+            </select>
+          </div>
+
+          <div class="filter-field" id="wrap-select-vinculo" style="margin-bottom: 0.75rem; display: none;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
+              <label for="select-vinculo-preview" style="margin: 0;">Curso / Turma da Mensagem</label>
+              <label class="filter-toggle" style="font-size: 0.74rem;">
+                <input type="checkbox" id="chkQualquerCursoMsg" onchange="popularSelectVinculoPreview(); atualizarPreviewWhatsApp();">
+                <span>Selecionar qualquer curso/turma</span>
+              </label>
+            </div>
+            <select id="select-vinculo-preview" class="com-select" onchange="atualizarPreviewWhatsApp()"></select>
+          </div>
+
+          <div class="filter-field">
+            <label for="texto-mensagem">Mensagem (Editável antes do envio)</label>
+            <textarea id="texto-mensagem" class="com-textarea" rows="7" placeholder="Escolha um template acima ou digite sua mensagem personalizada..." oninput="atualizarPreviewWhatsApp()"></textarea>
+          </div>
+
+          <!-- Pré-visualização Estilo WhatsApp -->
+          <div class="wa-preview-stage">
+            <div class="wa-preview-label">
+              <span>Pré-visualização Real (Destinatário de Exemplo)</span>
+              <span id="wa-preview-recipient-name" style="color: var(--accent-color);">—</span>
+            </div>
+            <div id="wa-bubble-preview" class="wa-bubble">Selecione um destinatário e um template para visualizar a mensagem final formatada.</div>
+          </div>
+
+          <!-- Ações Principais -->
+          <div style="display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; margin-top: 0.9rem;">
+            <button type="button" id="btnEnviarPrincipal" class="btn-pill-whatsapp" style="flex: 1 1 210px;" onclick="executarEnvioPrincipal()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              <span id="btnEnviarPrincipalLabel">Abrir WhatsApp Web</span>
+            </button>
+            <button type="button" class="btn-pill-secondary" onclick="copiarMensagemPreview()">Copiar Prévia</button>
+          </div>
+
+          <!-- Fila de Envio Personalizado em Grupo / Turma -->
+          <div id="queue-box" class="queue-box">
+            <div class="queue-header">
+              <span id="queue-progress-label">Fila de Envio em Grupo: 0 de 0 enviados</span>
+              <button type="button" class="btn-pill-orange" style="padding: 0.28rem 0.72rem; font-size: 0.73rem;" onclick="abrirProximoDaFila()">
+                Abrir Próximo Pendente &rarr;
+              </button>
+            </div>
+            <div id="queue-list" class="queue-list"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // --- Conexão Supabase Centralizada (SGE / Kitsune) ---
+    const supa = window.kitsuneSgeClient;
+
+    let utilizadorAtual = null;
+    let nivelAcessoUsuario = null;
+    let turmasCache = [];
+    let todosAlunos = [];
+    let alunosFiltrados = [];
+    let templatesLista = [];
+    let destinatariosSelecionados = new Set(); // chaves únicas de alunos válidos
+    let alunoPreviewKey = null;
+    let enviadosNaSessao = new Set();
+
+    // Templates institucionais padrão CCP (fallback caso templates_whatsapp esteja vazia)
+    const TEMPLATES_PADRAO = [
+      {
+        id: 'aviso_falta',
+        titulo: 'Aviso de Falta (Padrão CCP)',
+        conteudo: '⚠️ AVISO IMPORTANTE – CURSO DE [CURSO] ([TURMA])\n\nOlá, [NOME]! Sentimos sua falta na aula do curso de [CURSO].\n\nPara manter sua matrícula ativa e garantir sua permanência na turma, por favor responda a esta mensagem até o final do dia de hoje ([DATA]) justificando o motivo da ausência e confirmando o seu interesse.\n\nCaso não tenhamos retorno até o prazo informado, a vaga será repassada automaticamente para o próximo candidato em lista de espera.\n\nAguardamos sua resposta!\nAtenciosamente, Equipe CCP'
+      },
+      {
+        id: 'risco_desligamento',
+        titulo: 'Alerta de Risco de Desligamento',
+        conteudo: '⚠️ ALERTA DE DESLIGAMENTO – CURSO DE [CURSO] ([TURMA])\n\nOlá, [NOME]! Verificamos que você atingiu o limite de faltas permitidas no curso de [CURSO].\n\nPara evitar o cancelamento imediato da sua matrícula, por favor compareça à secretaria do CCP ou responda a esta mensagem até o final do dia de hoje ([DATA]) para regularizar sua situação.\n\nCaso não tenhamos retorno até o prazo informado, a vaga será repassada automaticamente para o próximo candidato em lista de espera.\n\nAguardamos sua resposta!\nAtenciosamente, Equipe CCP'
+      },
+      {
+        id: 'convite_espera',
+        titulo: 'Convite de Matrícula (Lista de Espera)',
+        conteudo: '🎉 CONVITE DE MATRÍCULA – CURSO DE [CURSO] ([TURMA])\n\nOlá, [NOME]! Temos uma ótima notícia: surgiu uma vaga para o curso de [CURSO] e você é o próximo da nossa lista de espera.\n\nPara garantir a sua participação, por favor responda a esta mensagem até o final do dia de hoje ([DATA]) confirmando o seu interesse na vaga.\n\nCaso não tenhamos retorno até o prazo informado, a vaga será repassada automaticamente para o próximo candidato em lista de espera.\n\nAguardamos sua resposta!\nAtenciosamente, Equipe CCP'
+      },
+      {
+        id: 'aviso_desligamento',
+        titulo: 'Comunicado de Cancelamento (Desligamento)',
+        conteudo: '❌ COMUNICADO DE CANCELAMENTO – CURSO DE [CURSO] ([TURMA])\n\nOlá, [NOME]. Informamos que, devido à ausência de retorno e ao limite de faltas excedido, sua matrícula no curso de [CURSO] foi cancelada na data de hoje ([DATA]).\n\nConforme nossas diretrizes, a vaga foi repassada automaticamente para o próximo candidato em lista de espera. Agradecemos a compreensão e continuamos à disposição para futuras oportunidades.\n\nAtenciosamente, Equipe CCP'
+      },
+      {
+        id: 'pesquisa_abandono',
+        titulo: 'Pesquisa de Abandono de Curso',
+        conteudo: '📋 PESQUISA DE PARTICIPAÇÃO – CURSO DE [CURSO] ([TURMA])\n\nOlá, [NOME]! Notamos que você não pôde dar continuidade às aulas do curso de [CURSO].\n\nGostaríamos de entender melhor os motivos da sua saída para continuarmos melhorando os cursos e o atendimento do CCP. Poderia responder a uma rápida pesquisa? Leva menos de 1 minuto:\n\n🔗 https://forms.gle/nN1dNMsXQzGQ2cwV7\n\nSua opinião é fundamental para nós. Agradecemos a sua colaboração e esperamos vê-lo(a) em futuras oportunidades!\n\nAtenciosamente, Equipe CCP'
+      }
+    ];
+
+    // --- Utilitários & Regras Unificadas (Alinhadas a alunos.html e cursos.html) ---
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalizarTexto(str) {
+      return String(str || '')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function obterIniciais(nome) {
+      const partes = String(nome || '').trim().split(/\s+/).filter(Boolean);
+      if (partes.length === 0) return 'AL';
+      if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
+      return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
+    }
+
+    function higienizarTelefoneWhatsApp(telefoneRaw) {
+      let digitos = String(telefoneRaw || '').replace(/\D/g, '');
+      if (digitos.startsWith('55') && (digitos.length === 12 || digitos.length === 13)) {
+        digitos = digitos.slice(2);
+      }
+      const repetido = /^(\d)\1+$/.test(digitos);
+      const valido = (digitos.length === 10 || digitos.length === 11) && !repetido;
+      return {
+        valido: valido,
+        digitosLocais: digitos,
+        waNumber: valido ? '55' + digitos : ''
+      };
+    }
+
+    function extrairCursoETurma(entry) {
+      const match = String(entry || '').match(/(.*?)\s+\[(.*?)\]/);
+      if (match) {
+        return {
+          curso: match[1].trim(),
+          turma: match[2].replace(/TURMA\s?/gi, '').trim()
+        };
+      }
+      return {
+        curso: String(entry || '').replace(/[\[\]()]/g, '').replace(/TURMA\s?/gi, '').replace(/\s+/g, ' ').trim(),
+        turma: ''
+      };
+    }
+
+    function turmaEstaEmAndamento(turma) {
+      if (!turma) return false;
+      const st = normalizarTexto(turma.status || '');
+      if (st.includes('inativ') || st.includes('encerrad') || st.includes('conclu') || st.includes('cancelad') || st.includes('arquivad')) {
+        return false;
+      }
+      if (turma.data_fim) {
+        const dataFim = new Date(turma.data_fim + 'T23:59:59-03:00');
+        if (!isNaN(dataFim.getTime()) && new Date() > dataFim) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function normalizarCodigoTurma(raw) {
+      let s = String(raw || '').trim().replace(/\s+/g, ' ');
+      s = s.replace(/^turma\s*[-:º°]?\s*/i, '').trim();
+      if (!s) return '';
+      if (/^\d+$/.test(s)) return s.padStart(2, '0');
+      const m = s.match(/^(\d+)([\s\-]?[a-zA-Z0-9]+)$/);
+      if (m && m[1].length === 1) return m[1].padStart(2, '0') + m[2].toUpperCase();
+      return s.toUpperCase();
+    }
+
+    function formatarIdentificadorTurmaExibicao(identificador) {
+      const raw = String(identificador || '').trim();
+      if (!raw) return '';
+      const idxPar = raw.indexOf('(');
+      if (idxPar !== -1) {
+        const base = raw.slice(0, idxPar).trim();
+        const resto = raw.slice(idxPar).trim();
+        const cod = normalizarCodigoTurma(base);
+        return cod ? `TURMA ${cod} ${resto}` : raw;
+      }
+      const cod = normalizarCodigoTurma(raw);
+      return cod ? `TURMA ${cod}` : raw;
+    }
+
+    function normalizarIdentificadorTurmaComparacao(identificador) {
+      let s = normalizarTexto(identificador || '');
+      s = s.replace(/^turma\s*[-:º°]?\s*/i, '').trim();
+      if (!s) return '';
+      s = s.replace(/^(\d)(?=\b|\s|\(|-|[a-z]|$)/, '0$1');
+      return s;
+    }
+
+    function localizarTurmaNoCache(cursoNome, turmaLabel, turmaIdExplicito) {
+      if (!turmasCache || turmasCache.length === 0) return null;
+
+      if (turmaIdExplicito) {
+        const byId = turmasCache.find(t => String(t.id) === String(turmaIdExplicito));
+        if (byId) return byId;
+      }
+
+      const cursoNorm = normalizarTexto(cursoNome || '');
+      const turmaNorm = normalizarIdentificadorTurmaComparacao(turmaLabel || '');
+      if (!cursoNorm || !turmaNorm) return null;
+
+      const candidatas = turmasCache
+        .filter(t => normalizarTexto(t.curso_nome || '') === cursoNorm)
+        .sort((a, b) => Number(turmaEstaEmAndamento(b)) - Number(turmaEstaEmAndamento(a)));
+      if (candidatas.length === 0) return null;
+
+      const exata = candidatas.find(t => normalizarIdentificadorTurmaComparacao(t.identificador || '') === turmaNorm);
+      if (exata) return exata;
+
+      const identBase = turmaNorm.split(' ')[0];
+      if (!identBase) return null;
+      const porBase = candidatas.filter(t => {
+        const tIdent = normalizarIdentificadorTurmaComparacao(t.identificador || '');
+        const tBase = tIdent.split(' ')[0];
+        return tIdent === identBase || tBase === identBase || tIdent.startsWith(identBase + ' ');
+      });
+      if (porBase.length <= 1) return porBase[0] || null;
+      const porTurno = porBase.find(t => t.turno && turmaNorm.includes(normalizarTexto(t.turno)));
+      return porTurno || porBase[0];
+    }
+
+    function extrairAprovacoesAdmin(observacoes) {
+      const linhas = String(observacoes || '').split(/\r?\n/);
+      let globalLegada = false;
+      const turmasIds = new Set();
+      const turmasChaves = new Set();
+
+      linhas.forEach(linha => {
+        const norm = normalizarTexto(linha);
+        if (!norm.includes('aprovacao administrativa direta pelo admin')) return;
+        const matchTurma = linha.match(/\|\s*Turma:\s*([^\n\r]+)/i);
+        if (!matchTurma) {
+          globalLegada = true;
+          return;
+        }
+        const bloco = matchTurma[1].trim();
+        const idMatch = bloco.match(/\(ID:\s*([^)]+)\)/i);
+        if (idMatch && idMatch[1]) turmasIds.add(String(idMatch[1]).trim());
+        const textoSemId = bloco.replace(/\(ID:\s*[^)]+\)/i, '').trim();
+        if (textoSemId) turmasChaves.add(normalizarTexto(textoSemId));
+      });
+
+      return { globalLegada, turmasIds, turmasChaves };
+    }
+
+    function vinculoFoiAprovadoAdmin(v, aprovacoes) {
+      if (!aprovacoes) return false;
+      if (aprovacoes.globalLegada) return true;
+      if (v.turmaId && aprovacoes.turmasIds.has(String(v.turmaId))) return true;
+      for (const ch of aprovacoes.turmasChaves) {
+        if (v.cursoNorm && v.turmaNorm && ch.includes(v.cursoNorm) && ch.includes(v.turmaNorm)) return true;
+      }
+      return false;
+    }
+
+    function classificarAlunoCom(aluno, indexFallback) {
+      const cursosBrutos = String(aluno.cursos || '').split('|').map(s => s.trim()).filter(Boolean);
+      const statusExplicit = normalizarTexto(aluno.status || '');
+      const aprovacoesAdmin = extrairAprovacoesAdmin(aluno.observacoes);
+      const aprovadoGlobalLegado =
+        aprovacoesAdmin.globalLegada ||
+        statusExplicit === 'concluido' ||
+        statusExplicit === 'aprovado';
+
+      let temAtivo = false;
+      let temConcluido = false;
+      let todosInativos = cursosBrutos.length > 0;
+      const cursosNomes = [];
+      const vinculos = [];
+
+      if (cursosBrutos.length === 0 && aluno.turma_id) {
+        const tDir = localizarTurmaNoCache('', '', aluno.turma_id);
+        if (tDir) {
+          const ativa = turmaEstaEmAndamento(tDir);
+          const vBase = {
+            raw: `${tDir.curso_nome || ''} [${tDir.identificador || ''}]`,
+            curso: (tDir.curso_nome || '').trim(),
+            cursoNorm: normalizarTexto(tDir.curso_nome || ''),
+            turmaLabel: (tDir.identificador || '').trim(),
+            turmaNorm: normalizarIdentificadorTurmaComparacao(tDir.identificador || ''),
+            turno: (tDir.turno || '').trim(),
+            turnoNorm: normalizarTexto(tDir.turno || tDir.identificador || ''),
+            turmaId: tDir.id || aluno.turma_id,
+            inativo: false,
+            semTurma: false
+          };
+          const aprov = aprovadoGlobalLegado || vinculoFoiAprovadoAdmin(vBase, aprovacoesAdmin);
+          vBase.aprovadoAdmin = aprov;
+          vBase.emAndamento = ativa && !aprov;
+          vBase.encerrada = !ativa || aprov;
+          if (vBase.emAndamento) temAtivo = true;
+          else temConcluido = true;
+          if (vBase.curso) cursosNomes.push(vBase.curso);
+          vinculos.push(vBase);
+        }
+      }
+
+      cursosBrutos.forEach(orig => {
+        const isEspera = /\[pendente\/lista de espera\]/i.test(orig);
+        const isDesistente = /\(INATIVO\)|DESISTENTE|EVADIDO|CANCELADO/i.test(orig);
+        if (!isDesistente) todosInativos = false;
+
+        const parsed = extrairCursoETurma(orig);
+        if (parsed.curso) cursosNomes.push(parsed.curso);
+
+        const turmaMatch = isEspera ? null : localizarTurmaNoCache(parsed.curso, parsed.turma, null);
+        const vObj = {
+          raw: orig,
+          curso: parsed.curso,
+          cursoNorm: normalizarTexto(parsed.curso),
+          turmaLabel: turmaMatch ? (turmaMatch.identificador || parsed.turma) : parsed.turma,
+          turmaNorm: normalizarIdentificadorTurmaComparacao(turmaMatch ? (turmaMatch.identificador || parsed.turma) : parsed.turma),
+          turno: (turmaMatch && turmaMatch.turno) ? turmaMatch.turno : '',
+          turnoNorm: normalizarTexto((turmaMatch && turmaMatch.turno) || parsed.turma || orig),
+          turmaId: turmaMatch ? (turmaMatch.id || null) : null,
+          emAndamento: false,
+          encerrada: false,
+          inativo: isDesistente,
+          espera: isEspera,
+          semTurma: false,
+          aprovadoAdmin: false
+        };
+
+        const aprov = !isDesistente && !isEspera && (aprovadoGlobalLegado || vinculoFoiAprovadoAdmin(vObj, aprovacoesAdmin));
+        vObj.aprovadoAdmin = aprov;
+
+        if (!isDesistente && !isEspera) {
+          if (aprov) {
+            vObj.encerrada = true;
+            temConcluido = true;
+          } else if (turmaMatch) {
+            if (turmaEstaEmAndamento(turmaMatch)) {
+              vObj.emAndamento = true;
+              temAtivo = true;
+            } else {
+              vObj.encerrada = true;
+              temConcluido = true;
+            }
+          } else {
+            vObj.semTurma = true;
+          }
+        }
+
+        vinculos.push(vObj);
+      });
+
+      let statusKey = 'espera';
+      let statusLabel = 'Lista de Espera';
+      if (temAtivo) { statusKey = 'ativo'; statusLabel = 'Ativo'; }
+      else if (aprovadoGlobalLegado || vinculos.some(v => v.aprovadoAdmin)) { statusKey = 'concluido'; statusLabel = 'Concluído'; }
+      else if (statusExplicit.includes('espera') || statusExplicit.includes('pendente')) { statusKey = 'espera'; statusLabel = 'Lista de Espera'; }
+      else if (statusExplicit.includes('evadid') || statusExplicit.includes('cancelad') || statusExplicit.includes('inativ')) { statusKey = 'evadido'; statusLabel = 'Evadido'; }
+      else if (todosInativos && cursosBrutos.length > 0) { statusKey = 'evadido'; statusLabel = 'Evadido'; }
+      else if (temConcluido) { statusKey = 'concluido'; statusLabel = 'Concluído'; }
+
+      const cpfDigits = String(aluno.cpf || '').replace(/\D/g, '');
+      const nomeNorm = normalizarTexto(aluno.nome || '');
+      const cpfInvalido = cpfDigits.length !== 11 || /^(\d)\1{10}$/.test(cpfDigits);
+      const nomeTeste = !nomeNorm || /\b(teste|test|asdf|xxx|aaa)\b/i.test(nomeNorm);
+      const semVinculoValido = vinculos.length === 0 || vinculos.every(v => v.semTurma && !v.espera);
+      const telInfo = higienizarTelefoneWhatsApp(aluno.telefone);
+      const key = cpfDigits || `KEY_${indexFallback}_${nomeNorm}`;
+
+      return {
+        ...aluno,
+        _key: key,
+        _cpfDigits: cpfDigits,
+        _nomeNorm: nomeNorm,
+        _statusKey: statusKey,
+        _statusLabel: statusLabel,
+        _vinculos: vinculos,
+        _cursosNomes: [...new Set(cursosNomes)],
+        _inconsistente: cpfInvalido || nomeTeste || semVinculoValido,
+        _telValido: telInfo.valido,
+        _waNumber: telInfo.waNumber,
+        _telDigits: telInfo.digitosLocais
+      };
+    }
+
+    function parseFiltroTurmaValue(rawVal) {
+      const val = String(rawVal || '').trim();
+      if (!val) return { tipo: 'todos', valor: '', turmaObj: null };
+      if (val.startsWith('turno:')) return { tipo: 'turno', valor: normalizarTexto(val.slice(6)), turmaObj: null };
+      if (val.startsWith('turma:')) {
+        const idStr = val.slice(6);
+        const turmaObj = turmasCache.find(t => String(t.id) === idStr) || null;
+        return { tipo: 'turma_id', valor: idStr, turmaObj: turmaObj };
+      }
+      if (val.startsWith('turmaKey:')) {
+        const parts = val.slice(9).split('::');
+        return { tipo: 'turma_key', cursoNorm: parts[0] || '', turmaNorm: parts[1] || '', turmaObj: null };
+      }
+      return { tipo: 'texto', valor: normalizarTexto(val), turmaObj: null };
+    }
+
+    function vinculoMatchFiltroTurma(v, filtroTurma) {
+      if (!filtroTurma || filtroTurma.tipo === 'todos') return true;
+      if (filtroTurma.tipo === 'turno') {
+        return v.turnoNorm.includes(filtroTurma.valor) || v.turmaNorm.includes(filtroTurma.valor);
+      }
+      if (filtroTurma.tipo === 'turma_id') {
+        if (v.turmaId && String(v.turmaId) === String(filtroTurma.valor)) return true;
+        if (filtroTurma.turmaObj) {
+          const tObj = filtroTurma.turmaObj;
+          const tCN = normalizarTexto(tObj.curso_nome || '');
+          const tIN = normalizarIdentificadorTurmaComparacao(tObj.identificador || '');
+          return v.cursoNorm === tCN && (v.turmaNorm === tIN || v.turmaNorm.split(' ')[0] === tIN.split(' ')[0]);
+        }
+        return false;
+      }
+      if (filtroTurma.tipo === 'turma_key') {
+        return v.cursoNorm === filtroTurma.cursoNorm && v.turmaNorm === normalizarIdentificadorTurmaComparacao(filtroTurma.turmaNorm);
+      }
+      return v.turmaNorm.includes(filtroTurma.valor);
+    }
+
+    function obterRecorteAlunoCom(aluno, cursoSelNorm, turmaSelRaw) {
+      const filtroTurma = parseFiltroTurmaValue(turmaSelRaw);
+      if (!cursoSelNorm && filtroTurma.tipo === 'todos') {
+        return { statusKey: aluno._statusKey, vinculosMatch: aluno._vinculos || [] };
+      }
+      const vinculosMatch = (aluno._vinculos || []).filter(v => {
+        if (cursoSelNorm && v.cursoNorm !== cursoSelNorm) return false;
+        if (!vinculoMatchFiltroTurma(v, filtroTurma)) return false;
+        return true;
+      });
+      if (vinculosMatch.length === 0) return { statusKey: null, vinculosMatch: [] };
+
+      const temAtivo = vinculosMatch.some(v => v.turmaId && v.emAndamento);
+      const temEncerrada = vinculosMatch.some(v => v.encerrada || v.aprovadoAdmin);
+      const todosInativos = vinculosMatch.every(v => v.inativo);
+      const temEspera = vinculosMatch.some(v => v.espera);
+
+      let statusKey = 'espera';
+      if (temAtivo) statusKey = 'ativo';
+      else if (todosInativos) statusKey = 'evadido';
+      else if (temEncerrada) statusKey = 'concluido';
+      else if (temEspera) statusKey = 'espera';
+
+      return { statusKey, vinculosMatch };
+    }
+
+    // --- Inicialização Autenticada via KitsuneShell ---
+    document.addEventListener('DOMContentLoaded', () => {
+      window.KitsuneShell.init({
+        activeModule: 'comunicacao',
+        allowedRoles: ['Admin', 'Operacional', 'Diretora'],
+        onReady: async function (ctx) {
+          utilizadorAtual = ctx.user;
+          const profile = ctx.profile || (
+            window.KitsuneSupabase && typeof window.KitsuneSupabase.getUserProfile === 'function'
+              ? await window.KitsuneSupabase.getUserProfile(ctx.user)
+              : null
+          );
+
+          nivelAcessoUsuario = (profile && (profile.primaryRole || profile.roleSge)) || 'Operacional';
+
+          const profileDisplay = document.getElementById('user-profile-display');
+          if (profileDisplay) profileDisplay.innerText = nivelAcessoUsuario;
+
+          await carregarDadosComunicacao();
+        }
+      });
+    });
+
+    async function carregarDadosComunicacao() {
+      if (!supa) return;
+      try {
+        const [resTurmas, resAlunos, resTemplates] = await Promise.all([
+          supa.from('turmas').select('id, curso_nome, identificador, turno, status, data_inicio, data_fim').range(0, 1999),
+          supa.from('alunos_ccp').select('*').order('nome', { ascending: true }).range(0, 4999),
+          supa.from('templates_whatsapp').select('*').then(r => r).catch(() => ({ data: null, error: true }))
+        ]);
+
+        turmasCache = (resTurmas && resTurmas.data) ? resTurmas.data : [];
+        const alunosRaw = (resAlunos && resAlunos.data) ? resAlunos.data : [];
+        todosAlunos = alunosRaw.map((a, idx) => classificarAlunoCom(a, idx));
+
+        carregarTemplatesDinamicos(resTemplates);
+        popularFiltroCursosCom();
+        aplicarFiltrosComunicacao();
+
+        const turmasVigentes = turmasCache.filter(turmaEstaEmAndamento).length;
+        const ativosCount = todosAlunos.filter(a => a._statusKey === 'ativo').length;
+        const semTelCount = todosAlunos.filter(a => a._statusKey === 'ativo' && !a._telValido).length;
+
+        const sumEl = document.getElementById('com-base-summary');
+        if (sumEl) sumEl.innerText = `${ativosCount} ativos · ${turmasVigentes} turmas vigentes`;
+
+        console.info('[Kitsune Comunicação] Base sincronizada:', {
+          totalAlunosBase: todosAlunos.length,
+          ativosUnicos: ativosCount,
+          turmasVigentes: turmasVigentes,
+          templatesCarregados: templatesLista.length,
+          ativosSemTelefoneValido: semTelCount
+        });
+      } catch (err) {
+        console.error('[Kitsune Comunicação] Erro ao carregar base:', err);
+        document.getElementById('recipients-list').innerHTML =
+          '<div style="padding: 2rem; text-align: center; color: var(--kitsune-error);">Erro ao carregar dados do Supabase.</div>';
+      }
+    }
+
+    function carregarTemplatesDinamicos(resTemplates) {
+      const badgeOrigem = document.getElementById('badge-templates-origem');
+      const sel = document.getElementById('select-template');
+      let lista = [];
+
+      if (resTemplates && !resTemplates.error && Array.isArray(resTemplates.data) && resTemplates.data.length > 0) {
+        lista = resTemplates.data
+          .filter(t => t.ativo !== false)
+          .map((t, i) => ({
+            id: String(t.id || 'db_' + i),
+            titulo: t.titulo || t.nome || `Template #${i + 1}`,
+            conteudo: t.conteudo || t.mensagem || t.texto || ''
+          }))
+          .filter(t => t.conteudo.trim() !== '');
+      }
+
+      if (lista.length > 0) {
+        templatesLista = lista;
+        if (badgeOrigem) badgeOrigem.innerText = `${lista.length} templates (Supabase)`;
+      } else {
+        templatesLista = TEMPLATES_PADRAO;
+        if (badgeOrigem) badgeOrigem.innerText = `${TEMPLATES_PADRAO.length} templates (Padrão CCP)`;
+      }
+
+      sel.innerHTML = '<option value="">Selecione um template ou escreva livremente...</option>' +
+        templatesLista.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.titulo)}</option>`).join('');
+    }
+
+    function popularFiltroCursosCom() {
+      const selCurso = document.getElementById('filtroCurso');
+      const atual = selCurso.value;
+      const cursosMap = new Map();
+
+      turmasCache.forEach(t => {
+        if (t.curso_nome) {
+          const limpo = t.curso_nome.trim();
+          const k = normalizarTexto(limpo);
+          if (!cursosMap.has(k)) cursosMap.set(k, limpo);
+        }
+      });
+
+      const ordenados = Array.from(cursosMap.values()).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      selCurso.innerHTML = '<option value="">Todos os cursos</option>' +
+        ordenados.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
+      if (atual) selCurso.value = atual;
+      popularFiltroTurmasCom(selCurso.value);
+    }
+
+    function formatarRotuloTurmaCom(turma, mostrarCurso) {
+      const ident = formatarIdentificadorTurmaExibicao(turma.identificador) || 'Sem identificador';
+      const turno = (turma.turno || '').trim();
+      const jaTemTurno = turno && normalizarTexto(ident).includes(normalizarTexto(turno));
+      const turnoStr = (turno && !jaTemTurno) ? ` (${turno})` : '';
+      const ativa = turmaEstaEmAndamento(turma);
+      const stLower = normalizarTexto(turma.status || '');
+      const situacao = ativa ? 'Em andamento' : (stLower.includes('inativ') ? 'Inativa' : 'Encerrada');
+      const pref = mostrarCurso && turma.curso_nome ? `${turma.curso_nome.trim()} • ` : '';
+      return `${pref}${ident}${turnoStr} — ${situacao}`;
+    }
+
+    function popularFiltroTurmasCom(cursoSel) {
+      const selTurma = document.getElementById('filtroTurma');
+      const atual = selTurma.value;
+      const cursoNorm = normalizarTexto(cursoSel || '');
+
+      const filtradas = turmasCache.filter(t => !cursoNorm || normalizarTexto(t.curso_nome || '') === cursoNorm);
+      const ativas = filtradas.filter(turmaEstaEmAndamento).sort((a, b) => `${a.curso_nome} ${a.identificador}`.localeCompare(`${b.curso_nome} ${b.identificador}`, 'pt-BR'));
+      const encerradas = filtradas.filter(t => !turmaEstaEmAndamento(t)).sort((a, b) => `${a.curso_nome} ${a.identificador}`.localeCompare(`${b.curso_nome} ${b.identificador}`, 'pt-BR'));
+      const mostrarCurso = !cursoNorm;
+
+      let html = '<option value="">Todas as turmas / turnos</option>';
+      if (ativas.length > 0) {
+        html += '<optgroup label="Turmas em Andamento (Ativas)">' +
+          ativas.map(t => `<option value="${escapeHtml(t.id ? 'turma:' + t.id : 'turmaKey:' + normalizarTexto(t.curso_nome) + '::' + normalizarTexto(t.identificador))}">${escapeHtml(formatarRotuloTurmaCom(t, mostrarCurso))}</option>`).join('') +
+          '</optgroup>';
+      }
+      if (encerradas.length > 0) {
+        html += '<optgroup label="Turmas Encerradas / Inativas">' +
+          encerradas.map(t => `<option value="${escapeHtml(t.id ? 'turma:' + t.id : 'turmaKey:' + normalizarTexto(t.curso_nome) + '::' + normalizarTexto(t.identificador))}">${escapeHtml(formatarRotuloTurmaCom(t, mostrarCurso))}</option>`).join('') +
+          '</optgroup>';
+      }
+      html += '<optgroup label="Filtrar por Turno">' +
+        '<option value="turno:MANHÃ">Turno: Manhã</option>' +
+        '<option value="turno:TARDE">Turno: Tarde</option>' +
+        '<option value="turno:NOITE">Turno: Noite</option>' +
+        '</optgroup>';
+
+      selTurma.innerHTML = html;
+      const validas = Array.from(selTurma.options).map(o => o.value);
+      selTurma.value = (atual && validas.includes(atual)) ? atual : '';
+    }
+
+    function onCursoComChange() {
+      popularFiltroTurmasCom(document.getElementById('filtroCurso').value);
+      aplicarFiltrosComunicacao();
+    }
+
+    function limparFiltrosCom() {
+      document.getElementById('filtroBusca').value = '';
+      document.getElementById('filtroCurso').value = '';
+      popularFiltroTurmasCom('');
+      document.getElementById('filtroTurma').value = '';
+      document.getElementById('filtroStatus').value = 'ativo';
+      document.getElementById('chkOcultarInconsistentes').checked = true;
+      destinatariosSelecionados.clear();
+      aplicarFiltrosComunicacao();
+    }
+
+    function aplicarFiltrosComunicacao() {
+      const termoRaw = document.getElementById('filtroBusca').value.trim();
+      const termoNorm = normalizarTexto(termoRaw);
+      const termoDigits = termoRaw.replace(/\D/g, '');
+      const cursoSel = document.getElementById('filtroCurso').value;
+      const cursoSelNorm = normalizarTexto(cursoSel);
+      const turmaSelRaw = document.getElementById('filtroTurma').value;
+      const statusSel = document.getElementById('filtroStatus').value;
+      const ocultarInconsistentes = document.getElementById('chkOcultarInconsistentes').checked;
+
+      alunosFiltrados = todosAlunos.filter(a => {
+        if (ocultarInconsistentes && a._inconsistente) return false;
+
+        const rec = obterRecorteAlunoCom(a, cursoSelNorm, turmaSelRaw);
+        if ((cursoSelNorm || turmaSelRaw) && !rec.statusKey) return false;
+        if (statusSel !== 'todos' && rec.statusKey !== statusSel) return false;
+
+        if (termoRaw) {
+          const matchNome = a._nomeNorm.includes(termoNorm);
+          const matchCpf = termoDigits.length > 0 && a._cpfDigits.includes(termoDigits);
+          const matchTel = termoDigits.length > 0 && a._telDigits.includes(termoDigits);
+          if (!matchNome && !matchCpf && !matchTel) return false;
+        }
+        return true;
+      });
+
+      // Remove seleções que saíram do filtro atual
+      const keysVisiveis = new Set(alunosFiltrados.map(a => a._key));
+      destinatariosSelecionados.forEach(k => {
+        if (!keysVisiveis.has(k)) destinatariosSelecionados.delete(k);
+      });
+
+      if (!alunoPreviewKey || !keysVisiveis.has(alunoPreviewKey)) {
+        const primeiroValido = alunosFiltrados.find(a => a._telValido) || alunosFiltrados[0] || null;
+        alunoPreviewKey = primeiroValido ? primeiroValido._key : null;
+      }
+
+      renderizarListaDestinatarios();
+      atualizarContadoresEPreview();
+    }
+
+    function renderizarListaDestinatarios() {
+      const container = document.getElementById('recipients-list');
+      const cursoSelNorm = normalizarTexto(document.getElementById('filtroCurso').value || '');
+      const turmaSelRaw = document.getElementById('filtroTurma').value || '';
+      const LABELS_ST = { ativo: 'Ativo', espera: 'Espera', concluido: 'Concluído', evadido: 'Evadido' };
+
+      if (alunosFiltrados.length === 0) {
+        container.innerHTML = '<div style="padding: 2rem; text-align: center; color: var(--text-muted); font-size: 0.84rem;">Nenhum destinatário encontrado com os filtros atuais.</div>';
+        return;
+      }
+
+      container.innerHTML = alunosFiltrados.map(a => {
+        const rec = obterRecorteAlunoCom(a, cursoSelNorm, turmaSelRaw);
+        const stKey = rec.statusKey || a._statusKey;
+        const stLabel = LABELS_ST[stKey] || a._statusLabel;
+        const vPrincipal = (rec.vinculosMatch && rec.vinculosMatch[0]) || (a._vinculos && a._vinculos[0]) || null;
+        const cursoDesc = vPrincipal ? `${vPrincipal.curso}${vPrincipal.turmaLabel ? ' [' + vPrincipal.turmaLabel + ']' : ''}` : 'Sem vínculo';
+        const isSel = destinatariosSelecionados.has(a._key);
+        const keyEsc = escapeHtml(a._key);
+
+        return `
+          <div class="recipient-item ${isSel ? 'is-selected' : ''} ${a._telValido ? '' : 'is-invalid-phone'}">
+            <div class="recipient-left">
+              <input type="checkbox" style="width:16px;height:16px;accent-color:#10B981;cursor:pointer;"
+                ${isSel ? 'checked' : ''}
+                ${a._telValido ? '' : 'disabled title="Telefone ausente ou inválido"'}
+                onchange="alternarSelecaoDestinatario('${keyEsc}', this.checked)">
+              <span class="recipient-avatar">${escapeHtml(obterIniciais(a.nome))}</span>
+              <div class="recipient-info">
+                <div class="recipient-name" onclick="focarDestinatarioPreview('${keyEsc}')">${escapeHtml(a.nome || 'Sem nome')}</div>
+                <div class="recipient-meta">
+                  <span class="phone-pill ${a._telValido ? '' : 'phone-pill--invalid'}">
+                    ${a._telValido ? escapeHtml(a.telefone) : 'Telefone ausente/inválido'}
+                  </span>
+                  <span class="status-tag status-tag--${stKey}">${escapeHtml(stLabel)}</span>
+                  <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:210px;" title="${escapeHtml(cursoDesc)}">${escapeHtml(cursoDesc)}</span>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="btn-pill-secondary" style="padding: 0.28rem 0.65rem; font-size: 0.72rem;" onclick="focarDestinatarioPreview('${keyEsc}')">
+              Prévia
+            </button>
+          </div>`;
+      }).join('');
+    }
+
+    function alternarSelecaoDestinatario(key, checked) {
+      if (checked) {
+        destinatariosSelecionados.add(key);
+        alunoPreviewKey = key;
+      } else {
+        destinatariosSelecionados.delete(key);
+      }
+      renderizarListaDestinatarios();
+      atualizarContadoresEPreview();
+    }
+
+    function selecionarTodosValidos(selecionar) {
+      destinatariosSelecionados.clear();
+      if (selecionar) {
+        alunosFiltrados.forEach(a => {
+          if (a._telValido) destinatariosSelecionados.add(a._key);
+        });
+      }
+      renderizarListaDestinatarios();
+      atualizarContadoresEPreview();
+    }
+
+    function focarDestinatarioPreview(key) {
+      alunoPreviewKey = key;
+      const aluno = alunosFiltrados.find(a => a._key === key);
+      if (aluno && aluno._telValido && destinatariosSelecionados.size === 0) {
+        destinatariosSelecionados.add(key);
+        renderizarListaDestinatarios();
+      }
+      atualizarContadoresEPreview();
+    }
+
+    function atualizarContadoresEPreview() {
+      const total = alunosFiltrados.length;
+      const validos = alunosFiltrados.filter(a => a._telValido).length;
+      const invalidos = total - validos;
+      const selecionados = destinatariosSelecionados.size;
+
+      document.getElementById('chip-total').innerText = total;
+      document.getElementById('chip-validos').innerText = validos;
+      document.getElementById('chip-invalidos').innerText = invalidos;
+      document.getElementById('chip-selecionados').innerText = selecionados;
+      document.getElementById('recipients-subtitle').innerText = `${total} aluno(s) no recorte (${validos} aptos para WhatsApp)`;
+
+      const warnBanner = document.getElementById('phone-warning-banner');
+      const warnText = document.getElementById('phone-warning-text');
+      if (invalidos > 0) {
+        warnBanner.classList.add('is-visible');
+        warnText.innerText = `${invalidos} aluno(s) neste recorte estão sem telefone ou com número inválido e foram bloqueados automaticamente para evitar falhas de envio.`;
+      } else {
+        warnBanner.classList.remove('is-visible');
+      }
+
+      const targetBadge = document.getElementById('preview-target-badge');
+      const btnPrincipalLabel = document.getElementById('btnEnviarPrincipalLabel');
+      const btnPrincipal = document.getElementById('btnEnviarPrincipal');
+
+      if (selecionados === 0) {
+        targetBadge.innerText = 'Nenhum selecionado';
+        btnPrincipalLabel.innerText = 'Selecione um destinatário';
+        btnPrincipal.disabled = true;
+      } else if (selecionados === 1) {
+        const unico = alunosFiltrados.find(a => destinatariosSelecionados.has(a._key));
+        targetBadge.innerText = `Individual: ${unico ? unico.nome.split(' ')[0] : '1 aluno'}`;
+        btnPrincipalLabel.innerText = 'Abrir WhatsApp Web (Individual)';
+        btnPrincipal.disabled = false;
+      } else {
+        targetBadge.innerText = `Grupo / Turma: ${selecionados} destinatários`;
+        btnPrincipalLabel.innerText = `Preparar Fila de Envio (${selecionados} alunos)`;
+        btnPrincipal.disabled = false;
+      }
+
+      popularSelectVinculoPreview();
+      atualizarPreviewWhatsApp();
+      renderizarFilaEnvioGrupo();
+    }
+
+    function ehTemplateConviteMatricula() {
+      const id = document.getElementById('select-template').value;
+      const tpl = templatesLista.find(t => String(t.id) === String(id));
+      const textoCheck = normalizarTexto(`${id} ${tpl ? tpl.titulo : ''}`);
+      return textoCheck.includes('convite') || textoCheck.includes('espera');
+    }
+
+    function popularSelectVinculoPreview() {
+      const wrap = document.getElementById('wrap-select-vinculo');
+      const sel = document.getElementById('select-vinculo-preview');
+      const chkQualquer = document.getElementById('chkQualquerCursoMsg');
+      const aluno = alunosFiltrados.find(a => a._key === alunoPreviewKey);
+      const isConvite = ehTemplateConviteMatricula();
+      const usarQualquer = Boolean((chkQualquer && chkQualquer.checked) || isConvite);
+
+      if (isConvite && chkQualquer) {
+        chkQualquer.checked = true;
+      }
+
+      if (!usarQualquer && (!aluno || !aluno._vinculos || aluno._vinculos.length === 0)) {
+        wrap.style.display = 'none';
+        sel.innerHTML = '';
+        return;
+      }
+
+      const atual = sel.value;
+      wrap.style.display = 'flex';
+
+      if (usarQualquer) {
+        const ativas = turmasCache
+          .filter(turmaEstaEmAndamento)
+          .sort((a, b) => `${a.curso_nome} ${a.identificador}`.localeCompare(`${b.curso_nome} ${b.identificador}`, 'pt-BR'));
+        const encerradas = turmasCache
+          .filter(t => !turmaEstaEmAndamento(t))
+          .sort((a, b) => `${a.curso_nome} ${a.identificador}`.localeCompare(`${b.curso_nome} ${b.identificador}`, 'pt-BR'));
+
+        let html = '<option value="">Selecione o curso / turma para o convite...</option>';
+        if (ativas.length > 0) {
+          html += '<optgroup label="Turmas em Andamento (Ativas)">' +
+            ativas.map(t => `<option value="global:${escapeHtml(t.id || (t.curso_nome + '::' + t.identificador))}">${escapeHtml(formatarRotuloTurmaCom(t, true))}</option>`).join('') +
+            '</optgroup>';
+        }
+        if (encerradas.length > 0) {
+          html += '<optgroup label="Turmas Encerradas / Inativas">' +
+            encerradas.map(t => `<option value="global:${escapeHtml(t.id || (t.curso_nome + '::' + t.identificador))}">${escapeHtml(formatarRotuloTurmaCom(t, true))}</option>`).join('') +
+            '</optgroup>';
+        }
+        sel.innerHTML = html;
+      } else {
+        sel.innerHTML = aluno._vinculos.map((v, i) =>
+          `<option value="vinc:${i}">${escapeHtml(v.curso)}${v.turmaLabel ? ' [' + escapeHtml(v.turmaLabel) + ']' : ''}</option>`
+        ).join('');
+      }
+
+      const validas = Array.from(sel.options).map(o => o.value);
+      if (atual && validas.includes(atual)) sel.value = atual;
+    }
+
+    function resolverVinculoParaAluno(aluno) {
+      const wrap = document.getElementById('wrap-select-vinculo');
+      const sel = document.getElementById('select-vinculo-preview');
+
+      // Se selecionou qualquer curso/turma (ex.: Convite de Matrícula), aplica para individual ou grupo
+      if (wrap && wrap.style.display !== 'none' && sel && sel.value) {
+        if (sel.value.startsWith('global:')) {
+          const ref = sel.value.slice(7);
+          const tObj = turmasCache.find(t => String(t.id) === ref || `${t.curso_nome}::${t.identificador}` === ref);
+          if (tObj) {
+            return {
+              curso: (tObj.curso_nome || 'Curso CCP').trim(),
+              turmaLabel: (tObj.identificador || '').trim(),
+              turno: (tObj.turno || '').trim()
+            };
+          }
+        } else if (sel.value.startsWith('vinc:') && aluno && aluno._key === alunoPreviewKey && aluno._vinculos) {
+          const chosen = aluno._vinculos[Number(sel.value.slice(5))];
+          if (chosen) return chosen;
+        }
+      }
+
+      if (!aluno || !aluno._vinculos || aluno._vinculos.length === 0) {
+        return { curso: 'Curso CCP', turmaLabel: '', turno: '' };
+      }
+
+      const cursoSelNorm = normalizarTexto(document.getElementById('filtroCurso').value || '');
+      const turmaSelRaw = document.getElementById('filtroTurma').value || '';
+      const rec = obterRecorteAlunoCom(aluno, cursoSelNorm, turmaSelRaw);
+      if (rec.vinculosMatch && rec.vinculosMatch.length > 0) {
+        return rec.vinculosMatch.find(v => v.emAndamento) || rec.vinculosMatch[0];
+      }
+      return aluno._vinculos.find(v => v.emAndamento) || aluno._vinculos[0];
+    }
+
+    function compilarMensagemParaAluno(templateTexto, aluno) {
+      const base = String(templateTexto || '');
+      if (!base.trim()) return '';
+
+      const nomeCompleto = (aluno && aluno.nome) ? aluno.nome.trim() : 'Aluno(a)';
+      const primeiroRaw = nomeCompleto.split(/\s+/)[0] || 'Aluno';
+      const primeiroNome = primeiroRaw.charAt(0).toUpperCase() + primeiroRaw.slice(1).toLowerCase();
+
+      const vinculo = resolverVinculoParaAluno(aluno);
+      const cursoNome = (vinculo.curso || 'Curso CCP').trim();
+      const turmaLimpa = String(vinculo.turmaLabel || '').split('(')[0].trim() || 'Turma CCP';
+      const turnoLimpo = (vinculo.turno || '').trim() || 'A definir';
+
+      const hoje = new Date();
+      const dataStr = String(hoje.getDate()).padStart(2, '0') + '/' + String(hoje.getMonth() + 1).padStart(2, '0');
+
+      // Substituição segura via split/join (imune a caracteres especiais de Regex)
+      return base
+        .split('[NOME]').join(primeiroNome)
+        .split('[NOME_COMPLETO]').join(nomeCompleto)
+        .split('[CURSO]').join(cursoNome)
+        .split('[TURMA]').join(turmaLimpa)
+        .split('[TURNO]').join(turnoLimpo)
+        .split('[DATA]').join(dataStr);
+    }
+
+    function aplicarTemplateSelecionado() {
+      const id = document.getElementById('select-template').value;
+      const tpl = templatesLista.find(t => String(t.id) === String(id));
+      if (tpl) {
+        document.getElementById('texto-mensagem').value = tpl.conteudo;
+      }
+      const chkQualquer = document.getElementById('chkQualquerCursoMsg');
+      if (chkQualquer) {
+        chkQualquer.checked = ehTemplateConviteMatricula();
+      }
+      popularSelectVinculoPreview();
+      atualizarPreviewWhatsApp();
+    }
+
+    function atualizarPreviewWhatsApp() {
+      const bubble = document.getElementById('wa-bubble-preview');
+      const nameLbl = document.getElementById('wa-preview-recipient-name');
+      const rawTexto = document.getElementById('texto-mensagem').value;
+      const aluno = alunosFiltrados.find(a => a._key === alunoPreviewKey) ||
+        alunosFiltrados.find(a => destinatariosSelecionados.has(a._key)) || null;
+
+      if (!aluno) {
+        nameLbl.innerText = 'Nenhum destinatário';
+        bubble.textContent = rawTexto.trim() || 'Selecione um destinatário e um template para visualizar a mensagem final formatada.';
+        return;
+      }
+
+      nameLbl.innerText = aluno.nome || 'Aluno';
+      const compilada = compilarMensagemParaAluno(rawTexto, aluno);
+      bubble.textContent = compilada || 'Digite ou selecione um template acima para ver a prévia personalizada.';
+    }
+
+    async function registrarAuditoriaComunicacao(acao, registroId, detalhesObj) {
+      if (!supa) return;
+      try {
+        const userId = utilizadorAtual ? utilizadorAtual.id : null;
+        const userEmail = utilizadorAtual ? utilizadorAtual.email : null;
+        const payload = {
+          usuario_id: userId,
+          tabela_afetada: 'alunos_ccp',
+          acao: acao,
+          registro_id: registroId ? String(registroId) : null,
+          detalhes: JSON.stringify({
+            modulo: 'comunicacao',
+            usuario_email: userEmail || null,
+            perfil: nivelAcessoUsuario || null,
+            ...(detalhesObj || {})
+          })
+        };
+        const res = await supa.from('logs_auditoria').insert(payload);
+        if (res && res.error) {
+          await supa.from('logs_auditoria').insert({
+            usuario_id: userId,
+            tabela_afetada: 'alunos_ccp',
+            acao: acao,
+            registro_id: registroId ? String(registroId) : null
+          });
+        }
+      } catch (_) {}
+    }
+
+    function abrirWhatsAppParaAluno(aluno, origemAcao) {
+      const rawTexto = document.getElementById('texto-mensagem').value;
+      if (!rawTexto.trim()) {
+        alert('A mensagem está vazia. Selecione um template ou escreva o texto antes de enviar.');
+        return false;
+      }
+      if (!aluno || !aluno._telValido) {
+        alert('Este destinatário não possui telefone válido cadastrado.');
+        return false;
+      }
+
+      const mensagemFinal = compilarMensagemParaAluno(rawTexto, aluno);
+      const linkWa = `https://wa.me/${aluno._waNumber}?text=${encodeURIComponent(mensagemFinal)}`;
+      window.open(linkWa, '_blank', 'noopener,noreferrer');
+
+      const tplId = document.getElementById('select-template').value || 'livre';
+      const vinculo = resolverVinculoParaAluno(aluno);
+      registrarAuditoriaComunicacao(origemAcao || 'ENVIO_WHATSAPP_INDIVIDUAL', aluno.cpf || aluno._key, {
+        nome: aluno.nome || null,
+        curso: vinculo.curso || null,
+        turma: vinculo.turmaLabel || null,
+        template_id: tplId,
+        telefone_final: aluno._telDigits ? aluno._telDigits.slice(-4) : null
+      });
+
+      return true;
+    }
+
+    function executarEnvioPrincipal() {
+      const rawTexto = document.getElementById('texto-mensagem').value;
+      if (!rawTexto.trim()) {
+        alert('Escreva a mensagem ou selecione um template antes de prosseguir.');
+        return;
+      }
+
+      const selecionados = alunosFiltrados.filter(a => destinatariosSelecionados.has(a._key) && a._telValido);
+      if (selecionados.length === 0) {
+        alert('Selecione pelo menos 1 destinatário com telefone válido.');
+        return;
+      }
+
+      if (selecionados.length === 1) {
+        abrirWhatsAppParaAluno(selecionados[0], 'ENVIO_WHATSAPP_INDIVIDUAL');
+        return;
+      }
+
+      // Modo Grupo / Turma: exibe fila interativa personalizada
+      const queueBox = document.getElementById('queue-box');
+      queueBox.classList.add('is-visible');
+      queueBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      registrarAuditoriaComunicacao('PREPARACAO_LOTE_WHATSAPP', document.getElementById('filtroTurma').value || 'grupo', {
+        quantidade_destinatarios: selecionados.length,
+        curso_filtro: document.getElementById('filtroCurso').value || 'Todos',
+        turma_filtro: document.getElementById('filtroTurma').value || 'Todas',
+        template_id: document.getElementById('select-template').value || 'livre'
+      });
+
+      renderizarFilaEnvioGrupo(true);
+    }
+
+    function renderizarFilaEnvioGrupo(forcarExibir) {
+      const queueBox = document.getElementById('queue-box');
+      const queueList = document.getElementById('queue-list');
+      const progressLbl = document.getElementById('queue-progress-label');
+
+      const selecionados = alunosFiltrados.filter(a => destinatariosSelecionados.has(a._key) && a._telValido);
+      if (selecionados.length <= 1) {
+        queueBox.classList.remove('is-visible');
+        return;
+      }
+      if (forcarExibir) queueBox.classList.add('is-visible');
+
+      const enviadosCount = selecionados.filter(a => enviadosNaSessao.has(a._key)).length;
+      progressLbl.innerText = `Fila de Envio em Grupo: ${enviadosCount} de ${selecionados.length} enviados`;
+
+      queueList.innerHTML = selecionados.map(a => {
+        const enviado = enviadosNaSessao.has(a._key);
+        const keyEsc = escapeHtml(a._key);
+        return `
+          <div class="queue-row ${enviado ? 'is-sent' : ''}">
+            <div style="min-width: 0;">
+              <strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(a.nome)}</strong>
+              <span style="font-size:0.72rem;color:var(--text-muted);">${escapeHtml(a.telefone)}</span>
+            </div>
+            <button type="button" class="${enviado ? 'btn-pill-secondary' : 'btn-pill-whatsapp'}" style="padding: 0.28rem 0.72rem; font-size: 0.73rem;" onclick="dispararItemFila('${keyEsc}')">
+              ${enviado ? 'Enviado ✓' : 'Enviar'}
+            </button>
+          </div>`;
+      }).join('');
+    }
+
+    function dispararItemFila(key) {
+      const aluno = alunosFiltrados.find(a => a._key === key);
+      if (!aluno) return;
+      if (abrirWhatsAppParaAluno(aluno, 'ENVIO_WHATSAPP_LOTE')) {
+        enviadosNaSessao.add(key);
+        renderizarFilaEnvioGrupo(true);
+      }
+    }
+
+    function abrirProximoDaFila() {
+      const selecionados = alunosFiltrados.filter(a => destinatariosSelecionados.has(a._key) && a._telValido);
+      const proximo = selecionados.find(a => !enviadosNaSessao.has(a._key));
+      if (!proximo) {
+        alert('Todos os destinatários selecionados nesta fila já foram abertos!');
+        return;
+      }
+      dispararItemFila(proximo._key);
+    }
+
+    function copiarMensagemPreview() {
+      const texto = document.getElementById('wa-bubble-preview').textContent || '';
+      if (!texto.trim()) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto).then(() => alert('Prévia da mensagem copiada para a área de transferência!'));
+      }
+    }
+  </script>
+</body>
+</html>

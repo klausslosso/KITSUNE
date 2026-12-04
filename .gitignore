@@ -1,0 +1,23 @@
+# Módulos públicos standalone (publicados em repositórios GitHub Pages separados)
+inscricao.html
+validar.html
+
+# Diagnósticos e relatórios locais
+DIAGNOSTICO_*.md
+
+# Arquivos temporários de sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# Editores e IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs e arquivos temporários
+*.log
+*.tmp

@@ -1,0 +1,2998 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Área do Instrutor — Kitsune Acadêmico | Prefeitura de Iguaba Grande</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/kitsune-theme.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../assets/js/supabase-client.js"></script>
+    <script src="../assets/js/kitsune-academico.js"></script>
+    <script src="../assets/js/kitsune-shell.js"></script>
+    <style>
+        /* =====================================================================
+           Kitsune • Área do Instrutor — Experiência "Dentro do Notebook Rústico"
+           Todos os estilos do módulo são escopados para preservar .kitsune-topbar
+           ===================================================================== */
+        :root {
+            --font-rustic: 'Fraunces', 'Plus Jakarta Sans', Georgia, serif;
+            --bg-body: #23180F;
+            --parchment-bg: rgba(253, 246, 226, 0.90);
+            --parchment-bg-strong: rgba(253, 246, 226, 0.96);
+            --parchment-tint: rgba(239, 227, 195, 0.84);
+            --parchment-border: rgba(139, 98, 56, 0.34);
+            --screen-bg: linear-gradient(165deg, rgba(250, 241, 217, 0.92) 0%, rgba(238, 225, 193, 0.88) 55%, rgba(226, 212, 178, 0.90) 100%);
+            --bg-input: rgba(255, 252, 244, 0.94);
+            --text-main: #2A1D13;
+            --text-muted: #5C4634;
+            --primary: #1F4037;
+            --primary-hover: #152E27;
+            --accent: #D95B2B;
+            --accent-hover: #BA471C;
+            --secondary: #1E6B45;
+            --danger: #B42318;
+            --warning: #B45309;
+            --border: rgba(133, 96, 58, 0.32);
+            --row-bg: rgba(255, 250, 238, 0.78);
+            --wood-frame-1: #7C4F2B;
+            --wood-frame-2: #5A3519;
+            --wood-frame-3: #3D220E;
+            --wood-deck-1: #6B4223;
+            --wood-deck-2: #4B2B14;
+            --keycap-bg: linear-gradient(180deg, #8B5E38 0%, #6A4324 100%);
+            --dock-bg: linear-gradient(180deg, rgba(46, 28, 16, 0.94) 0%, rgba(29, 17, 9, 0.97) 100%);
+            --dock-border: rgba(242, 185, 118, 0.34);
+            --shadow-rustic: 0 8px 22px rgba(42, 24, 10, 0.14);
+            --transition: all 0.22s ease;
+        }
+
+        [data-theme="dark"] {
+            color-scheme: dark;
+            --bg-body: #07111B;
+            --parchment-bg: rgba(17, 32, 48, 0.86);
+            --parchment-bg-strong: rgba(20, 38, 57, 0.94);
+            --parchment-tint: rgba(13, 26, 40, 0.84);
+            --parchment-border: rgba(232, 148, 86, 0.28);
+            --screen-bg: linear-gradient(165deg, rgba(11, 25, 39, 0.90) 0%, rgba(16, 33, 51, 0.88) 55%, rgba(22, 34, 48, 0.92) 100%);
+            --bg-input: rgba(12, 26, 40, 0.92);
+            --text-main: #F3EAD8;
+            --text-muted: #B6A995;
+            --primary: #F2B880;
+            --primary-hover: #F7CFA4;
+            --accent: #E86332;
+            --accent-hover: #F27D4E;
+            --secondary: #4ADE80;
+            --danger: #F87171;
+            --warning: #FBBF24;
+            --border: rgba(232, 168, 114, 0.24);
+            --row-bg: rgba(13, 27, 42, 0.78);
+            --wood-frame-1: #4A2D1A;
+            --wood-frame-2: #311D10;
+            --wood-frame-3: #1E1108;
+            --wood-deck-1: #3C2314;
+            --wood-deck-2: #24140A;
+            --keycap-bg: linear-gradient(180deg, #4F3220 0%, #331F13 100%);
+            --dock-bg: linear-gradient(180deg, rgba(16, 24, 36, 0.94) 0%, rgba(9, 15, 24, 0.98) 100%);
+            --dock-border: rgba(232, 99, 50, 0.38);
+            --shadow-rustic: 0 10px 28px rgba(0, 0, 0, 0.42);
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            font-family: var(--font-body, 'Inter', 'Segoe UI', -apple-system, sans-serif);
+            line-height: 1.5;
+        }
+
+        /* =====================================================================
+           0. BARRA SUPERIOR GLOBAL AUTO-RECOLHÍVEL (EXCLUSIVO DESTE MÓDULO)
+           ===================================================================== */
+        body.kitsune-shell-active {
+            padding-top: 0 !important;
+        }
+
+        .kitsune-topbar,
+        #kitsune-shell-topbar {
+            position: fixed !important;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            border-bottom: 8px solid var(--kitsune-accent, #E86332) !important;
+            transform: translateY(calc(-100% + 8px));
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-bottom-width 0.2s ease, box-shadow 0.28s ease;
+        }
+
+        .kitsune-topbar.is-topbar-open,
+        #kitsune-shell-topbar.is-topbar-open,
+        .kitsune-topbar:focus-within,
+        #kitsune-shell-topbar:focus-within {
+            transform: translateY(0);
+            border-bottom-width: 3px !important;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+        }
+
+        /* =====================================================================
+           1. ENVELOPE DO CENÁRIO FLORESTAL (#notebook-env)
+           ===================================================================== */
+        #notebook-env {
+            position: relative;
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.35rem 1.25rem 1.75rem;
+            overflow: hidden;
+            background-color: var(--bg-body);
+            background-image:
+                radial-gradient(circle at 50% 35%, rgba(255, 243, 207, 0.14), rgba(28, 18, 10, 0.42) 85%),
+                url('../assets/img/instrutor-forest-day.jpg');
+            background-size: cover;
+            background-position: center center;
+            background-attachment: fixed;
+            transition: background-image 0.6s ease, filter 0.5s ease;
+        }
+
+        [data-theme="dark"] #notebook-env {
+            background-image:
+                radial-gradient(circle at 50% 30%, rgba(232, 99, 50, 0.12), rgba(5, 12, 20, 0.62) 85%),
+                url('../assets/img/instrutor-forest-night.jpg');
+        }
+
+        /* Partículas Ambientais (Folhas no Dia / Vaga-lumes na Noite) */
+        .ambient-particles {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .ambient-particle {
+            position: absolute;
+            top: -8%;
+            width: 12px;
+            height: 12px;
+            border-radius: 0 70% 0 70%;
+            background: rgba(217, 124, 48, 0.62);
+            box-shadow: 0 0 6px rgba(255, 210, 120, 0.35);
+            animation: driftLeaf 16s linear infinite;
+            opacity: 0;
+        }
+
+        .ambient-particle:nth-child(1) { left: 8%; animation-delay: 0s; animation-duration: 15s; }
+        .ambient-particle:nth-child(2) { left: 22%; animation-delay: 3.5s; animation-duration: 18s; width: 10px; height: 10px; background: rgba(94, 150, 74, 0.58); }
+        .ambient-particle:nth-child(3) { left: 46%; animation-delay: 7s; animation-duration: 14s; }
+        .ambient-particle:nth-child(4) { left: 74%; animation-delay: 2s; animation-duration: 19s; background: rgba(232, 168, 72, 0.65); }
+        .ambient-particle:nth-child(5) { left: 89%; animation-delay: 5.5s; animation-duration: 16s; width: 9px; height: 9px; background: rgba(112, 166, 82, 0.58); }
+
+        [data-theme="dark"] .ambient-particle {
+            top: auto;
+            bottom: 10%;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #FFD479;
+            box-shadow: 0 0 12px 3px rgba(255, 196, 84, 0.72);
+            animation-name: floatFirefly;
+        }
+
+        @keyframes driftLeaf {
+            0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+            12% { opacity: 0.75; }
+            85% { opacity: 0.6; }
+            100% { transform: translate(75px, 105vh) rotate(260deg); opacity: 0; }
+        }
+
+        @keyframes floatFirefly {
+            0% { transform: translate(0, 0) scale(0.7); opacity: 0; }
+            25% { opacity: 0.9; }
+            60% { transform: translate(35px, -32vh) scale(1.1); opacity: 0.7; }
+            100% { transform: translate(-20px, -68vh) scale(0.6); opacity: 0; }
+        }
+
+        /* =====================================================================
+           2. CHASSI DO NOTEBOOK RÚSTICO DE MADEIRA (.wooden-laptop)
+           ===================================================================== */
+        .wooden-laptop {
+            position: relative;
+            z-index: 2;
+            width: min(1240px, 95vw);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            perspective: 1400px;
+        }
+
+        .wooden-lid {
+            width: 100%;
+            background:
+                repeating-linear-gradient(
+                    92deg,
+                    rgba(255, 224, 178, 0.04) 0px,
+                    rgba(255, 224, 178, 0.04) 2px,
+                    rgba(22, 10, 3, 0.08) 2px,
+                    rgba(22, 10, 3, 0.08) 7px
+                ),
+                linear-gradient(155deg, var(--wood-frame-1) 0%, var(--wood-frame-2) 52%, var(--wood-frame-3) 100%);
+            padding: 18px 20px 16px;
+            border-radius: 22px 22px 10px 10px;
+            border: 2px solid rgba(255, 220, 170, 0.24);
+            box-shadow:
+                0 26px 55px rgba(0, 0, 0, 0.56),
+                inset 0 2px 3px rgba(255, 232, 196, 0.28),
+                inset 0 -3px 8px rgba(0, 0, 0, 0.45);
+            transform: rotateX(1.2deg);
+            transform-origin: bottom center;
+        }
+
+        .wooden-bezel-top {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            height: 12px;
+        }
+
+        .wooden-webcam {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #5E8BA6, #0E1720 70%);
+            border: 1.5px solid rgba(255, 215, 165, 0.38);
+            box-shadow: 0 0 6px rgba(0, 0, 0, 0.5);
+        }
+
+        .wooden-led {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #4ADE80;
+            box-shadow: 0 0 8px rgba(74, 222, 128, 0.85);
+        }
+
+        [data-theme="dark"] .wooden-led {
+            background: #F59E0B;
+            box-shadow: 0 0 8px rgba(245, 158, 11, 0.9);
+        }
+
+        /* =====================================================================
+           3. TELA VIRTUAL INTERNA (#virtual-screen)
+           ===================================================================== */
+        #virtual-screen {
+            position: relative;
+            width: 100%;
+            height: clamp(500px, calc(100vh - 215px), 760px);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            background: var(--screen-bg);
+            border: 2px solid rgba(28, 16, 8, 0.65);
+            box-shadow:
+                inset 0 0 36px rgba(42, 24, 10, 0.22),
+                0 0 0 1px rgba(255, 225, 180, 0.14);
+        }
+
+        /* Textura orgânica sutil de papel / pergaminho na tela */
+        #virtual-screen::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                radial-gradient(rgba(120, 82, 42, 0.05) 1px, transparent 0),
+                radial-gradient(rgba(120, 82, 42, 0.035) 1px, transparent 0);
+            background-size: 26px 26px;
+            background-position: 0 0, 13px 13px;
+            z-index: 0;
+        }
+
+        [data-theme="dark"] #virtual-screen::before {
+            background-image:
+                radial-gradient(rgba(255, 224, 160, 0.05) 1px, transparent 0),
+                radial-gradient(rgba(120, 180, 255, 0.03) 1px, transparent 0);
+        }
+
+        /* Área rolável interna do viewport do notebook */
+        .virtual-screen__scroll {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 0.85rem 1.15rem 1rem;
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(139, 94, 52, 0.45) transparent;
+        }
+
+        .virtual-screen__scroll::-webkit-scrollbar {
+            width: 7px;
+        }
+
+        .virtual-screen__scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .virtual-screen__scroll::-webkit-scrollbar-thumb {
+            background: rgba(139, 94, 52, 0.42);
+            border-radius: 999px;
+        }
+
+        [data-theme="dark"] .virtual-screen__scroll::-webkit-scrollbar-thumb {
+            background: rgba(232, 99, 50, 0.42);
+        }
+
+        /* Dobradiça e Base do Teclado de Madeira */
+        .wooden-hinge {
+            width: 44%;
+            height: 9px;
+            background: linear-gradient(180deg, #271509, #4A2D19, #1D0F06);
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .wooden-keyboard-deck {
+            width: 106%;
+            max-width: 1315px;
+            height: 155px;
+            margin-top: -3px;
+            background:
+                repeating-linear-gradient(
+                    90deg,
+                    rgba(255, 225, 185, 0.04) 0px,
+                    rgba(255, 225, 185, 0.04) 3px,
+                    rgba(18, 9, 3, 0.08) 3px,
+                    rgba(18, 9, 3, 0.08) 9px
+                ),
+                linear-gradient(180deg, var(--wood-deck-1) 0%, var(--wood-deck-2) 100%);
+            border-radius: 10px 10px 26px 26px;
+            border: 1.5px solid rgba(255, 215, 165, 0.24);
+            border-bottom: 7px solid #241308;
+            box-shadow:
+                0 26px 46px rgba(0, 0, 0, 0.58),
+                inset 0 2px 3px rgba(255, 225, 185, 0.22);
+            transform: rotateX(36deg);
+            transform-origin: top center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 12px 7% 10px;
+            pointer-events: none;
+        }
+
+        .wooden-key-row {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(14, 1fr);
+            gap: 6px;
+        }
+
+        .wooden-key-row--space {
+            grid-template-columns: 1.2fr 1.2fr 1.2fr 5.2fr 1.2fr 1.2fr 1fr 1fr 1fr;
+        }
+
+        .wooden-key {
+            height: 16px;
+            border-radius: 4px;
+            background: var(--keycap-bg);
+            border: 1px solid rgba(255, 222, 180, 0.18);
+            box-shadow: 0 3px 0 rgba(20, 10, 4, 0.65);
+        }
+
+        .wooden-trackpad {
+            width: 210px;
+            height: 36px;
+            margin-top: 4px;
+            border-radius: 7px;
+            background: rgba(20, 10, 4, 0.28);
+            border: 1.5px solid rgba(255, 215, 165, 0.2);
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35);
+        }
+
+        /* =====================================================================
+           4. CABEÇALHO RÚSTICO DENTRO DA TELA
+           ===================================================================== */
+        .instrutor-module-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            background: var(--parchment-bg-strong);
+            border: 1.5px solid var(--parchment-border);
+            border-left: 5px solid var(--accent);
+            border-radius: 12px;
+            padding: 0.62rem 1rem;
+            margin-bottom: 0.75rem;
+            box-shadow: var(--shadow-rustic);
+            backdrop-filter: blur(8px);
+        }
+
+        .instrutor-brand-group {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .instrutor-brand-logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 2px solid var(--accent);
+            box-shadow: 0 4px 10px rgba(42, 24, 10, 0.2);
+            flex-shrink: 0;
+        }
+
+        .instrutor-module-org {
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--accent);
+        }
+
+        .instrutor-module-title {
+            margin: 0.1rem 0 0;
+            font-family: var(--font-rustic);
+            font-size: 1.38rem;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.15;
+        }
+
+        .instrutor-header-right {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+        }
+
+        .instrutor-module-meta {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: var(--parchment-tint);
+            border: 1px solid var(--parchment-border);
+            padding: 0.35rem 0.75rem;
+            border-radius: 999px;
+        }
+
+        .day-night-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.36rem 0.8rem;
+            border-radius: 999px;
+            border: 1.5px solid var(--parchment-border);
+            background: var(--parchment-tint);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .day-night-pill:hover {
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        /* =====================================================================
+           5. DASHBOARD DE CARDS TEXTURIZADOS (PERGAMINHO / VIDRO FOSCO)
+           ===================================================================== */
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 185px;
+            gap: 0.8rem;
+            align-items: end;
+            margin-bottom: 0.75rem;
+        }
+
+        .dashboard-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.65rem;
+        }
+
+        .rustic-dash-card {
+            position: relative;
+            background: var(--parchment-bg);
+            border: 1.5px solid var(--parchment-border);
+            border-radius: 12px;
+            padding: 0.7rem 0.8rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 0.4rem;
+            box-shadow: var(--shadow-rustic);
+            backdrop-filter: blur(8px);
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+            overflow: hidden;
+        }
+
+        .rustic-dash-card::after {
+            content: '🍃';
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            font-size: 0.9rem;
+            opacity: 0;
+            transform: translateY(-6px) rotate(-20deg);
+            transition: all 0.35s ease;
+            pointer-events: none;
+        }
+
+        [data-theme="dark"] .rustic-dash-card::after {
+            content: '✨';
+        }
+
+        .rustic-dash-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+            box-shadow: 0 12px 24px rgba(42, 24, 10, 0.22);
+        }
+
+        .rustic-dash-card:hover::after {
+            opacity: 0.9;
+            transform: translateY(3px) rotate(12deg);
+        }
+
+        .rustic-dash-card.is-active {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(232, 99, 50, 0.24), var(--shadow-rustic);
+        }
+
+        .rustic-dash-card__icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(217, 91, 43, 0.14);
+            color: var(--accent);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+        }
+
+        .rustic-dash-card__title {
+            margin: 0.2rem 0 0.1rem;
+            font-family: var(--font-rustic);
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .rustic-dash-card__desc {
+            margin: 0;
+            font-size: 0.76rem;
+            line-height: 1.35;
+            color: var(--text-muted);
+        }
+
+        .rustic-dash-card__cta {
+            margin-top: 0.25rem;
+            align-self: flex-start;
+            background: linear-gradient(135deg, var(--accent) 0%, #C44A1E 100%);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 232, 200, 0.28);
+            border-radius: 999px;
+            padding: 0.36rem 0.78rem;
+            font-family: var(--font-body);
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            box-shadow: 0 3px 8px rgba(180, 65, 22, 0.28);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+
+        .rustic-dash-card__cta:hover {
+            transform: translateX(2px) scale(1.02);
+            filter: brightness(1.06);
+            box-shadow: 0 5px 12px rgba(180, 65, 22, 0.38);
+        }
+
+        /* =====================================================================
+           6. MASCOTE RAPOSA KITSUNE ILUSTRADA (#kitsune-fox-mascot)
+           ===================================================================== */
+        .fox-mascot-stage {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding-top: 0.35rem;
+            user-select: none;
+        }
+
+        .fox-speech-bubble {
+            position: relative;
+            background: var(--parchment-bg-strong);
+            color: var(--text-main);
+            border: 1.5px solid var(--parchment-border);
+            border-radius: 12px;
+            padding: 0.45rem 0.65rem;
+            font-size: 0.73rem;
+            font-weight: 600;
+            line-height: 1.3;
+            text-align: center;
+            box-shadow: var(--shadow-rustic);
+            margin-bottom: 0.35rem;
+            max-width: 205px;
+            transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+
+        .fox-speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            right: 42px;
+            width: 10px;
+            height: 10px;
+            background: var(--parchment-bg-strong);
+            border-right: 1.5px solid var(--parchment-border);
+            border-bottom: 1.5px solid var(--parchment-border);
+            transform: rotate(45deg);
+        }
+
+        .fox-svg-wrap {
+            width: 175px;
+            height: 120px;
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+            filter: drop-shadow(0 8px 12px rgba(42, 24, 10, 0.28));
+        }
+
+        .fox-svg-wrap:hover {
+            transform: translateY(-3px) scale(1.03);
+        }
+
+        [data-theme="dark"] .fox-svg-wrap {
+            filter: drop-shadow(0 6px 16px rgba(232, 99, 50, 0.35));
+        }
+
+        .fox-tail {
+            transform-origin: 132px 86px;
+            animation: wagTail 3.8s ease-in-out infinite;
+        }
+
+        .fox-ear-left,
+        .fox-ear-right {
+            transform-origin: center bottom;
+            transition: transform 0.25s ease;
+        }
+
+        .fox-svg-wrap:hover .fox-ear-left {
+            transform: rotate(-7deg);
+        }
+
+        .fox-svg-wrap:hover .fox-ear-right {
+            transform: rotate(7deg);
+        }
+
+        .fox-eyes-day {
+            animation: foxBlink 5.2s infinite;
+            transform-origin: center;
+        }
+
+        .fox-eyes-night {
+            opacity: 0;
+        }
+
+        [data-theme="dark"] .fox-eyes-day {
+            opacity: 0;
+            animation: none;
+        }
+
+        [data-theme="dark"] .fox-eyes-night {
+            opacity: 1;
+        }
+
+        @keyframes wagTail {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(6deg); }
+        }
+
+        @keyframes foxBlink {
+            0%, 92%, 100% { transform: scaleY(1); }
+            96% { transform: scaleY(0.12); }
+        }
+
+        /* =====================================================================
+           7. PAINÉIS OPERACIONAIS & TABELAS (ESTILO PERGAMINHO RÚSTICO)
+           ===================================================================== */
+        #main-content .card {
+            background: var(--parchment-bg);
+            border-radius: 14px;
+            padding: 1.25rem 1.35rem;
+            border: 1.5px solid var(--parchment-border);
+            margin-bottom: 1.15rem;
+            box-shadow: var(--shadow-rustic);
+            backdrop-filter: blur(8px);
+        }
+
+        #main-content h2 {
+            font-family: var(--font-rustic);
+            font-size: 1.18rem;
+            margin-top: 0;
+            margin-bottom: 0.9rem;
+            color: var(--primary);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            border-bottom: 1.5px dashed var(--border);
+            padding-bottom: 0.65rem;
+        }
+
+        #main-content h3 {
+            font-family: var(--font-rustic);
+            color: var(--text-main);
+            font-size: 1.1rem;
+            margin-top: 0;
+            margin-bottom: 0.9rem;
+            border-bottom: 1.5px dashed var(--border);
+            padding-bottom: 0.6rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        #main-content h4 {
+            font-family: var(--font-rustic);
+            margin-top: 0;
+            margin-bottom: 0.65rem;
+            font-size: 1rem;
+        }
+
+        #main-content .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 0.85rem;
+            margin-top: 0.65rem;
+        }
+
+        #main-content .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            margin-bottom: 0;
+        }
+
+        #main-content label {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        #main-content input,
+        #main-content select,
+        #main-content textarea {
+            background: var(--bg-input);
+            border: 1.5px solid var(--border);
+            color: var(--text-main);
+            padding: 0.56rem 0.72rem;
+            border-radius: 8px;
+            outline: none;
+            font-family: var(--font-body);
+            font-size: 0.88rem;
+            transition: var(--transition);
+        }
+
+        #main-content input:focus,
+        #main-content select:focus,
+        #main-content textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(232, 99, 50, 0.18);
+        }
+
+        #main-content select option {
+            background-color: var(--kitsune-surface);
+            color: var(--kitsune-text);
+        }
+
+        .admin-filter-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            font-family: var(--font-body);
+            font-weight: 600;
+        }
+
+        .admin-filter-wrap select {
+            min-width: 210px;
+            padding: 0.38rem 0.6rem !important;
+            font-size: 0.82rem !important;
+        }
+
+        /* Botões Orgânicos Artesanais (Escopados a #main-content) */
+        #main-content .btn {
+            padding: 0.6rem 1rem;
+            border-radius: 10px 14px 12px 9px;
+            border: 1.5px solid rgba(255, 240, 215, 0.22);
+            font-family: var(--font-body);
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            font-size: 0.84rem;
+            color: #FFFFFF;
+            box-shadow: 0 4px 10px rgba(34, 18, 8, 0.18);
+        }
+
+        #main-content .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            filter: brightness(1.06);
+            box-shadow: 0 7px 14px rgba(34, 18, 8, 0.24);
+        }
+
+        #main-content .btn-primary {
+            background: linear-gradient(135deg, #254D42 0%, #17332B 100%);
+        }
+
+        #main-content .btn-accent {
+            background: linear-gradient(135deg, var(--accent) 0%, #BA471C 100%);
+        }
+
+        #main-content .btn-secondary {
+            background: linear-gradient(135deg, #217346 0%, #165532 100%);
+        }
+
+        #main-content .btn-danger {
+            background: linear-gradient(135deg, #C2362B 0%, #96221A 100%);
+        }
+
+        #main-content .btn-warning {
+            background: linear-gradient(135deg, #C77416 0%, #9E560B 100%);
+        }
+
+        #main-content .btn-outline-mod {
+            background: var(--parchment-tint);
+            color: var(--text-main);
+            border: 1.5px solid var(--parchment-border);
+            box-shadow: none;
+        }
+
+        #main-content .btn-outline-mod:hover:not(:disabled) {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        #main-content .btn-sm {
+            padding: 0.42rem 0.78rem;
+            font-size: 0.8rem;
+            width: auto;
+        }
+
+        #main-content .btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        /* Estrutura de Turmas (Grade 2x2 Compacta — até 4 turmas visíveis sem rolagem) */
+        #lista-turmas-container {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.65rem;
+        }
+
+        #lista-turmas-container > p,
+        #lista-turmas-container > .alerta-vinculo {
+            grid-column: 1 / -1;
+        }
+
+        .turma-row {
+            background: var(--row-bg);
+            border: 1.5px solid var(--border);
+            padding: 0.62rem 0.82rem;
+            border-radius: 11px;
+            margin-bottom: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.6rem;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .turma-row:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .turma-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.12rem;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .turma-nome {
+            font-family: var(--font-rustic);
+            font-size: 0.94rem;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1.2;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .turma-detalhes {
+            font-size: 0.76rem;
+            color: var(--text-main);
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .turma-actions-right {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            flex-shrink: 0;
+        }
+
+        .turma-vagas {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: center;
+            padding-right: 0.55rem;
+            border-right: 1.5px dashed var(--border);
+            margin-right: 0;
+        }
+
+        .turma-vagas-count {
+            font-size: 0.96rem;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .turma-vagas-label {
+            font-size: 0.62rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        #main-content .btn-turma-compact {
+            padding: 0.44rem 0.7rem;
+            font-size: 0.76rem;
+            white-space: nowrap;
+        }
+
+        /* Tabelas */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .styled-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0.75rem;
+            font-size: 0.86rem;
+        }
+
+        .styled-table th {
+            background: var(--parchment-tint);
+            color: var(--primary);
+            font-weight: 700;
+            text-align: left;
+            padding: 0.65rem 0.72rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .styled-table td {
+            padding: 0.65rem 0.72rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        /* Radio Buttons de Presença */
+        .status-aula-box {
+            margin-bottom: 0.9rem;
+            padding: 0.85rem 1rem;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            background: var(--row-bg);
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        #main-content .radio-group label {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.32rem;
+            font-size: 0.8rem;
+            cursor: pointer;
+            text-transform: none;
+            letter-spacing: 0;
+            color: var(--text-main);
+            font-weight: 600;
+            padding: 0.28rem 0.48rem;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        #main-content .radio-group label:hover {
+            background: var(--parchment-tint);
+        }
+
+        .bloco-criar-aval {
+            border: 1.5px dashed var(--border);
+            padding: 0.95rem;
+            border-radius: 12px;
+            margin-bottom: 1.1rem;
+            background: var(--row-bg);
+        }
+
+        .alerta-vinculo {
+            padding: 0.95rem 1.1rem;
+            border-radius: 10px;
+            background: var(--kitsune-error-bg, #FEE2E2);
+            color: var(--danger);
+            border: 1.5px solid rgba(185, 28, 28, 0.3);
+            font-weight: 600;
+            font-size: 0.88rem;
+        }
+
+        /* =====================================================================
+           8. BARRA DE SELEÇÃO RÁPIDA DE TURMA (FLUXO DIRETO DOS CARDS)
+           ===================================================================== */
+        .quick-select-bar {
+            display: none;
+            background: var(--parchment-bg-strong);
+            border: 2px solid var(--accent);
+            border-radius: 14px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1.15rem;
+            box-shadow: 0 10px 26px rgba(42, 24, 10, 0.22);
+            backdrop-filter: blur(10px);
+            animation: quickBarSlideIn 0.22s ease;
+        }
+
+        .quick-select-bar.is-open {
+            display: block;
+        }
+
+        @keyframes quickBarSlideIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .quick-select-bar__header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 0.7rem;
+        }
+
+        .quick-select-bar__title {
+            margin: 0;
+            font-family: var(--font-rustic);
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .quick-select-bar__close {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            width: 28px;
+            height: 28px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .quick-select-bar__close:hover {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .quick-select-bar__controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.65rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .quick-select-bar__controls select {
+            flex: 1 1 280px;
+            max-width: 460px;
+        }
+
+        .quick-select-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .quick-select-pill {
+            background: var(--row-bg);
+            color: var(--text-main);
+            border: 1.5px solid var(--parchment-border);
+            border-radius: 10px;
+            padding: 0.45rem 0.82rem;
+            font-family: var(--font-body);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: var(--transition);
+        }
+
+        .quick-select-pill:hover {
+            background: linear-gradient(135deg, var(--accent) 0%, #BA471C 100%);
+            color: #FFFFFF;
+            border-color: transparent;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(217, 91, 43, 0.34);
+        }
+
+        .print-only-header {
+            display: none;
+        }
+
+        /* =====================================================================
+           9. RESPONSIVIDADE RIGOROSA (DESKTOP, TABLET E MOBILE)
+           ===================================================================== */
+        @media (max-width: 1120px) {
+            .dashboard-layout {
+                grid-template-columns: 1fr;
+            }
+            .fox-mascot-stage {
+                flex-direction: row;
+                justify-content: flex-end;
+                gap: 0.75rem;
+                padding-top: 0;
+            }
+            .fox-speech-bubble {
+                margin-bottom: 0;
+            }
+            .fox-speech-bubble::after {
+                display: none;
+            }
+            .fox-svg-wrap {
+                width: 120px;
+                height: 82px;
+            }
+        }
+
+        @media (max-width: 900px) {
+            #notebook-env {
+                padding: 0.9rem 0.65rem 1.25rem;
+            }
+            .wooden-lid {
+                padding: 12px 12px 10px;
+                border-radius: 16px 16px 8px 8px;
+                transform: none;
+            }
+            #virtual-screen {
+                height: clamp(540px, calc(100vh - 95px), 800px);
+            }
+            .dashboard-cards-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            #lista-turmas-container {
+                grid-template-columns: 1fr;
+            }
+            .wooden-keyboard-deck {
+                height: 98px;
+                padding: 8px 6%;
+            }
+            .wooden-key-row:nth-child(3) {
+                display: none;
+            }
+        }
+
+        @media (max-width: 640px) {
+            #notebook-env {
+                padding: 0.65rem 0.4rem 0.9rem;
+            }
+            .wooden-lid {
+                padding: 8px;
+                border-radius: 12px;
+            }
+            .wooden-hinge,
+            .wooden-keyboard-deck {
+                display: none;
+            }
+            #virtual-screen {
+                height: calc(100vh - 24px);
+                min-height: 480px;
+            }
+            .virtual-screen__scroll {
+                padding: 0.85rem 0.85rem 1.25rem;
+            }
+            .dashboard-cards-grid {
+                grid-template-columns: 1fr;
+            }
+            .fox-mascot-stage {
+                display: none;
+            }
+            .turma-vagas {
+                border-right: none;
+                padding-right: 0;
+                margin-right: 0;
+                align-items: flex-start;
+                text-align: left;
+            }
+        }
+
+        /* =====================================================================
+           10. ISOLAMENTO TOTAL DE IMPRESSÃO (FOLHA A4 / FUNDO BRANCO PURO)
+           ===================================================================== */
+        @page {
+            size: A4 portrait;
+            margin: 12mm;
+        }
+
+        @media print {
+            :root,
+            html,
+            html[data-theme="dark"],
+            [data-theme="dark"] {
+                color-scheme: light !important;
+                --kitsune-bg: #ffffff !important;
+                --kitsune-surface: #ffffff !important;
+                --kitsune-text: #000000 !important;
+                --kitsune-text-muted: #333333 !important;
+                --kitsune-border: #000000 !important;
+                --bg-body: #ffffff !important;
+                --parchment-bg: #ffffff !important;
+                --parchment-bg-strong: #ffffff !important;
+                --parchment-tint: #f5f5f5 !important;
+                --bg-input: #ffffff !important;
+                --text-main: #000000 !important;
+                --text-muted: #333333 !important;
+                --primary: #000000 !important;
+                --border: #000000 !important;
+                --row-bg: #ffffff !important;
+            }
+
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            html,
+            html[data-theme="dark"],
+            body,
+            body.kitsune-shell-active {
+                background: #ffffff !important;
+                background-color: #ffffff !important;
+                background-image: none !important;
+                color: #000000 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                min-height: auto !important;
+            }
+
+            #notebook-env {
+                background: #ffffff !important;
+                background-image: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                min-height: auto !important;
+                display: block !important;
+                overflow: visible !important;
+            }
+
+            .wooden-laptop,
+            .wooden-lid,
+            #virtual-screen,
+            .virtual-screen__scroll {
+                width: 100% !important;
+                max-width: 100% !important;
+                height: auto !important;
+                max-height: none !important;
+                overflow: visible !important;
+                background: #ffffff !important;
+                background-image: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                transform: none !important;
+                display: block !important;
+            }
+
+            #virtual-screen::before {
+                display: none !important;
+            }
+
+            .no-print,
+            .kitsune-topbar,
+            #kitsune-shell-topbar,
+            .footer-kitsune,
+            #kitsune-shell-footer,
+            .ambient-particles,
+            .wooden-bezel-top,
+            .wooden-hinge,
+            .wooden-keyboard-deck,
+            .quick-select-bar,
+            .instrutor-module-header,
+            .dashboard-layout,
+            #painel-turmas,
+            .gestao-tabs-bar,
+            .gestao-footer-bar,
+            #bloco-criar-avaliacao {
+                display: none !important;
+            }
+
+            #main-content .card {
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                background: #ffffff !important;
+                backdrop-filter: none !important;
+            }
+
+            .print-only-header {
+                display: flex !important;
+                align-items: center;
+                justify-content: space-between;
+                border-bottom: 2px solid #000000;
+                padding-bottom: 10px;
+                margin-bottom: 14px;
+            }
+
+            .print-only-header img {
+                max-height: 70px;
+                width: auto;
+            }
+
+            .print-only-meta {
+                text-align: right;
+                font-size: 11px;
+                color: #000000 !important;
+            }
+
+            [data-theme="dark"] #main-content,
+            [data-theme="dark"] #main-content h1,
+            [data-theme="dark"] #main-content h2,
+            [data-theme="dark"] #main-content h3,
+            [data-theme="dark"] #main-content h4,
+            [data-theme="dark"] #main-content p,
+            [data-theme="dark"] #main-content td,
+            [data-theme="dark"] #main-content th,
+            [data-theme="dark"] #main-content label,
+            [data-theme="dark"] #main-content span {
+                color: #000000 !important;
+            }
+
+            .styled-table th {
+                background-color: #eeeeee !important;
+                color: #000000 !important;
+                border: 1px solid #000000 !important;
+            }
+
+            .styled-table td {
+                border: 1px solid #000000 !important;
+                color: #000000 !important;
+                background-color: #ffffff !important;
+            }
+
+            #main-content input,
+            #main-content select,
+            #main-content textarea {
+                background: #ffffff !important;
+                color: #000000 !important;
+                border: 1px solid #666666 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="notebook-env">
+    <!-- Partículas ambientais (Folhas no modo Dia / Vaga-lumes no modo Noite) -->
+    <div class="ambient-particles no-print" aria-hidden="true">
+        <span class="ambient-particle"></span>
+        <span class="ambient-particle"></span>
+        <span class="ambient-particle"></span>
+        <span class="ambient-particle"></span>
+        <span class="ambient-particle"></span>
+    </div>
+
+    <!-- Chassi do Notebook de Madeira -->
+    <div class="wooden-laptop">
+        <div class="wooden-lid">
+            <div class="wooden-bezel-top no-print" aria-hidden="true">
+                <span class="wooden-webcam"></span>
+                <span class="wooden-led" title="Notebook Kitsune Ativo"></span>
+            </div>
+
+            <!-- Viewport Virtual Interno do Notebook -->
+            <div id="virtual-screen">
+                <div class="virtual-screen__scroll" id="main-content">
+
+                    <!-- Cabeçalho Rústico Institucional dentro da Tela -->
+                    <div class="instrutor-module-header no-print">
+                        <div class="instrutor-brand-group">
+                            <img
+                                src="../assets/img/logo-kitsune.png"
+                                alt="Logo Kitsune"
+                                class="instrutor-brand-logo"
+                                onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='../assets/img/logo-kitsune.png.jpg';}else{this.style.display='none';}"
+                            >
+                            <div>
+                                <div class="instrutor-module-org">Prefeitura Municipal de Iguaba Grande &bull; SDETR / CCP</div>
+                                <h1 class="instrutor-module-title">Kitsune &bull; Área do Instrutor</h1>
+                            </div>
+                        </div>
+
+                        <div class="instrutor-header-right">
+                            <div class="instrutor-module-meta">
+                                Docente: <span id="nome-instrutor-display" style="color: var(--accent); font-weight: 800;">Carregando...</span>
+                            </div>
+                            <button type="button" class="day-night-pill" id="btn-day-night-toggle" onclick="alternarDiaNoite()" title="Alternar cenário Dia / Noite">
+                                <span id="day-night-icon">☀️</span>
+                                <span id="day-night-label">Modo Dia</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard de Cards Texturizados + Mascote da Raposa Kitsune -->
+                    <div class="dashboard-layout no-print">
+                        <div class="dashboard-cards-grid">
+                            <div class="rustic-dash-card is-active" id="card-dash-turmas">
+                                <div>
+                                    <div class="rustic-dash-card__icon" aria-hidden="true">📚</div>
+                                    <h3 class="rustic-dash-card__title">Turmas Vinculadas</h3>
+                                    <p class="rustic-dash-card__desc" id="dash-turmas-resumo">Consulte suas turmas ativas e ocupação.</p>
+                                </div>
+                                <button type="button" class="rustic-dash-card__cta" onclick="executarCardAcao('turmas')">Ver Turmas &rarr;</button>
+                            </div>
+
+                            <div class="rustic-dash-card" id="card-dash-presencas">
+                                <div>
+                                    <div class="rustic-dash-card__icon" aria-hidden="true">✅</div>
+                                    <h3 class="rustic-dash-card__title">Lançar Presenças</h3>
+                                    <p class="rustic-dash-card__desc">Registre a chamada diária ou justificativa de aula.</p>
+                                </div>
+                                <button type="button" class="rustic-dash-card__cta" onclick="executarCardAcao('presencas')">Acessar Diário &rarr;</button>
+                            </div>
+
+                            <div class="rustic-dash-card" id="card-dash-avaliacoes">
+                                <div>
+                                    <div class="rustic-dash-card__icon" aria-hidden="true">📝</div>
+                                    <h3 class="rustic-dash-card__title">Notas e Avaliações</h3>
+                                    <p class="rustic-dash-card__desc">Lance pautas de notas teóricas e práticas.</p>
+                                </div>
+                                <button type="button" class="rustic-dash-card__cta" onclick="executarCardAcao('avaliacoes')">Abrir Pauta &rarr;</button>
+                            </div>
+
+                            <div class="rustic-dash-card" id="card-dash-programatico">
+                                <div>
+                                    <div class="rustic-dash-card__icon" aria-hidden="true">📘</div>
+                                    <h3 class="rustic-dash-card__title">Plano de Aula</h3>
+                                    <p class="rustic-dash-card__desc">Documente o conteúdo programático ministrado.</p>
+                                </div>
+                                <button type="button" class="rustic-dash-card__cta" onclick="executarCardAcao('programatico')">Registrar Aula &rarr;</button>
+                            </div>
+                        </div>
+
+                        <!-- Mascote Ilustrado da Raposa Kitsune -->
+                        <div class="fox-mascot-stage" id="kitsune-fox-mascot">
+                            <div class="fox-speech-bubble" id="fox-speech-text">
+                                Olá! Escolha uma turma para começar o diário de classe.
+                            </div>
+                            <div class="fox-svg-wrap" onclick="interagirRaposa()" title="Clique na Kitsune para uma dica">
+                                <svg viewBox="0 0 210 145" width="100%" height="100%" role="img" aria-label="Mascote Raposa Kitsune descansando">
+                                    <!-- Sombra no pergaminho -->
+                                    <ellipse cx="105" cy="130" rx="76" ry="10" fill="rgba(42, 24, 10, 0.22)" />
+                                    <!-- Cauda felpuda animada -->
+                                    <g class="fox-tail">
+                                        <path d="M132 95 C172 95, 198 62, 184 44 C174 32, 150 48, 142 66 C138 75, 134 86, 132 95 Z" fill="#E86332" stroke="#5A2510" stroke-width="2.5" stroke-linejoin="round"/>
+                                        <path d="M184 44 C178 36, 165 41, 158 51 C166 56, 174 62, 179 68 C189 60, 191 52, 184 44 Z" fill="#FDF6E2" stroke="#5A2510" stroke-width="2" stroke-linejoin="round"/>
+                                    </g>
+                                    <!-- Corpo enroscado -->
+                                    <path d="M48 118 C46 84, 72 68, 108 72 C142 75, 160 95, 154 118 C148 128, 56 128, 48 118 Z" fill="#E86332" stroke="#5A2510" stroke-width="2.5"/>
+                                    <!-- Peito creme -->
+                                    <path d="M62 115 C64 95, 86 90, 96 105 C100 112, 92 122, 62 115 Z" fill="#FDF6E2"/>
+                                    <!-- Patinhas dianteiras -->
+                                    <ellipse cx="66" cy="121" rx="14" ry="7" fill="#3C2314" stroke="#221208" stroke-width="2"/>
+                                    <ellipse cx="94" cy="122" rx="13" ry="6.5" fill="#3C2314" stroke="#221208" stroke-width="2"/>
+                                    <!-- Orelhas -->
+                                    <g class="fox-ear-left">
+                                        <path d="M56 56 L44 20 L74 42 Z" fill="#E86332" stroke="#5A2510" stroke-width="2.5" stroke-linejoin="round"/>
+                                        <path d="M56 50 L49 28 L68 42 Z" fill="#FDF6E2"/>
+                                    </g>
+                                    <g class="fox-ear-right">
+                                        <path d="M96 42 L118 18 L112 56 Z" fill="#E86332" stroke="#5A2510" stroke-width="2.5" stroke-linejoin="round"/>
+                                        <path d="M99 42 L113 26 L109 50 Z" fill="#FDF6E2"/>
+                                    </g>
+                                    <!-- Cabeça -->
+                                    <path d="M46 66 C48 44, 72 36, 90 38 C110 40, 122 54, 118 74 C114 92, 94 98, 76 96 C58 94, 44 82, 46 66 Z" fill="#E86332" stroke="#5A2510" stroke-width="2.5"/>
+                                    <!-- Bochechas creme -->
+                                    <path d="M48 73 C56 72, 68 76, 76 95 C58 94, 48 84, 48 73 Z" fill="#FDF6E2"/>
+                                    <path d="M116 74 C106 72, 94 76, 86 95 C104 94, 114 86, 116 74 Z" fill="#FDF6E2"/>
+                                    <!-- Olhos Modo Dia -->
+                                    <g class="fox-eyes-day">
+                                        <circle cx="68" cy="66" r="4.2" fill="#1F140E"/>
+                                        <circle cx="69.5" cy="64.5" r="1.4" fill="#FFFFFF"/>
+                                        <circle cx="96" cy="67" r="4.2" fill="#1F140E"/>
+                                        <circle cx="97.5" cy="65.5" r="1.4" fill="#FFFFFF"/>
+                                    </g>
+                                    <!-- Olhos Modo Noite (aconchegados/sonolentos) -->
+                                    <g class="fox-eyes-night" stroke="#1F140E" stroke-width="2.6" fill="none" stroke-linecap="round">
+                                        <path d="M62 67 Q68 72 74 67"/>
+                                        <path d="M90 68 Q96 73 102 68"/>
+                                    </g>
+                                    <!-- Focinho e sorriso -->
+                                    <ellipse cx="81" cy="79" rx="5.2" ry="3.8" fill="#2A160B"/>
+                                    <path d="M75 85 Q81 89 87 85" stroke="#5A2510" stroke-width="2" fill="none" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BARRA DE SELEÇÃO RÁPIDA DE TURMA (FLUXO DIRETO DOS CARDS) -->
+                    <div class="quick-select-bar no-print" id="quick-select-turma-bar" role="region" aria-live="polite">
+                        <div class="quick-select-bar__header">
+                            <h4 class="quick-select-bar__title" id="quick-select-title">Selecione a turma</h4>
+                            <button type="button" class="quick-select-bar__close" onclick="fecharSeletorRapidoTurma()" aria-label="Fechar seleção rápida">&times;</button>
+                        </div>
+                        <div class="quick-select-bar__controls">
+                            <select id="quick-select-dropdown" onchange="selecionarTurmaRapida(this.value)">
+                                <option value="">Escolha uma turma na lista...</option>
+                            </select>
+                        </div>
+                        <div class="quick-select-pills" id="quick-select-pills"></div>
+                    </div>
+
+                    <!-- PAINEL 1: TURMAS ATIVAS -->
+                    <div class="card no-print" id="painel-turmas">
+                        <h2>
+                            <span>📚 As Minhas Turmas Ativas</span>
+                            <span class="admin-filter-wrap admin-only inline-role">
+                                <label for="filtro-instrutor-admin" style="margin: 0; text-transform: none;">Filtrar por Instrutor:</label>
+                                <select id="filtro-instrutor-admin" onchange="filtrarTurmasPorInstrutor(this.value)">
+                                    <option value="">Todos os Instrutores</option>
+                                </select>
+                            </span>
+                        </h2>
+                        <div id="lista-turmas-container">
+                            <p style="text-align: center; color: var(--text-muted);">Carregando informações das turmas...</p>
+                        </div>
+                    </div>
+
+                    <!-- PAINEL 2: GESTÃO DA TURMA SELECIONADA -->
+                    <div class="card" id="painel-gestao-turma" style="display: none; border-left: 5px solid var(--accent);">
+                        <div class="print-only-header">
+                            <img src="../assets/img/image_773d3e.png" alt="Cabeçalho Institucional Prefeitura de Iguaba Grande" onerror="this.style.display='none'">
+                            <div class="print-only-meta">
+                                <div><strong>CENTRO DE CAPACITAÇÃO PROFISSIONAL (CCP)</strong></div>
+                                <div id="print-turma-resumo">Diário de Classe</div>
+                                <div id="print-data-emissao"></div>
+                            </div>
+                        </div>
+
+                        <h3>
+                            <span id="titulo-gestao-turma">⚙️ Gestão da Turma</span>
+                            <button type="button" class="btn btn-outline-mod btn-sm no-print" onclick="imprimirPainelAtivo()">🖨️ Imprimir Visão Atual</button>
+                        </h3>
+
+                        <div class="gestao-tabs-bar no-print" style="display: flex; gap: 0.55rem; margin-bottom: 1.1rem; flex-wrap: wrap;">
+                            <button type="button" class="btn btn-primary btn-sm" onclick="mostrarListaAlunos()">👥 Informações de Alunos</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="mostrarPainelPresencas()">✅ Dar Presença</button>
+                            <button type="button" class="btn btn-warning btn-sm" onclick="mostrarPainelAvaliacoes()">📝 Avaliações</button>
+                            <button type="button" class="btn btn-danger btn-sm" onclick="mostrarPainelProgramatico()">📘 Conteúdo Programático</button>
+                        </div>
+
+                        <!-- ABA 1: LISTA DE ALUNOS (FREQUÊNCIA E MÉDIA) -->
+                        <div id="conteudo-lista-alunos" style="display: none;">
+                            <div class="table-responsive">
+                                <table class="styled-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 50px; text-align: center;">Nº</th>
+                                            <th>Nome do Aluno</th>
+                                            <th>Telefone</th>
+                                            <th style="text-align: center;">Frequência</th>
+                                            <th style="text-align: center;">Média</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbody-alunos-matriculados"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- ABA 2: CHAMADA / PRESENÇAS -->
+                        <div id="conteudo-presencas" style="display: none;">
+                            <div class="form-group" style="max-width: 320px; margin-bottom: 1rem;">
+                                <label for="select-data-aula">Selecione a Data da Aula</label>
+                                <select id="select-data-aula" onchange="carregarChamadaData(this.value)">
+                                    <option value="">Aguarde o carregamento...</option>
+                                </select>
+                            </div>
+
+                            <div id="area-chamada" style="display: none;">
+                                <div id="status-aula-container" class="status-aula-box no-print">
+                                    <label style="font-size: 0.84rem; color: var(--primary);">Status da Aula</label>
+                                    <div class="radio-group" style="justify-content: flex-start; margin-top: 0.5rem;">
+                                        <label><input type="radio" name="status_aula" id="radio-aula-normal" value="normal" checked onchange="toggleStatusAula()"> Aula Realizada (Registrar Presenças)</label>
+                                        <label><input type="radio" name="status_aula" id="radio-aula-cancelada" value="cancelada" onchange="toggleStatusAula()"> Não teve aula</label>
+                                    </div>
+                                </div>
+
+                                <div id="justificativa-cancelamento" style="display: none; margin-bottom: 1rem;">
+                                    <label for="texto-justificativa">Justificativa / Motivo</label>
+                                    <textarea id="texto-justificativa" rows="3" style="width: 100%; resize: vertical;" placeholder="Informe detalhadamente o motivo de não ter havido aula nesta data..."></textarea>
+                                </div>
+
+                                <div id="tabela-chamada-container" class="table-responsive">
+                                    <table class="styled-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Nome do Aluno</th>
+                                                <th style="width: 450px; text-align: center;">Registro de Presença</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tbody-chamada"></tbody>
+                                    </table>
+                                </div>
+
+                                <div class="no-print" style="text-align: right; margin-top: 1rem;">
+                                    <button type="button" class="btn btn-secondary" id="btn-salvar-chamada" onclick="salvarChamada()">Gravar Presenças no Diário</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ABA 3: AVALIAÇÕES E LANÇAMENTO DE NOTAS -->
+                        <div id="conteudo-avaliacoes" style="display: none;">
+                            <div id="bloco-criar-avaliacao" class="bloco-criar-aval admin-only block-role">
+                                <h4 style="color: var(--primary);">Criar Nova Avaliação (Exclusivo Admin)</h4>
+                                <div class="form-grid" style="align-items: end;">
+                                    <div class="form-group">
+                                        <label for="nova-aval-data">Data da Avaliação</label>
+                                        <select id="nova-aval-data"><option value="">Aguarde...</option></select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="nova-aval-tipo">Tipo</label>
+                                        <select id="nova-aval-tipo">
+                                            <option value="Teórica">Teórica</option>
+                                            <option value="Prática">Prática</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="nova-aval-valor">Valor Máximo (0 a 100)</label>
+                                        <input type="number" id="nova-aval-valor" min="1" max="100" value="100">
+                                    </div>
+                                    <div class="form-group">
+                                        <button type="button" class="btn btn-accent" onclick="criarAvaliacao()">Criar Avaliação</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="border-top: 1.5px dashed var(--border); padding-top: 1rem;">
+                                <h4 style="color: var(--secondary);">Lançamento de Notas</h4>
+                                <div class="form-group" style="max-width: 420px; margin-bottom: 1rem;">
+                                    <label for="select-avaliacao">Selecione a Avaliação</label>
+                                    <select id="select-avaliacao" onchange="carregarLancamentoNotas(this.value)">
+                                        <option value="">Carregando avaliações...</option>
+                                    </select>
+                                </div>
+
+                                <div id="area-notas" style="display: none;">
+                                    <div class="table-responsive">
+                                        <table class="styled-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Nome do Aluno</th>
+                                                    <th style="width: 260px; text-align: center;">Nota / Frequência</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="tbody-notas"></tbody>
+                                        </table>
+                                    </div>
+                                    <div class="no-print" style="text-align: right; margin-top: 1rem;">
+                                        <button type="button" class="btn btn-secondary" id="btn-salvar-notas" onclick="salvarNotas()">Gravar Notas</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ABA 4: CONTEÚDO PROGRAMÁTICO -->
+                        <div id="conteudo-programatico" style="display: none;">
+                            <div class="form-group" style="max-width: 320px; margin-bottom: 1rem;">
+                                <label for="select-data-programatico">Selecione a Data da Aula</label>
+                                <select id="select-data-programatico" onchange="carregarFormularioProgramatico(this.value)">
+                                    <option value="">Aguarde o carregamento...</option>
+                                </select>
+                            </div>
+
+                            <div id="area-form-programatico" style="display: none;">
+                                <div class="form-group">
+                                    <label for="texto-programatico">Conteúdo Ministrado na Aula</label>
+                                    <textarea id="texto-programatico" rows="5" placeholder="Descreva o conteúdo dado neste dia..." style="resize: vertical;"></textarea>
+                                </div>
+                                <div class="no-print" style="text-align: right; margin-top: 1rem;">
+                                    <button type="button" class="btn btn-secondary" id="btn-salvar-programatico" onclick="salvarProgramatico()">Gravar Conteúdo Programático</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="gestao-footer-bar no-print" style="text-align: right; margin-top: 1.15rem; border-top: 1.5px dashed var(--border); padding-top: 0.9rem;">
+                            <button type="button" class="btn btn-danger btn-sm" onclick="fecharGestaoTurma()">Fechar Gestão</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dobradiça e Deck Físico do Teclado de Madeira -->
+        <div class="wooden-hinge no-print" aria-hidden="true"></div>
+        <div class="wooden-keyboard-deck no-print" aria-hidden="true">
+            <div class="wooden-key-row">
+                <span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span>
+                <span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span>
+            </div>
+            <div class="wooden-key-row">
+                <span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span>
+                <span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span>
+            </div>
+            <div class="wooden-key-row">
+                <span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span>
+                <span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span>
+            </div>
+            <div class="wooden-key-row wooden-key-row--space">
+                <span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span>
+                <span class="wooden-key"></span>
+                <span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span><span class="wooden-key"></span>
+            </div>
+            <div class="wooden-trackpad"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- Conexão Supabase Centralizada (SGE / Kitsune Acadêmico) ---
+    const supa = window.kitsuneSgeClient;
+
+    let utilizadorAtual = null;
+    let nomeInstrutorValidado = "";
+    let nivelAcessoAtual = "";
+
+    let turmasCarregadasCache = [];
+    let turmasVisiveisCache = [];
+    let alunosGeralCache = [];
+    let turmaAtiva = null;
+    let alunosTurmaAtiva = [];
+    let avaliacoesTurmaAtiva = [];
+    let acaoPendenteSeletor = null;
+    let topbarCloseTimeoutId = null;
+
+    const ROTULOS_ACOES_CARD = {
+        presencas: 'Lançar Presenças',
+        avaliacoes: 'Notas e Avaliações',
+        programatico: 'Plano de Aula'
+    };
+
+    const DICAS_RAPOSA = [
+        "Dica: clique em qualquer card acima para ir direto à chamada, notas ou plano de aula.",
+        "Passe o mouse na faixa laranja no topo da tela para abrir o menu global do Kitsune!",
+        "Faltas justificadas (FJ) contam positivamente na frequência dos alunos!",
+        "Use o botão 'Imprimir Visão Atual' para gerar uma folha A4 limpa."
+    ];
+    let indiceDicaRaposa = 0;
+
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function limparTextoExibicao(str) {
+        return String(str || '')
+            .replace(/[\[\]()]/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    // --- Sincronização Visual Dia | Noite com KitsuneShell ---
+    function sincronizarBotaoDiaNoite() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const iconEl = document.getElementById('day-night-icon');
+        const labelEl = document.getElementById('day-night-label');
+        if (iconEl) iconEl.textContent = isDark ? '🌙' : '☀️';
+        if (labelEl) labelEl.textContent = isDark ? 'Modo Noite' : 'Modo Dia';
+    }
+
+    function alternarDiaNoite() {
+        if (window.KitsuneShell && typeof window.KitsuneShell.toggleTheme === 'function') {
+            window.KitsuneShell.toggleTheme();
+        } else {
+            const atual = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', atual === 'dark' ? 'light' : 'dark');
+        }
+        sincronizarBotaoDiaNoite();
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        atualizarFalaRaposa(
+            isDark
+                ? "Boa noite! Acendi a fogueira da cabana para seus registros."
+                : "Bom dia! Floresta iluminada e pronta para as aulas de hoje."
+        );
+    }
+
+    // Observa mudanças de data-theme disparadas pela barra superior do KitsuneShell
+    const themeObserver = new MutationObserver(sincronizarBotaoDiaNoite);
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    // --- Barra Superior Global Auto-Recolhível (Exclusivo deste Módulo) ---
+    function inicializarAutoRecolherTopbar() {
+        const topbar = document.getElementById('kitsune-shell-topbar') || document.querySelector('.kitsune-topbar');
+        if (!topbar || topbar.dataset.autoCollapseBound === '1') return;
+        topbar.dataset.autoCollapseBound = '1';
+
+        const abrirTopbar = function () {
+            if (topbarCloseTimeoutId) {
+                clearTimeout(topbarCloseTimeoutId);
+                topbarCloseTimeoutId = null;
+            }
+            topbar.classList.add('is-topbar-open');
+        };
+
+        const agendarRecolherTopbar = function () {
+            if (topbarCloseTimeoutId) clearTimeout(topbarCloseTimeoutId);
+            topbarCloseTimeoutId = setTimeout(function () {
+                if (!topbar.matches(':hover') && !topbar.contains(document.activeElement)) {
+                    topbar.classList.remove('is-topbar-open');
+                }
+            }, 400);
+        };
+
+        topbar.addEventListener('mouseenter', abrirTopbar);
+        topbar.addEventListener('mouseleave', agendarRecolherTopbar);
+        topbar.addEventListener('focusin', abrirTopbar);
+        topbar.addEventListener('focusout', agendarRecolherTopbar);
+    }
+
+    // --- Interações da Raposa Kitsune, Cards Superiores e Fluxo Direto ---
+    function atualizarFalaRaposa(mensagem) {
+        const bubble = document.getElementById('fox-speech-text');
+        if (bubble && mensagem) {
+            bubble.textContent = mensagem;
+        }
+    }
+
+    function interagirRaposa() {
+        atualizarFalaRaposa(DICAS_RAPOSA[indiceDicaRaposa % DICAS_RAPOSA.length]);
+        indiceDicaRaposa++;
+    }
+
+    function marcarNavegacaoAtiva(chave) {
+        ['turmas', 'presencas', 'avaliacoes', 'programatico'].forEach(k => {
+            const card = document.getElementById('card-dash-' + k);
+            if (card) card.classList.toggle('is-active', k === chave);
+        });
+    }
+
+    function rolarParaElementoNoNotebook(el) {
+        const scroller = document.getElementById('main-content');
+        if (!scroller || !el) return;
+        const top = Math.max(0, el.offsetTop - 16);
+        scroller.scrollTo({ top: top, behavior: 'smooth' });
+    }
+
+    function fecharSeletorRapidoTurma() {
+        acaoPendenteSeletor = null;
+        const bar = document.getElementById('quick-select-turma-bar');
+        if (bar) bar.classList.remove('is-open');
+    }
+
+    function normalizarTextoInstrutor(str) {
+        return String(str || '').trim().replace(/\s+/g, ' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function normalizarCodigoTurmaInstrutor(raw) {
+        let s = String(raw || '').trim().replace(/\s+/g, ' ');
+        s = s.replace(/^turma\s*[-:º°]?\s*/i, '').trim();
+        if (!s) return '';
+        if (/^\d+$/.test(s)) return s.padStart(2, '0');
+        const m = s.match(/^(\d+)([\s\-]?[a-zA-Z0-9]+)$/);
+        if (m && m[1].length === 1) return m[1].padStart(2, '0') + m[2].toUpperCase();
+        return s.toUpperCase();
+    }
+
+    function formatarIdentificadorTurmaInstrutor(identificador) {
+        const raw = String(identificador || '').trim();
+        if (!raw) return '';
+        const idxPar = raw.indexOf('(');
+        if (idxPar !== -1) {
+            const base = raw.slice(0, idxPar).trim();
+            const resto = raw.slice(idxPar).trim();
+            const cod = normalizarCodigoTurmaInstrutor(base);
+            return cod ? `TURMA ${cod} ${resto}` : raw;
+        }
+        const cod = normalizarCodigoTurmaInstrutor(raw);
+        return cod ? `TURMA ${cod}` : raw;
+    }
+
+    function normalizarIdentificadorTurmaComparacaoInstrutor(identificador) {
+        let s = normalizarTextoInstrutor(identificador || '');
+        s = s.replace(/^turma\s*[-:º°]?\s*/i, '').trim();
+        if (!s) return '';
+        s = s.replace(/^(\d)(?=\b|\s|\(|-|[a-z]|$)/, '0$1');
+        return s;
+    }
+
+    function vinculoCorrespondeTurmaInstrutor(entry, cursoNome, identificadorTurma) {
+        const raw = String(entry || '').trim();
+        if (!raw || /\(INATIVO\)|DESISTENTE|EVADIDO|CANCELADO/i.test(raw)) return false;
+        const m = raw.match(/(.*?)\s+\[(.*?)\]/);
+        if (!m) return false;
+        if (normalizarTextoInstrutor(m[1]) !== normalizarTextoInstrutor(cursoNome)) return false;
+        const tEntry = normalizarIdentificadorTurmaComparacaoInstrutor(m[2]);
+        const tAlvo = normalizarIdentificadorTurmaComparacaoInstrutor(identificadorTurma);
+        if (!tEntry || !tAlvo) return false;
+        if (tEntry === tAlvo) return true;
+        const baseEntry = tEntry.split(' ')[0];
+        const baseAlvo = tAlvo.split(' ')[0];
+        return tEntry === baseEntry && baseEntry === baseAlvo;
+    }
+
+    function gerarVariantesTurmaIdentificadorInstrutor(cursoNome, identificadorTurma) {
+        const c = String(cursoNome || '').trim();
+        const ident = String(identificadorTurma || '').trim();
+        const set = new Set();
+        if (!c || !ident) return [];
+        set.add(`${c} [${ident}]`);
+        const fmt = formatarIdentificadorTurmaInstrutor(ident);
+        if (fmt) set.add(`${c} [${fmt}]`);
+        const semPrefixo = ident.replace(/^turma\s*[-:º°]?\s*/i, '').trim();
+        if (semPrefixo) {
+            set.add(`${c} [${semPrefixo}]`);
+            set.add(`${c} [Turma ${semPrefixo}]`);
+            set.add(`${c} [TURMA ${semPrefixo}]`);
+        }
+        return Array.from(set);
+    }
+
+    function abrirSeletorRapidoTurma(destino) {
+        const lista = turmasVisiveisCache.length > 0 ? turmasVisiveisCache : turmasCarregadasCache;
+        acaoPendenteSeletor = destino;
+
+        const rotulo = ROTULOS_ACOES_CARD[destino] || 'Gestão da Turma';
+        const titleEl = document.getElementById('quick-select-title');
+        const selectEl = document.getElementById('quick-select-dropdown');
+        const pillsEl = document.getElementById('quick-select-pills');
+        const bar = document.getElementById('quick-select-turma-bar');
+
+        if (titleEl) {
+            titleEl.textContent = `Selecione a turma para abrir ${rotulo}`;
+        }
+
+        if (selectEl) {
+            selectEl.innerHTML = `<option value="">Escolha uma turma para abrir ${escapeHtml(rotulo)}...</option>`;
+            lista.forEach(turma => {
+                const b64 = btoa(encodeURIComponent(JSON.stringify(turma)));
+                const identFmt = formatarIdentificadorTurmaInstrutor(turma.identificador) || turma.identificador;
+                const label = `${limparTextoExibicao(turma.curso_nome)} • ${limparTextoExibicao(identFmt)} — ${limparTextoExibicao(turma.dia_semana)} - ${limparTextoExibicao(turma.turno)}`;
+                selectEl.innerHTML += `<option value="${b64}">${escapeHtml(label)}</option>`;
+            });
+        }
+
+        if (pillsEl) {
+            pillsEl.innerHTML = '';
+            lista.forEach(turma => {
+                const b64 = btoa(encodeURIComponent(JSON.stringify(turma)));
+                const identFmt = formatarIdentificadorTurmaInstrutor(turma.identificador) || turma.identificador;
+                pillsEl.innerHTML += `
+                    <button type="button" class="quick-select-pill" onclick="selecionarTurmaRapida('${b64}')">
+                        <span>📌</span>
+                        <span>${escapeHtml(limparTextoExibicao(turma.curso_nome))} • ${escapeHtml(limparTextoExibicao(identFmt))}</span>
+                    </button>`;
+            });
+        }
+
+        marcarNavegacaoAtiva(destino);
+        if (bar) {
+            bar.classList.add('is-open');
+            rolarParaElementoNoNotebook(bar);
+        }
+        atualizarFalaRaposa(`Qual turma você quer abrir para ${rotulo}? Escolha na barra abaixo!`);
+    }
+
+    async function selecionarTurmaRapida(turmaBase64) {
+        if (!turmaBase64) return;
+        const destino = acaoPendenteSeletor;
+        fecharSeletorRapidoTurma();
+        await abrirGestaoTurma(turmaBase64, destino);
+    }
+
+    async function executarCardAcao(destino) {
+        // Card 1: Turmas Vinculadas
+        if (destino === 'turmas') {
+            fecharSeletorRapidoTurma();
+            marcarNavegacaoAtiva('turmas');
+            const painelTurmas = document.getElementById('painel-turmas');
+            if (painelTurmas) {
+                painelTurmas.style.display = 'block';
+                rolarParaElementoNoNotebook(painelTurmas);
+            }
+            atualizarFalaRaposa(
+                turmaAtiva
+                    ? `Exibindo todas as turmas ativas. A turma ${limparTextoExibicao(turmaAtiva.curso_nome)} segue aberta logo abaixo.`
+                    : "Aqui estão todas as suas turmas ativas vinculadas."
+            );
+            return;
+        }
+
+        // Cenário A: Já existe uma turma ativa aberta -> entra imediatamente na aba solicitada
+        if (turmaAtiva) {
+            fecharSeletorRapidoTurma();
+            marcarNavegacaoAtiva(destino);
+            if (destino === 'presencas') await mostrarPainelPresencas();
+            else if (destino === 'avaliacoes') await mostrarPainelAvaliacoes();
+            else if (destino === 'programatico') await mostrarPainelProgramatico();
+            rolarParaElementoNoNotebook(document.getElementById('painel-gestao-turma'));
+            return;
+        }
+
+        const listaDisponivel = turmasVisiveisCache.length > 0 ? turmasVisiveisCache : turmasCarregadasCache;
+
+        if (listaDisponivel.length === 0) {
+            marcarNavegacaoAtiva('turmas');
+            rolarParaElementoNoNotebook(document.getElementById('painel-turmas'));
+            atualizarFalaRaposa("Não há turmas ativas disponíveis no momento.");
+            return;
+        }
+
+        // Cenário B: Apenas 1 turma disponível -> abre automaticamente e entra direto na aba escolhida
+        if (listaDisponivel.length === 1) {
+            fecharSeletorRapidoTurma();
+            const unicaBase64 = btoa(encodeURIComponent(JSON.stringify(listaDisponivel[0])));
+            await abrirGestaoTurma(unicaBase64, destino);
+            return;
+        }
+
+        // Cenário C: 2 ou mais turmas -> abre barra de seleção rápida para ir direto à funcionalidade
+        abrirSeletorRapidoTurma(destino);
+    }
+
+    // --- Inicialização Autenticada via KitsuneShell ---
+    document.addEventListener("DOMContentLoaded", () => {
+        sincronizarBotaoDiaNoite();
+        window.KitsuneShell.init({
+            activeModule: 'instrutor',
+            allowedRoles: ['Admin', 'Instrutor'],
+            onReady: async function (ctx) {
+                sincronizarBotaoDiaNoite();
+                inicializarAutoRecolherTopbar();
+                utilizadorAtual = ctx.user;
+                const profile = ctx.profile || (
+                    window.KitsuneSupabase && typeof window.KitsuneSupabase.getUserProfile === 'function'
+                        ? await window.KitsuneSupabase.getUserProfile(ctx.user)
+                        : null
+                );
+
+                nivelAcessoAtual = (profile && (profile.primaryRole || profile.roleSge)) || 'Instrutor';
+                await iniciarSistema();
+            }
+        });
+    });
+
+    async function iniciarSistema() {
+        const container = document.getElementById('lista-turmas-container');
+        const displayEl = document.getElementById('nome-instrutor-display');
+
+        try {
+            if (!supa) {
+                throw new Error("Cliente SGE indisponível. Verifique o carregamento de supabase-client.js.");
+            }
+
+            // Vinculação do usuário logado ao registro correspondente na tabela instrutores (via e-mail)
+            const { data: instrutorData } = await supa
+                .from('instrutores')
+                .select('nome')
+                .eq('email', utilizadorAtual.email)
+                .maybeSingle();
+
+            if (nivelAcessoAtual === 'Instrutor') {
+                if (!instrutorData || !instrutorData.nome) {
+                    displayEl.innerText = utilizadorAtual.email + " (Sem vínculo docente)";
+                    container.innerHTML =
+                        '<div class="alerta-vinculo">O seu e-mail (' +
+                        escapeHtml(utilizadorAtual.email) +
+                        ') não está vinculado a um registro de docente na tabela <code>instrutores</code>. Solicite o vínculo à coordenação do CCP.</div>';
+                    atualizarFalaRaposa("Ops! Seu e-mail ainda não foi vinculado pela coordenação.");
+                    return;
+                }
+                nomeInstrutorValidado = instrutorData.nome;
+            } else {
+                // Perfil Admin visualiza e gerencia todos os instrutores e turmas
+                nomeInstrutorValidado = (instrutorData && instrutorData.nome) ? instrutorData.nome : "Administrador";
+            }
+
+            let displayNome = nomeInstrutorValidado;
+            if (nivelAcessoAtual === 'Admin') displayNome += " (Visão Geral - Admin)";
+            displayEl.innerText = displayNome;
+
+            await carregarTurmasDoInstrutor();
+        } catch (err) {
+            console.error("[Área do Instrutor] Erro na inicialização:", err);
+            container.innerHTML =
+                '<div class="alerta-vinculo">Erro ao carregar o módulo do instrutor: ' +
+                escapeHtml(err.message) +
+                '</div>';
+        }
+    }
+
+    async function carregarTurmasDoInstrutor() {
+        const container = document.getElementById('lista-turmas-container');
+
+        let queryTurmas = supa.from('turmas').select('*').eq('status', 'Ativo').order('curso_nome');
+
+        // Instrutor vê apenas as próprias turmas vinculadas; Admin vê todas as turmas ativas
+        if (nivelAcessoAtual !== 'Admin') {
+            queryTurmas = queryTurmas.eq('instrutor', nomeInstrutorValidado);
+        }
+
+        const [resTurmas, resAlunos] = await Promise.all([
+            queryTurmas,
+            supa.from('alunos_ccp').select('cursos, observacoes, status')
+        ]);
+
+        if (resTurmas.error || resAlunos.error) {
+            container.innerHTML = '<p style="color: var(--danger);">Falha de comunicação com a base de dados ao carregar turmas.</p>';
+            return;
+        }
+
+        turmasCarregadasCache = resTurmas.data || [];
+        turmasVisiveisCache = turmasCarregadasCache;
+        alunosGeralCache = resAlunos.data || [];
+
+        const resumoEl = document.getElementById('dash-turmas-resumo');
+        if (resumoEl) {
+            const qtd = turmasCarregadasCache.length;
+            resumoEl.textContent = qtd === 1
+                ? '1 turma ativa pronta para gestão.'
+                : `${qtd} turmas ativas disponíveis no diário.`;
+        }
+
+        if (nivelAcessoAtual === 'Admin') {
+            const selectFiltro = document.getElementById('filtro-instrutor-admin');
+            if (selectFiltro) {
+                const instrutoresUnicos = [...new Set(
+                    turmasCarregadasCache
+                        .map(t => (t.instrutor || '').trim())
+                        .filter(Boolean)
+                )].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+                selectFiltro.innerHTML = '<option value="">Todos os Instrutores (' + turmasCarregadasCache.length + ' turmas)</option>';
+                instrutoresUnicos.forEach(nome => {
+                    selectFiltro.innerHTML += '<option value="' + escapeHtml(nome) + '">' + escapeHtml(nome) + '</option>';
+                });
+            }
+        }
+
+        atualizarFalaRaposa(
+            turmasCarregadasCache.length > 0
+                ? `Olá, ${nomeInstrutorValidado}! Encontrei ${turmasCarregadasCache.length} turma(s) ativa(s).`
+                : "Nenhuma turma ativa vinculada no momento."
+        );
+
+        renderizarListaTurmas(turmasCarregadasCache);
+    }
+
+    function filtrarTurmasPorInstrutor(instrutorSelecionado) {
+        if (!instrutorSelecionado) {
+            turmasVisiveisCache = turmasCarregadasCache;
+            renderizarListaTurmas(turmasVisiveisCache);
+            return;
+        }
+        turmasVisiveisCache = turmasCarregadasCache.filter(t => (t.instrutor || '').trim() === instrutorSelecionado);
+        renderizarListaTurmas(turmasVisiveisCache);
+    }
+
+    function renderizarListaTurmas(turmas) {
+        const container = document.getElementById('lista-turmas-container');
+
+        if (!turmas || turmas.length === 0) {
+            container.innerHTML = '<p style="text-align: center; color: var(--text-muted);">Não possui turmas ativas vinculadas no momento.</p>';
+            return;
+        }
+
+        let htmlFinal = '';
+
+        turmas.forEach(turma => {
+            const stringBuscaMatricula = `${turma.curso_nome} [${turma.identificador}]`;
+            let contagemMatriculados = 0;
+
+            alunosGeralCache.forEach(aluno => {
+                if (aluno.cursos) {
+                    const vincs = window.KitsuneAcademico.parseVinculosAluno(aluno);
+                    if (vincs.some(v => window.KitsuneAcademico.vinculoCorrespondeTurma(v, turma.curso_nome, turma.identificador, { apenasAtivos: true, excluirConcluidosAdmin: true }))) {
+                        contagemMatriculados++;
+                    }
+                }
+            });
+
+            const limiteVagas = turma.vagas_limite || 0;
+            const corVagas = contagemMatriculados >= limiteVagas ? 'var(--danger)' : 'var(--secondary)';
+            const turmaBase64 = btoa(encodeURIComponent(JSON.stringify(turma)));
+            const identExib = formatarIdentificadorTurmaInstrutor(turma.identificador) || turma.identificador;
+
+            htmlFinal += `
+            <div class="turma-row">
+                <div class="turma-info">
+                    <span class="turma-nome" title="${escapeHtml(limparTextoExibicao(turma.curso_nome))}">${escapeHtml(limparTextoExibicao(turma.curso_nome))}</span>
+                    <span class="turma-detalhes"><strong>${escapeHtml(limparTextoExibicao(identExib))}</strong> &bull; ${escapeHtml(limparTextoExibicao(turma.dia_semana))} - ${escapeHtml(limparTextoExibicao(turma.turno))}</span>
+                    <span class="turma-detalhes" style="color: var(--text-muted);">Instrutor: ${escapeHtml(turma.instrutor)}</span>
+                </div>
+
+                <div class="turma-actions-right">
+                    <div class="turma-vagas">
+                        <span class="turma-vagas-count" style="color: ${corVagas};">${contagemMatriculados} / ${limiteVagas}</span>
+                        <span class="turma-vagas-label">Vagas</span>
+                    </div>
+                    <button type="button" class="btn btn-accent btn-turma-compact" onclick="abrirGestaoTurma('${turmaBase64}')">Diário &rarr;</button>
+                </div>
+            </div>`;
+        });
+
+        container.innerHTML = htmlFinal;
+    }
+
+    async function abrirGestaoTurma(turmaBase64, abaInicial) {
+        fecharSeletorRapidoTurma();
+        turmaAtiva = JSON.parse(decodeURIComponent(atob(turmaBase64)));
+        const identExibAtiva = formatarIdentificadorTurmaInstrutor(turmaAtiva.identificador) || turmaAtiva.identificador;
+        document.getElementById('titulo-gestao-turma').innerText = `⚙️ Gestão: ${limparTextoExibicao(turmaAtiva.curso_nome)} • ${limparTextoExibicao(identExibAtiva)}`;
+        document.getElementById('print-turma-resumo').innerText = `${limparTextoExibicao(turmaAtiva.curso_nome)} • ${limparTextoExibicao(identExibAtiva)} • Instrutor(a): ${turmaAtiva.instrutor || nomeInstrutorValidado}`;
+        document.getElementById('painel-gestao-turma').style.display = 'block';
+
+        document.getElementById('conteudo-lista-alunos').style.display = 'none';
+        document.getElementById('conteudo-presencas').style.display = 'none';
+        document.getElementById('conteudo-avaliacoes').style.display = 'none';
+        document.getElementById('conteudo-programatico').style.display = 'none';
+
+        rolarParaElementoNoNotebook(document.getElementById('painel-gestao-turma'));
+        atualizarFalaRaposa(`Turma ${limparTextoExibicao(turmaAtiva.curso_nome)} carregada! Escolha uma aba ou use os cards superiores.`);
+
+        const { data: alunos, error } = await supa
+            .from('alunos_ccp')
+            .select('cpf, nome, cursos, observacoes, status, telefone, email')
+            .ilike('cursos', `%${turmaAtiva.curso_nome}%`)
+            .order('nome');
+
+        if (!error && alunos) {
+            alunosTurmaAtiva = alunos.filter(a => {
+                if (!a.cursos) return false;
+                const vincs = window.KitsuneAcademico.parseVinculosAluno(a);
+                return vincs.some(v => window.KitsuneAcademico.vinculoCorrespondeTurma(v, turmaAtiva.curso_nome, turmaAtiva.identificador, { apenasAtivos: true, excluirConcluidosAdmin: true }));
+            });
+        } else {
+            alunosTurmaAtiva = [];
+        }
+
+        // Executa imediatamente a aba solicitada pelo fluxo direto dos cards superiores
+        if (abaInicial === 'presencas') {
+            await mostrarPainelPresencas();
+            rolarParaElementoNoNotebook(document.getElementById('painel-gestao-turma'));
+        } else if (abaInicial === 'avaliacoes') {
+            await mostrarPainelAvaliacoes();
+            rolarParaElementoNoNotebook(document.getElementById('painel-gestao-turma'));
+        } else if (abaInicial === 'programatico') {
+            await mostrarPainelProgramatico();
+            rolarParaElementoNoNotebook(document.getElementById('painel-gestao-turma'));
+        }
+    }
+
+    function fecharGestaoTurma() {
+        document.getElementById('painel-gestao-turma').style.display = 'none';
+        turmaAtiva = null;
+        alunosTurmaAtiva = [];
+        avaliacoesTurmaAtiva = [];
+        marcarNavegacaoAtiva('turmas');
+        atualizarFalaRaposa("Gestão fechada. Selecione outra turma quando quiser!");
+    }
+
+    function imprimirPainelAtivo() {
+        if (!turmaAtiva) return;
+        const agora = new Date();
+        document.getElementById('print-data-emissao').innerText =
+            'Emitido em ' + agora.toLocaleDateString('pt-BR') + ' às ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        window.print();
+    }
+
+    async function mostrarListaAlunos() {
+        document.getElementById('conteudo-lista-alunos').style.display = 'block';
+        document.getElementById('conteudo-presencas').style.display = 'none';
+        document.getElementById('conteudo-avaliacoes').style.display = 'none';
+        document.getElementById('conteudo-programatico').style.display = 'none';
+        marcarNavegacaoAtiva('turmas');
+        atualizarFalaRaposa("Conferindo lista nominal, frequências e médias da turma.");
+
+        const tbody = document.getElementById('tbody-alunos-matriculados');
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Calculando frequências e médias...</td></tr>';
+
+        if (alunosTurmaAtiva.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Nenhum aluno ativo nesta turma no momento.</td></tr>';
+            return;
+        }
+
+        const variantesBusca = gerarVariantesTurmaIdentificadorInstrutor(turmaAtiva.curso_nome, turmaAtiva.identificador);
+
+        // 1. Busca dados para cálculo de Frequência
+        const { data: presencas } = await supa.from('presencas').select('aluno_cpf, status, data_aula').in('turma_identificador', variantesBusca);
+        let totalAulas = 0;
+        let presencasAluno = {};
+
+        if (presencas) {
+            // Ignora datas com status "Cancelada" para não prejudicar a frequência dos alunos
+            const presencasValidas = presencas.filter(p => p.status !== 'Cancelada');
+            const datasUnicas = [...new Set(presencasValidas.map(p => p.data_aula))];
+            totalAulas = datasUnicas.length;
+
+            presencasValidas.forEach(p => {
+                if (!presencasAluno[p.aluno_cpf]) presencasAluno[p.aluno_cpf] = 0;
+                // Considera FJ como presença positiva conforme regra institucional
+                if (['P', 'A', 'SE', 'FJ'].includes(p.status)) {
+                    presencasAluno[p.aluno_cpf]++;
+                }
+            });
+        }
+
+        // 2. Busca dados para cálculo da Média das Avaliações
+        const { data: avaliacoes } = await supa.from('avaliacoes').select('id').in('turma_identificador', variantesBusca);
+        let mediaAluno = {};
+
+        if (avaliacoes && avaliacoes.length > 0) {
+            const avalIds = avaliacoes.map(a => a.id);
+            const { data: notas } = await supa.from('notas_avaliacoes').select('avaliacao_id, aluno_cpf, nota, faltou').in('avaliacao_id', avalIds);
+
+            if (notas) {
+                let alunoNotas = {};
+                const avaliacoesLancadas = [...new Set(notas.map(n => n.avaliacao_id))].length;
+
+                notas.forEach(n => {
+                    if (!alunoNotas[n.aluno_cpf]) alunoNotas[n.aluno_cpf] = { soma: 0 };
+                    let valorNota = n.faltou || !n.nota ? 0 : parseFloat(n.nota);
+                    alunoNotas[n.aluno_cpf].soma += valorNota;
+                });
+
+                for (let cpf in alunoNotas) {
+                    mediaAluno[cpf] = avaliacoesLancadas > 0 ? (alunoNotas[cpf].soma / avaliacoesLancadas) : 0;
+                }
+            }
+        }
+
+        tbody.innerHTML = '';
+        let contador = 1;
+
+        alunosTurmaAtiva.forEach(aluno => {
+            let freqStr = '-';
+            let corFreq = 'var(--text-main)';
+            if (totalAulas > 0) {
+                const pres = presencasAluno[aluno.cpf] || 0;
+                const freq = Math.round((pres / totalAulas) * 100);
+                freqStr = freq + '%';
+
+                if (freq < 75) corFreq = 'var(--danger)';
+                else if (freq === 75) corFreq = 'var(--primary)';
+                else corFreq = 'var(--secondary)';
+            }
+
+            let mediaStr = '-';
+            let corMedia = 'var(--text-main)';
+            if (mediaAluno[aluno.cpf] !== undefined) {
+                const med = mediaAluno[aluno.cpf];
+                mediaStr = med.toFixed(1);
+
+                if (med < 50) corMedia = 'var(--danger)';
+                else if (med === 50) corMedia = 'var(--primary)';
+                else corMedia = 'var(--secondary)';
+            }
+
+            tbody.innerHTML += `<tr>
+                <td style="text-align: center; color: var(--text-muted);">${contador}</td>
+                <td><strong>${escapeHtml(aluno.nome)}</strong></td>
+                <td>${escapeHtml(aluno.telefone || '-')}</td>
+                <td style="text-align: center; font-weight: bold; color: ${corFreq};">${freqStr}</td>
+                <td style="text-align: center; font-weight: bold; color: ${corMedia};">${mediaStr}</td>
+            </tr>`;
+            contador++;
+        });
+    }
+
+    async function mostrarPainelPresencas() {
+        document.getElementById('conteudo-lista-alunos').style.display = 'none';
+        document.getElementById('conteudo-presencas').style.display = 'block';
+        document.getElementById('conteudo-avaliacoes').style.display = 'none';
+        document.getElementById('conteudo-programatico').style.display = 'none';
+        document.getElementById('area-chamada').style.display = 'none';
+        marcarNavegacaoAtiva('presencas');
+        atualizarFalaRaposa("Diário de presenças pronto! Selecione a data da aula.");
+
+        const selectDatas = document.getElementById('select-data-aula');
+        selectDatas.innerHTML = '<option value="">Pesquisando aulas registradas...</option>';
+
+        if (!turmaAtiva.data_inicio || !turmaAtiva.data_fim) {
+            selectDatas.innerHTML = '<option value="">Datas não configuradas</option>';
+            alert("Aviso: A coordenação ainda não definiu a Data de Início e Término para esta turma.");
+            return;
+        }
+
+        const variantesBusca = gerarVariantesTurmaIdentificadorInstrutor(turmaAtiva.curso_nome, turmaAtiva.identificador);
+
+        const { data: datasGravadas, error } = await supa
+            .from('presencas')
+            .select('data_aula')
+            .in('turma_identificador', variantesBusca);
+
+        let datasOcultas = [];
+        if (!error && datasGravadas) {
+            datasOcultas = [...new Set(datasGravadas.map(p => p.data_aula))];
+        }
+
+        const datasValidas = calcularDatasAula(turmaAtiva.data_inicio, turmaAtiva.data_fim, turmaAtiva.dia_semana);
+
+        selectDatas.innerHTML = '<option value="">Selecione a data...</option>';
+        let totalDisponiveis = 0;
+
+        datasValidas.forEach(data => {
+            const isoDate = data.toISOString().split('T')[0];
+
+            if (!datasOcultas.includes(isoDate)) {
+                const displayDate = `${String(data.getUTCDate()).padStart(2, '0')}/${String(data.getUTCMonth() + 1).padStart(2, '0')}/${data.getUTCFullYear()}`;
+                selectDatas.innerHTML += `<option value="${isoDate}">${displayDate}</option>`;
+                totalDisponiveis++;
+            }
+        });
+
+        if (totalDisponiveis === 0) {
+            selectDatas.innerHTML = '<option value="">Todas as aulas realizadas já foram registradas.</option>';
+        }
+    }
+
+    function calcularDatasAula(dataInicioStr, dataFimStr, diaSemana) {
+        const diasMapa = { "Domingo": 0, "Segunda": 1, "Terça": 2, "Quarta": 3, "Quinta": 4, "Sexta": 5, "Sábado": 6 };
+        const diaAlvo = diasMapa[diaSemana];
+
+        let atual = new Date(dataInicioStr);
+        atual.setUTCHours(12, 0, 0, 0);
+        const fim = new Date(dataFimStr);
+        fim.setUTCHours(12, 0, 0, 0);
+
+        const limiteHoje = new Date();
+        limiteHoje.setHours(23, 59, 59, 999);
+
+        let datas = [];
+        while (atual <= fim) {
+            if (atual.getUTCDay() === diaAlvo) {
+                if (atual <= limiteHoje) {
+                    datas.push(new Date(atual));
+                }
+            }
+            atual.setUTCDate(atual.getUTCDate() + 1);
+        }
+        return datas;
+    }
+
+    function calcularTodasDatasAula(dataInicioStr, dataFimStr, diaSemana) {
+        const diasMapa = { "Domingo": 0, "Segunda": 1, "Terça": 2, "Quarta": 3, "Quinta": 4, "Sexta": 5, "Sábado": 6 };
+        const diaAlvo = diasMapa[diaSemana];
+
+        let atual = new Date(dataInicioStr);
+        atual.setUTCHours(12, 0, 0, 0);
+        const fim = new Date(dataFimStr);
+        fim.setUTCHours(12, 0, 0, 0);
+
+        let datas = [];
+        while (atual <= fim) {
+            if (atual.getUTCDay() === diaAlvo) {
+                datas.push(new Date(atual));
+            }
+            atual.setUTCDate(atual.getUTCDate() + 1);
+        }
+        return datas;
+    }
+
+    function toggleStatusAula() {
+        const status = document.querySelector('input[name="status_aula"]:checked').value;
+        if (status === 'cancelada') {
+            document.getElementById('tabela-chamada-container').style.display = 'none';
+            document.getElementById('justificativa-cancelamento').style.display = 'block';
+        } else {
+            document.getElementById('tabela-chamada-container').style.display = 'block';
+            document.getElementById('justificativa-cancelamento').style.display = 'none';
+        }
+    }
+
+    async function carregarChamadaData(dataSelecionada) {
+        if (!dataSelecionada) {
+            document.getElementById('area-chamada').style.display = 'none';
+            return;
+        }
+
+        // Reseta opções visuais para aula normal sempre que troca de data
+        document.getElementById('radio-aula-normal').checked = true;
+        document.getElementById('justificativa-cancelamento').style.display = 'none';
+        document.getElementById('tabela-chamada-container').style.display = 'block';
+        document.getElementById('texto-justificativa').value = '';
+
+        const tbody = document.getElementById('tbody-chamada');
+        document.getElementById('area-chamada').style.display = 'block';
+
+        tbody.innerHTML = '';
+        if (alunosTurmaAtiva.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="2" style="text-align:center;">Sem alunos nesta turma.</td></tr>';
+            return;
+        }
+
+        alunosTurmaAtiva.forEach((aluno) => {
+            tbody.innerHTML += `
+            <tr>
+                <td><strong>${escapeHtml(aluno.nome)}</strong><br><span style="font-size: 0.78rem; color: var(--text-muted);">${escapeHtml(aluno.cpf)}</span></td>
+                <td>
+                    <div class="radio-group">
+                        <label><input type="radio" name="pres-${escapeHtml(aluno.cpf)}" value="P" checked> Presente</label>
+                        <label><input type="radio" name="pres-${escapeHtml(aluno.cpf)}" value="F"> Falta</label>
+                        <label><input type="radio" name="pres-${escapeHtml(aluno.cpf)}" value="FJ"> Falta Just.</label>
+                        <label><input type="radio" name="pres-${escapeHtml(aluno.cpf)}" value="A"> Atraso</label>
+                        <label><input type="radio" name="pres-${escapeHtml(aluno.cpf)}" value="SE"> Saiu Cedo</label>
+                    </div>
+                </td>
+            </tr>`;
+        });
+    }
+
+    async function salvarChamada() {
+        const dataSelecionada = document.getElementById('select-data-aula').value;
+        if (!dataSelecionada) return alert("Selecione uma data válida no calendário acima.");
+
+        const statusAula = document.querySelector('input[name="status_aula"]:checked').value;
+        const justificativa = document.getElementById('texto-justificativa').value.trim();
+
+        if (statusAula === 'cancelada' && !justificativa) {
+            return alert("Por favor, informe a justificativa detalhada para não ter havido aula.");
+        }
+
+        const btn = document.getElementById('btn-salvar-chamada');
+        btn.innerText = "Gravando Diário...";
+        btn.disabled = true;
+
+        const stringBusca = `${turmaAtiva.curso_nome} [${turmaAtiva.identificador}]`;
+        const payloads = [];
+
+        if (statusAula === 'cancelada') {
+            alunosTurmaAtiva.forEach(aluno => {
+                payloads.push({
+                    turma_identificador: stringBusca,
+                    aluno_cpf: aluno.cpf,
+                    data_aula: dataSelecionada,
+                    status: 'Cancelada',
+                    justificativa: justificativa
+                });
+            });
+        } else {
+            alunosTurmaAtiva.forEach(aluno => {
+                const radios = document.getElementsByName(`pres-${aluno.cpf}`);
+                let status = null;
+                for (let r of radios) {
+                    if (r.checked && r.value !== "") status = r.value;
+                }
+                if (status) {
+                    payloads.push({
+                        turma_identificador: stringBusca,
+                        aluno_cpf: aluno.cpf,
+                        data_aula: dataSelecionada,
+                        status: status
+                    });
+                }
+            });
+        }
+
+        try {
+            // Gravação segura por CPF ativo: preserva histórico de alunos inativados posteriormente
+            const cpfsAlvo = Array.from(new Set(alunosTurmaAtiva.map(a => a.cpf).filter(Boolean)));
+            if (cpfsAlvo.length === 0) {
+                alert("Não há alunos ativos nesta turma para gravar presenças.");
+                return;
+            }
+
+            // Snapshot para rollback em caso de falha na reinserção
+            const { data: backupPresencas } = await supa
+                .from('presencas')
+                .select('turma_identificador, aluno_cpf, data_aula, status, justificativa')
+                .eq('turma_identificador', stringBusca)
+                .eq('data_aula', dataSelecionada)
+                .in('aluno_cpf', cpfsAlvo);
+
+            const { error: delError } = await supa.from('presencas')
+                .delete()
+                .eq('turma_identificador', stringBusca)
+                .eq('data_aula', dataSelecionada)
+                .in('aluno_cpf', cpfsAlvo);
+
+            if (delError) throw delError;
+
+            if (payloads.length > 0) {
+                const { error } = await supa.from('presencas').insert(payloads);
+                if (error) {
+                    // Tenta restaurar snapshot anterior para evitar perda de dados
+                    if (Array.isArray(backupPresencas) && backupPresencas.length > 0) {
+                        await supa.from('presencas').insert(backupPresencas);
+                    }
+                    throw error;
+                }
+            }
+
+            alert("Lista de presenças gravada com sucesso!");
+            atualizarFalaRaposa("Excelente! A chamada foi gravada no diário com sucesso.");
+
+            document.getElementById('area-chamada').style.display = 'none';
+            await mostrarPainelPresencas();
+        } catch (err) {
+            alert("Ocorreu um erro ao gravar as presenças: " + err.message);
+        } finally {
+            btn.innerText = "Gravar Presenças no Diário";
+            btn.disabled = false;
+        }
+    }
+
+    // --- MÓDULO DE AVALIAÇÕES ---
+
+    async function mostrarPainelAvaliacoes() {
+        document.getElementById('conteudo-lista-alunos').style.display = 'none';
+        document.getElementById('conteudo-presencas').style.display = 'none';
+        document.getElementById('conteudo-programatico').style.display = 'none';
+        document.getElementById('conteudo-avaliacoes').style.display = 'block';
+        document.getElementById('area-notas').style.display = 'none';
+        marcarNavegacaoAtiva('avaliacoes');
+        atualizarFalaRaposa("Pauta de notas aberta! Selecione uma avaliação para lançar.");
+
+        if (nivelAcessoAtual === 'Admin') {
+            const selectData = document.getElementById('nova-aval-data');
+            selectData.innerHTML = '<option value="">Selecione a data...</option>';
+
+            if (!turmaAtiva.data_inicio || !turmaAtiva.data_fim) {
+                selectData.innerHTML = '<option value="">Datas não configuradas</option>';
+            } else {
+                const todasDatas = calcularTodasDatasAula(turmaAtiva.data_inicio, turmaAtiva.data_fim, turmaAtiva.dia_semana);
+                todasDatas.forEach(data => {
+                    const isoDate = data.toISOString().split('T')[0];
+                    const displayDate = `${String(data.getUTCDate()).padStart(2, '0')}/${String(data.getUTCMonth() + 1).padStart(2, '0')}/${data.getUTCFullYear()}`;
+                    selectData.innerHTML += `<option value="${isoDate}">${displayDate}</option>`;
+                });
+            }
+        }
+
+        await carregarAvaliacoesDaTurma();
+    }
+
+    async function criarAvaliacao() {
+        if (nivelAcessoAtual !== 'Admin') return;
+
+        const dataAval = document.getElementById('nova-aval-data').value;
+        const tipo = document.getElementById('nova-aval-tipo').value;
+        const valor = document.getElementById('nova-aval-valor').value;
+
+        if (!dataAval || !tipo || !valor) return alert("Preencha todos os campos para criar a avaliação.");
+        if (valor <= 0 || valor > 100) return alert("O valor máximo deve estar compreendido entre 1 e 100.");
+
+        const stringBusca = `${turmaAtiva.curso_nome} [${turmaAtiva.identificador}]`;
+
+        const { error } = await supa.from('avaliacoes').insert({
+            turma_identificador: stringBusca,
+            data_avaliacao: dataAval,
+            tipo: tipo,
+            valor_maximo: valor
+        });
+
+        if (error) return alert("Erro ao criar avaliação: " + error.message);
+
+        alert("Avaliação configurada com sucesso!");
+        atualizarFalaRaposa("Nova avaliação criada! Já está pronta para lançamento.");
+        document.getElementById('nova-aval-data').value = '';
+        document.getElementById('nova-aval-valor').value = '100';
+
+        await carregarAvaliacoesDaTurma();
+    }
+
+    async function carregarAvaliacoesDaTurma() {
+        const variantesBusca = gerarVariantesTurmaIdentificadorInstrutor(turmaAtiva.curso_nome, turmaAtiva.identificador);
+
+        const { data: avaliacoes, error } = await supa.from('avaliacoes')
+            .select('*')
+            .in('turma_identificador', variantesBusca)
+            .order('data_avaliacao');
+
+        const selectAval = document.getElementById('select-avaliacao');
+        selectAval.innerHTML = '<option value="">Selecione a avaliação registrada...</option>';
+
+        if (error || !avaliacoes) return;
+
+        avaliacoesTurmaAtiva = avaliacoes || [];
+        const avalIds = avaliacoesTurmaAtiva.map(a => a.id);
+
+        let avaliacoesOcultas = [];
+        if (avalIds.length > 0) {
+            const { data: notasGravadas } = await supa.from('notas_avaliacoes')
+                .select('avaliacao_id')
+                .in('avaliacao_id', avalIds);
+
+            if (notasGravadas) {
+                avaliacoesOcultas = [...new Set(notasGravadas.map(n => n.avaliacao_id))];
+            }
+        }
+
+        let totalDisponiveis = 0;
+
+        avaliacoesTurmaAtiva.forEach(av => {
+            if (!avaliacoesOcultas.includes(av.id)) {
+                const parts = av.data_avaliacao.split('-');
+                const displayDate = `${parts[2]}/${parts[1]}/${parts[0]}`;
+                const label = `${displayDate} - ${av.tipo} (Vale ${av.valor_maximo})`;
+                selectAval.innerHTML += `<option value="${escapeHtml(av.id)}">${escapeHtml(label)}</option>`;
+                totalDisponiveis++;
+            }
+        });
+
+        if (totalDisponiveis === 0 && avaliacoesTurmaAtiva.length > 0) {
+            selectAval.innerHTML = '<option value="">Todas as avaliações já foram lançadas.</option>';
+        }
+
+        document.getElementById('area-notas').style.display = 'none';
+    }
+
+    async function carregarLancamentoNotas(avaliacaoId) {
+        if (!avaliacaoId) {
+            document.getElementById('area-notas').style.display = 'none';
+            return;
+        }
+
+        const tbody = document.getElementById('tbody-notas');
+        tbody.innerHTML = '<tr><td colspan="2" style="text-align:center; color: var(--text-muted);">Verificando banco de dados...</td></tr>';
+        document.getElementById('area-notas').style.display = 'block';
+
+        const avaliacao = avaliacoesTurmaAtiva.find(a => String(a.id) === String(avaliacaoId));
+        if (!avaliacao) return;
+
+        tbody.innerHTML = '';
+        if (alunosTurmaAtiva.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="2" style="text-align:center;">Sem alunos nesta turma.</td></tr>';
+            return;
+        }
+
+        alunosTurmaAtiva.forEach((aluno) => {
+            tbody.innerHTML += `
+            <tr>
+                <td><strong>${escapeHtml(aluno.nome)}</strong><br><span style="font-size: 0.78rem; color: var(--text-muted);">${escapeHtml(aluno.cpf)}</span></td>
+                <td>
+                    <div style="display: flex; gap: 15px; align-items: center; justify-content: center;">
+                        <input type="number" id="nota-${escapeHtml(aluno.cpf)}" min="0" max="${avaliacao.valor_maximo}" placeholder="0 a ${avaliacao.valor_maximo}" style="width: 100px; text-align:center;">
+                        <label style="display:flex; align-items:center; gap:5px; cursor:pointer; font-size:0.82rem; color:var(--danger); font-weight:bold; text-transform:none;">
+                            <input type="checkbox" id="falta-${escapeHtml(aluno.cpf)}" onchange="toggleFaltaAvaliacao('${escapeHtml(aluno.cpf)}')"> Faltou
+                        </label>
+                    </div>
+                </td>
+            </tr>`;
+        });
+    }
+
+    function toggleFaltaAvaliacao(cpf) {
+        const chk = document.getElementById(`falta-${cpf}`);
+        const inp = document.getElementById(`nota-${cpf}`);
+        if (chk.checked) {
+            inp.value = '';
+            inp.disabled = true;
+        } else {
+            inp.disabled = false;
+        }
+    }
+
+    async function salvarNotas() {
+        const avaliacaoId = document.getElementById('select-avaliacao').value;
+        if (!avaliacaoId) return alert("Selecione uma avaliação na lista.");
+
+        const avaliacao = avaliacoesTurmaAtiva.find(a => String(a.id) === String(avaliacaoId));
+        const btn = document.getElementById('btn-salvar-notas');
+        btn.innerText = "Gravando notas...";
+        btn.disabled = true;
+
+        const payloads = [];
+        let validacaoOk = true;
+
+        alunosTurmaAtiva.forEach(aluno => {
+            const inpFalta = document.getElementById(`falta-${aluno.cpf}`);
+            const inpNota = document.getElementById(`nota-${aluno.cpf}`);
+
+            let nota = null;
+            if (!inpFalta.checked) {
+                if (inpNota.value !== '') {
+                    nota = parseFloat(inpNota.value);
+                    if (nota < 0 || nota > avaliacao.valor_maximo) {
+                        validacaoOk = false;
+                        alert(`A nota inserida para ${aluno.nome} é inválida. O valor deve estar entre 0 e ${avaliacao.valor_maximo}.`);
+                    }
+                }
+            }
+
+            if (inpFalta.checked || inpNota.value !== '') {
+                payloads.push({
+                    avaliacao_id: avaliacaoId,
+                    aluno_cpf: aluno.cpf,
+                    nota: inpFalta.checked ? null : nota,
+                    faltou: inpFalta.checked
+                });
+            }
+        });
+
+        if (!validacaoOk) {
+            btn.innerText = "Gravar Notas";
+            btn.disabled = false;
+            return;
+        }
+
+        try {
+            await supa.from('notas_avaliacoes').delete().eq('avaliacao_id', avaliacaoId);
+
+            if (payloads.length > 0) {
+                const { error } = await supa.from('notas_avaliacoes').insert(payloads);
+                if (error) throw error;
+            }
+
+            alert("Pauta de notas registrada com sucesso!");
+            atualizarFalaRaposa("Notas registradas com sucesso na pauta da turma!");
+
+            document.getElementById('area-notas').style.display = 'none';
+            await carregarAvaliacoesDaTurma();
+        } catch (err) {
+            alert("Erro de comunicação ao gravar notas: " + err.message);
+        } finally {
+            btn.innerText = "Gravar Notas";
+            btn.disabled = false;
+        }
+    }
+
+    // --- MÓDULO CONTEÚDO PROGRAMÁTICO ---
+
+    async function mostrarPainelProgramatico() {
+        document.getElementById('conteudo-lista-alunos').style.display = 'none';
+        document.getElementById('conteudo-presencas').style.display = 'none';
+        document.getElementById('conteudo-avaliacoes').style.display = 'none';
+        document.getElementById('conteudo-programatico').style.display = 'block';
+        document.getElementById('area-form-programatico').style.display = 'none';
+        marcarNavegacaoAtiva('programatico');
+        atualizarFalaRaposa("Hora de registrar o conteúdo ministrado no plano de aula.");
+
+        const selectDatas = document.getElementById('select-data-programatico');
+        selectDatas.innerHTML = '<option value="">Pesquisando dados registrados...</option>';
+
+        if (!turmaAtiva.data_inicio || !turmaAtiva.data_fim) {
+            selectDatas.innerHTML = '<option value="">Datas não configuradas</option>';
+            alert("Aviso: A coordenação ainda não definiu a Data de Início e Término para esta turma.");
+            return;
+        }
+
+        const variantesBusca = gerarVariantesTurmaIdentificadorInstrutor(turmaAtiva.curso_nome, turmaAtiva.identificador);
+
+        const { data: datasGravadas, error } = await supa
+            .from('conteudo_pragmatico')
+            .select('data_aula')
+            .in('turma_identificador', variantesBusca);
+
+        let datasOcultas = [];
+        if (!error && datasGravadas) {
+            datasOcultas = [...new Set(datasGravadas.map(p => p.data_aula))];
+        }
+
+        const datasValidas = calcularDatasAula(turmaAtiva.data_inicio, turmaAtiva.data_fim, turmaAtiva.dia_semana);
+
+        selectDatas.innerHTML = '<option value="">Selecione a data...</option>';
+        let totalDisponiveis = 0;
+
+        datasValidas.forEach(data => {
+            const isoDate = data.toISOString().split('T')[0];
+
+            if (!datasOcultas.includes(isoDate)) {
+                const displayDate = `${String(data.getUTCDate()).padStart(2, '0')}/${String(data.getUTCMonth() + 1).padStart(2, '0')}/${data.getUTCFullYear()}`;
+                selectDatas.innerHTML += `<option value="${isoDate}">${displayDate}</option>`;
+                totalDisponiveis++;
+            }
+        });
+
+        if (totalDisponiveis === 0) {
+            selectDatas.innerHTML = '<option value="">Todas as aulas realizadas já têm conteúdo registrado.</option>';
+        }
+    }
+
+    function carregarFormularioProgramatico(dataSelecionada) {
+        if (!dataSelecionada) {
+            document.getElementById('area-form-programatico').style.display = 'none';
+            return;
+        }
+        document.getElementById('texto-programatico').value = '';
+        document.getElementById('area-form-programatico').style.display = 'block';
+    }
+
+    async function salvarProgramatico() {
+        const dataSelecionada = document.getElementById('select-data-programatico').value;
+        const texto = document.getElementById('texto-programatico').value.trim();
+
+        if (!dataSelecionada) return alert("Selecione uma data.");
+        if (!texto) return alert("Por favor, descreva o conteúdo ministrado na aula antes de gravar.");
+
+        const btn = document.getElementById('btn-salvar-programatico');
+        btn.innerText = "Gravando...";
+        btn.disabled = true;
+
+        const stringBusca = `${turmaAtiva.curso_nome} [${turmaAtiva.identificador}]`;
+
+        try {
+            const { error } = await supa.from('conteudo_pragmatico').insert({
+                turma_identificador: stringBusca,
+                data_aula: dataSelecionada,
+                conteudo: texto
+            });
+
+            if (error) throw error;
+
+            alert("Conteúdo programático registrado com sucesso!");
+            atualizarFalaRaposa("Conteúdo programático salvo com sucesso!");
+
+            document.getElementById('area-form-programatico').style.display = 'none';
+            await mostrarPainelProgramatico();
+        } catch (err) {
+            alert("Ocorreu um erro ao gravar o conteúdo: " + err.message);
+        } finally {
+            btn.innerText = "Gravar Conteúdo Programático";
+            btn.disabled = false;
+        }
+    }
+</script>
+</body>
+</html>

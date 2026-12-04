@@ -1,0 +1,2918 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <meta content="web_dashboard" name="shell-type"/>
+    <title>Cursos e Turmas • Plataforma Kitsune</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+    <link rel="stylesheet" href="../assets/css/kitsune-theme.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-fixed": "#ffe1d4",
+                        "on-secondary-container": "#ffffff",
+                        "on-secondary": "#ffffff",
+                        "on-background": "#dde2f6",
+                        "tertiary-fixed": "#6ffbbe",
+                        "on-surface-variant": "#bfc9c3",
+                        "on-tertiary-container": "#31c98f",
+                        "on-primary-fixed": "#002117",
+                        "surface-tint": "#E86332",
+                        "tertiary": "#4edea3",
+                        "on-primary-container": "#FFE7DC",
+                        "border-subtle": "rgba(255, 255, 255, 0.08)",
+                        "primary-container": "#0F2537",
+                        "error-container": "#93000a",
+                        "surface-elevated": "#193852",
+                        "border-interactive": "rgba(232, 99, 50, 0.55)",
+                        "accent-cyan": "#F28C52",
+                        "on-tertiary": "#003824",
+                        "outline": "#89938d",
+                        "status-warning": "#f59e0b",
+                        "secondary-fixed-dim": "#F28C52",
+                        "surface-container": "#172d44",
+                        "error": "#ffb4ab",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "inverse-primary": "#0F2537",
+                        "secondary": "#F28C52",
+                        "surface-container-lowest": "#0B1926",
+                        "primary-fixed-dim": "#F28C52",
+                        "inverse-surface": "#dde2f6",
+                        "tertiary-container": "#004f34",
+                        "on-error-container": "#ffdad6",
+                        "on-secondary-fixed-variant": "#0F2537",
+                        "surface-panel": "#12263A",
+                        "surface-bright": "#233E58",
+                        "inverse-on-surface": "#2a3040",
+                        "surface-dim": "#0B1926",
+                        "background": "#0B1926",
+                        "secondary-container": "#E86332",
+                        "on-error": "#690005",
+                        "on-primary": "#ffffff",
+                        "primary-fixed": "#FFF1EB",
+                        "surface-container-high": "#233E58",
+                        "on-secondary-fixed": "#0F2537",
+                        "surface-container-highest": "#2c4a66",
+                        "surface-variant": "#233E58",
+                        "on-primary-fixed-variant": "#0F2537",
+                        "surface": "#0B1926",
+                        "on-surface": "#f1f5f9",
+                        "primary": "#E86332",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "outline-variant": "#35536e",
+                        "status-danger": "#ef4444",
+                        "on-tertiary-fixed": "#002113",
+                        "surface-container-low": "#0F2537"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "space-lg": "1.5rem",
+                        "margin": "1.5rem",
+                        "space-sm": "0.5rem",
+                        "space-xs": "0.25rem",
+                        "space-xl": "2rem",
+                        "gutter": "1rem",
+                        "space-md": "1rem"
+                    },
+                    "fontFamily": {
+                        "sans": ["Inter", "system-ui", "-apple-system", "sans-serif"],
+                        "mono": ["Inter", "system-ui", "sans-serif"],
+                        "data-kpi": ["Plus Jakarta Sans", "Inter", "sans-serif"],
+                        "label-md": ["Inter", "system-ui", "sans-serif"],
+                        "label-sm": ["Inter", "system-ui", "sans-serif"],
+                        "headline-lg": ["Plus Jakarta Sans", "Inter", "sans-serif"],
+                        "body-md": ["Inter", "system-ui", "sans-serif"],
+                        "body-sm": ["Inter", "system-ui", "sans-serif"],
+                        "headline-xl": ["Plus Jakarta Sans", "Inter", "sans-serif"],
+                        "title-sm": ["Plus Jakarta Sans", "Inter", "sans-serif"],
+                        "headline-xl-mobile": ["Plus Jakarta Sans", "Inter", "sans-serif"],
+                        "headline-md": ["Plus Jakarta Sans", "Inter", "sans-serif"],
+                        "body-lg": ["Inter", "system-ui", "sans-serif"]
+                    },
+                    "fontSize": {
+                        "data-kpi": ["1.875rem", { "lineHeight": "2.25rem", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "label-md": ["0.8125rem", { "lineHeight": "1.125rem", "letterSpacing": "0.02em", "fontWeight": "600" }],
+                        "label-sm": ["0.75rem", { "lineHeight": "1rem", "letterSpacing": "0.03em", "fontWeight": "600" }],
+                        "headline-lg": ["1.5rem", { "lineHeight": "2rem", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+                        "body-md": ["0.875rem", { "lineHeight": "1.5rem", "letterSpacing": "0em", "fontWeight": "400" }],
+                        "body-sm": ["0.8125rem", { "lineHeight": "1.375rem", "letterSpacing": "0em", "fontWeight": "400" }],
+                        "headline-xl": ["2rem", { "lineHeight": "2.5rem", "letterSpacing": "-0.025em", "fontWeight": "700" }],
+                        "title-sm": ["1rem", { "lineHeight": "1.5rem", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "headline-xl-mobile": ["1.5rem", { "lineHeight": "2rem", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-md": ["1.25rem", { "lineHeight": "1.75rem", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+                        "body-lg": ["1rem", { "lineHeight": "1.6rem", "letterSpacing": "0em", "fontWeight": "400" }]
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        @layer base {
+            html, body { margin: 0; padding: 0; }
+            body {
+                overscroll-behavior: none;
+                font-family: 'Inter', system-ui, -apple-system, sans-serif;
+                -webkit-font-smoothing: antialiased;
+                -moz-osx-font-smoothing: grayscale;
+                text-rendering: optimizeLegibility;
+            }
+        }
+        .font-mono {
+            font-family: 'Inter', system-ui, sans-serif !important;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.01em;
+        }
+
+        /* Camada Atmosférica Kitsune Premium (Alinhada a index.html e alunos.html) */
+        body {
+            position: relative;
+        }
+        @media screen {
+            body {
+                background-color: #F4F7FA !important;
+                background-image:
+                    radial-gradient(ellipse 68% 48% at 88% 8%, rgba(232, 99, 50, 0.08), transparent 62%),
+                    radial-gradient(ellipse 55% 45% at 12% 92%, rgba(15, 37, 55, 0.07), transparent 64%),
+                    radial-gradient(rgba(15, 37, 55, 0.045) 1px, transparent 0),
+                    linear-gradient(160deg, #F8FAFC 0%, #EEF3F8 52%, #F4F7FB 100%);
+                background-size: 100% 100%, 100% 100%, 26px 26px, 100% 100%;
+                background-attachment: fixed;
+            }
+            html.dark body,
+            html[data-theme="dark"] body {
+                background-color: #091724 !important;
+                background-image:
+                    radial-gradient(ellipse 62% 45% at 84% 12%, rgba(232, 99, 50, 0.15), transparent 60%),
+                    radial-gradient(ellipse 52% 44% at 14% 86%, rgba(242, 140, 82, 0.09), transparent 62%),
+                    linear-gradient(168deg, #081521 0%, #0F2537 48%, #0B1B2B 100%);
+                background-size: 100% 100%;
+            }
+            body::before {
+                content: "";
+                position: fixed;
+                inset: 0;
+                background-image: url("../assets/img/instrutor-forest-night.jpg");
+                background-size: cover;
+                background-position: center bottom;
+                mix-blend-mode: luminosity;
+                opacity: 0;
+                pointer-events: none;
+                z-index: 0;
+                transition: opacity 0.4s ease;
+            }
+            html.dark body::before,
+            html[data-theme="dark"] body::before {
+                opacity: 0.1;
+            }
+            main .bg-surface-panel {
+                border-radius: 16px !important;
+                border: 1px solid rgba(15, 37, 55, 0.12) !important;
+                background-color: rgba(255, 255, 255, 0.84) !important;
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                box-shadow: 0 8px 26px rgba(15, 37, 55, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+                transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+            }
+            main .bg-surface-panel:hover {
+                border-color: rgba(232, 99, 50, 0.48) !important;
+            }
+            html.dark main .bg-surface-panel,
+            html[data-theme="dark"] main .bg-surface-panel {
+                background-color: rgba(17, 36, 54, 0.72) !important;
+                border-color: rgba(255, 255, 255, 0.12) !important;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+            }
+            html.dark main .bg-surface-panel:hover,
+            html[data-theme="dark"] main .bg-surface-panel:hover {
+                border-color: rgba(232, 99, 50, 0.65) !important;
+            }
+            html.dark main .bg-surface-container-low,
+            html[data-theme="dark"] main .bg-surface-container-low {
+                background-color: rgba(15, 37, 55, 0.84);
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+            }
+        }
+
+        /* Controle rigoroso de permissões por perfil */
+        .admin-only, .operacional-only { display: none !important; }
+        body.admin-mode .admin-only { display: inline-flex !important; }
+        body.admin-mode .admin-only.block-role { display: block !important; }
+        body.admin-mode .operacional-only,
+        body.operacional-mode .operacional-only { display: block !important; }
+        body.admin-mode .operacional-only.inline-role,
+        body.operacional-mode .operacional-only.inline-role { display: inline-flex !important; }
+        body.admin-mode .operacional-only.flex-role,
+        body.operacional-mode .operacional-only.flex-role { display: flex !important; }
+
+        /* Tema claro direto (integrado ao KitsuneTheme) */
+        html:not(.dark) {
+            color-scheme: light;
+        }
+        html:not(.dark) body {
+            background-color: var(--kitsune-bg) !important;
+            color: var(--kitsune-text) !important;
+        }
+        html:not(.dark) body::before {
+            opacity: 0.14;
+        }
+        html:not(.dark) .bg-surface-panel,
+        html:not(.dark) [class*="bg-surface-panel"] {
+            background-color: #ffffff !important;
+            border: 1px solid #e2e8f0;
+        }
+        html:not(.dark) main .bg-surface-panel {
+            background-color: rgba(255, 255, 255, 0.92) !important;
+            border: 1px solid #e2e8f0;
+        }
+        html:not(.dark) main .bg-surface-panel\/70 {
+            background-color: #f1f5f9 !important;
+            border: 1px solid #cbd5e1;
+        }
+        html:not(.dark) .bg-surface-container-low,
+        html:not(.dark) .bg-surface-container-low\/80 {
+            background-color: #f8fafc !important;
+            border: 1px solid #e2e8f0;
+        }
+        html:not(.dark) main .bg-surface-container-low {
+            background-color: rgba(248, 250, 252, 0.94) !important;
+            border: 1px solid #e2e8f0;
+        }
+        html:not(.dark) .bg-surface-container-lowest:not(input):not(select):not(textarea),
+        html:not(.dark) [class*="bg-surface-container-lowest"]:not(input):not(select):not(textarea) {
+            background-color: #e2e8f0 !important;
+        }
+        html:not(.dark) .bg-surface-container {
+            background-color: #ffffff !important;
+            box-shadow: 0 1px 2px rgba(15, 37, 55, 0.08);
+        }
+        html:not(.dark) .bg-surface-container-high {
+            background-color: #cbd5e1 !important;
+        }
+        html:not(.dark) .bg-surface-elevated {
+            background-color: #e2e8f0 !important;
+            color: #0F2537 !important;
+        }
+        html:not(.dark) .hover\:bg-surface-elevated:hover,
+        html:not(.dark) .hover\:bg-surface-bright:hover,
+        html:not(.dark) .hover\:bg-surface-container:hover,
+        html:not(.dark) .hover\:bg-surface-container-high:hover {
+            background-color: #cbd5e1 !important;
+        }
+        html:not(.dark) .bg-primary-container {
+            background-color: #FFF1EB !important;
+        }
+        html:not(.dark) .text-on-primary-container {
+            color: #E86332 !important;
+        }
+        html:not(.dark) .text-on-surface {
+            color: #0F2537 !important;
+        }
+        html:not(.dark) .text-on-surface-variant {
+            color: #475569 !important;
+        }
+        html:not(.dark) .text-outline {
+            color: #64748b !important;
+        }
+        html:not(.dark) .text-primary {
+            color: #E86332 !important;
+        }
+        html:not(.dark) .text-tertiary {
+            color: #15803D !important;
+        }
+        html:not(.dark) .text-secondary,
+        html:not(.dark) .text-accent-cyan {
+            color: #E86332 !important;
+        }
+        html:not(.dark) input,
+        html:not(.dark) select,
+        html:not(.dark) textarea {
+            background-color: #ffffff !important;
+            color: #0F2537 !important;
+            border: 1px solid #cbd5e1 !important;
+        }
+        html:not(.dark) input::placeholder,
+        html:not(.dark) textarea::placeholder {
+            color: #64748b !important;
+        }
+        html:not(.dark) .border-white\/5,
+        html:not(.dark) .border-white\/10 {
+            border-color: #e2e8f0 !important;
+        }
+        html:not(.dark) .divide-white\/5 > :not([hidden]) ~ :not([hidden]) {
+            border-color: #e2e8f0 !important;
+        }
+
+        @media print {
+            body::before,
+            aside,
+            header,
+            footer,
+            nav,
+            #kitsune-shell-topbar,
+            #kitsune-shell-footer,
+            .kitsune-topbar,
+            .footer-kitsune,
+            .no-print {
+                display: none !important;
+            }
+            body.kitsune-shell-active {
+                padding-top: 0 !important;
+            }
+            main {
+                padding-top: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="kitsune-auth-pending bg-background font-body-md text-on-surface antialiased selection:bg-[#E86332] selection:text-white">
+
+<!-- CONTEÚDO PRINCIPAL DO MÓDULO CURSOS E TURMAS -->
+<div id="main-content" class="relative z-10 flex-1 flex flex-col">
+    <main class="w-full bg-transparent flex-1 relative z-10">
+        <div class="flex flex-col w-full">
+            <div class="p-space-md lg:p-space-lg flex flex-col gap-space-lg max-w-[1560px] mx-auto w-full">
+
+                <!-- CABEÇALHO CONTEXTUAL E CONTROLE OPERACIONAL -->
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md bg-surface-panel p-space-md rounded-xl shadow-md">
+                    <div class="flex items-center gap-space-md min-w-0">
+                        <div class="w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center text-primary shadow-sm shrink-0">
+                            <span class="material-symbols-outlined text-[28px]">hub</span>
+                        </div>
+                        <div class="flex flex-col min-w-0">
+                            <div class="flex items-center gap-space-xs flex-wrap">
+                                <span class="font-label-sm text-label-sm uppercase tracking-wider text-accent-cyan font-semibold">Kitsune Acadêmico &bull; CCP</span>
+                                <span class="text-outline text-xs">/</span>
+                                <span class="font-label-sm text-label-sm text-on-surface-variant uppercase">SDETR &bull; Prefeitura de Iguaba Grande</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary-container text-on-primary-container" id="user-profile-display">-</span>
+                            </div>
+                            <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight truncate m-0">Gestão Operacional de Cursos &amp; Lotação de Turmas</h1>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-space-sm shrink-0 flex-wrap">
+                        <div class="flex items-center gap-2 px-space-sm py-1.5 rounded-lg bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">
+                            <span class="w-2 h-2 rounded-full bg-tertiary"></span>
+                            <span>Atualizado: <strong class="text-on-surface font-mono" id="kpi-last-update">--:--:--</strong></span>
+                        </div>
+                        <button onclick="abrirModalEsperaGlobal()" class="flex items-center gap-1.5 px-space-sm py-1.5 rounded-lg bg-status-warning/15 hover:bg-status-warning/25 text-status-warning transition-colors text-label-sm font-label-md cursor-pointer" type="button">
+                            <span class="material-symbols-outlined text-[16px]">hourglass_top</span>
+                            <span>Fila Global</span>
+                        </button>
+                        <button onclick="abrirModalDesistentesGlobal()" class="flex items-center gap-1.5 px-space-sm py-1.5 rounded-lg bg-surface-elevated hover:bg-surface-bright text-on-surface transition-colors text-label-sm font-label-md cursor-pointer" type="button">
+                            <span class="material-symbols-outlined text-[16px] text-status-danger">person_remove</span>
+                            <span>Desistentes</span>
+                        </button>
+                        <button onclick="window.print()" class="flex items-center gap-1.5 px-space-sm py-1.5 rounded-lg bg-surface-elevated hover:bg-surface-bright text-on-surface transition-colors text-label-sm font-label-md cursor-pointer" type="button">
+                            <span class="material-symbols-outlined text-[16px]">print</span>
+                            <span>Boletim Geral</span>
+                        </button>
+                        <button onclick="exportarCsvLotacao()" class="flex items-center gap-1.5 px-space-sm py-1.5 rounded-lg bg-surface-elevated hover:bg-surface-bright text-on-surface transition-colors text-label-sm font-label-md cursor-pointer" type="button">
+                            <span class="material-symbols-outlined text-[16px]">file_download</span>
+                            <span>Exportar CSV</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 1. BARRA SUPERIOR DE ESTATÍSTICAS (KPIs EM TEMPO REAL) -->
+                <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+                    <!-- Card 1: Cursos Ativos -->
+                    <div class="bg-surface-panel p-space-md rounded-xl shadow-md flex flex-col justify-between relative overflow-hidden group hover:bg-surface-elevated transition-colors">
+                        <div class="flex items-start justify-between">
+                            <div class="flex flex-col">
+                                <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Cursos Ativos</span>
+                                <span class="font-data-kpi text-data-kpi text-on-surface mt-1" id="kpi-total-cursos">0</span>
+                            </div>
+                            <div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-primary">
+                                <span class="material-symbols-outlined text-[22px]">school</span>
+                            </div>
+                        </div>
+                        <div class="mt-space-md flex flex-col gap-1.5">
+                            <div class="flex justify-between items-center text-label-sm font-label-sm">
+                                <span class="text-on-surface-variant">Capacidade Operacional</span>
+                                <span class="text-primary font-semibold">100% Ativa</span>
+                            </div>
+                            <div class="w-full h-1.5 rounded-full bg-surface-container-lowest overflow-hidden">
+                                <div class="h-full bg-primary rounded-full" style="width: 100%;"></div>
+                            </div>
+                            <span class="text-xs text-on-surface-variant mt-0.5">Cursos homologados em oferta no CCP</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Turmas em Andamento -->
+                    <div class="bg-surface-panel p-space-md rounded-xl shadow-md flex flex-col justify-between relative overflow-hidden group hover:bg-surface-elevated transition-colors">
+                        <div class="flex items-start justify-between">
+                            <div class="flex flex-col">
+                                <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Turmas em Andamento</span>
+                                <span class="font-data-kpi text-data-kpi text-on-surface mt-1" id="kpi-total-turmas">0</span>
+                            </div>
+                            <div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-secondary">
+                                <span class="material-symbols-outlined text-[22px]">calendar_month</span>
+                            </div>
+                        </div>
+                        <div class="mt-space-md flex flex-col gap-1.5">
+                            <div class="flex justify-between items-center text-label-sm font-label-sm">
+                                <span class="text-on-surface-variant">Distribuição de Turnos</span>
+                                <span class="text-secondary font-semibold" id="kpi-turmas-turnos-resumo">-</span>
+                            </div>
+                            <div class="w-full h-1.5 rounded-full bg-surface-container-lowest overflow-hidden">
+                                <div class="h-full bg-secondary rounded-full" id="kpi-turmas-barra" style="width: 100%;"></div>
+                            </div>
+                            <span class="text-xs text-on-surface-variant mt-0.5" id="kpi-turmas-bloqueadas-resumo">Turmas ativas no módulo</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Matrículas Ativas, Alunos Únicos & Taxa Média -->
+                    <div class="bg-surface-panel p-space-md rounded-xl shadow-md flex flex-col justify-between relative overflow-hidden group hover:bg-surface-elevated transition-colors">
+                        <div class="flex items-start justify-between">
+                            <div class="flex flex-col">
+                                <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Matrículas Ativas</span>
+                                <div class="flex items-baseline gap-2 mt-1">
+                                    <span class="font-data-kpi text-data-kpi text-on-surface" id="kpi-total-matriculados" title="Total de vínculos/matrículas ativas em turmas vigentes">0</span>
+                                    <span class="text-label-sm font-label-sm text-on-surface-variant" id="kpi-total-vagas-label">/ 0 vagas</span>
+                                </div>
+                                <span class="text-xs font-semibold text-tertiary mt-0.5" id="kpi-alunos-unicos-resumo">0 alunos únicos ativos</span>
+                            </div>
+                            <div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-tertiary">
+                                <span class="material-symbols-outlined text-[22px]">group</span>
+                            </div>
+                        </div>
+                        <div class="mt-space-md flex flex-col gap-1.5">
+                            <div class="flex justify-between items-center text-label-sm font-label-sm">
+                                <span class="text-on-surface-variant">Ocupação (Vínculos / Vagas)</span>
+                                <span class="text-tertiary font-semibold" id="kpi-taxa-ocupacao">0%</span>
+                            </div>
+                            <div class="w-full h-1.5 rounded-full bg-surface-container-lowest overflow-hidden">
+                                <div class="h-full bg-tertiary rounded-full transition-all" id="kpi-barra-ocupacao" style="width: 0%;"></div>
+                            </div>
+                            <span class="text-xs text-on-surface-variant mt-0.5" id="kpi-vagas-remanescentes">0 vagas remanescentes disponíveis</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 4: Fila de Espera Global com Alerta -->
+                    <div class="bg-surface-panel p-space-md rounded-xl shadow-md flex flex-col justify-between relative overflow-hidden group hover:bg-surface-elevated transition-colors cursor-pointer" onclick="abrirModalEsperaGlobal()">
+                        <div class="flex items-start justify-between">
+                            <div class="flex flex-col">
+                                <span class="font-label-sm text-label-sm text-status-warning uppercase tracking-wider flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-[14px]">warning</span> Fila de Espera Total
+                                </span>
+                                <div class="flex items-baseline gap-2 mt-1">
+                                    <span class="font-data-kpi text-data-kpi text-status-warning" id="kpi-total-espera">0</span>
+                                    <span class="px-1.5 py-0.5 rounded text-[10px] font-label-sm bg-status-warning/20 text-status-warning uppercase tracking-wider" id="kpi-espera-badge">Aguardando</span>
+                                </div>
+                            </div>
+                            <div class="w-10 h-10 rounded-lg bg-status-warning/10 flex items-center justify-center text-status-warning">
+                                <span class="material-symbols-outlined text-[22px]">hourglass_top</span>
+                            </div>
+                        </div>
+                        <div class="mt-space-md flex flex-col gap-1.5">
+                            <div class="flex justify-between items-center text-label-sm font-label-sm">
+                                <span class="text-on-surface-variant">Pressão de Demanda</span>
+                                <span class="text-status-warning font-semibold" id="kpi-espera-nivel">Monitorada</span>
+                            </div>
+                            <div class="w-full h-1.5 rounded-full bg-surface-container-lowest overflow-hidden">
+                                <div class="h-full bg-status-warning rounded-full transition-all" id="kpi-barra-espera" style="width: 0%;"></div>
+                            </div>
+                            <span class="text-xs text-on-surface-variant mt-0.5">Clique para visualizar a fila global</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. BARRA DE FERRAMENTAS E FILTROS INTELIGENTES -->
+                <section class="no-print bg-surface-panel p-space-md rounded-xl shadow-md flex flex-col gap-space-md">
+                    <div class="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-space-md">
+                        <!-- Campo de Pesquisa Inteligente -->
+                        <div class="relative flex-1 min-w-[280px]">
+                            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span>
+                            <input id="filtro-busca-geral" oninput="filtrarDashboardInstantaneo(this.value)" class="w-full pl-10 pr-16 py-2 bg-surface-container-lowest text-on-surface placeholder:text-outline text-body-sm font-body-sm rounded-lg focus:outline-none focus:ring-2 focus:ring-[#E86332]" placeholder="Buscar por curso, identificador de turma ou instrutor..." type="text"/>
+                            <div class="absolute right-2.5 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-1">
+                                <kbd class="px-1.5 py-0.5 text-[10px] font-mono rounded bg-surface-elevated text-on-surface-variant">CTRL</kbd>
+                                <kbd class="px-1.5 py-0.5 text-[10px] font-mono rounded bg-surface-elevated text-on-surface-variant">K</kbd>
+                            </div>
+                        </div>
+                        <!-- Grupo de Ações Rápidas (Admin) -->
+                        <div class="flex items-center gap-space-sm shrink-0 flex-wrap justify-end">
+                            <button onclick="abrirTurmasInativas()" class="admin-only inline-role px-space-sm py-2 rounded-lg bg-surface-elevated hover:bg-surface-bright text-on-surface transition-all items-center gap-2 font-label-md text-label-md shadow-sm cursor-pointer" type="button">
+                                <span class="material-symbols-outlined text-[18px] text-outline">task_alt</span>
+                                <span>Turmas Concluídas</span>
+                            </button>
+                            <button onclick="abrirModal('modal-nova-turma')" class="admin-only inline-role px-space-md py-2 rounded-lg bg-surface-container hover:bg-surface-elevated text-on-surface transition-all items-center gap-2 font-label-md text-label-md shadow-sm cursor-pointer" type="button">
+                                <span class="material-symbols-outlined text-[18px] text-secondary">add_circle</span>
+                                <span>+ Nova Turma</span>
+                            </button>
+                            <button onclick="abrirModal('modal-novo-curso')" class="admin-only inline-role px-space-md py-2 rounded-lg bg-secondary-container hover:bg-[#D45425] text-on-secondary-container transition-all items-center gap-2 font-label-md text-label-md font-bold shadow-md cursor-pointer" type="button">
+                                <span class="material-symbols-outlined text-[18px]">add_box</span>
+                                <span>+ Novo Curso</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Filtros Estruturados (Turno, Dia, Status) -->
+                    <div class="flex items-center justify-between gap-space-md pt-space-xs flex-wrap">
+                        <div class="flex items-center gap-space-md flex-wrap">
+                            <!-- Filtro Turno -->
+                            <div class="flex items-center gap-2">
+                                <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Turno:</span>
+                                <div class="flex items-center p-0.5 bg-surface-container-lowest rounded-lg" id="filtro-grupo-turno">
+                                    <button onclick="definirFiltroTurno('TODOS', this)" class="px-2.5 py-1 text-label-sm font-label-sm rounded bg-surface-container text-on-surface font-semibold cursor-pointer" type="button">Todos</button>
+                                    <button onclick="definirFiltroTurno('MANHÃ', this)" class="px-2.5 py-1 text-label-sm font-label-sm rounded text-on-surface-variant hover:text-on-surface cursor-pointer" type="button">Manhã</button>
+                                    <button onclick="definirFiltroTurno('TARDE', this)" class="px-2.5 py-1 text-label-sm font-label-sm rounded text-on-surface-variant hover:text-on-surface cursor-pointer" type="button">Tarde</button>
+                                    <button onclick="definirFiltroTurno('NOITE', this)" class="px-2.5 py-1 text-label-sm font-label-sm rounded text-on-surface-variant hover:text-on-surface cursor-pointer" type="button">Noite</button>
+                                </div>
+                            </div>
+                            <!-- Filtro Dia da Semana -->
+                            <div class="flex items-center gap-2">
+                                <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Dia:</span>
+                                <div class="flex items-center p-0.5 bg-surface-container-lowest rounded-lg" id="filtro-grupo-dia">
+                                    <button onclick="definirFiltroDia('TODOS', this)" class="px-2 py-1 text-label-sm font-label-sm rounded bg-surface-container text-on-surface font-semibold cursor-pointer" type="button">Todos</button>
+                                    <button onclick="definirFiltroDia('Segunda', this)" class="px-2 py-1 text-label-sm font-label-sm rounded text-on-surface-variant hover:text-on-surface cursor-pointer" type="button">SEG</button>
+                                    <button onclick="definirFiltroDia('Terça', this)" class="px-2 py-1 text-label-sm font-label-sm rounded text-on-surface-variant hover:text-on-surface cursor-pointer" type="button">TER</button>
+                                    <button onclick="definirFiltroDia('Quarta', this)" class="px-2 py-1 text-label-sm font-label-sm rounded text-on-surface-variant hover:text-on-surface cursor-pointer" type="button">QUA</button>
+                                    <button onclick="definirFiltroDia('Quinta', this)" class="px-2 py-1 text-label-sm font-label-sm rounded text-on-surface-variant hover:text-on-surface cursor-pointer" type="button">QUI</button>
+                                    <button onclick="definirFiltroDia('Sexta', this)" class="px-2 py-1 text-label-sm font-label-sm rounded text-on-surface-variant hover:text-on-surface cursor-pointer" type="button">SEX</button>
+                                    <button onclick="definirFiltroDia('Sábado', this)" class="px-2 py-1 text-label-sm font-label-sm rounded text-on-surface-variant hover:text-on-surface cursor-pointer" type="button">SÁB</button>
+                                </div>
+                            </div>
+                            <!-- Filtro Status -->
+                            <div class="flex items-center gap-2">
+                                <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Status:</span>
+                                <div class="flex items-center p-0.5 bg-surface-container-lowest rounded-lg" id="filtro-grupo-status">
+                                    <button onclick="definirFiltroStatus('TODOS', this)" class="px-2.5 py-1 text-label-sm font-label-sm rounded bg-surface-container text-on-surface font-semibold cursor-pointer" type="button">Todos</button>
+                                    <button onclick="definirFiltroStatus('DISPONIVEL', this)" class="px-2.5 py-1 text-label-sm font-label-sm rounded text-tertiary flex items-center gap-1 hover:bg-surface-elevated cursor-pointer" type="button">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span> Disponível
+                                    </button>
+                                    <button onclick="definirFiltroStatus('LOTADA', this)" class="px-2.5 py-1 text-label-sm font-label-sm rounded text-status-warning flex items-center gap-1 hover:bg-surface-elevated cursor-pointer" type="button">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-status-warning"></span> Lotada
+                                    </button>
+                                    <button onclick="definirFiltroStatus('BLOQUEADA', this)" class="px-2.5 py-1 text-label-sm font-label-sm rounded text-status-danger flex items-center gap-1 hover:bg-surface-elevated cursor-pointer" type="button">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-status-danger"></span> Bloqueada
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm ml-auto" id="resumo-filtro-contagem">
+                            <span>Atualizando métricas em tempo real...</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. GRADE DE CURSOS E TURMAS -->
+                <div id="view-dashboard">
+                    <div class="flex flex-col gap-space-lg" id="dashboard-container">
+                        <p class="text-center text-on-surface-variant py-12">Atualizando métricas em tempo real...</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- BACKDROP DO DRAWER -->
+<div id="drawer-backdrop" onclick="voltarDashboard()" class="no-print fixed inset-0 bg-black/50 backdrop-blur-xs z-[1040] hidden transition-opacity"></div>
+
+<!-- 4. GAVETA LATERAL RÁPIDA (DRAWER DE GESTÃO DA TURMA SELECIONADA) -->
+<aside class="no-print fixed inset-y-0 right-0 w-full max-w-2xl bg-surface-panel shadow-2xl z-[1050] transform translate-x-full transition-transform duration-300 ease-out flex flex-col border-l border-white/5" id="drawer-turma">
+    <!-- Cabeçalho do Drawer -->
+    <div class="p-space-md lg:p-space-lg bg-surface-container-lowest/80 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-space-md min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-accent-cyan/15 flex items-center justify-center text-accent-cyan shrink-0">
+                <span class="material-symbols-outlined text-[24px]">school</span>
+            </div>
+            <div class="flex flex-col min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-mono text-label-sm font-label-sm text-accent-cyan bg-surface-elevated px-1.5 py-0.5 rounded font-bold" id="drawer-codigo">-</span>
+                    <span class="font-title-sm text-title-sm text-on-surface truncate font-semibold" id="drawer-curso">-</span>
+                </div>
+                <span class="text-body-sm font-body-sm text-on-surface-variant truncate" id="drawer-detalhes">-</span>
+            </div>
+        </div>
+        <button class="w-9 h-9 rounded-lg bg-surface-container hover:bg-surface-elevated text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors shrink-0 cursor-pointer" onclick="voltarDashboard()" type="button">
+            <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+    </div>
+
+    <!-- Barra de Ações Administrativas e Diário da Turma -->
+    <div class="px-space-md lg:px-space-lg py-2.5 bg-surface-container-low/80 border-b border-white/5 flex items-center gap-2 flex-wrap" id="detalhes-turma-acoes"></div>
+
+    <!-- Conteúdo Scrollável da Gaveta -->
+    <div class="flex-1 overflow-y-auto p-space-md lg:p-space-lg flex flex-col gap-space-lg">
+        <!-- Painel de Vinculação Rápida de Novo Aluno (operacional-only) -->
+        <div class="operacional-only bg-surface-container-low p-space-md rounded-xl flex-col gap-space-sm shadow-sm">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2 text-on-surface font-title-sm text-title-sm">
+                    <span class="material-symbols-outlined text-primary text-[20px]">person_add</span>
+                    <span>Matricular Aluno Diretamente Nesta Turma</span>
+                </div>
+                <span class="font-label-sm text-label-sm text-tertiary" id="drawer-vagas-restantes">Vagas: <strong>-</strong></span>
+            </div>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">Busque o aluno cadastrado pelo Nome Completo ou CPF no banco do CCP.</p>
+            <div class="flex flex-col sm:flex-row gap-2 mt-2">
+                <div class="relative flex-1">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">badge</span>
+                    <input type="text" id="input-vinculo-aluno" list="lista-todos-alunos" oninput="aplicarMascaraBuscaTurma(this)" placeholder="Buscar por Nome ou CPF..." class="w-full pl-9 pr-3 py-2 bg-surface-container-lowest text-on-surface placeholder:text-outline text-body-sm font-body-sm rounded-lg focus:outline-none focus:ring-2 focus:ring-[#E86332]"/>
+                    <datalist id="lista-todos-alunos"></datalist>
+                </div>
+                <button type="button" onclick="vincularAlunoTurma()" class="px-space-md py-2 bg-[#E86332] hover:bg-[#D45425] text-white font-label-md text-label-md font-bold rounded-lg transition-colors flex items-center justify-center gap-1.5 shrink-0 cursor-pointer">
+                    <span class="material-symbols-outlined text-[18px]">how_to_reg</span>
+                    <span>Vincular Aluno</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Abas Internas: Alunos Vinculados vs Lista de Espera vs Desistentes -->
+        <div class="flex flex-col gap-space-md">
+            <div class="flex items-center justify-between bg-surface-container-lowest p-1 rounded-lg flex-wrap gap-2">
+                <div class="flex items-center gap-1 flex-wrap">
+                    <button class="px-space-md py-1.5 rounded bg-surface-panel text-on-surface font-label-md text-label-md font-semibold flex items-center gap-1.5 transition-all cursor-pointer" id="tab-titulares" onclick="trocarAbaDrawer('titulares')" type="button">
+                        <span>Alunos Vinculados</span>
+                        <span class="px-1.5 py-0.2 rounded-full bg-primary-container text-on-primary-container text-[11px] font-mono" id="badge-total-titulares">0</span>
+                    </button>
+                    <button class="px-space-md py-1.5 rounded text-on-surface-variant hover:text-on-surface font-label-md text-label-md flex items-center gap-1.5 transition-all cursor-pointer" id="tab-fila" onclick="trocarAbaDrawer('fila')" type="button">
+                        <span>Lista de Espera</span>
+                        <span class="px-1.5 py-0.2 rounded-full bg-status-warning/20 text-status-warning text-[11px] font-mono font-bold" id="badge-total-fila">0</span>
+                    </button>
+                    <button class="px-space-md py-1.5 rounded text-on-surface-variant hover:text-on-surface font-label-md text-label-md flex items-center gap-1.5 transition-all cursor-pointer" id="tab-desistentes" onclick="trocarAbaDrawer('desistentes')" type="button">
+                        <span>Desistentes</span>
+                        <span class="px-1.5 py-0.2 rounded-full bg-status-danger/20 text-status-danger text-[11px] font-mono font-bold" id="badge-total-desistentes">0</span>
+                    </button>
+                </div>
+                <button id="btn-drawer-imprimir-aba" class="px-2 py-1 text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm flex items-center gap-1 cursor-pointer" type="button">
+                    <span class="material-symbols-outlined text-[16px]">print</span>
+                    <span>Imprimir Relação</span>
+                </button>
+            </div>
+
+            <div class="flex flex-col gap-2" id="conteudo-titulares">
+                <div id="tbody-alunos-matriculados" class="flex flex-col gap-2"></div>
+            </div>
+
+            <div class="hidden flex-col gap-2" id="conteudo-fila">
+                <div id="tbody-lista-espera" class="flex flex-col gap-2"></div>
+            </div>
+
+            <div class="hidden flex-col gap-2" id="conteudo-desistentes">
+                <div id="tbody-lista-desistentes" class="flex flex-col gap-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rodapé Fixo da Gaveta -->
+    <div class="p-space-md bg-surface-container-lowest flex items-center justify-between gap-space-sm">
+        <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-tertiary"></span>
+            <span class="font-label-sm text-label-sm text-on-surface-variant" id="drawer-rodape-lotacao">Lotação: <strong>0%</strong></span>
+        </div>
+        <div class="flex items-center gap-2">
+            <button class="px-space-md py-2 rounded-lg bg-surface-container hover:bg-surface-elevated text-on-surface font-label-md text-label-md transition-colors cursor-pointer" onclick="voltarDashboard()" type="button">
+                Fechar
+            </button>
+        </div>
+    </div>
+</aside>
+
+<!-- MODAL: + NOVO CURSO -->
+<div class="no-print fixed inset-0 z-[1100] bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-space-md" id="modal-novo-curso">
+    <div class="bg-surface-panel rounded-xl shadow-2xl max-w-lg w-full overflow-hidden flex flex-col">
+        <div class="p-space-md bg-surface-container-lowest flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-secondary text-[22px]">add_box</span>
+                <h3 class="font-title-sm text-title-sm text-on-surface font-bold m-0">Cadastrar Novo Curso CCP</h3>
+            </div>
+            <button class="w-8 h-8 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center justify-center cursor-pointer" onclick="fecharModal('modal-novo-curso')" type="button">
+                <span class="material-symbols-outlined text-[18px]">close</span>
+            </button>
+        </div>
+        <div class="p-space-md flex flex-col gap-space-md">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+                <div class="flex flex-col gap-1">
+                    <label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Nome Oficial do Curso</label>
+                    <input type="text" id="novo-curso-nome" placeholder="Ex: INFORMÁTICA BÁSICA" class="w-full px-3 py-2 bg-surface-container-lowest rounded-lg text-on-surface text-body-sm font-body-sm focus:outline-none focus:ring-2 focus:ring-[#E86332]"/>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Carga Horária (Horas)</label>
+                    <input type="number" id="novo-curso-carga" placeholder="Ex: 52" class="w-full px-3 py-2 bg-surface-container-lowest rounded-lg text-on-surface text-body-sm font-body-sm focus:outline-none focus:ring-2 focus:ring-[#E86332]"/>
+                </div>
+            </div>
+            <div class="flex flex-col gap-1">
+                <label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Conteúdo Programático (Ementa para Certificado)</label>
+                <textarea id="novo-curso-conteudo" rows="4" placeholder="1. Introdução...&#10;2. Conteúdo prático..." class="w-full px-3 py-2 bg-surface-container-lowest rounded-lg text-on-surface text-body-sm font-body-sm focus:outline-none focus:ring-2 focus:ring-[#E86332]"></textarea>
+            </div>
+        </div>
+        <div class="p-space-md bg-surface-container-lowest flex items-center justify-end gap-2">
+            <button class="px-space-md py-2 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md cursor-pointer" onclick="fecharModal('modal-novo-curso')" type="button">Cancelar</button>
+            <button class="px-space-md py-2 rounded-lg bg-secondary-container hover:bg-[#D45425] text-on-secondary-container font-label-md text-label-md font-bold cursor-pointer" onclick="salvarCurso()" type="button">Gravar Curso</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: EDITAR CURSO -->
+<div class="no-print fixed inset-0 z-[1100] bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-space-md" id="modal-editar-curso">
+    <div class="bg-surface-panel rounded-xl shadow-2xl max-w-lg w-full overflow-hidden flex flex-col">
+        <div class="p-space-md bg-surface-container-lowest flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-status-warning text-[22px]">edit</span>
+                <h3 class="font-title-sm text-title-sm text-status-warning font-bold m-0">Modificar Parâmetros do Curso</h3>
+            </div>
+            <button class="w-8 h-8 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center justify-center cursor-pointer" onclick="fecharModal('modal-editar-curso')" type="button">
+                <span class="material-symbols-outlined text-[18px]">close</span>
+            </button>
+        </div>
+        <div class="p-space-md flex flex-col gap-space-md">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+                <div class="flex flex-col gap-1">
+                    <label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Nome Oficial do Curso</label>
+                    <input type="text" id="edit-curso-nome" class="w-full px-3 py-2 bg-surface-container-lowest rounded-lg text-on-surface text-body-sm font-body-sm focus:outline-none focus:ring-2 focus:ring-[#E86332]"/>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Carga Horária (Horas)</label>
+                    <input type="number" id="edit-curso-carga" class="w-full px-3 py-2 bg-surface-container-lowest rounded-lg text-on-surface text-body-sm font-body-sm focus:outline-none focus:ring-2 focus:ring-[#E86332]"/>
+                </div>
+            </div>
+            <div class="flex flex-col gap-1">
+                <label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Conteúdo Programático (Ementa para Certificado)</label>
+                <textarea id="edit-curso-conteudo" rows="4" class="w-full px-3 py-2 bg-surface-container-lowest rounded-lg text-on-surface text-body-sm font-body-sm focus:outline-none focus:ring-2 focus:ring-[#E86332]"></textarea>
+            </div>
+        </div>
+        <div class="p-space-md bg-surface-container-lowest flex items-center justify-end gap-2">
+            <button class="px-space-md py-2 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md cursor-pointer" onclick="fecharModal('modal-editar-curso')" type="button">Cancelar</button>
+            <button class="px-space-md py-2 rounded-lg bg-status-warning hover:opacity-90 text-surface-container-lowest font-label-md text-label-md font-bold cursor-pointer" onclick="atualizarCurso()" type="button">Atualizar Curso</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: + NOVA TURMA -->
+<div class="no-print fixed inset-0 z-[1100] bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-space-md" id="modal-nova-turma">
+    <div class="bg-surface-panel rounded-xl shadow-2xl max-w-xl w-full overflow-hidden flex flex-col max-h-[90vh]">
+        <div class="p-space-md bg-surface-container-lowest flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-accent-cyan text-[22px]">add_circle</span>
+                <h3 class="font-title-sm text-title-sm text-on-surface font-bold m-0">Abrir Nova Turma</h3>
+            </div>
+            <button class="w-8 h-8 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center justify-center cursor-pointer" onclick="fecharModal('modal-nova-turma')" type="button">
+                <span class="material-symbols-outlined text-[18px]">close</span>
+            </button>
+        </div>
+        <div class="p-space-md flex flex-col gap-space-md overflow-y-auto">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+                <div class="flex flex-col gap-1">
+                    <label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Vincular ao Curso</label>
+                    <select id="nova-turma-curso" class="w-full px-3 py-2 bg-surface-container-lowest rounded-lg text-on-surface text-body-sm font-body-sm focus:outline-none focus:ring-2 focus:ring-[#E86332]">
+                        <option value="">Aguarde...</option>
+                    </select>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Número / Código da Turma</label>
+                    <div class="flex items-center bg-surface-container-lowest rounded-lg focus-within:ring-2 focus-within:ring-[#E86332] overflow-hidden">
+                        <span class="px-2.5 py-2 bg-surface-container text-accent-cyan font-mono text-xs font-bold select-none border-r border-white/10">TURMA</span>
+                        <input type="text" id="nova-turma-nome" placeholder="Ex: 01" maxlength="16" oninput="atualizarPreviewTurmaModal('nova')" class="w-full px-3 py-2 bg-transparent text-on-surface text-body-sm font-body-sm focus:outline-none font-mono uppercase"/>
+                    </div>
+                    <span id="preview-nova-turma" class="text-[11px] font-mono text-on-surface-variant">Digite apenas o número/código (ex.: 01 → TURMA 01)</span>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Dia da Semana</label>
+                    <select id="nova-turma-dia" onchange="atualizarPreviewTurmaModal('nova')" class="w-full px-3 py-2 bg-surface-container-lowest rounded-lg text-on-surface text-body-sm font-body-sm focus:outline-none focus:ring-2 focus:ring-[#E86332]">
+                        <option value="Segunda">Segunda-feira</option>
+                        <option value="Terça">Terça-feira</option>
+                        <option value="Quarta">Quarta-feira</option>
+                        <option value="Quinta">Quinta-feira</option>
+                        <option value="Sexta">Sexta-feira</option>
+                        <option value="Sábado">Sábado</option>
+                    </select>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Turno</label>
+                    <select id="nova-turma-turno" onchange="atualizarPreviewTurmaModal('nova')" class="w-full px-3 py-2 bg-surface-container-lowest rounded-lg text-on-surface text-body-sm font-body-sm focus:outline-none focus:ring-2 focus:ring-[#E86332]">
+                        <option value="MANHÃ">Manhã</option>
+                        <option value="TARDE">Tarde</option>
+                        <option value="NOITE">Noite</option>
+                    </select>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Instrutor Responsável</label>
+                    <select id="nova-turma-instrutor" class="w-full px-3 py-2 bg-surface-container-lowest rounded-lg text-on-surface text-body-sm font-body-sm focus:outline-none focus:ring-2 focus:ring-[#E86332]">
+                        <option value="">Aguarde...</option>
+                    </select>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Limite de Vagas</label>
+                    <input type="number" id="nova-turma-vagas" value="20" min="1" class="w-full px-3 py-2 bg-surface-container-lowest rounded-lg text-on-surface text-body-sm font-body-sm focus:outline-none focus:ring-2 focus:ring-[#E86332]"/>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Data de Início</label>
+                    <input type="date" id="nova-turma-inicio" class="w-full px-3 py-2 bg-surface-container-lowest rounded-lg text-on-surface text-body-sm font-body-sm focus:outline-none focus:ring-2 focus:ring-[#E86332]"/>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Data de Término</label>
+                    <input type="date" id="nova-turma-fim" class="w-full px-3 py-2 bg-surface-container-lowest rounded-lg text-on-surface text-body-sm font-body-sm focus:outline-none focus:ring-2 focus:ring-[#E86332]"/>
+                </div>
+            </div>
+        </div>
+        <div class="p-space-md bg-surface-container-lowest flex items-center justify-end gap-2">
+            <button class="px-space-md py-2 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md cursor-pointer" onclick="fecharModal('modal-nova-turma')" type="button">Cancelar</button>
+            <button class="px-space-md py-2 rounded-lg bg-secondary-container hover:bg-[#D45425] text-on-secondary-container font-label-md text-label-md font-bold cursor-pointer" onclick="salvarTurma()" type="button">Gravar Turma</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: EDITAR TURMA -->
+<div class="no-print fixed inset-0 z-[1100] bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-space-md" id="modal-editar-turma">
+    <div class="bg-surface-panel rounded-xl shadow-2xl max-w-xl w-full overflow-hidden flex flex-col max-h-[90vh]">
+        <div class="p-space-md bg-surface-container-lowest flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-status-warning text-[22px]">edit</span>
+                <h3 class="font-title-sm text-title-sm text-status-warning font-bold m-0">Modificar Parâmetros da Turma</h3>
+            </div>
+            <button class="w-8 h-8 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center justify-center cursor-pointer" onclick="fecharModal('modal-editar-turma')" type="button">
+                <span class="material-symbols-outlined text-[18px]">close</span>
+            </button>
+        </div>
+        <div class="p-space-md flex flex-col gap-space-md overflow-y-auto">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+                <div class="flex flex-col gap-1">
+                    <label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Curso Vinculado</label>
+                    <input type="text" id="edit-turma-curso" readonly class="w-full px-3 py-2 bg-surface-container-lowest/60 rounded-lg text-on-surface-variant text-body-sm font-body-sm"/>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Número / Código da Turma</label>
+                    <div class="flex items-center bg-surface-container-lowest rounded-lg focus-within:ring-2 focus-within:ring-[#E86332] overflow-hidden">
+                        <span class="px-2.5 py-2 bg-surface-container text-status-warning font-mono text-xs font-bold select-none border-r border-white/10">TURMA</span>
+                        <input type="text" id="edit-turma-nome" placeholder="Ex: 01" maxlength="16" oninput="atualizarPreviewTurmaModal('edit')" class="w-full px-3 py-2 bg-transparent text-on-surface text-body-sm font-body-sm focus:outline-none font-mono uppercase"/>
+                    </div>
+                    <span id="preview-edit-turma" class="text-[11px] font-mono text-on-surface-variant">Exibição automática: TURMA XX</span>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Dia da Semana</label>
+                    <select id="edit-turma-dia" onchange="atualizarPreviewTurmaModal('edit')" class="w-full px-3 py-2 bg-surface-container-lowest rounded-lg text-on-surface text-body-sm font-body-sm focus:outline-none focus:ring-2 focus:ring-[#E86332]">
+                        <option value="Segunda">Segunda-feira</option>
+                        <option value="Terça">Terça-feira</option>
+                        <option value="Quarta">Quarta-feira</option>
+                        <option value="Quinta">Quinta-feira</option>
+                        <option value="Sexta">Sexta-feira</option>
+                        <option value="Sábado">Sábado</option>
+                    </select>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Turno</label>
+                    <select id="edit-turma-turno" onchange="atualizarPreviewTurmaModal('edit')" class="w-full px-3 py-2 bg-surface-container-lowest rounded-lg text-on-surface text-body-sm font-body-sm focus:outline-none focus:ring-2 focus:ring-[#E86332]">
+                        <option value="MANHÃ">Manhã</option>
+                        <option value="TARDE">Tarde</option>
+                        <option value="NOITE">Noite</option>
+                    </select>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Instrutor Responsável</label>
+                    <select id="edit-turma-instrutor" class="w-full px-3 py-2 bg-surface-container-lowest rounded-lg text-on-surface text-body-sm font-body-sm focus:outline-none focus:ring-2 focus:ring-[#E86332]">
+                        <option value="">Aguarde...</option>
+                    </select>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Limite de Vagas</label>
+                    <input type="number" id="edit-turma-vagas" min="1" class="w-full px-3 py-2 bg-surface-container-lowest rounded-lg text-on-surface text-body-sm font-body-sm focus:outline-none focus:ring-2 focus:ring-[#E86332]"/>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Data de Início</label>
+                    <input type="date" id="edit-turma-inicio" class="w-full px-3 py-2 bg-surface-container-lowest rounded-lg text-on-surface text-body-sm font-body-sm focus:outline-none focus:ring-2 focus:ring-[#E86332]"/>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Data de Término</label>
+                    <input type="date" id="edit-turma-fim" class="w-full px-3 py-2 bg-surface-container-lowest rounded-lg text-on-surface text-body-sm font-body-sm focus:outline-none focus:ring-2 focus:ring-[#E86332]"/>
+                </div>
+            </div>
+        </div>
+        <div class="p-space-md bg-surface-container-lowest flex items-center justify-end gap-2">
+            <button class="px-space-md py-2 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md cursor-pointer" onclick="fecharModal('modal-editar-turma')" type="button">Cancelar</button>
+            <button class="px-space-md py-2 rounded-lg bg-status-warning hover:opacity-90 text-surface-container-lowest font-label-md text-label-md font-bold cursor-pointer" onclick="atualizarTurma()" type="button">Atualizar Turma</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: TURMAS INATIVAS -->
+<div class="no-print fixed inset-0 z-[1100] bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-space-md" id="modal-turmas-inativas">
+    <div class="bg-surface-panel rounded-xl shadow-2xl max-w-3xl w-full overflow-hidden flex flex-col max-h-[85vh]">
+        <div class="p-space-md bg-surface-container-lowest flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-status-warning text-[22px]">inventory_2</span>
+                <h3 class="font-title-sm text-title-sm text-status-warning font-bold m-0">Turmas Concluídas e Encerradas</h3>
+            </div>
+            <button class="w-8 h-8 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center justify-center cursor-pointer" onclick="fecharModal('modal-turmas-inativas')" type="button">
+                <span class="material-symbols-outlined text-[18px]">close</span>
+            </button>
+        </div>
+        <div class="p-space-md overflow-y-auto">
+            <table class="w-full text-left border-collapse text-body-sm">
+                <thead>
+                    <tr class="border-b border-white/10 text-outline font-label-sm uppercase">
+                        <th class="py-2.5 px-3">Curso</th>
+                        <th class="py-2.5 px-3">Identificação da Turma</th>
+                        <th class="py-2.5 px-3 text-center w-32">Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-turmas-inativas" class="divide-y divide-white/5"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: LISTAGEM RÁPIDA (ESPERA / DESISTENTES) -->
+<div class="no-print fixed inset-0 z-[1100] bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-space-md" id="modal-listagem-rapida">
+    <div class="bg-surface-panel rounded-xl shadow-2xl max-w-4xl w-full overflow-hidden flex flex-col max-h-[85vh]">
+        <div class="p-space-md bg-surface-container-lowest flex items-center justify-between gap-2">
+            <h3 id="modal-listagem-titulo" class="font-title-sm text-title-sm text-on-surface font-bold m-0">Lista de Alunos</h3>
+            <div class="flex items-center gap-2">
+                <button id="btn-modal-imprimir" class="px-space-sm py-1.5 rounded-lg bg-surface-elevated hover:bg-surface-bright text-on-surface text-label-sm font-label-md flex items-center gap-1.5 cursor-pointer" type="button">
+                    <span class="material-symbols-outlined text-[16px]">print</span>
+                    <span>Imprimir Lista</span>
+                </button>
+                <button class="w-8 h-8 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center justify-center cursor-pointer" onclick="fecharModal('modal-listagem-rapida')" type="button">
+                    <span class="material-symbols-outlined text-[18px]">close</span>
+                </button>
+            </div>
+        </div>
+        <div class="p-space-md overflow-y-auto">
+            <table class="w-full text-left border-collapse text-body-sm">
+                <thead id="thead-modal-listagem" class="border-b border-white/10 text-outline font-label-sm uppercase"></thead>
+                <tbody id="tbody-modal-listagem" class="divide-y divide-white/5"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Clientes Supabase Centralizados + KitsuneShell -->
+<script src="../assets/js/supabase-client.js"></script>
+<script src="../assets/js/kitsune-academico.js"></script>
+<script src="../assets/js/kitsune-shell.js"></script>
+
+<script>
+    // --- CONEXÃO SUPABASE CENTRALIZADA (SGE / ACADÊMICO) ---
+    const supa = window.kitsuneSgeClient;
+
+    let utilizadorAtual = null;
+    let nivelAcessoUsuario = null;
+    let cursosMemoria = [];
+    let cursosTodosMemoria = [];
+    let turmasMemoria = [];
+    let alunosMemoria = [];
+    let instrutoresMemoria = [];
+    let todosAlunosNuvem = [];
+
+    let idTurmaAberta = null;
+    let currentGerenciamentoCurso = "";
+    let currentGerenciamentoIdentificador = "";
+
+    let idTurmaEdicao = null;
+    let idCursoEdicao = null;
+
+    let filtroTurnoAtivo = 'TODOS';
+    let filtroDiaAtivo = 'TODOS';
+    let filtroStatusAtivo = 'TODOS';
+    let abaDrawerAtiva = 'titulares';
+
+    // --- Utilitários de Segurança e Tratamento de Dados ---
+    function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function escapeJsParam(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+            .replace(/\\/g, '\\\\')
+            .replace(/'/g, "\\'")
+            .replace(/"/g, '\\"')
+            .replace(/\n/g, '\\n')
+            .replace(/\r/g, '');
+    }
+
+    function parseDataCadastro(dataStr) {
+        if (!dataStr) return new Date(0);
+        dataStr = String(dataStr).trim();
+        if (dataStr.includes('/')) {
+            const partes = dataStr.split(' ')[0].split('/');
+            if (partes.length === 3) {
+                const [dia, mes, ano] = partes;
+                const d = new Date(`${ano}-${mes.padStart(2, '0')}-${dia.padStart(2, '0')}T00:00:00`);
+                if (!isNaN(d.getTime())) return d;
+            }
+        }
+        const dIso = new Date(dataStr);
+        if (!isNaN(dIso.getTime())) return dIso;
+        return new Date(0);
+    }
+
+    // --- Atalho CTRL+K para busca e ESC para fechar drawer ---
+    document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            const input = document.getElementById('filtro-busca-geral');
+            if (input) input.focus();
+        }
+        if (e.key === 'Escape' && idTurmaAberta) {
+            voltarDashboard();
+        }
+    });
+
+    // --- INICIALIZAÇÃO VIA KITSUNESHELL ---
+    document.addEventListener("DOMContentLoaded", () => {
+        window.KitsuneShell.init({
+            activeModule: 'cursos',
+            onReady: async function (ctx) {
+                utilizadorAtual = ctx ? ctx.user : null;
+                await iniciarSistema();
+            }
+        });
+    });
+
+    async function iniciarSistema() {
+        if (!supa || !utilizadorAtual) {
+            alert("Cliente Supabase SGE indisponível.");
+            return;
+        }
+
+        let perfilData = null;
+        let perfilError = null;
+
+        try {
+            if (utilizadorAtual.id) {
+                const resId = await supa
+                    .from('perfis')
+                    .select('nivel_acesso')
+                    .eq('id', utilizadorAtual.id)
+                    .maybeSingle();
+                if (resId && resId.data) perfilData = resId.data;
+                if (resId && resId.error) perfilError = resId.error;
+            }
+
+            if (!perfilData && utilizadorAtual.email) {
+                const resEmail = await supa
+                    .from('perfis')
+                    .select('nivel_acesso')
+                    .eq('email', utilizadorAtual.email)
+                    .maybeSingle();
+                if (resEmail && resEmail.data) perfilData = resEmail.data;
+                if (resEmail && resEmail.error) console.error("Erro busca por e-mail:", resEmail.error);
+            }
+        } catch (err) {
+            console.error("Erro ao consultar perfil:", err);
+        }
+
+        if (perfilData && perfilData.nivel_acesso) {
+            nivelAcessoUsuario = perfilData.nivel_acesso;
+        } else {
+            console.warn("Perfil não encontrado na tabela perfis, aplicando nível Operacional:", perfilError);
+            nivelAcessoUsuario = 'Operacional';
+        }
+
+        const nivelNorm = (nivelAcessoUsuario || '').trim().toLowerCase();
+        if (nivelNorm === 'alunos' || nivelNorm === 'aluno' || nivelNorm === 'instrutor' || nivelNorm === 'instrutores') {
+            alert("Acesso negado: O seu perfil (" + nivelAcessoUsuario + ") não possui autorização para acessar o módulo de Gestão de Turmas.");
+            window.location.replace('../index.html');
+            return;
+        }
+
+        const profileEl = document.getElementById('user-profile-display');
+        if (profileEl) profileEl.innerText = 'Perfil: ' + nivelAcessoUsuario;
+
+        document.body.classList.remove('admin-mode', 'operacional-mode');
+        if (nivelNorm === 'admin' || nivelNorm === 'administrador' || nivelNorm === 'adm') {
+            nivelAcessoUsuario = 'Admin';
+            document.body.classList.add('admin-mode');
+        } else if (nivelNorm === 'operacional') {
+            nivelAcessoUsuario = 'Operacional';
+            document.body.classList.add('operacional-mode');
+        }
+
+        await carregarDashboard();
+        await baixarListaGlobalAlunos();
+    }
+
+    // --- UTILIDADES E PERMISSÕES ---
+    function verificarPermissaoAdmin() {
+        if (nivelAcessoUsuario !== 'Admin') {
+            alert("Acesso negado: Ação restrita ao perfil de administrador.");
+            return false;
+        }
+        return true;
+    }
+
+    function verificarPermissaoEscrita() {
+        if (nivelAcessoUsuario !== 'Admin' && nivelAcessoUsuario !== 'Operacional') {
+            alert("Acesso negado: Perfil sem permissões para realizar modificações.");
+            return false;
+        }
+        return true;
+    }
+
+    function aplicarMascaraBuscaTurma(input) {
+        let v = input.value;
+        if (v.includes(" - ") || /[a-zA-ZÀ-ÿ]/.test(v)) return;
+        let apenasDigitos = v.replace(/\D/g, "");
+        if (apenasDigitos.length > 0) {
+            if (apenasDigitos.length > 11) apenasDigitos = apenasDigitos.substring(0, 11);
+            apenasDigitos = apenasDigitos.replace(/^(\d{3})(\d)/, "$1.$2");
+            apenasDigitos = apenasDigitos.replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3");
+            apenasDigitos = apenasDigitos.replace(/^(\d{3})\.(\d{3})\.(\d{3})(\d{1,2})$/, "$1.$2.$3-$4");
+            input.value = apenasDigitos;
+        }
+    }
+
+    async function baixarListaGlobalAlunos() {
+        const { data } = await supa.from('alunos_ccp').select('cpf, nome');
+        if (data) {
+            todosAlunosNuvem = data;
+            const dl = document.getElementById('lista-todos-alunos');
+            if (!dl) return;
+            dl.innerHTML = '';
+            data.forEach(a => {
+                const opt = document.createElement('option');
+                opt.value = `${a.nome} - ${a.cpf}`;
+                dl.appendChild(opt);
+            });
+        }
+    }
+
+    // --- FUNÇÕES AUXILIARES DE LISTAGEM (ESPERA E DESISTENTES) ---
+    function obterDesistentesDoCurso(cursoNome) {
+        const lista = [];
+        const prefixo = `${cursoNome} [`;
+        alunosMemoria.forEach(a => {
+            if (a.cursos) {
+                const arr = a.cursos.split(' | ').map(c => c.trim());
+                arr.forEach(c => {
+                    if (c.startsWith(prefixo) && c.includes('(INATIVO)')) {
+                        let turmaOrig = '-';
+                        const idxAbre = c.indexOf('[');
+                        const idxFecha = c.indexOf(']');
+                        if (idxAbre !== -1 && idxFecha !== -1) {
+                            turmaOrig = c.substring(idxAbre + 1, idxFecha);
+                        }
+                        lista.push({
+                            nome: a.nome,
+                            cpf: a.cpf,
+                            telefone: a.telefone || '-',
+                            email: a.email || '-',
+                            data_cadastro: a.data_cadastro || '-',
+                            turma_origem: turmaOrig
+                        });
+                    }
+                });
+            }
+        });
+        return lista;
+    }
+
+    // --- MODAIS CONTROL ---
+    function abrirModal(modalId) {
+        if (!verificarPermissaoAdmin() && modalId !== 'modal-turmas-inativas' && modalId !== 'modal-listagem-rapida') return;
+        if (modalId === 'modal-nova-turma') {
+            atualizarSelectCursos();
+            atualizarSelectInstrutores();
+            const inpNome = document.getElementById('nova-turma-nome');
+            if (inpNome) inpNome.value = '';
+            atualizarPreviewTurmaModal('nova');
+        }
+        const modal = document.getElementById(modalId);
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+    }
+
+    function fecharModal(modalId) {
+        const modal = document.getElementById(modalId);
+        modal.classList.add('hidden');
+        modal.style.display = 'none';
+        if (modalId === 'modal-editar-curso') idCursoEdicao = null;
+        if (modalId === 'modal-editar-turma') idTurmaEdicao = null;
+    }
+
+    function abrirModalListaEsperaCurso(cursoNome) {
+        const stringEspera = `${cursoNome} [Pendente/Lista de Espera]`;
+        const alunosNaEspera = alunosMemoria.filter(a => {
+            if (!a.cursos) return false;
+            return window.KitsuneAcademico.parseVinculosAluno(a).some(
+                v => v.espera && v.cursoNorm === window.KitsuneAcademico.normalizarTexto(cursoNome)
+            );
+        });
+
+        alunosNaEspera.sort((a, b) => parseDataCadastro(a.data_cadastro) - parseDataCadastro(b.data_cadastro));
+
+        document.getElementById('modal-listagem-titulo').innerHTML = `📋 Lista de Espera: <span class="text-status-warning">${escapeHtml(cursoNome)}</span>`;
+        document.getElementById('btn-modal-imprimir').onclick = () => imprimirListaEspera(cursoNome);
+        document.getElementById('btn-modal-imprimir').classList.remove('hidden');
+
+        const thead = document.getElementById('thead-modal-listagem');
+        const tbody = document.getElementById('tbody-modal-listagem');
+
+        thead.innerHTML = '<tr><th class="py-2.5 px-3 w-12 text-center">Nº</th><th class="py-2.5 px-3">Nome do Aluno</th><th class="py-2.5 px-3">CPF</th><th class="py-2.5 px-3">Telefone</th><th class="py-2.5 px-3 text-center">Data Fila</th></tr>';
+
+        if (alunosNaEspera.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center text-on-surface-variant py-6">Nenhum aluno na lista de espera.</td></tr>';
+        } else {
+            tbody.innerHTML = '';
+            alunosNaEspera.forEach((a, idx) => {
+                tbody.innerHTML += `<tr class="hover:bg-surface-container-low">
+                    <td class="py-2.5 px-3 text-center text-outline font-mono">${idx + 1}</td>
+                    <td class="py-2.5 px-3 font-semibold text-on-surface">${escapeHtml(a.nome)}</td>
+                    <td class="py-2.5 px-3 text-on-surface-variant font-mono">${escapeHtml(a.cpf)}</td>
+                    <td class="py-2.5 px-3 text-on-surface">${escapeHtml(a.telefone || '-')}</td>
+                    <td class="py-2.5 px-3 text-center text-on-surface-variant">${escapeHtml(a.data_cadastro || '-')}</td>
+                </tr>`;
+            });
+        }
+
+        abrirModal('modal-listagem-rapida');
+    }
+
+    function abrirModalEsperaGlobal() {
+        const registros = [];
+        alunosMemoria.forEach(a => {
+            if (!a.cursos) return;
+            a.cursos.split(' | ').map(c => c.trim()).forEach(c => {
+                if (c.includes('[Pendente/Lista de Espera]')) {
+                    registros.push({
+                        curso: c.replace(' [Pendente/Lista de Espera]', ''),
+                        nome: a.nome,
+                        cpf: a.cpf,
+                        telefone: a.telefone || '-',
+                        data_cadastro: a.data_cadastro || '-'
+                    });
+                }
+            });
+        });
+
+        document.getElementById('modal-listagem-titulo').innerHTML = `⏳ Fila de Espera Global (${registros.length})`;
+        document.getElementById('btn-modal-imprimir').onclick = () => window.print();
+
+        const thead = document.getElementById('thead-modal-listagem');
+        const tbody = document.getElementById('tbody-modal-listagem');
+        thead.innerHTML = '<tr><th class="py-2.5 px-3 w-12 text-center">Nº</th><th class="py-2.5 px-3">Curso</th><th class="py-2.5 px-3">Nome do Aluno</th><th class="py-2.5 px-3">CPF</th><th class="py-2.5 px-3">Telefone</th></tr>';
+
+        if (registros.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center text-on-surface-variant py-6">Nenhum aluno na fila de espera global.</td></tr>';
+        } else {
+            tbody.innerHTML = '';
+            registros.forEach((r, idx) => {
+                tbody.innerHTML += `<tr class="hover:bg-surface-container-low">
+                    <td class="py-2.5 px-3 text-center text-outline font-mono">${idx + 1}</td>
+                    <td class="py-2.5 px-3 text-accent-cyan font-semibold">${escapeHtml(r.curso)}</td>
+                    <td class="py-2.5 px-3 font-semibold text-on-surface">${escapeHtml(r.nome)}</td>
+                    <td class="py-2.5 px-3 text-on-surface-variant font-mono">${escapeHtml(r.cpf)}</td>
+                    <td class="py-2.5 px-3 text-on-surface">${escapeHtml(r.telefone)}</td>
+                </tr>`;
+            });
+        }
+        abrirModal('modal-listagem-rapida');
+    }
+
+    function abrirModalDesistentesCurso(cursoNome) {
+        const desistentes = obterDesistentesDoCurso(cursoNome);
+
+        document.getElementById('modal-listagem-titulo').innerHTML = `🚫 Alunos Desistentes: <span class="text-status-danger">${escapeHtml(cursoNome)}</span>`;
+        document.getElementById('btn-modal-imprimir').onclick = () => imprimirListaDesistentes(cursoNome);
+
+        const thead = document.getElementById('thead-modal-listagem');
+        const tbody = document.getElementById('tbody-modal-listagem');
+
+        thead.innerHTML = '<tr><th class="py-2.5 px-3 w-12 text-center">Nº</th><th class="py-2.5 px-3">Nome do Aluno</th><th class="py-2.5 px-3">CPF</th><th class="py-2.5 px-3">Telefone</th><th class="py-2.5 px-3">Turma de Origem</th></tr>';
+
+        if (desistentes.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center text-on-surface-variant py-6">Nenhum aluno desistente registrado para este curso.</td></tr>';
+        } else {
+            tbody.innerHTML = '';
+            desistentes.forEach((d, idx) => {
+                tbody.innerHTML += `<tr class="hover:bg-surface-container-low">
+                    <td class="py-2.5 px-3 text-center text-outline font-mono">${idx + 1}</td>
+                    <td class="py-2.5 px-3 font-semibold text-on-surface">${escapeHtml(d.nome)}</td>
+                    <td class="py-2.5 px-3 text-on-surface-variant font-mono">${escapeHtml(d.cpf)}</td>
+                    <td class="py-2.5 px-3 text-on-surface">${escapeHtml(d.telefone)}</td>
+                    <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-status-danger/20 text-status-danger text-xs font-semibold">${escapeHtml(d.turma_origem)}</span></td>
+                </tr>`;
+            });
+        }
+
+        abrirModal('modal-listagem-rapida');
+    }
+
+    function abrirModalDesistentesGlobal() {
+        const registros = [];
+        cursosMemoria.forEach(c => {
+            obterDesistentesDoCurso(c.nome).forEach(d => {
+                registros.push({ ...d, curso: c.nome });
+            });
+        });
+
+        document.getElementById('modal-listagem-titulo').innerHTML = `🚫 Alunos Desistentes (${registros.length})`;
+        document.getElementById('btn-modal-imprimir').onclick = () => window.print();
+
+        const thead = document.getElementById('thead-modal-listagem');
+        const tbody = document.getElementById('tbody-modal-listagem');
+        thead.innerHTML = '<tr><th class="py-2.5 px-3 w-12 text-center">Nº</th><th class="py-2.5 px-3">Curso</th><th class="py-2.5 px-3">Nome do Aluno</th><th class="py-2.5 px-3">CPF</th><th class="py-2.5 px-3">Turma de Origem</th></tr>';
+
+        if (registros.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center text-on-surface-variant py-6">Nenhum aluno desistente registrado.</td></tr>';
+        } else {
+            tbody.innerHTML = '';
+            registros.forEach((d, idx) => {
+                tbody.innerHTML += `<tr class="hover:bg-surface-container-low">
+                    <td class="py-2.5 px-3 text-center text-outline font-mono">${idx + 1}</td>
+                    <td class="py-2.5 px-3 text-accent-cyan font-semibold">${escapeHtml(d.curso)}</td>
+                    <td class="py-2.5 px-3 font-semibold text-on-surface">${escapeHtml(d.nome)}</td>
+                    <td class="py-2.5 px-3 text-on-surface-variant font-mono">${escapeHtml(d.cpf)}</td>
+                    <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-status-danger/20 text-status-danger text-xs font-semibold">${escapeHtml(d.turma_origem)}</span></td>
+                </tr>`;
+            });
+        }
+        abrirModal('modal-listagem-rapida');
+    }
+
+    // --- CURSOS CRUD ---
+    async function sincronizarTurmaIdentificadorPedagogico(mapaRenomeacao) {
+        if (!mapaRenomeacao || mapaRenomeacao.length === 0) return;
+        const tabelas = ['presencas', 'avaliacoes', 'conteudo_pragmatico'];
+        for (const par of mapaRenomeacao) {
+            if (!par.antigo || !par.novo || par.antigo === par.novo) continue;
+            for (const tab of tabelas) {
+                try {
+                    await supa.from(tab).update({ turma_identificador: par.novo }).eq('turma_identificador', par.antigo);
+                } catch (errPed) {
+                    console.warn(`[Kitsune Cursos] Falha ao sincronizar ${tab} (${par.antigo} -> ${par.novo}):`, errPed);
+                }
+            }
+        }
+    }
+
+    async function salvarCurso() {
+        if (!verificarPermissaoAdmin()) return;
+        const nome = document.getElementById('novo-curso-nome').value.trim().toUpperCase();
+        const carga = document.getElementById('novo-curso-carga').value.trim();
+        const conteudo = document.getElementById('novo-curso-conteudo').value.trim();
+
+        if (!nome) { alert("Indique o nome oficial do curso."); return; }
+
+        const nomeNorm = window.KitsuneAcademico.normalizarTexto(nome);
+        const listaBaseCursos = (typeof cursosTodosMemoria !== 'undefined' && cursosTodosMemoria.length > 0) ? cursosTodosMemoria : cursosMemoria;
+        const duplicado = listaBaseCursos.find(c => window.KitsuneAcademico.normalizarTexto(c.nome) === nomeNorm);
+        if (duplicado) {
+            alert(`Já existe um curso cadastrado com o nome "${duplicado.nome}" (Status: ${duplicado.status || 'Ativo'}).`);
+            return;
+        }
+
+        const payload = { nome: nome, carga_horaria: carga, conteudo_programatico: conteudo, status: 'Ativo' };
+        const { error } = await supa.from('cursos').insert(payload);
+        if (error) { alert("Erro ao registar curso: " + error.message); return; }
+
+        document.getElementById('novo-curso-nome').value = '';
+        document.getElementById('novo-curso-carga').value = '';
+        document.getElementById('novo-curso-conteudo').value = '';
+        fecharModal('modal-novo-curso');
+        carregarDashboard();
+    }
+
+    function prepararEdicaoCurso(id) {
+        if (!verificarPermissaoAdmin()) return;
+        const listaBaseCursos = (typeof cursosTodosMemoria !== 'undefined' && cursosTodosMemoria.length > 0) ? cursosTodosMemoria : cursosMemoria;
+        const curso = listaBaseCursos.find(c => c.id == id);
+        if (!curso) return;
+
+        idCursoEdicao = id;
+        document.getElementById('edit-curso-nome').value = curso.nome;
+        document.getElementById('edit-curso-carga').value = curso.carga_horaria || '';
+        document.getElementById('edit-curso-conteudo').value = curso.conteudo_programatico || '';
+        abrirModal('modal-editar-curso');
+    }
+
+    async function atualizarCurso() {
+        if (!verificarPermissaoAdmin() || !idCursoEdicao) return;
+        const nome = document.getElementById('edit-curso-nome').value.trim().toUpperCase();
+        const carga = document.getElementById('edit-curso-carga').value.trim();
+        const conteudo = document.getElementById('edit-curso-conteudo').value.trim();
+
+        if (!nome) { alert("O nome do curso é obrigatório."); return; }
+
+        const listaBaseCursos = (typeof cursosTodosMemoria !== 'undefined' && cursosTodosMemoria.length > 0) ? cursosTodosMemoria : cursosMemoria;
+        const nomeNorm = window.KitsuneAcademico.normalizarTexto(nome);
+        const duplicado = listaBaseCursos.find(c => String(c.id) !== String(idCursoEdicao) && window.KitsuneAcademico.normalizarTexto(c.nome) === nomeNorm);
+        if (duplicado) {
+            alert(`Já existe outro curso cadastrado com o nome "${duplicado.nome}".`);
+            return;
+        }
+
+        const cursoAntigo = listaBaseCursos.find(c => c.id == idCursoEdicao);
+        const nomeAntigo = cursoAntigo ? cursoAntigo.nome : null;
+
+        const payload = { nome: nome, carga_horaria: carga, conteudo_programatico: conteudo };
+        const { error } = await supa.from('cursos').update(payload).eq('id', idCursoEdicao);
+        if (error) { alert("Erro ao atualizar curso: " + error.message); return; }
+
+        if (nomeAntigo && nomeAntigo !== nome) {
+            try {
+                const turmasDoCurso = turmasMemoria.filter(t => window.KitsuneAcademico.normalizarTexto(t.curso_nome) === window.KitsuneAcademico.normalizarTexto(nomeAntigo));
+                await supa.from('turmas').update({ curso_nome: nome }).eq('curso_nome', nomeAntigo);
+
+                // Substituição segura token-a-token (sem replaceAll cego)
+                const { data: alunosAfetados } = await supa.from('alunos_ccp').select('cpf, cursos').ilike('cursos', `%${nomeAntigo}%`);
+                if (alunosAfetados && alunosAfetados.length > 0) {
+                    for (const al of alunosAfetados) {
+                        if (al.cursos) {
+                            const resSub = window.KitsuneAcademico.substituirTokenCurso(al.cursos, nomeAntigo, nome);
+                            if (resSub.alterado) {
+                                await supa.from('alunos_ccp').update({ cursos: resSub.cursos }).eq('cpf', al.cpf);
+                            }
+                        }
+                    }
+                }
+
+                // Sincroniza histórico pedagógico (presencas, avaliacoes, conteudo_pragmatico)
+                const mapaRenomeacao = turmasDoCurso.map(t => ({
+                    antigo: `${nomeAntigo} [${t.identificador}]`,
+                    novo: `${nome} [${t.identificador}]`
+                }));
+                await sincronizarTurmaIdentificadorPedagogico(mapaRenomeacao);
+            } catch (syncErr) {
+                console.error("Erro na sincronização de dependências do curso:", syncErr);
+            }
+        }
+
+        alert("Parâmetros do curso atualizados com sucesso!");
+        fecharModal('modal-editar-curso');
+        await carregarDashboard();
+    }
+
+    async function desativarCurso(id) {
+        if (!verificarPermissaoAdmin()) return;
+        if (!confirm("Confirma a inativação deste curso? Ele deixará de receber turmas e ficará oculto da listagem principal.")) return;
+        await supa.from('cursos').update({ status: 'Inativo' }).eq('id', id);
+        carregarDashboard();
+    }
+
+    // --- PADRONIZAÇÃO CANÔNICA DE CÓDIGO E IDENTIFICADOR DE TURMA (RETROCOMPATÍVEL) ---
+    function normalizarCodigoTurma(raw) {
+        let s = String(raw || '').trim().replace(/\s+/g, ' ');
+        s = s.replace(/^turma\s*[-:º°]?\s*/i, '').trim();
+        if (!s) return '';
+        if (/^\d+$/.test(s)) return s.padStart(2, '0');
+        const m = s.match(/^(\d+)([\s\-]?[a-zA-Z0-9]+)$/);
+        if (m && m[1].length === 1) return m[1].padStart(2, '0') + m[2].toUpperCase();
+        return s.toUpperCase();
+    }
+
+    function formatarCodigoTurmaExibicao(raw) {
+        const cod = normalizarCodigoTurma(raw);
+        return cod ? `TURMA ${cod}` : '';
+    }
+
+    function formatarIdentificadorTurmaExibicao(identificador) {
+        const raw = String(identificador || '').trim();
+        if (!raw) return '';
+        const idxPar = raw.indexOf('(');
+        if (idxPar !== -1) {
+            const base = raw.slice(0, idxPar).trim();
+            const resto = raw.slice(idxPar).trim();
+            const fmtBase = formatarCodigoTurmaExibicao(base);
+            return fmtBase ? `${fmtBase} ${resto}` : raw;
+        }
+        return formatarCodigoTurmaExibicao(raw) || raw;
+    }
+
+    function normalizarIdentificadorTurmaComparacao(identificador) {
+        let s = normalizarTextoCursos(identificador || '');
+        s = s.replace(/^turma\s*[-:º°]?\s*/i, '').trim();
+        if (!s) return '';
+        s = s.replace(/^(\d)(?=\b|\s|\(|-|[a-z]|$)/, '0$1');
+        return s;
+    }
+
+    function vinculoCorrespondeTurmaCursos(entry, cursoNome, identificadorTurma, exigirAtivo = false) {
+        const raw = String(entry || '').trim();
+        if (!raw) return false;
+        const isInativo = /\(INATIVO\)|DESISTENTE|EVADIDO|CANCELADO/i.test(raw);
+        if (exigirAtivo && isInativo) return false;
+        const parsed = extrairCursoETurmaCursos(raw);
+        if (!parsed.curso || !parsed.turma) return false;
+        if (normalizarTextoCursos(parsed.curso) !== normalizarTextoCursos(cursoNome)) return false;
+        const tEntry = normalizarIdentificadorTurmaComparacao(parsed.turma);
+        const tAlvo = normalizarIdentificadorTurmaComparacao(identificadorTurma);
+        if (!tEntry || !tAlvo) return false;
+        if (tEntry === tAlvo) return true;
+        const baseEntry = tEntry.split(' ')[0];
+        const baseAlvo = tAlvo.split(' ')[0];
+        if (tEntry === baseEntry && baseEntry === baseAlvo) return true;
+        return false;
+    }
+
+    function atualizarPreviewTurmaModal(modo) {
+        const prefixo = modo === 'edit' ? 'edit-turma' : 'nova-turma';
+        const elPreview = document.getElementById(modo === 'edit' ? 'preview-edit-turma' : 'preview-nova-turma');
+        if (!elPreview) return;
+        const raw = (document.getElementById(`${prefixo}-nome`)?.value || '').trim();
+        const dia = document.getElementById(`${prefixo}-dia`)?.value || '';
+        const turno = document.getElementById(`${prefixo}-turno`)?.value || '';
+        const codFmt = formatarCodigoTurmaExibicao(raw);
+        if (!codFmt) {
+            elPreview.textContent = 'Digite apenas o número/código (ex.: 01 → TURMA 01)';
+            return;
+        }
+        elPreview.textContent = `Será exibido como: ${codFmt} (${turno} - ${dia})`;
+    }
+
+    // --- TURMAS CRUD ---
+    async function salvarTurma() {
+        if (!verificarPermissaoAdmin()) return;
+        const curso = document.getElementById('nova-turma-curso').value;
+        const nomeTurmaRaw = document.getElementById('nova-turma-nome').value.trim();
+        const nomeTurmaPadronizado = formatarCodigoTurmaExibicao(nomeTurmaRaw);
+        const dia = document.getElementById('nova-turma-dia').value;
+        const turno = document.getElementById('nova-turma-turno').value;
+        const instrutor = document.getElementById('nova-turma-instrutor').value.trim();
+        const vagas = parseInt(document.getElementById('nova-turma-vagas').value, 10);
+        const dataInicio = document.getElementById('nova-turma-inicio').value;
+        const dataFim = document.getElementById('nova-turma-fim').value;
+
+        if (!curso || !nomeTurmaPadronizado || !instrutor || !dataInicio || !dataFim) {
+            alert("Preencha todos os campos da turma (incluindo número/código da turma e período de início e fim).");
+            return;
+        }
+        if (isNaN(vagas) || vagas <= 0) {
+            alert("Informe um limite de vagas válido (maior que zero).");
+            return;
+        }
+        if (dataFim < dataInicio) {
+            alert("A data de término não pode ser anterior à data de início da turma.");
+            return;
+        }
+
+        const identificador_formatado = `${nomeTurmaPadronizado} (${turno} - ${dia})`;
+        const identNorm = window.KitsuneAcademico.normalizarIdentificadorTurmaComparacao(identificador_formatado);
+        const cursoNorm = window.KitsuneAcademico.normalizarTexto(curso);
+        const turmaDuplicada = turmasMemoria.find(t =>
+            window.KitsuneAcademico.normalizarTexto(t.curso_nome) === cursoNorm &&
+            window.KitsuneAcademico.normalizarIdentificadorTurmaComparacao(t.identificador) === identNorm
+        );
+        if (turmaDuplicada) {
+            alert(`Já existe uma turma cadastrada para "${curso}" com o identificador "${turmaDuplicada.identificador}".`);
+            return;
+        }
+
+        const payload = { curso_nome: curso, identificador: identificador_formatado, dia_semana: dia, turno: turno, instrutor: instrutor, vagas_limite: vagas, data_inicio: dataInicio, data_fim: dataFim, status: 'Ativo', matriculas_bloqueadas: false };
+
+        const { error } = await supa.from('turmas').insert(payload);
+        if (error) { alert("Erro ao registar turma: " + error.message); return; }
+
+        fecharModal('modal-nova-turma');
+        carregarDashboard();
+    }
+
+    function prepararEdicaoTurma(id, curso, identificador, dia, turno, instrutor, vagas, dataInicio, dataFim) {
+        if (!verificarPermissaoAdmin()) return;
+        idTurmaEdicao = id;
+        atualizarSelectInstrutores();
+        document.getElementById('edit-turma-curso').value = curso;
+        const baseBruta = String(identificador || '').split(' (')[0];
+        document.getElementById('edit-turma-nome').value = normalizarCodigoTurma(baseBruta);
+        document.getElementById('edit-turma-dia').value = dia;
+        document.getElementById('edit-turma-turno').value = turno;
+        document.getElementById('edit-turma-instrutor').value = instrutor;
+        document.getElementById('edit-turma-vagas').value = vagas;
+        document.getElementById('edit-turma-inicio').value = dataInicio && dataInicio !== 'null' && dataInicio !== 'undefined' ? dataInicio : '';
+        document.getElementById('edit-turma-fim').value = dataFim && dataFim !== 'null' && dataFim !== 'undefined' ? dataFim : '';
+        atualizarPreviewTurmaModal('edit');
+        abrirModal('modal-editar-turma');
+    }
+
+    async function atualizarTurma() {
+        if (!verificarPermissaoAdmin() || !idTurmaEdicao) return;
+        const nomeTurmaRaw = document.getElementById('edit-turma-nome').value.trim();
+        const nomeTurmaPadronizado = formatarCodigoTurmaExibicao(nomeTurmaRaw);
+        const dia = document.getElementById('edit-turma-dia').value;
+        const turno = document.getElementById('edit-turma-turno').value;
+        const instrutor = document.getElementById('edit-turma-instrutor').value.trim();
+        const vagas = parseInt(document.getElementById('edit-turma-vagas').value, 10);
+        const dataInicio = document.getElementById('edit-turma-inicio').value;
+        const dataFim = document.getElementById('edit-turma-fim').value;
+
+        if (!nomeTurmaPadronizado || !instrutor || !dataInicio || !dataFim) { alert("Preencha todos os campos obrigatórios, incluindo número/código da turma e datas."); return; }
+        if (isNaN(vagas) || vagas <= 0) { alert("Informe um limite de vagas válido (maior que zero)."); return; }
+        if (dataFim < dataInicio) { alert("A data de término não pode ser anterior à data de início da turma."); return; }
+
+        const turmaAntiga = turmasMemoria.find(t => t.id === idTurmaEdicao);
+        const identificadorAntigo = turmaAntiga ? turmaAntiga.identificador : null;
+        const cursoNome = turmaAntiga ? turmaAntiga.curso_nome : document.getElementById('edit-turma-curso').value;
+
+        const novoIdentificador = `${nomeTurmaPadronizado} (${turno} - ${dia})`;
+        const novoIdentNorm = window.KitsuneAcademico.normalizarIdentificadorTurmaComparacao(novoIdentificador);
+        const cursoNorm = window.KitsuneAcademico.normalizarTexto(cursoNome);
+        const dupTurma = turmasMemoria.find(t =>
+            String(t.id) !== String(idTurmaEdicao) &&
+            window.KitsuneAcademico.normalizarTexto(t.curso_nome) === cursoNorm &&
+            window.KitsuneAcademico.normalizarIdentificadorTurmaComparacao(t.identificador) === novoIdentNorm
+        );
+        if (dupTurma) {
+            alert(`Já existe outra turma para "${cursoNome}" com o identificador "${dupTurma.identificador}".`);
+            return;
+        }
+
+        const { error } = await supa.from('turmas').update({ identificador: novoIdentificador, dia_semana: dia, turno: turno, instrutor: instrutor, vagas_limite: vagas, data_inicio: dataInicio, data_fim: dataFim }).eq('id', idTurmaEdicao);
+
+        if (error) { alert("Erro ao atualizar parâmetros da turma: " + error.message); return; }
+
+        if (identificadorAntigo && identificadorAntigo !== novoIdentificador && cursoNome) {
+            try {
+                const { data: alunosAfetados } = await supa.from('alunos_ccp').select('cpf, cursos').ilike('cursos', `%${cursoNome}%`);
+                if (alunosAfetados && alunosAfetados.length > 0) {
+                    for (const al of alunosAfetados) {
+                        if (!al.cursos) continue;
+                        const resSub = window.KitsuneAcademico.substituirTokenTurma(al.cursos, cursoNome, identificadorAntigo, novoIdentificador);
+                        if (resSub.alterado) {
+                            await supa.from('alunos_ccp').update({ cursos: resSub.cursos }).eq('cpf', al.cpf);
+                        }
+                    }
+                }
+
+                // Sincroniza histórico pedagógico (presencas, avaliacoes, conteudo_pragmatico)
+                await sincronizarTurmaIdentificadorPedagogico([{
+                    antigo: `${cursoNome} [${identificadorAntigo}]`,
+                    novo: `${cursoNome} [${novoIdentificador}]`
+                }]);
+            } catch (syncErr) {
+                console.error("Erro na sincronização de matrículas da turma:", syncErr);
+            }
+        }
+
+        alert("Turma atualizada com sucesso!");
+        fecharModal('modal-editar-turma');
+        await carregarDashboard();
+    }
+
+    async function alterarStatusTurmaDetalhe(id, novoStatus) {
+        if (!verificarPermissaoAdmin()) return;
+        const rotuloAcao = novoStatus === 'Concluída'
+            ? "concluir esta turma (status = 'Concluída')? Ela sairá das turmas em andamento, mas poderá ser reaberta a qualquer momento em 'Turmas Concluídas'."
+            : `alterar o status da turma para '${novoStatus}'?`;
+        if (!confirm(`Confirma ${rotuloAcao}`)) return;
+        const { error } = await supa.from('turmas').update({ status: novoStatus }).eq('id', id);
+        if (error) { alert("Erro ao alterar status da turma: " + error.message); return; }
+        voltarDashboard();
+    }
+
+    async function abrirTurmasInativas() {
+        if (!verificarPermissaoAdmin()) return;
+        abrirModal('modal-turmas-inativas');
+        const tbody = document.getElementById('tbody-turmas-inativas');
+        tbody.innerHTML = '<tr><td colspan="3" class="text-center text-on-surface-variant py-6">A pesquisar turmas concluídas/encerradas...</td></tr>';
+
+        const { data, error } = await supa
+            .from('turmas')
+            .select('id, identificador, curso_nome, status')
+            .in('status', ['Concluída', 'Concluida', 'Encerrada', 'Inativo'])
+            .order('curso_nome');
+        if (error || !data || data.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="3" class="text-center text-on-surface-variant py-6">Nenhuma turma concluída ou inativa encontrada.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = '';
+        data.forEach(t => {
+            const stBadge = t.status === 'Inativo'
+                ? '<span class="ml-2 px-1.5 py-0.5 rounded bg-error-container/50 text-on-error-container text-[11px]">Inativo (Legado)</span>'
+                : '<span class="ml-2 px-1.5 py-0.5 rounded bg-tertiary/20 text-tertiary text-[11px]">Concluída</span>';
+            tbody.innerHTML += `<tr class="hover:bg-surface-container-low">
+                <td class="py-2.5 px-3 font-semibold text-on-surface">${escapeHtml(t.curso_nome)}${stBadge}</td>
+                <td class="py-2.5 px-3 text-on-surface-variant">${escapeHtml(formatarIdentificadorTurmaExibicao(t.identificador))}</td>
+                <td class="py-2.5 px-3 text-center">
+                    <button class="px-3 py-1 rounded-lg bg-tertiary/20 hover:bg-tertiary text-tertiary hover:text-on-tertiary font-label-sm font-semibold transition-colors cursor-pointer" onclick="reativarTurma('${escapeJsParam(t.id)}')">🔄 Reabrir Turma</button>
+                </td>
+            </tr>`;
+        });
+    }
+
+    async function reativarTurma(id) {
+        if (!verificarPermissaoAdmin()) return;
+        const { error } = await supa.from('turmas').update({ status: 'Ativo' }).eq('id', id);
+        if (error) { alert("Erro ao reabrir turma: " + error.message); return; }
+        fecharModal('modal-turmas-inativas');
+        await carregarDashboard();
+    }
+
+    async function alternarMatriculasTurmaDetalhe(id, bloqueadaAtual) {
+        if (!verificarPermissaoAdmin()) return;
+        const novoEstado = !bloqueadaAtual;
+        const msg = novoEstado ? 'BLOQUEAR o recebimento de novos alunos' : 'LIBERAR o recebimento de novos alunos';
+        if (!confirm(`Confirma que deseja ${msg} para esta turma?`)) return;
+
+        const { error } = await supa.from('turmas').update({ matriculas_bloqueadas: novoEstado }).eq('id', id);
+        if (error) { alert("Erro ao alterar bloqueio: " + error.message); return; }
+
+        await carregarDashboard();
+    }
+
+    // --- CARREGAMENTO DADOS BASE & DASHBOARD ---
+    async function fetchDados() {
+        const [resCursos, resTurmas, resAlunos, resInstrutores] = await Promise.all([
+            supa.from('cursos').select('*').order('nome'),
+            supa.from('turmas').select('*').neq('status', 'Inativo').order('curso_nome').range(0, 1999),
+            supa.from('alunos_ccp').select('*').order('nome', { ascending: true }).range(0, 4999),
+            supa.from('instrutores').select('id, nome').order('nome')
+        ]);
+
+        if (resCursos.error || resTurmas.error || resAlunos.error) {
+            alert("Falha de comunicação com a base de dados ao atualizar métricas.");
+            return false;
+        }
+
+        cursosTodosMemoria = resCursos.data || [];
+        cursosMemoria = cursosTodosMemoria.filter(c => window.KitsuneAcademico.normalizarTexto(c.status || 'ativo') === 'ativo');
+        turmasMemoria = resTurmas.data || [];
+        alunosMemoria = resAlunos.data || [];
+        instrutoresMemoria = resInstrutores.data || [];
+
+        atualizarSelectInstrutores();
+        return true;
+    }
+
+    function normalizarTextoCursos(str) {
+        return String(str || '')
+            .trim()
+            .replace(/\s+/g, ' ')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function extrairCursoETurmaCursos(entry) {
+        const match = String(entry || '').match(/(.*?)\s+\[(.*?)\]/);
+        if (match) {
+            return {
+                curso: match[1].trim(),
+                turma: match[2].replace(/TURMA\s?/gi, '').trim()
+            };
+        }
+        return { curso: String(entry || '').replace(/[\[\]()]/g, '').replace(/TURMA\s?/gi, '').replace(/\s+/g, ' ').trim(), turma: '' };
+    }
+
+    function turmaVigenteEmAndamento(turma) {
+        if (!turma) return false;
+        const st = normalizarTextoCursos(turma.status || '');
+        if (st.includes('inativ') || st.includes('encerrad') || st.includes('conclu') || st.includes('cancelad') || st.includes('arquivad')) {
+            return false;
+        }
+        if (turma.data_fim) {
+            const dataFim = new Date(turma.data_fim + 'T23:59:59-03:00');
+            if (!isNaN(dataFim.getTime()) && new Date() > dataFim) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    function localizarTurmaVigenteCursos(cursoNome, turmaLabel, turmaIdExplicito, turmasVigentes) {
+        if (!turmasVigentes || turmasVigentes.length === 0) return { turma: null, tipoMatch: 'nenhum' };
+
+        if (turmaIdExplicito) {
+            const byId = turmasVigentes.find(t => String(t.id) === String(turmaIdExplicito));
+            if (byId) return { turma: byId, tipoMatch: 'id' };
+        }
+
+        const cursoNorm = normalizarTextoCursos(cursoNome || '');
+        const turmaNorm = normalizarIdentificadorTurmaComparacao(turmaLabel || '');
+        if (!cursoNorm || !turmaNorm) return { turma: null, tipoMatch: 'nenhum' };
+
+        const candidatas = turmasVigentes.filter(t => normalizarTextoCursos(t.curso_nome || '') === cursoNorm);
+        if (candidatas.length === 0) return { turma: null, tipoMatch: 'nenhum' };
+
+        const exata = candidatas.find(t => normalizarIdentificadorTurmaComparacao(t.identificador || '') === turmaNorm);
+        if (exata) return { turma: exata, tipoMatch: 'exato' };
+
+        const identBase = turmaNorm.split(' ')[0];
+        if (!identBase) return { turma: null, tipoMatch: 'nenhum' };
+
+        const porBase = candidatas.filter(t => {
+            const tIdent = normalizarIdentificadorTurmaComparacao(t.identificador || '');
+            const tBase = tIdent.split(' ')[0];
+            return tIdent === identBase || tBase === identBase || tIdent.startsWith(identBase + ' ');
+        });
+        if (porBase.length === 1) return { turma: porBase[0], tipoMatch: 'fallback_base' };
+        if (porBase.length > 1) {
+            const porTurno = porBase.find(t => t.turno && turmaNorm.includes(normalizarTextoCursos(t.turno)));
+            return { turma: porTurno || porBase[0], tipoMatch: 'fallback_base_ambiguo' };
+        }
+        return { turma: null, tipoMatch: 'nenhum' };
+    }
+
+    function vinculoConcluidoAdminEmObs(observacoes, cursoNorm, turmaNorm, turmaId) {
+        if (!observacoes) return false;
+        const linhas = String(observacoes).split(/\r?\n/);
+        for (const linha of linhas) {
+            const ln = normalizarTextoCursos(linha);
+            if (!ln.includes('aprovacao administrativa direta pelo admin')) continue;
+            const matchTurma = linha.match(/\|\s*Turma:\s*([^\n\r]+)/i);
+            if (!matchTurma) return true; // Aprovação administrativa legada global
+            const blocoNorm = normalizarTextoCursos(matchTurma[1]);
+            if (turmaId && blocoNorm.includes(`(id: ${String(turmaId).toLowerCase()})`)) return true;
+            if (cursoNorm && turmaNorm && blocoNorm.includes(cursoNorm) && blocoNorm.includes(turmaNorm)) return true;
+        }
+        return false;
+    }
+
+    function atualizarMetricasKpi() {
+        let totalVinculosAtivos = 0;
+        let totalEspera = 0;
+
+        // Considera estritamente turmas vigentes/em andamento (exclui encerradas, concluídas, inativas ou canceladas)
+        const turmasVigentes = turmasMemoria.filter(turmaVigenteEmAndamento);
+        const vinculosPorAluno = new Map();
+        const registrosPorChave = new Map();
+        const diagSemCpfValido = [];
+        const diagCpfsDuplicados = [];
+        const diagFronteira = [];
+        const diagSemMatchDireto = [];
+
+        alunosMemoria.forEach(a => {
+            const cpfDigits = String(a.cpf || '').replace(/\D/g, '');
+            const cpfValido = cpfDigits.length === 11 && !/^(\d)\1{10}$/.test(cpfDigits);
+            const alunoKey = cpfDigits || `SEMCPF:${normalizarTextoCursos(`${a.nome || ''}|${a.email || ''}`)}`;
+
+            const statusExplicit = normalizarTextoCursos(a.status || '');
+            const statusBloqueado = statusExplicit === 'concluido' || statusExplicit === 'aprovado' ||
+                statusExplicit.includes('evadid') || statusExplicit.includes('cancelad') || statusExplicit.includes('inativ');
+
+            const arr = String(a.cursos || '').split('|').map(c => c.trim()).filter(Boolean);
+
+            if (arr.length === 0 && a.turma_id && !statusBloqueado) {
+                const resDir = localizarTurmaVigenteCursos('', '', a.turma_id, turmasVigentes);
+                if (resDir.turma) {
+                    const tDir = resDir.turma;
+                    const cNorm = normalizarTextoCursos(tDir.curso_nome || '');
+                    const tNorm = normalizarTextoCursos(tDir.identificador || '');
+                    if (!vinculoConcluidoAdminEmObs(a.observacoes, cNorm, tNorm, tDir.id)) {
+                        if (!vinculosPorAluno.has(alunoKey)) vinculosPorAluno.set(alunoKey, new Set());
+                        const kTurma = tDir.id ? `id:${tDir.id}` : `${cNorm}::${tNorm}`;
+                        if (!vinculosPorAluno.get(alunoKey).has(kTurma)) {
+                            vinculosPorAluno.get(alunoKey).add(kTurma);
+                            totalVinculosAtivos++;
+                        }
+                    }
+                }
+            }
+
+            arr.forEach(c => {
+                if (c.includes('[Pendente/Lista de Espera]')) {
+                    totalEspera++;
+                    return;
+                }
+                if (/\(INATIVO\)|DESISTENTE|EVADIDO|CANCELADO/i.test(c)) return;
+
+                const parsed = extrairCursoETurmaCursos(c);
+                const resMatch = localizarTurmaVigenteCursos(parsed.curso, parsed.turma, null, turmasVigentes);
+                if (!resMatch.turma) return;
+
+                const turmaMatch = resMatch.turma;
+                const cNorm = normalizarTextoCursos(turmaMatch.curso_nome || parsed.curso);
+                const tNorm = normalizarTextoCursos(turmaMatch.identificador || parsed.turma);
+
+                if (statusBloqueado) {
+                    diagFronteira.push({
+                        cpf: a.cpf || '(vazio)',
+                        nome: a.nome || '(sem nome)',
+                        motivo: `status="${a.status}" em alunos_ccp mas vínculo em turma vigente "${turmaMatch.curso_nome} [${turmaMatch.identificador}]"`
+                    });
+                    return;
+                }
+
+                if (vinculoConcluidoAdminEmObs(a.observacoes, cNorm, tNorm, turmaMatch.id)) return;
+
+                if (resMatch.tipoMatch !== 'exato') {
+                    diagSemMatchDireto.push({
+                        cpf: a.cpf || '(vazio)',
+                        nome: a.nome || '(sem nome)',
+                        stringOriginal: c,
+                        turmaResolvida: `${turmaMatch.curso_nome} [${turmaMatch.identificador}]`,
+                        tipoMatch: resMatch.tipoMatch
+                    });
+                }
+
+                if (!turmaMatch.data_fim) {
+                    diagFronteira.push({
+                        cpf: a.cpf || '(vazio)',
+                        nome: a.nome || '(sem nome)',
+                        motivo: `turma "${turmaMatch.curso_nome} [${turmaMatch.identificador}]" sem data_fim definida`
+                    });
+                }
+
+                if (!vinculosPorAluno.has(alunoKey)) {
+                    vinculosPorAluno.set(alunoKey, new Set());
+                }
+                const kTurma = turmaMatch.id ? `id:${turmaMatch.id}` : `${cNorm}::${tNorm}`;
+                const setAluno = vinculosPorAluno.get(alunoKey);
+                if (!setAluno.has(kTurma)) {
+                    setAluno.add(kTurma);
+                    totalVinculosAtivos++;
+                }
+            });
+
+            if (vinculosPorAluno.has(alunoKey)) {
+                if (!cpfValido) {
+                    diagSemCpfValido.push({ cpf: a.cpf || '(vazio)', nome: a.nome || '(sem nome)', alunoKey });
+                }
+                const prev = registrosPorChave.get(alunoKey);
+                if (prev) {
+                    diagCpfsDuplicados.push({ alunoKey, nomes: [prev, a.nome || '(sem nome)'] });
+                } else {
+                    registrosPorChave.set(alunoKey, a.nome || '(sem nome)');
+                }
+            }
+        });
+
+        const totalAlunosUnicosAtivos = vinculosPorAluno.size;
+        let alunosMultiplosVinculos = 0;
+        vinculosPorAluno.forEach(setTurmas => {
+            if (setTurmas.size > 1) alunosMultiplosVinculos++;
+        });
+
+        const totalVagas = turmasVigentes.reduce((acc, t) => acc + (parseInt(t.vagas_limite, 10) || 0), 0);
+        const taxaOcupacao = totalVagas > 0 ? Math.min(Math.round((totalVinculosAtivos / totalVagas) * 1000) / 10, 100) : 0;
+        const vagasRestantes = Math.max(totalVagas - totalVinculosAtivos, 0);
+
+        const turmasManhaTarde = turmasVigentes.filter(t => t.turno === 'MANHÃ' || t.turno === 'TARDE').length;
+        const turmasNoite = turmasVigentes.filter(t => t.turno === 'NOITE').length;
+        const turmasBloqueadas = turmasVigentes.filter(t => t.matriculas_bloqueadas === true).length;
+
+        document.getElementById('kpi-total-cursos').innerText = cursosMemoria.length;
+        document.getElementById('kpi-total-turmas').innerText = turmasVigentes.length;
+        document.getElementById('kpi-total-matriculados').innerText = totalVinculosAtivos;
+        document.getElementById('kpi-total-espera').innerText = totalEspera;
+
+        const elUnicos = document.getElementById('kpi-alunos-unicos-resumo');
+        if (elUnicos) {
+            elUnicos.innerText = alunosMultiplosVinculos > 0
+                ? `${totalAlunosUnicosAtivos} alunos únicos · ${alunosMultiplosVinculos} em múltiplas turmas`
+                : `${totalAlunosUnicosAtivos} alunos únicos ativos`;
+            elUnicos.title = `${totalVinculosAtivos} vínculos/matrículas ativas distribuídas entre ${totalAlunosUnicosAtivos} alunos únicos (${alunosMultiplosVinculos} cursando mais de 1 curso/turma).`;
+        }
+
+        document.getElementById('kpi-total-vagas-label').innerText = `/ ${totalVagas} vagas`;
+        document.getElementById('kpi-taxa-ocupacao').innerText = `${taxaOcupacao}%`;
+        document.getElementById('kpi-barra-ocupacao').style.width = `${taxaOcupacao}%`;
+        document.getElementById('kpi-vagas-remanescentes').innerText = `${vagasRestantes} vagas remanescentes em ${turmasVigentes.length} turma(s) vigente(s)`;
+
+        document.getElementById('kpi-turmas-turnos-resumo').innerText = `${turmasManhaTarde} Matutino/Vesp.`;
+        document.getElementById('kpi-turmas-bloqueadas-resumo').innerText = `${turmasNoite} turno noturno · ${turmasBloqueadas} bloqueada(s)`;
+        const pctEsperaBarra = Math.min(Math.round((totalEspera / Math.max(totalVagas, 1)) * 100), 100);
+        document.getElementById('kpi-barra-espera').style.width = `${pctEsperaBarra}%`;
+        document.getElementById('kpi-espera-nivel').innerText = totalEspera > 50 ? 'Alta' : (totalEspera > 0 ? 'Moderada' : 'Normal');
+
+        const agora = new Date();
+        document.getElementById('kpi-last-update').innerText = agora.toLocaleTimeString('pt-BR');
+
+        console.info('[Kitsune Cursos] Diagnóstico de Matrículas Ativas (Turmas Vigentes):', {
+            totalVinculosAtivos: totalVinculosAtivos,
+            totalAlunosUnicosAtivos: totalAlunosUnicosAtivos,
+            alunosComMultiplosVinculosAtivos: alunosMultiplosVinculos,
+            turmasVigentesEmAndamento: turmasVigentes.length,
+            turmasEncerradasOuInativasDescartadas: turmasMemoria.length - turmasVigentes.length,
+            totalVagasVigentes: totalVagas,
+            reconciliacao: {
+                semCpfValido: diagSemCpfValido,
+                cpfsDuplicados: diagCpfsDuplicados,
+                semMatchDiretoDeTurma: diagSemMatchDireto,
+                fronteiraVigenciaOuStatus: diagFronteira
+            }
+        });
+    }
+
+    async function carregarDashboard() {
+        const container = document.getElementById('dashboard-container');
+        if (!idTurmaAberta) container.innerHTML = '<p class="text-center text-on-surface-variant py-12">A processar métricas...</p>';
+
+        const sucesso = await fetchDados();
+        if (!sucesso) return;
+
+        atualizarMetricasKpi();
+        aplicarFiltrosDashboard();
+
+        if (idTurmaAberta) abrirDetalhesTurma(idTurmaAberta, true);
+    }
+
+    // --- FILTROS ESTRUTURADOS ---
+    function definirFiltroTurno(turno, btn) {
+        filtroTurnoAtivo = turno;
+        atualizarBotoesFiltro('filtro-grupo-turno', btn);
+        aplicarFiltrosDashboard();
+    }
+
+    function definirFiltroDia(dia, btn) {
+        filtroDiaAtivo = dia;
+        atualizarBotoesFiltro('filtro-grupo-dia', btn);
+        aplicarFiltrosDashboard();
+    }
+
+    function definirFiltroStatus(status, btn) {
+        filtroStatusAtivo = status;
+        atualizarBotoesFiltro('filtro-grupo-status', btn);
+        aplicarFiltrosDashboard();
+    }
+
+    function atualizarBotoesFiltro(grupoId, btnAtivo) {
+        const grupo = document.getElementById(grupoId);
+        if (!grupo) return;
+        grupo.querySelectorAll('button').forEach(b => {
+            b.classList.remove('bg-surface-container', 'text-on-surface', 'font-semibold');
+            if (!b.classList.contains('text-tertiary') && !b.classList.contains('text-status-warning') && !b.classList.contains('text-status-danger')) {
+                b.classList.add('text-on-surface-variant');
+            }
+        });
+        if (btnAtivo) {
+            btnAtivo.classList.add('bg-surface-container', 'text-on-surface', 'font-semibold');
+            btnAtivo.classList.remove('text-on-surface-variant');
+        }
+    }
+
+    function contarMatriculadosTurma(cursoNome, identificadorTurma) {
+        let contagem = 0;
+        alunosMemoria.forEach(aluno => {
+            if (aluno.cursos) {
+                const cursosAluno = aluno.cursos.split('|').map(c => c.trim()).filter(Boolean);
+                if (cursosAluno.some(c => vinculoCorrespondeTurmaCursos(c, cursoNome, identificadorTurma, true))) contagem++;
+            }
+        });
+        return contagem;
+    }
+
+    function aplicarFiltrosDashboard() {
+        const query = (document.getElementById('filtro-busca-geral')?.value || '').toLowerCase().trim();
+
+        const turmasFiltradas = turmasMemoria.filter(t => {
+            if (filtroTurnoAtivo !== 'TODOS' && t.turno !== filtroTurnoAtivo) return false;
+            if (filtroDiaAtivo !== 'TODOS' && t.dia_semana !== filtroDiaAtivo) return false;
+
+            if (filtroStatusAtivo !== 'TODOS') {
+                const isBloqueada = t.matriculas_bloqueadas === true;
+                const qtd = contarMatriculadosTurma(t.curso_nome, t.identificador);
+                if (filtroStatusAtivo === 'BLOQUEADA' && !isBloqueada) return false;
+                if (filtroStatusAtivo === 'LOTADA' && (isBloqueada || qtd < t.vagas_limite)) return false;
+                if (filtroStatusAtivo === 'DISPONIVEL' && (isBloqueada || qtd >= t.vagas_limite)) return false;
+            }
+
+            if (query) {
+                const matchCurso = t.curso_nome.toLowerCase().includes(query);
+                const matchTurma = t.identificador.toLowerCase().includes(query);
+                const matchInstrutor = (t.instrutor || '').toLowerCase().includes(query);
+                if (!matchCurso && !matchTurma && !matchInstrutor) return false;
+            }
+            return true;
+        });
+
+        const usaFiltroOperacional = filtroTurnoAtivo !== 'TODOS' || filtroDiaAtivo !== 'TODOS' || filtroStatusAtivo !== 'TODOS';
+        const baseCursosGestao = usaFiltroOperacional
+            ? window.KitsuneAcademico.filtrarCursosComTurmas(cursosMemoria, turmasFiltradas)
+            : (cursosTodosMemoria.length > 0 ? cursosTodosMemoria : cursosMemoria);
+
+        const cursosFiltrados = baseCursosGestao.filter(c => {
+            const temTurmaVisivel = turmasFiltradas.some(t => t.curso_nome === c.nome);
+            if (temTurmaVisivel) return true;
+            if (!usaFiltroOperacional) {
+                return !query || c.nome.toLowerCase().includes(query);
+            }
+            return false;
+        });
+
+        renderizarCardsDashboard(cursosFiltrados, turmasFiltradas);
+    }
+
+    function filtrarDashboardInstantaneo(termo) {
+        if (idTurmaAberta) voltarDashboard();
+        aplicarFiltrosDashboard();
+    }
+
+    function renderizarCardsDashboard(cursos, turmas) {
+        const container = document.getElementById('dashboard-container');
+        const resumo = document.getElementById('resumo-filtro-contagem');
+        if (resumo) {
+            resumo.innerHTML = `<span>Exibindo <strong>${cursos.length} curso${cursos.length !== 1 ? 's' : ''}</strong> e <strong>${turmas.length} turma${turmas.length !== 1 ? 's' : ''}</strong> filtrada${turmas.length !== 1 ? 's' : ''}</span>`;
+        }
+
+        if (cursos.length === 0) {
+            container.innerHTML = '<div class="bg-surface-panel rounded-xl p-12 text-center text-on-surface-variant">Nenhum curso localizado com os filtros atuais.</div>';
+            return;
+        }
+
+        let htmlFinal = '';
+        const iconesCurso = ['terminal', 'bakery_dining', 'bolt', 'cases', 'school', 'precision_manufacturing'];
+        const coresIcone = [
+            { bg: 'bg-accent-cyan/15', text: 'text-accent-cyan' },
+            { bg: 'bg-tertiary/15', text: 'text-tertiary' },
+            { bg: 'bg-status-warning/15', text: 'text-status-warning' },
+            { bg: 'bg-secondary/15', text: 'text-secondary' }
+        ];
+
+        cursos.forEach((curso, idx) => {
+            const turmasDoCurso = turmas.filter(t => t.curso_nome === curso.nome);
+            const resumoTurmasCurso = window.KitsuneAcademico.contarTurmasPorCurso(curso.nome, turmasMemoria);
+            const cursoInativo = window.KitsuneAcademico.normalizarTexto(curso.status || 'ativo') !== 'ativo';
+            const badgeStatusCurso = cursoInativo
+                ? '<span class="px-2 py-0.5 rounded-md bg-error-container/60 text-on-error-container font-label-sm text-label-sm font-semibold">Inativo</span>'
+                : (resumoTurmasCurso.validas === 0
+                    ? '<span class="px-2 py-0.5 rounded-md bg-status-warning/15 text-status-warning font-label-sm text-label-sm font-semibold">Ativo &bull; Sem turmas</span>'
+                    : `<span class="px-2 py-0.5 rounded-md bg-tertiary/15 text-tertiary font-label-sm text-label-sm font-semibold">Ativo &bull; ${resumoTurmasCurso.validas} turma${resumoTurmasCurso.validas !== 1 ? 's' : ''}</span>`);
+
+            const qtdEspera = alunosMemoria.filter(a =>
+                window.KitsuneAcademico.parseVinculosAluno(a).some(v => v.espera && v.cursoNorm === window.KitsuneAcademico.normalizarTexto(curso.nome))
+            ).length;
+            const qtdDesistentes = obterDesistentesDoCurso(curso.nome).length;
+            const cor = coresIcone[idx % coresIcone.length];
+            const icone = iconesCurso[idx % iconesCurso.length];
+
+            htmlFinal += `
+            <section class="bg-surface-panel rounded-xl shadow-md p-space-md lg:p-space-lg flex flex-col gap-space-md ${cursoInativo ? 'opacity-75' : ''}">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md bg-surface-container-lowest/70 p-space-md rounded-xl">
+                    <div class="flex items-start md:items-center gap-space-md">
+                        <div class="w-12 h-12 rounded-xl ${cor.bg} flex items-center justify-center ${cor.text} shrink-0">
+                            <span class="material-symbols-outlined text-[26px]">${icone}</span>
+                        </div>
+                        <div class="flex flex-col">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h2 class="font-headline-md text-headline-md text-on-surface font-bold tracking-tight m-0">${escapeHtml(curso.nome)}</h2>
+                                ${badgeStatusCurso}
+                                <span class="px-2 py-0.5 rounded-md bg-surface-elevated ${cor.text} font-label-sm text-label-sm font-semibold">${curso.carga_horaria ? escapeHtml(curso.carga_horaria) + ' Horas' : 'Carga N/I'}</span>
+                                <span class="px-2 py-0.5 rounded-md bg-primary-container text-on-primary-container font-label-sm text-label-sm">Certificação CCP/PMIG</span>
+                            </div>
+                            <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 mb-0">${turmasDoCurso.length} Turma${turmasDoCurso.length !== 1 ? 's' : ''} exibida${turmasDoCurso.length !== 1 ? 's' : ''}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap self-end md:self-auto">
+                        ${qtdEspera > 0 ? `
+                        <button onclick="abrirModalListaEsperaCurso('${escapeJsParam(curso.nome)}')" class="group flex items-center gap-1.5 px-space-sm py-1 rounded-lg bg-status-warning/15 hover:bg-status-warning/25 text-status-warning transition-colors text-label-sm font-label-sm cursor-pointer" title="Ver e Imprimir Fila de Espera" type="button">
+                            <span class="material-symbols-outlined text-[16px]">hourglass_top</span>
+                            <span>Fila: <strong>${qtdEspera} aguardando</strong></span>
+                            <span class="material-symbols-outlined text-[14px] opacity-70 group-hover:opacity-100">print</span>
+                        </button>` : ''}
+                        ${qtdDesistentes > 0 ? `
+                        <button onclick="abrirModalDesistentesCurso('${escapeJsParam(curso.nome)}')" class="group flex items-center gap-1.5 px-space-sm py-1 rounded-lg bg-surface-elevated hover:bg-surface-bright text-on-surface-variant transition-colors text-label-sm font-label-sm cursor-pointer" title="Ver e Imprimir Relatório de Desistências" type="button">
+                            <span class="material-symbols-outlined text-[16px] text-status-danger">person_remove</span>
+                            <span>Desistentes: <strong>${qtdDesistentes}</strong></span>
+                            <span class="material-symbols-outlined text-[14px] opacity-70 group-hover:opacity-100">print</span>
+                        </button>` : ''}
+                        <div class="admin-only inline-role h-5 w-px bg-surface-container"></div>
+                        <button onclick="prepararEdicaoCurso('${escapeJsParam(curso.id)}')" class="admin-only inline-role w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-elevated text-on-surface-variant hover:text-on-surface items-center justify-center transition-colors cursor-pointer" title="Editar Curso" type="button">
+                            <span class="material-symbols-outlined text-[18px]">edit</span>
+                        </button>
+                        <button onclick="desativarCurso('${escapeJsParam(curso.id)}')" class="admin-only inline-role w-8 h-8 rounded-lg bg-surface-container hover:bg-error-container hover:text-on-error-container text-on-surface-variant items-center justify-center transition-colors cursor-pointer" title="Desativar Curso" type="button">
+                            <span class="material-symbols-outlined text-[18px]">block</span>
+                        </button>
+                    </div>
+                </div>`;
+
+            if (turmasDoCurso.length === 0) {
+                htmlFinal += '<p class="text-body-sm text-on-surface-variant px-2 mb-0">Sem turmas ativas vinculadas.</p>';
+            } else {
+                htmlFinal += '<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-space-md">';
+                turmasDoCurso.forEach(turma => {
+                    const contagemMatriculados = contarMatriculadosTurma(curso.nome, turma.identificador);
+                    const isBloqueada = turma.matriculas_bloqueadas === true;
+                    const limite = turma.vagas_limite || 1;
+                    const pctOcupacao = Math.min(Math.round((contagemMatriculados / limite) * 100), 100);
+                    const vagasRestantes = Math.max(limite - contagemMatriculados, 0);
+
+                    let statusBadge = '<span class="px-2 py-0.5 rounded text-[11px] font-label-sm bg-tertiary/15 text-tertiary font-semibold uppercase tracking-wider">Matrículas Abertas</span>';
+                    let barColorClass = 'bg-secondary';
+                    let countColorClass = 'text-secondary';
+                    let footerStatus = `<span class="text-xs text-tertiary flex items-center gap-1 font-medium"><span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span> ${vagasRestantes} vaga${vagasRestantes !== 1 ? 's' : ''} disponíve${vagasRestantes !== 1 ? 'is' : 'l'}</span>`;
+
+                    if (isBloqueada) {
+                        statusBadge = '<span class="px-2 py-0.5 rounded text-[11px] font-label-sm bg-status-danger/20 text-status-danger font-semibold uppercase tracking-wider">Matrículas Bloqueadas</span>';
+                        barColorClass = 'bg-outline-variant';
+                        countColorClass = 'text-outline';
+                        footerStatus = '<span class="text-xs text-status-danger flex items-center gap-1 font-medium"><span class="material-symbols-outlined text-[12px]">lock</span> Travamento Administrativo</span>';
+                    } else if (contagemMatriculados > limite) {
+                        statusBadge = '<span class="px-2 py-0.5 rounded text-[11px] font-label-sm bg-status-danger/20 text-status-danger font-semibold uppercase tracking-wider">Capacidade Excedida</span>';
+                        barColorClass = 'bg-status-danger';
+                        countColorClass = 'text-status-danger';
+                        footerStatus = '<span class="text-xs text-status-danger flex items-center gap-1 font-medium"><span class="material-symbols-outlined text-[12px]">warning</span> Excede o limite de vagas</span>';
+                    } else if (contagemMatriculados === limite) {
+                        statusBadge = '<span class="px-2 py-0.5 rounded text-[11px] font-label-sm bg-status-warning/20 text-status-warning font-semibold uppercase tracking-wider">Turma Lotada</span>';
+                        barColorClass = 'bg-status-danger';
+                        countColorClass = 'text-status-danger';
+                        footerStatus = `<span class="text-xs text-status-warning flex items-center gap-1 font-medium"><span class="material-symbols-outlined text-[12px]">schedule</span> ${qtdEspera} na fila do curso</span>`;
+                    }
+
+                    const nomeCurtoTurma = formatarCodigoTurmaExibicao(turma.identificador.split(' (')[0]) || turma.identificador.split(' (')[0];
+                    const periodoStr = (turma.data_inicio && turma.data_fim)
+                        ? `${turma.data_inicio.split('-').reverse().join('/')} a ${turma.data_fim.split('-').reverse().join('/')}`
+                        : 'Período não informado';
+
+                    htmlFinal += `
+                    <div onclick="abrirDetalhesTurma('${escapeJsParam(turma.id)}')" class="bg-surface-container-low ${isBloqueada ? 'opacity-85' : ''} rounded-xl p-space-md flex flex-col justify-between gap-space-md hover:bg-surface-container transition-all group cursor-pointer border border-transparent hover:border-border-interactive">
+                        <div class="flex flex-col gap-2">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <span class="font-label-sm text-label-sm ${isBloqueada ? 'text-outline' : cor.text} uppercase tracking-wider font-semibold">${escapeHtml(nomeCurtoTurma)}</span>
+                                    <h3 class="font-title-sm text-title-sm text-on-surface font-semibold m-0">${escapeHtml(turma.turno)} · ${escapeHtml(turma.dia_semana)}</h3>
+                                    <span class="text-body-sm font-body-sm text-on-surface-variant">${escapeHtml(periodoStr)}</span>
+                                </div>
+                                ${statusBadge}
+                            </div>
+                            <div class="flex items-center gap-2 mt-1 py-1.5 px-2 bg-surface-panel/70 rounded-lg">
+                                <span class="material-symbols-outlined text-[16px] text-outline">badge</span>
+                                <span class="font-body-sm text-body-sm text-on-surface truncate">${escapeHtml(turma.instrutor || 'Instrutor não definido')}</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <div class="flex justify-between items-center text-label-sm font-label-sm">
+                                <span class="text-on-surface-variant">Ocupação de Vagas</span>
+                                <span class="${countColorClass} font-mono font-bold">${contagemMatriculados} / ${turma.vagas_limite} Alunos (${pctOcupacao}%)</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-surface-container-lowest overflow-hidden">
+                                <div class="h-full ${barColorClass} rounded-full transition-all" style="width: ${pctOcupacao}%;"></div>
+                            </div>
+                            <div class="flex items-center justify-between pt-1">
+                                ${footerStatus}
+                                <button onclick="event.stopPropagation(); abrirDetalhesTurma('${escapeJsParam(turma.id)}')" class="px-3 py-1 bg-surface-elevated hover:bg-[#E86332] hover:text-white font-label-sm text-label-sm rounded-lg text-on-surface transition-all flex items-center gap-1 cursor-pointer" type="button">
+                                    <span>Gerenciar Turma</span>
+                                    <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>`;
+                });
+                htmlFinal += '</div>';
+            }
+            htmlFinal += '</section>';
+        });
+
+        container.innerHTML = htmlFinal;
+    }
+
+    // --- VISÃO DETALHADA DA TURMA (DRAWER LATERAL) ---
+    function voltarDashboard() {
+        idTurmaAberta = null;
+        document.getElementById('drawer-turma').classList.add('translate-x-full');
+        document.getElementById('drawer-backdrop').classList.add('hidden');
+        carregarDashboard();
+    }
+
+    function trocarAbaDrawer(aba) {
+        abaDrawerAtiva = aba;
+        const tabs = {
+            titulares: { btn: document.getElementById('tab-titulares'), box: document.getElementById('conteudo-titulares') },
+            fila: { btn: document.getElementById('tab-fila'), box: document.getElementById('conteudo-fila') },
+            desistentes: { btn: document.getElementById('tab-desistentes'), box: document.getElementById('conteudo-desistentes') }
+        };
+
+        Object.keys(tabs).forEach(k => {
+            if (k === aba) {
+                tabs[k].btn.className = 'px-space-md py-1.5 rounded bg-surface-panel text-on-surface font-label-md text-label-md font-semibold flex items-center gap-1.5 transition-all cursor-pointer';
+                tabs[k].box.classList.remove('hidden');
+                tabs[k].box.classList.add('flex');
+            } else {
+                tabs[k].btn.className = 'px-space-md py-1.5 rounded text-on-surface-variant hover:text-on-surface font-label-md text-label-md flex items-center gap-1.5 transition-all cursor-pointer';
+                tabs[k].box.classList.add('hidden');
+                tabs[k].box.classList.remove('flex');
+            }
+        });
+
+        const btnImp = document.getElementById('btn-drawer-imprimir-aba');
+        if (btnImp) {
+            if (aba === 'fila') {
+                btnImp.onclick = () => imprimirListaEspera(currentGerenciamentoCurso);
+            } else if (aba === 'desistentes') {
+                btnImp.onclick = () => imprimirListaDesistentes(currentGerenciamentoCurso);
+            } else {
+                const turma = turmasMemoria.find(t => t.id === idTurmaAberta);
+                if (turma) {
+                    btnImp.onclick = () => imprimirDiario(currentGerenciamentoCurso, turma.identificador, turma.instrutor, turma.turno, turma.dia_semana);
+                }
+            }
+        }
+    }
+
+    function abrirDetalhesTurma(idTurma, isRefresh = false) {
+        const turma = turmasMemoria.find(t => t.id === idTurma);
+        if (!turma) { alert("Turma não localizada."); voltarDashboard(); return; }
+
+        const curso = cursosMemoria.find(c => c.nome === turma.curso_nome);
+        if (!curso) return;
+
+        idTurmaAberta = idTurma;
+        currentGerenciamentoCurso = curso.nome;
+        currentGerenciamentoIdentificador = turma.identificador;
+
+        if (!isRefresh) {
+            document.getElementById('drawer-turma').classList.remove('translate-x-full');
+            document.getElementById('drawer-backdrop').classList.remove('hidden');
+            trocarAbaDrawer('titulares');
+        }
+
+        const nomeCurtoTurma = formatarCodigoTurmaExibicao(turma.identificador.split(' (')[0]) || turma.identificador.split(' (')[0];
+        document.getElementById('drawer-codigo').innerText = nomeCurtoTurma;
+        document.getElementById('drawer-curso').innerText = curso.nome;
+        document.getElementById('drawer-detalhes').innerText = `Instrutor: ${turma.instrutor || '-'} · ${turma.dia_semana} - ${turma.turno}`;
+
+        const matriculados = contarMatriculadosTurma(curso.nome, turma.identificador);
+        const limite = turma.vagas_limite || 1;
+        const pct = Math.min(Math.round((matriculados / limite) * 100), 100);
+        const vagasRest = Math.max(limite - matriculados, 0);
+        document.getElementById('drawer-vagas-restantes').innerHTML = `Vagas Disponíveis: <strong>${vagasRest}</strong>`;
+        document.getElementById('drawer-rodape-lotacao').innerHTML = `Lotação: <strong>${matriculados}/${limite} (${pct}%)</strong>`;
+
+        const isBloqueada = turma.matriculas_bloqueadas === true;
+        const containerAcoes = document.getElementById('detalhes-turma-acoes');
+        containerAcoes.innerHTML = `
+            <button onclick="alternarMatriculasTurmaDetalhe('${escapeJsParam(turma.id)}', ${isBloqueada})" class="admin-only inline-role px-2.5 py-1.5 rounded-lg ${!isBloqueada ? 'bg-surface-elevated hover:bg-surface-bright text-on-surface' : 'bg-tertiary/20 hover:bg-tertiary text-tertiary hover:text-on-tertiary'} text-label-sm font-label-sm font-semibold items-center gap-1 transition-colors cursor-pointer" type="button">
+                <span class="material-symbols-outlined text-[15px]">${!isBloqueada ? 'lock' : 'lock_open'}</span>
+                <span>${!isBloqueada ? 'Bloquear Matrículas' : 'Liberar Matrículas'}</span>
+            </button>
+            <button onclick="imprimirDiario('${escapeJsParam(curso.nome)}', '${escapeJsParam(turma.identificador)}', '${escapeJsParam(turma.instrutor)}', '${escapeJsParam(turma.turno)}', '${escapeJsParam(turma.dia_semana)}')" class="px-2.5 py-1.5 rounded-lg bg-surface-elevated hover:bg-surface-bright text-on-surface text-label-sm font-label-sm font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer" type="button">
+                <span class="material-symbols-outlined text-[15px]">print</span>
+                <span>Imprimir Diário</span>
+            </button>
+            <button onclick="prepararEdicaoTurma('${escapeJsParam(turma.id)}', '${escapeJsParam(curso.nome)}', '${escapeJsParam(turma.identificador)}', '${escapeJsParam(turma.dia_semana)}', '${escapeJsParam(turma.turno)}', '${escapeJsParam(turma.instrutor)}', ${turma.vagas_limite}, '${escapeJsParam(turma.data_inicio || '')}', '${escapeJsParam(turma.data_fim || '')}')" class="admin-only inline-role px-2.5 py-1.5 rounded-lg bg-status-warning/20 hover:bg-status-warning text-status-warning hover:text-surface-container-lowest text-label-sm font-label-sm font-semibold items-center gap-1 transition-colors cursor-pointer" type="button">
+                <span class="material-symbols-outlined text-[15px]">edit</span>
+                <span>Editar Turma</span>
+            </button>
+            <button onclick="alterarStatusTurmaDetalhe('${escapeJsParam(turma.id)}', 'Concluída')" class="admin-only inline-role px-2.5 py-1.5 rounded-lg bg-tertiary/20 hover:bg-tertiary text-tertiary hover:text-on-tertiary text-label-sm font-label-sm font-semibold items-center gap-1 transition-colors cursor-pointer" type="button">
+                <span class="material-symbols-outlined text-[15px]">task_alt</span>
+                <span>Concluir Turma</span>
+            </button>
+        `;
+
+        gerenciarAlunosTurmaMemoria(curso.nome, turma.identificador);
+        gerenciarListaEsperaMemoria(curso.nome);
+        gerenciarListaDesistentesMemoria(curso.nome);
+        trocarAbaDrawer(abaDrawerAtiva);
+    }
+
+    function gerenciarAlunosTurmaMemoria(cursoNome, identificadorTurma) {
+        const tbody = document.getElementById('tbody-alunos-matriculados');
+        const alunosDaTurma = alunosMemoria.filter(a => {
+            if (!a.cursos) return false;
+            return a.cursos.split('|').map(c => c.trim()).filter(Boolean).some(c => vinculoCorrespondeTurmaCursos(c, cursoNome, identificadorTurma, false));
+        });
+
+        document.getElementById('badge-total-titulares').innerText = alunosDaTurma.length;
+        tbody.innerHTML = '';
+
+        if (alunosDaTurma.length === 0) {
+            tbody.innerHTML = '<div class="p-6 text-center text-on-surface-variant bg-surface-container-low rounded-lg">Nenhum aluno vinculado a esta turma.</div>';
+            return;
+        }
+
+        const temPermissaoMutacao = (nivelAcessoUsuario === 'Admin' || nivelAcessoUsuario === 'Operacional');
+
+        alunosDaTurma.forEach((aluno, idx) => {
+            const cursosArray = aluno.cursos ? aluno.cursos.split('|').map(c => c.trim()).filter(Boolean) : [];
+            const entradaMatch = cursosArray.find(c => vinculoCorrespondeTurmaCursos(c, cursoNome, identificadorTurma, false)) || '';
+            const isInativo = /\(INATIVO\)|DESISTENTE|EVADIDO|CANCELADO/i.test(entradaMatch);
+            const badgeInativo = isInativo
+                ? '<span class="px-2 py-0.5 rounded text-[10px] font-label-sm bg-status-danger/20 text-status-danger font-semibold uppercase">Desistente</span>'
+                : '<span class="px-2 py-0.5 rounded text-[10px] font-label-sm bg-tertiary/15 text-tertiary font-semibold uppercase">Ativo</span>';
+
+            const iniciais = (aluno.nome || 'AL').trim().split(/\s+/).slice(0, 2).map(p => p[0] || '').join('').toUpperCase();
+
+            const acaoHtml = temPermissaoMutacao
+                ? `<button onclick="alternarStatusAlunoTurma('${escapeJsParam(aluno.cpf)}', ${isInativo})" class="px-2.5 py-1 rounded bg-surface-elevated hover:bg-surface-bright text-on-surface text-xs font-label-sm transition-colors cursor-pointer" type="button">${isInativo ? 'Ativar' : 'Inativar'}</button>
+                   <button onclick="desvincularAlunoTurma('${escapeJsParam(aluno.cpf)}')" class="w-7 h-7 rounded hover:bg-error-container hover:text-on-error-container text-on-surface-variant flex items-center justify-center transition-colors cursor-pointer" title="Desvincular Aluno" type="button"><span class="material-symbols-outlined text-[16px]">person_remove</span></button>`
+                : '<span class="text-on-surface-variant text-xs">Apenas Leitura</span>';
+
+            tbody.innerHTML += `
+            <div class="p-space-sm bg-surface-container-low rounded-lg flex items-center justify-between gap-space-sm hover:bg-surface-container transition-colors">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-6 text-center font-mono text-label-sm text-outline">${String(idx + 1).padStart(2, '0')}</span>
+                    <div class="w-8 h-8 rounded-full bg-surface-panel flex items-center justify-center text-accent-cyan font-bold text-xs shrink-0">${escapeHtml(iniciais)}</div>
+                    <div class="flex flex-col min-w-0">
+                        <span class="font-body-md text-body-md text-on-surface font-medium truncate">${escapeHtml(aluno.nome)}</span>
+                        <span class="font-mono text-xs text-on-surface-variant">CPF: ${escapeHtml(aluno.cpf)}</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    ${badgeInativo}
+                    ${acaoHtml}
+                </div>
+            </div>`;
+        });
+    }
+
+    function gerenciarListaEsperaMemoria(cursoNome) {
+        const tbody = document.getElementById('tbody-lista-espera');
+        const stringEspera = `${cursoNome} [Pendente/Lista de Espera]`;
+        const alunosNaEspera = alunosMemoria.filter(a => a.cursos && a.cursos.includes(stringEspera));
+
+        document.getElementById('badge-total-fila').innerText = alunosNaEspera.length;
+
+        if (alunosNaEspera.length === 0) {
+            tbody.innerHTML = '<div class="p-6 text-center text-on-surface-variant bg-surface-container-low rounded-lg">A lista de espera para este curso está vazia.</div>';
+            return;
+        }
+
+        alunosNaEspera.sort((a, b) => parseDataCadastro(a.data_cadastro) - parseDataCadastro(b.data_cadastro));
+
+        const turmasDoCurso = turmasMemoria.filter(t => t.curso_nome === cursoNome);
+        let opcoesTurma = '<option value="">Selecione a Turma...</option>';
+        turmasDoCurso.forEach(t => {
+            const statusText = t.matriculas_bloqueadas ? ' (Matrículas Bloqueadas)' : '';
+            const selected = t.identificador === currentGerenciamentoIdentificador ? 'selected' : '';
+            opcoesTurma += `<option value="${escapeHtml(t.identificador)}" ${selected}>${escapeHtml(formatarIdentificadorTurmaExibicao(t.identificador))}${statusText}</option>`;
+        });
+
+        tbody.innerHTML = '';
+        alunosNaEspera.forEach((aluno, idx) => {
+            const idSelect = `turma-destino-${aluno.cpf.replace(/\D/g, '')}`;
+            tbody.innerHTML += `
+            <div class="p-space-sm bg-surface-container-low rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm hover:bg-surface-container transition-colors">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-6 text-center font-mono text-label-sm text-status-warning font-bold">#${idx + 1}</span>
+                    <div class="flex flex-col min-w-0">
+                        <span class="font-body-md text-body-md text-on-surface font-medium truncate">${escapeHtml(aluno.nome)}</span>
+                        <span class="font-mono text-xs text-on-surface-variant">CPF: ${escapeHtml(aluno.cpf)} · Fone: ${escapeHtml(aluno.telefone || '-')}</span>
+                    </div>
+                </div>
+                <div class="operacional-only flex-role items-center gap-2 shrink-0">
+                    <select id="${idSelect}" class="px-2 py-1 bg-surface-container-lowest rounded-lg text-on-surface text-xs focus:outline-none focus:ring-1 focus:ring-[#E86332] max-w-[190px]">${opcoesTurma}</select>
+                    <button onclick="promoverAlunoEspera('${escapeJsParam(aluno.cpf)}', '${escapeJsParam(cursoNome)}')" class="px-2.5 py-1 bg-tertiary hover:bg-tertiary-fixed text-on-tertiary font-label-sm text-label-sm font-bold rounded-lg transition-colors flex items-center gap-1 shadow-sm cursor-pointer" type="button">
+                        <span class="material-symbols-outlined text-[14px]">upgrade</span>
+                        <span>Tornar Titular</span>
+                    </button>
+                </div>
+            </div>`;
+        });
+    }
+
+    function gerenciarListaDesistentesMemoria(cursoNome) {
+        const tbody = document.getElementById('tbody-lista-desistentes');
+        const desistentes = obterDesistentesDoCurso(cursoNome);
+
+        document.getElementById('badge-total-desistentes').innerText = desistentes.length;
+
+        if (desistentes.length === 0) {
+            tbody.innerHTML = '<div class="p-6 text-center text-on-surface-variant bg-surface-container-low rounded-lg">Nenhum aluno desistente registrado para este curso.</div>';
+            return;
+        }
+
+        tbody.innerHTML = '';
+        desistentes.forEach((d, idx) => {
+            tbody.innerHTML += `
+            <div class="p-space-sm bg-surface-container-low rounded-lg flex items-center justify-between gap-space-sm hover:bg-surface-container transition-colors">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-6 text-center font-mono text-label-sm text-status-danger font-bold">${idx + 1}</span>
+                    <div class="flex flex-col min-w-0">
+                        <span class="font-body-md text-body-md text-on-surface font-medium truncate">${escapeHtml(d.nome)}</span>
+                        <span class="font-mono text-xs text-on-surface-variant">CPF: ${escapeHtml(d.cpf)} · Fone: ${escapeHtml(d.telefone)}</span>
+                    </div>
+                </div>
+                <span class="px-2 py-0.5 rounded text-[10px] font-label-sm bg-status-danger/20 text-status-danger font-semibold uppercase shrink-0">${escapeHtml(d.turma_origem)}</span>
+            </div>`;
+        });
+    }
+
+    async function promoverAlunoEspera(cpf, cursoNome) {
+        if (!verificarPermissaoEscrita()) return;
+        const idLimpo = cpf.replace(/\D/g, '');
+        const select = document.getElementById(`turma-destino-${idLimpo}`) || document.getElementById(`turma-destino-${cpf}`);
+        if (!select) { alert("Elemento de seleção de turma não localizado."); return; }
+        const identificadorTurma = select.value;
+        if (!identificadorTurma) { alert("Selecione a turma de destino para este aluno."); return; }
+
+        const turmaSelec = turmasMemoria.find(t => t.curso_nome === cursoNome && t.identificador === identificadorTurma);
+        if (turmaSelec && turmaSelec.matriculas_bloqueadas) {
+            if (!confirm("Atenção: A turma de destino selecionada encontra-se com matrículas bloqueadas. Confirma a promoção forçada do aluno para titular?")) return;
+        }
+
+        const stringEspera = `${cursoNome} [Pendente/Lista de Espera]`;
+        const stringTurma = `${cursoNome} [${identificadorTurma}]`;
+
+        const aluno = alunosMemoria.find(a => a.cpf === cpf);
+        if (!aluno) return alert("Erro ao localizar cadastro do aluno na memória.");
+
+        let cursosArray = aluno.cursos ? aluno.cursos.split('|').map(c => c.trim()).filter(Boolean) : [];
+        cursosArray = cursosArray.map(c => {
+            const p = window.KitsuneAcademico.parseVinculosAluno(c)[0];
+            return (p && p.espera && p.cursoNorm === window.KitsuneAcademico.normalizarTexto(cursoNome)) ? stringTurma : c;
+        });
+        const novosCursos = cursosArray.join(' | ');
+
+        const { error: updError } = await supa.from('alunos_ccp').update({ cursos: novosCursos }).eq('cpf', cpf);
+        if (updError) { alert("Erro ao promover aluno: " + updError.message); return; }
+
+        alert("Aluno promovido a titular com sucesso.");
+        await carregarDashboard();
+    }
+
+    async function alternarStatusAlunoTurma(cpf, isInativo) {
+        if (!verificarPermissaoEscrita()) return;
+        const acaoMsg = isInativo ? "reativar" : "inativar (marcar como desistente)";
+        if (!confirm(`Confirma que deseja ${acaoMsg} o vínculo deste aluno com a turma?`)) return;
+
+        const aluno = alunosMemoria.find(a => a.cpf === cpf);
+        if (!aluno) return alert("Erro ao localizar cadastro.");
+
+        const stringTurmaBase = `${currentGerenciamentoCurso} [${currentGerenciamentoIdentificador}]`;
+        const stringTurmaInativa = `${stringTurmaBase} (INATIVO)`;
+
+        let cursosArray = aluno.cursos ? aluno.cursos.split('|').map(c => c.trim()).filter(Boolean) : [];
+        if (isInativo) {
+            cursosArray = cursosArray.map(c => vinculoCorrespondeTurmaCursos(c, currentGerenciamentoCurso, currentGerenciamentoIdentificador, false) ? stringTurmaBase : c);
+        } else {
+            cursosArray = cursosArray.map(c => vinculoCorrespondeTurmaCursos(c, currentGerenciamentoCurso, currentGerenciamentoIdentificador, false) ? stringTurmaInativa : c);
+        }
+        const novosCursos = cursosArray.join(' | ');
+
+        const { error: updError } = await supa.from('alunos_ccp').update({ cursos: novosCursos }).eq('cpf', cpf);
+        if (updError) return alert("Falha ao atualizar status: " + updError.message);
+
+        await carregarDashboard();
+    }
+
+    async function vincularAlunoTurma() {
+        if (!verificarPermissaoEscrita()) return;
+        const inputVal = document.getElementById('input-vinculo-aluno').value.trim();
+        if (!inputVal) return alert("Selecione ou digite o nome/CPF do aluno.");
+
+        let cpfBusca = "";
+        if (inputVal.includes(" - ")) {
+            cpfBusca = inputVal.split(" - ")[1].trim();
+        } else {
+            let cpfLimpo = inputVal.replace(/\D/g, "");
+            if (cpfLimpo.length === 11) {
+                cpfBusca = cpfLimpo.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
+            } else {
+                let achado = todosAlunosNuvem.find(a => a.nome.toLowerCase() === inputVal.toLowerCase());
+                if (achado) cpfBusca = achado.cpf;
+            }
+        }
+
+        if (!cpfBusca) return alert("Não foi possível identificar o CPF do aluno. Selecione-o na lista suspensa.");
+
+        const { data: alunoFetch, error } = await supa.from('alunos_ccp').select('cpf, nome, cursos').eq('cpf', cpfBusca).single();
+        if (error || !alunoFetch) return alert("Aluno não localizado no banco de dados da nuvem.");
+
+        let stringTurma = `${currentGerenciamentoCurso} [${currentGerenciamentoIdentificador}]`;
+
+        const turmaSelec = turmasMemoria.find(t => t.curso_nome === currentGerenciamentoCurso && t.identificador === currentGerenciamentoIdentificador);
+        if (turmaSelec) {
+            if (turmaSelec.matriculas_bloqueadas) {
+                alert("Ação impedida: Esta turma encontra-se com matrículas bloqueadas.");
+                return;
+            }
+            const { data: contagemData } = await supa.from('alunos_ccp').select('cursos, observacoes').ilike('cursos', `%${currentGerenciamentoCurso}%`);
+            let countVagas = 0;
+            if (contagemData) {
+                contagemData.forEach(a => {
+                    if (a.cursos) {
+                        const vincs = window.KitsuneAcademico.parseVinculosAluno(a);
+                        if (vincs.some(v => window.KitsuneAcademico.vinculoCorrespondeTurma(v, currentGerenciamentoCurso, currentGerenciamentoIdentificador, { apenasAtivos: true, excluirConcluidosAdmin: true }))) {
+                            countVagas++;
+                        }
+                    }
+                });
+            }
+
+            if (countVagas >= turmaSelec.vagas_limite) {
+                const msgEspera = `A turma atingiu a capacidade máxima de ${turmaSelec.vagas_limite} vagas.\n\nEstá de acordo em inserir o aluno na Lista de Espera?`;
+                if (confirm(msgEspera)) {
+                    stringTurma = `${currentGerenciamentoCurso} [Pendente/Lista de Espera]`;
+                } else {
+                    return;
+                }
+            }
+        }
+
+        let cursosArray = alunoFetch.cursos ? alunoFetch.cursos.split('|').map(c => c.trim()).filter(Boolean) : [];
+        if (cursosArray.includes(stringTurma) || cursosArray.includes(`${stringTurma} (INATIVO)`) || cursosArray.some(c => vinculoCorrespondeTurmaCursos(c, currentGerenciamentoCurso, currentGerenciamentoIdentificador, false))) {
+            return alert("O aluno " + alunoFetch.nome + " já possui vínculo com esta turma ou status.");
+        }
+
+        let cursosAtuais = alunoFetch.cursos ? alunoFetch.cursos.trim() : "";
+        cursosAtuais = (cursosAtuais === "") ? stringTurma : `${cursosAtuais} | ${stringTurma}`;
+
+        const { error: updError } = await supa.from('alunos_ccp').update({ cursos: cursosAtuais }).eq('cpf', alunoFetch.cpf);
+        if (updError) return alert("Falha na vinculação no Supabase: " + updError.message);
+
+        document.getElementById('input-vinculo-aluno').value = '';
+        await carregarDashboard();
+    }
+
+    async function desvincularAlunoTurma(cpf) {
+        if (!verificarPermissaoEscrita()) return;
+        if (!confirm("Deseja remover este aluno desta turma?")) return;
+
+        const aluno = alunosMemoria.find(a => a.cpf === cpf);
+        if (!aluno) return alert("Erro ao localizar cadastro.");
+
+        const stringTurmaBase = `${currentGerenciamentoCurso} [${currentGerenciamentoIdentificador}]`;
+        const stringTurmaInativa = `${stringTurmaBase} (INATIVO)`;
+        let cursosArray = aluno.cursos ? aluno.cursos.split('|').map(c => c.trim()).filter(Boolean) : [];
+
+        cursosArray = cursosArray.filter(c => !vinculoCorrespondeTurmaCursos(c, currentGerenciamentoCurso, currentGerenciamentoIdentificador, false));
+        const novosCursos = cursosArray.join(' | ');
+
+        const { error: updError } = await supa.from('alunos_ccp').update({ cursos: novosCursos }).eq('cpf', cpf);
+        if (updError) return alert("Falha ao desvincular: " + updError.message);
+
+        await carregarDashboard();
+    }
+
+    function atualizarSelectCursos() {
+        const select = document.getElementById('nova-turma-curso');
+        select.innerHTML = '<option value="">Selecione o Curso...</option>';
+        cursosMemoria.forEach(c => { select.innerHTML += `<option value="${escapeHtml(c.nome)}">${escapeHtml(c.nome)}</option>`; });
+    }
+
+    function atualizarSelectInstrutores() {
+        const selectNovo = document.getElementById('nova-turma-instrutor');
+        const selectEdit = document.getElementById('edit-turma-instrutor');
+
+        let options = '<option value="">Selecione o Instrutor...</option>';
+        if (instrutoresMemoria && instrutoresMemoria.length > 0) {
+            instrutoresMemoria.forEach(inst => { options += `<option value="${escapeHtml(inst.nome)}">${escapeHtml(inst.nome)}</option>`; });
+        } else {
+            options = '<option value="">Nenhum instrutor cadastrado</option>';
+        }
+
+        if (selectNovo) selectNovo.innerHTML = options;
+        if (selectEdit) selectEdit.innerHTML = options;
+    }
+
+    function exportarCsvLotacao() {
+        const linhas = ['Curso;Turma;Dia;Turno;Instrutor;Matriculados;Vagas;Status'];
+        turmasMemoria.forEach(t => {
+            const mat = contarMatriculadosTurma(t.curso_nome, t.identificador);
+            const st = t.matriculas_bloqueadas ? 'Bloqueada' : (mat >= t.vagas_limite ? 'Lotada' : 'Aberta');
+            linhas.push(`"${t.curso_nome}";"${t.identificador}";"${t.dia_semana}";"${t.turno}";"${t.instrutor || ''}";${mat};${t.vagas_limite};"${st}"`);
+        });
+        const blob = new Blob(["\uFEFF" + linhas.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `lotacao_ccp_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    // --- IMPRESSÕES ORIGINAIS MANTIDAS RIGOROSAMENTE INTACTAS ---
+    function imprimirListaEspera(cursoNome) {
+        const stringEspera = `${cursoNome} [Pendente/Lista de Espera]`;
+
+        const alunosNaEspera = alunosMemoria.filter(a => {
+            if (!a.cursos) return false;
+            return window.KitsuneAcademico.parseVinculosAluno(a).some(
+                v => v.espera && v.cursoNorm === window.KitsuneAcademico.normalizarTexto(cursoNome)
+            );
+        });
+
+        if (alunosNaEspera.length === 0) {
+            alert("A lista de espera para este curso está vazia.");
+            return;
+        }
+
+        alunosNaEspera.sort((a, b) => parseDataCadastro(a.data_cadastro) - parseDataCadastro(b.data_cadastro));
+
+        const printWindow = window.open('', '_blank');
+        if (!printWindow) {
+            alert("O bloqueador de pop-ups impediu a abertura da impressão. Por favor, autorize pop-ups para esta página.");
+            return;
+        }
+
+        let tbodyHtml = '';
+        alunosNaEspera.forEach((aluno, index) => {
+            const tel = aluno.telefone || '-';
+            const email = aluno.email || '-';
+            const dataCad = aluno.data_cadastro || '-';
+
+            tbodyHtml += `
+                <tr>
+                    <td style="text-align: center;">${index + 1}</td>
+                    <td><strong>${escapeHtml(aluno.nome)}</strong></td>
+                    <td>${escapeHtml(tel)}</td>
+                    <td>${escapeHtml(email)}</td>
+                    <td style="text-align: center;">${escapeHtml(dataCad)}</td>
+                    <td></td>
+                </tr>
+            `;
+        });
+
+        const htmlContent = `
+        <!DOCTYPE html>
+        <html lang="pt-BR">
+        <head>
+            <meta charset="UTF-8">
+            <title>Lista de Espera - ${escapeHtml(cursoNome)}</title>
+            <style>
+                body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 20px; color: #333; }
+                table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 10pt; }
+                th, td { border: 1px solid #000; padding: 8px 10px; text-align: left; }
+                th { background-color: #fef3c7; text-transform: uppercase; font-size: 10pt; }
+                @media print { body { padding: 0; } }
+            </style>
+        </head>
+        <body>
+            <h3 style="text-align: center; margin-bottom: 20px; font-weight: bold;">📋 LISTA DE ESPERA - ${escapeHtml(cursoNome)}</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 3%; text-align: center;">Nº</th>
+                        <th style="width: 25%;">Nome do Aluno</th>
+                        <th style="width: 15%;">Telefone</th>
+                        <th style="width: 25%;">E-mail</th>
+                        <th style="width: 12%; text-align: center;">Data Fila</th>
+                        <th style="width: 20%;">Observações</th>
+                    </tr>
+                </thead>
+                <tbody>${tbodyHtml}</tbody>
+            </table>
+            <script>window.onload = function() { setTimeout(() => { window.print(); }, 500); }<\/script>
+        </body>
+        </html>`;
+        printWindow.document.open();
+        printWindow.document.write(htmlContent);
+        printWindow.document.close();
+    }
+
+    function imprimirListaDesistentes(cursoNome) {
+        const desistentes = obterDesistentesDoCurso(cursoNome);
+
+        if (desistentes.length === 0) {
+            alert("A lista de desistentes para este curso está vazia.");
+            return;
+        }
+
+        const printWindow = window.open('', '_blank');
+        if (!printWindow) {
+            alert("O bloqueador de pop-ups impediu a abertura da impressão. Por favor, autorize pop-ups para esta página.");
+            return;
+        }
+
+        let tbodyHtml = '';
+        desistentes.forEach((aluno, index) => {
+            tbodyHtml += `
+                <tr>
+                    <td style="text-align: center;">${index + 1}</td>
+                    <td><strong>${escapeHtml(aluno.nome)}</strong></td>
+                    <td>${escapeHtml(aluno.cpf)}</td>
+                    <td>${escapeHtml(aluno.telefone)}</td>
+                    <td>${escapeHtml(aluno.turma_origem)}</td>
+                    <td></td>
+                </tr>
+            `;
+        });
+
+        const htmlContent = `
+        <!DOCTYPE html>
+        <html lang="pt-BR">
+        <head>
+            <meta charset="UTF-8">
+            <title>Lista de Desistentes - ${escapeHtml(cursoNome)}</title>
+            <style>
+                body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 20px; color: #333; }
+                table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 10pt; }
+                th, td { border: 1px solid #000; padding: 8px 10px; text-align: left; }
+                th { background-color: #fee2e2; text-transform: uppercase; font-size: 10pt; }
+                @media print { body { padding: 0; } }
+            </style>
+        </head>
+        <body>
+            <h3 style="text-align: center; margin-bottom: 20px; font-weight: bold;">🚫 LISTA DE DESISTENTES - ${escapeHtml(cursoNome)}</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 4%; text-align: center;">Nº</th>
+                        <th style="width: 28%;">Nome do Aluno</th>
+                        <th style="width: 15%;">CPF</th>
+                        <th style="width: 15%;">Telefone</th>
+                        <th style="width: 20%;">Turma de Origem</th>
+                        <th style="width: 18%;">Observações</th>
+                    </tr>
+                </thead>
+                <tbody>${tbodyHtml}</tbody>
+            </table>
+            <script>window.onload = function() { setTimeout(() => { window.print(); }, 500); }<\/script>
+        </body>
+        </html>`;
+        printWindow.document.open();
+        printWindow.document.write(htmlContent);
+        printWindow.document.close();
+    }
+
+    async function imprimirDiario(cursoNome, identificadorTurma, instrutor, turno, dia) {
+        const printWindow = window.open('', '_blank');
+        if (!printWindow) {
+            alert("O bloqueador de pop-ups impediu a abertura do diário de classe. Por favor, autorize pop-ups para este site.");
+            return;
+        }
+        printWindow.document.open();
+        printWindow.document.write('<p style="font-family:sans-serif; text-align:center; padding-top:40px; color:#555;">Carregando diário de classe para impressão...</p>');
+
+        const { data: alunos, error } = await supa.from('alunos_ccp').select('nome, cursos').ilike('cursos', `%${cursoNome}%`).order('nome');
+
+        let listaAlunosHtml = '';
+        if (!error && alunos && alunos.length > 0) {
+            const alunosFiltrados = alunos.filter(a => {
+                if (!a.cursos) return false;
+                const cursosArr = a.cursos.split('|').map(c => c.trim()).filter(Boolean);
+                return cursosArr.some(c => vinculoCorrespondeTurmaCursos(c, cursoNome, identificadorTurma, true));
+            });
+
+            alunosFiltrados.forEach((aluno, index) => {
+                listaAlunosHtml += `<tr><td class="col-num">${index + 1}</td><td class="col-nome">${escapeHtml(aluno.nome)}</td>${Array.from({length: 31}).map(() => '<td class="col-dia"></td>').join('')}</tr>`;
+            });
+
+            for (let i = alunosFiltrados.length; i < 20; i++) {
+                listaAlunosHtml += `<tr><td class="col-num">${i + 1}</td><td class="col-nome"></td>${Array.from({length: 31}).map(() => '<td class="col-dia"></td>').join('')}</tr>`;
+            }
+        } else {
+            listaAlunosHtml = '<tr><td colspan="33" style="text-align:center;">Nenhum aluno matriculado nesta turma.</td></tr>';
+        }
+
+        const dataAtual = new Date();
+        const mesAno = `${String(dataAtual.getMonth() + 1).padStart(2, '0')}/${dataAtual.getFullYear()}`;
+        const nomeTurmaLimpo = formatarCodigoTurmaExibicao(identificadorTurma.split(' (')[0]) || identificadorTurma.split(' (')[0];
+        const urlLogo = new URL('../assets/img/image_773d3e.png', window.location.href).href;
+
+        const htmlContent = `
+        <!DOCTYPE html>
+        <html lang="pt-BR">
+        <head>
+            <meta charset="UTF-8">
+            <title>Diário de Classe - ${escapeHtml(cursoNome)} - ${escapeHtml(identificadorTurma)}</title>
+            <style>
+                body { font-family: 'Times New Roman', Times, serif; margin: 0; padding: 15px; font-size: 11pt; color: #000; }
+                .header-container { display: flex; align-items: center; justify-content: center; margin-bottom: 20px; }
+                .logo-header { max-height: 80px; max-width: 100%; height: auto; }
+                .info-bar { display: flex; justify-content: space-between; margin-bottom: 15px; font-weight: bold; font-size: 10pt; }
+                table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+                th, td { border: 1px solid #000; padding: 4px; text-align: center; }
+                th { background-color: #f2f2f2; font-size: 9pt; }
+                .col-nome { text-align: left; width: 250px; font-size: 10pt; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 5px; }
+                .col-num { width: 25px; font-size: 9pt; }
+                th.col-dia, td.col-dia { width: 20px; min-width: 20px; max-width: 20px; text-align: center; padding: 2px; }
+                .legenda { font-size: 9pt; text-align: left; font-weight: bold; margin-top: 5px; }
+                .page-break { page-break-before: always; }
+                .plan-header { text-align: center; margin: 20px 0; font-size: 13pt; font-weight: bold; text-decoration: underline; }
+                .plan-info { display: flex; justify-content: space-between; font-size: 11pt; margin-bottom: 10px; }
+                .plan-table th { background-color: #e0e0e0; font-size: 10pt; text-transform: uppercase; }
+                .plan-table td { height: 90px; vertical-align: top; text-align: left; padding: 8px; font-size: 10pt; }
+                @media print { @page { size: landscape; margin: 10mm; } body { padding: 0; } .page-break { page-break-before: always; } }
+            </style>
+        </head>
+        <body>
+            <div class="header-container"><img src="${urlLogo}" alt="Prefeitura de Iguaba Grande" class="logo-header"></div>
+            <div class="info-bar">
+                <span>Instrutor: ${escapeHtml(instrutor) || '__________________________________'}</span>
+                <span>Disciplina: ${escapeHtml(cursoNome)}</span>
+                <span>Mês/Ano: ${mesAno}</span>
+                <span>Turma: ${escapeHtml(nomeTurmaLimpo)}</span>
+                <span>Turno: ${escapeHtml(turno)}</span>
+            </div>
+            <table>
+                <thead>
+                    <tr><th rowspan="2" class="col-num">Nº</th><th rowspan="2" style="text-align: center;">Nome dos alunos</th><th colspan="31">Dias do Mês</th></tr>
+                    <tr>${Array.from({length: 31}).map((_, i) => `<th class="col-dia">${i+1}</th>`).join('')}</tr>
+                </thead>
+                <tbody>${listaAlunosHtml}</tbody>
+            </table>
+            <div class="legenda">LEGENDA: P = Presente | F = Falta | FJ = Falta Justificada | A = Atraso</div>
+
+            <div class="page-break"></div>
+            <div class="header-container"><img src="${urlLogo}" alt="Prefeitura de Iguaba Grande" class="logo-header"></div>
+            <div class="plan-header">Modelo Conciso de Planejamento Semanal</div>
+            <div class="plan-info">
+                <span><strong>INSTRUTOR:</strong> ${escapeHtml(instrutor) || '________________________________________'}</span>
+                <span><strong>TURMA:</strong> ${escapeHtml(nomeTurmaLimpo)}</span>
+            </div>
+            <div class="plan-info">
+                <span><strong>OBJETIVO:</strong> ______________________________________________________________</span>
+                <span><strong>TURNO:</strong> ${escapeHtml(turno)}</span>
+            </div>
+            <table class="plan-table">
+                <thead><tr><th style="width: 5%;">SEMANA</th><th style="width: 10%;">DATA (Início)</th><th style="width: 35%;">CONTEÚDO/TEMA</th><th style="width: 30%;">RECURSOS/ESTRATÉGIAS</th><th style="width: 20%;">AVALIAÇÃO</th></tr></thead>
+                <tbody>
+                    <tr><td style="text-align:center; font-weight:bold;">1ª</td><td></td><td></td><td></td><td></td></tr>
+                    <tr><td style="text-align:center; font-weight:bold;">2ª</td><td></td><td></td><td></td><td></td></tr>
+                    <tr><td style="text-align:center; font-weight:bold;">3ª</td><td></td><td></td><td></td><td></td></tr>
+                    <tr><td style="text-align:center; font-weight:bold;">4ª</td><td></td><td></td><td></td><td></td></tr>
+                </tbody>
+            </table>
+            <script>window.onload = function() { setTimeout(() => { window.print(); }, 500); }<\/script>
+        </body>
+        </html>`;
+        printWindow.document.open();
+        printWindow.document.write(htmlContent);
+        printWindow.document.close();
+    }
+</script>
+</body>
+</html>
