@@ -119,6 +119,16 @@
     'finalizado',
   ]);
 
+  const STATUS_TURMA_ATIVA = new Set([
+    'ativo',
+    'ativa',
+    'em andamento',
+    'aberta',
+    'aberto',
+    'reaberta',
+    'reaberto',
+  ]);
+
   function normalizarStatusTurma(status) {
     return normalizarTexto(status == null ? '' : status);
   }
@@ -136,17 +146,30 @@
     return st.includes('conclu') || st.includes('encerrad') || st.includes('finalizad');
   }
 
+  function isStatusTurmaAtiva(status) {
+    const st = normalizarStatusTurma(status);
+    if (!st) return false;
+    return STATUS_TURMA_ATIVA.has(st);
+  }
+
+  function turmaComPrazoEncerrado(turma, referenciaHoje) {
+    if (!turma || !turma.data_fim) return false;
+    const dataFim = new Date(turma.data_fim + 'T23:59:59-03:00');
+    const ref = referenciaHoje instanceof Date ? referenciaHoje : new Date();
+    return !isNaN(dataFim.getTime()) && ref > dataFim;
+  }
+
   function turmaEstaEmAndamento(turma, referenciaHoje) {
     if (!turma) return false;
     if (isStatusTurmaInativa(turma.status) || isStatusTurmaConcluida(turma.status)) {
       return false;
     }
-    if (turma.data_fim) {
-      const dataFim = new Date(turma.data_fim + 'T23:59:59-03:00');
-      const ref = referenciaHoje instanceof Date ? referenciaHoje : new Date();
-      if (!isNaN(dataFim.getTime()) && ref > dataFim) {
-        return false;
-      }
+    // Respeita status explícito de ativa/reaberta no Supabase sem bloquear por data_fim passada
+    if (isStatusTurmaAtiva(turma.status)) {
+      return true;
+    }
+    if (turmaComPrazoEncerrado(turma, referenciaHoje)) {
+      return false;
     }
     return true;
   }
@@ -159,12 +182,12 @@
     if (isStatusTurmaConcluida(turma.status)) {
       return true;
     }
-    if (turma.data_fim) {
-      const dataFim = new Date(turma.data_fim + 'T23:59:59-03:00');
-      const ref = referenciaHoje instanceof Date ? referenciaHoje : new Date();
-      if (!isNaN(dataFim.getTime()) && ref > dataFim) {
-        return true;
-      }
+    // Status explícito de ativa/reaberta prevalece sobre data_fim passada
+    if (isStatusTurmaAtiva(turma.status)) {
+      return false;
+    }
+    if (turmaComPrazoEncerrado(turma, referenciaHoje)) {
+      return true;
     }
     return false;
   }
@@ -610,6 +633,8 @@
     normalizarStatusTurma: normalizarStatusTurma,
     isStatusTurmaInativa: isStatusTurmaInativa,
     isStatusTurmaConcluida: isStatusTurmaConcluida,
+    isStatusTurmaAtiva: isStatusTurmaAtiva,
+    turmaComPrazoEncerrado: turmaComPrazoEncerrado,
     turmaEstaEmAndamento: turmaEstaEmAndamento,
     turmaEstaConcluida: turmaEstaConcluida,
     extrairCursoETurmaBruto: extrairCursoETurmaBruto,
