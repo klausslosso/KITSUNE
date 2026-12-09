@@ -1757,17 +1757,780 @@
       .kitsune-topbar,
       .kitsune-footer,
       .selecao-hub-bar,
+      .ov-banner,
+      .ov-mobile-tabs,
       .no-print {
         display: none !important;
       }
       body {
         padding-top: 0 !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+      }
+    }
+
+    /* =====================================================================
+       ISOLAMENTO ESTRITO POR PERFIL (RBAC)
+       ===================================================================== */
+    body:not(.admin-mode) #adminView,
+    body:not(.admin-mode) #openAdminModeBtn,
+    body:not(.admin-mode) #adminModalsRoot {
+      display: none !important;
+    }
+
+    /* =====================================================================
+       VISÃO COMPACTA: INDICADORES E ATALHOS (TELA ÚNICA DESKTOP 100VH)
+       ===================================================================== */
+    #overviewWorkspaceView {
+      position: relative;
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    @media (min-width: 1024px) and (min-height: 600px) {
+      body.selecao-overview-active {
+        height: 100vh;
+        max-height: 100vh;
+        overflow: hidden;
+      }
+
+      body.selecao-overview-active #overviewWorkspaceView {
+        overflow: hidden;
+      }
+    }
+
+    .ov-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem 1rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--kitsune-border, var(--border-color));
+      border-left: 4px solid var(--kitsune-accent, #E86332);
+      border-radius: var(--radius-md);
+      padding: 0.68rem 1rem;
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      flex-shrink: 0;
+    }
+
+    .ov-banner-left {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      min-width: 0;
+      flex: 1 1 360px;
+    }
+
+    .ov-banner-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .ov-kicker {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--kitsune-accent, #E86332);
+    }
+
+    .ov-role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+      padding: 0.14rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .ov-role-badge--admin {
+      background: rgba(232, 99, 50, 0.16);
+      color: var(--kitsune-accent, #E86332);
+      border-color: rgba(232, 99, 50, 0.36);
+    }
+
+    .ov-role-badge--operacional {
+      background: rgba(14, 165, 233, 0.14);
+      color: #0369A1;
+      border-color: rgba(14, 165, 233, 0.34);
+    }
+
+    [data-theme="dark"] .ov-role-badge--operacional {
+      color: #38BDF8;
+    }
+
+    .ov-role-badge--diretora {
+      background: rgba(99, 102, 241, 0.14);
+      color: #4338CA;
+      border-color: rgba(99, 102, 241, 0.34);
+    }
+
+    [data-theme="dark"] .ov-role-badge--diretora {
+      color: #A5B4FC;
+    }
+
+    .ov-updated-at {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      margin-left: 0.15rem;
+    }
+
+    .ov-banner-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+      min-width: 0;
+    }
+
+    .ov-banner-title {
+      margin: 0;
+      font-size: clamp(1rem, 1.35vw, 1.22rem);
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .ov-proc-select-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      max-width: 100%;
+    }
+
+    .ov-proc-select-wrap select {
+      min-height: 29px;
+      height: 29px;
+      padding: 0.15rem 0.55rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      width: auto;
+      max-width: 270px;
+      border-radius: 999px;
+    }
+
+    .ov-banner-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.42rem;
+    }
+
+    .ov-banner-actions .btn {
+      min-height: 32px;
+      padding: 0.3rem 0.7rem;
+      font-size: 0.78rem;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+
+    .ov-btn-admin {
+      background: var(--kitsune-primary, #0F2537);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 2px 8px rgba(15, 37, 55, 0.22);
+    }
+
+    .ov-btn-admin:hover:not(:disabled) {
+      background: var(--kitsune-primary-light, #193852);
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .ov-btn-admin {
+      background: linear-gradient(135deg, #193852 0%, #0F2537 100%);
+      border-color: rgba(242, 140, 82, 0.55);
+      color: #F8FAFC;
+    }
+
+    [data-theme="dark"] .ov-btn-admin:hover:not(:disabled) {
+      border-color: var(--kitsune-accent, #E86332);
+      background: #1E4466;
+    }
+
+    .ov-loading {
+      position: absolute;
+      top: 0.6rem;
+      right: 1.5rem;
+      z-index: 30;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.34rem 0.75rem;
+      border-radius: 999px;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-md);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      pointer-events: none;
+    }
+
+    #ovAlert {
+      margin-bottom: 0;
+      padding: 0.5rem 0.85rem;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+    }
+
+    /* Grade compacta de 4 KPIs */
+    .ov-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.65rem;
+      flex-shrink: 0;
+    }
+
+    .ov-kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0.72rem 0.92rem;
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.2rem;
+      min-width: 0;
+      transition: border-color 180ms ease, transform 180ms ease;
+    }
+
+    .ov-kpi-card:hover {
+      border-color: rgba(232, 99, 50, 0.48);
+    }
+
+    .ov-kpi-card--accent {
+      border-top: 3px solid var(--kitsune-accent, #E86332);
+    }
+
+    .ov-kpi-card--primary {
+      border-top: 3px solid var(--kitsune-primary, #0F2537);
+    }
+
+    [data-theme="dark"] .ov-kpi-card--primary {
+      border-top-color: #38BDF8;
+    }
+
+    .ov-kpi-card--success {
+      border-top: 3px solid var(--kitsune-success, #15803D);
+    }
+
+    [data-theme="dark"] .ov-kpi-card--success {
+      border-top-color: #4ADE80;
+    }
+
+    .ov-kpi-card--warning {
+      border-top: 3px solid var(--kitsune-warning, #B45309);
+    }
+
+    [data-theme="dark"] .ov-kpi-card--warning {
+      border-top-color: #FBBF24;
+    }
+
+    .ov-kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .ov-kpi-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ov-kpi-pill {
+      font-size: 0.67rem;
+      font-weight: 700;
+      padding: 0.1rem 0.44rem;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-color);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .ov-kpi-value {
+      font-family: var(--font-heading-local);
+      font-size: clamp(1.32rem, 1.8vw, 1.68rem);
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.12;
+      font-variant-numeric: tabular-nums;
+      margin-top: 0.08rem;
+    }
+
+    .ov-kpi-sub {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ov-kpi-progress {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+      margin-top: 0.25rem;
+    }
+
+    .ov-kpi-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--kitsune-accent, #E86332);
+      transition: width 260ms ease, background-color 200ms ease;
+    }
+
+    .ov-kpi-progress-fill.is-high {
+      background: var(--warning);
+    }
+
+    .ov-kpi-progress-fill.is-full {
+      background: var(--success);
+    }
+
+    /* Abas Mobile/Tablet (ocultas em desktop) */
+    .ov-mobile-tabs {
+      display: none;
+      gap: 0.45rem;
+      flex-shrink: 0;
+    }
+
+    /* Grade dupla Curso x Turma */
+    .ov-breakdown-grid {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 0.65rem;
+      overflow: hidden;
+    }
+
+    .ov-panel {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .ov-panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem 0.6rem;
+      padding: 0.58rem 0.85rem;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-surface-elevated);
+      flex-shrink: 0;
+    }
+
+    .ov-panel-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-width: 0;
+    }
+
+    .ov-panel-title {
+      margin: 0;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .ov-panel-hint {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .ov-panel-tools {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.38rem;
+    }
+
+    .ov-mini-input,
+    .ov-mini-select {
+      min-height: 28px !important;
+      height: 28px;
+      padding: 0.15rem 0.5rem !important;
+      font-size: 0.75rem !important;
+      border-radius: 6px !important;
+      width: auto !important;
+    }
+
+    .ov-mini-input {
+      width: 155px !important;
+    }
+
+    .ov-filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(232, 99, 50, 0.15);
+      color: var(--kitsune-accent, #E86332);
+      border: 1px solid rgba(232, 99, 50, 0.35);
+      font-size: 0.71rem;
+      font-weight: 700;
+      cursor: pointer;
+      max-width: 210px;
+    }
+
+    .ov-filter-chip span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ov-panel-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: auto;
+    }
+
+    .ov-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.79rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ov-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.69rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-align: left;
+      padding: 0.48rem 0.65rem;
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    .ov-table th.is-num,
+    .ov-table td.is-num {
+      text-align: right;
+    }
+
+    .ov-table tbody tr {
+      border-bottom: 1px solid var(--border-color);
+      transition: background-color 140ms ease;
+    }
+
+    .ov-table tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    .ov-table tbody tr.is-clickable {
+      cursor: pointer;
+    }
+
+    .ov-table tbody tr:hover {
+      background: rgba(232, 99, 50, 0.06);
+    }
+
+    .ov-table tbody tr.is-selected {
+      background: rgba(232, 99, 50, 0.13);
+    }
+
+    .ov-table tbody td {
+      padding: 0.48rem 0.65rem;
+      vertical-align: middle;
+      color: var(--text-primary);
+    }
+
+    .ov-cell-title {
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .ov-cell-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      line-height: 1.25;
+    }
+
+    .ov-mini-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.2rem;
+      min-width: 82px;
+    }
+
+    .ov-mini-bar-label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .ov-mini-bar {
+      width: 78px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+    }
+
+    .ov-mini-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--kitsune-accent, #E86332);
+    }
+
+    .ov-mini-bar-fill.is-high {
+      background: var(--warning);
+    }
+
+    .ov-mini-bar-fill.is-full {
+      background: var(--success);
+    }
+
+    .ov-empty {
+      padding: 1.65rem 1rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.83rem;
+    }
+
+    /* Responsividade tablet/mobile */
+    @media (max-width: 1023px) {
+      body.selecao-overview-active {
+        height: auto;
+        max-height: none;
+        overflow: visible;
+      }
+
+      #overviewWorkspaceView {
+        padding: 0.85rem 1rem 1.5rem;
+        overflow: visible;
+      }
+
+      .ov-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .ov-mobile-tabs {
+        display: flex;
+      }
+
+      .ov-breakdown-grid {
+        grid-template-columns: 1fr;
+        overflow: visible;
+      }
+
+      .ov-panel {
+        max-height: 460px;
+      }
+
+      .ov-panel.is-mobile-hidden {
+        display: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .ov-kpi-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .ov-banner-actions {
+        width: 100%;
+      }
+
+      .ov-banner-actions .btn {
+        flex: 1 1 auto;
+      }
+
+      .ov-mini-input {
+        width: 100% !important;
       }
     }
   </style>
 </head>
 <body>
-  <div id="adminView">
+  <!-- =====================================================================
+       VISÃO 1: INDICADORES E ATALHOS DO PROCESSO SELETIVO (ADMIN / OPERACIONAL / DIRETORA)
+       ===================================================================== -->
+  <main id="overviewWorkspaceView" class="hidden" aria-label="Indicadores e Atalhos do Processo Seletivo">
+    <!-- Barra Superior de Ações e Contexto -->
+    <section class="ov-banner no-print" aria-label="Cabeçalho e atalhos do Processo Seletivo">
+      <div class="ov-banner-left">
+        <div class="ov-banner-meta">
+          <span class="ov-kicker">Kitsune Seleção</span>
+          <span id="ovRoleBadge" class="ov-role-badge ov-role-badge--operacional">Perfil: —</span>
+          <span id="ovProcessoStatusBadge" class="badge badge-neutral">Carregando...</span>
+          <span id="ovOpenCountBadge" class="badge badge-open hidden"></span>
+          <span id="ovUpdatedAt" class="ov-updated-at"></span>
+        </div>
+        <div class="ov-banner-title-row">
+          <h1 id="ovProcessoTitulo" class="ov-banner-title">Processo Seletivo CCP</h1>
+          <div id="ovProcessoSelectWrap" class="ov-proc-select-wrap hidden">
+            <select id="ovProcessoSelect" aria-label="Selecionar processo seletivo"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="ov-banner-actions">
+        <a href="triagem.html" class="btn btn-kitsune-accent btn-sm">Triagem &amp; Entrevistas &rarr;</a>
+        <a href="../inscricao.html" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Abrir Página de Inscrição &#8599;</a>
+        <button type="button" id="ovCopyInscricaoLinkBtn" class="btn btn-secondary btn-sm" title="Copiar endereço público da página de inscrição">Copiar Link de Inscrição</button>
+        <button type="button" id="ovRefreshBtn" class="btn btn-secondary btn-sm">Atualizar Dados</button>
+        <button type="button" id="openAdminModeBtn" class="btn ov-btn-admin btn-sm hidden" title="Abrir gestão completa de editais, cursos, turmas e classificação">Administrar Processo Seletivo</button>
+      </div>
+    </section>
+
+    <div id="ovLoading" class="ov-loading hidden" role="status" aria-live="polite">
+      <span class="spinner spinner-primary" aria-hidden="true"></span>
+      <span>Atualizando indicadores...</span>
+    </div>
+
+    <div id="ovAlert" class="alert alert-error hidden" role="alert"></div>
+
+    <!-- 4 Indicadores Principais -->
+    <section class="ov-kpi-grid" aria-label="Indicadores do processo seletivo em andamento">
+      <article class="ov-kpi-card ov-kpi-card--primary">
+        <div class="ov-kpi-head">
+          <span class="ov-kpi-label">Total de Vagas Ofertadas</span>
+          <span id="ovKpiCursosBadge" class="ov-kpi-pill">0 cursos</span>
+        </div>
+        <div class="ov-kpi-value" id="ovKpiVagas">0</div>
+        <div class="ov-kpi-sub" id="ovKpiVagasSub">0 turmas no processo atual</div>
+      </article>
+
+      <article class="ov-kpi-card ov-kpi-card--accent">
+        <div class="ov-kpi-head">
+          <span class="ov-kpi-label">Inscrições Totais</span>
+          <span id="ovKpiMediaTurmaBadge" class="ov-kpi-pill">0/turma</span>
+        </div>
+        <div class="ov-kpi-value" id="ovKpiInscricoes">0</div>
+        <div class="ov-kpi-sub" id="ovKpiInscricoesSub">no processo seletivo selecionado</div>
+      </article>
+
+      <article class="ov-kpi-card ov-kpi-card--success">
+        <div class="ov-kpi-head">
+          <span class="ov-kpi-label">CPFs Únicos Inscritos</span>
+          <span id="ovKpiMultiCpfBadge" class="ov-kpi-pill">1,00 insc/CPF</span>
+        </div>
+        <div class="ov-kpi-value" id="ovKpiCpfsUnicos">0</div>
+        <div class="ov-kpi-sub" id="ovKpiCpfsSub">candidatos distintos (CPF normalizado)</div>
+      </article>
+
+      <article class="ov-kpi-card ov-kpi-card--warning">
+        <div class="ov-kpi-head">
+          <span class="ov-kpi-label">Ocupação &amp; Concorrência</span>
+          <span id="ovKpiConcorrenciaBadge" class="ov-kpi-pill">0,00 cand./vaga</span>
+        </div>
+        <div class="ov-kpi-value" id="ovKpiConcorrencia">0%</div>
+        <div class="ov-kpi-progress" aria-hidden="true">
+          <div id="ovKpiOccFill" class="ov-kpi-progress-fill"></div>
+        </div>
+        <div class="ov-kpi-sub" id="ovKpiConcorrenciaSub">0 turmas com 100%+ das vagas</div>
+      </article>
+    </section>
+
+    <!-- Abas Mobile/Tablet -->
+    <div class="ov-mobile-tabs no-print" role="tablist" aria-label="Alternar resumo por curso ou turma">
+      <button type="button" id="ovMobTabCursos" class="tab-btn is-active" role="tab" aria-selected="true">Resumo por Curso</button>
+      <button type="button" id="ovMobTabTurmas" class="tab-btn" role="tab" aria-selected="false">Resumo por Turma</button>
+    </div>
+
+    <!-- Breakdown por Curso e por Turma -->
+    <section class="ov-breakdown-grid" aria-label="Resumo por curso e por turma">
+      <!-- Painel Esquerdo: Por Curso -->
+      <section id="ovCursosPanel" class="ov-panel" aria-label="Resumo por curso">
+        <header class="ov-panel-header">
+          <div class="ov-panel-title-wrap">
+            <h2 class="ov-panel-title">Resumo por Curso</h2>
+            <span id="ovCursosCount" class="ov-kpi-pill">0 cursos</span>
+          </div>
+          <span class="ov-panel-hint">Clique em um curso para filtrar turmas</span>
+        </header>
+        <div id="ovCursosTableWrap" class="ov-panel-body"></div>
+      </section>
+
+      <!-- Painel Direito: Por Turma -->
+      <section id="ovTurmasPanel" class="ov-panel" aria-label="Resumo por turma">
+        <header class="ov-panel-header">
+          <div class="ov-panel-title-wrap">
+            <h2 class="ov-panel-title">Resumo por Turma</h2>
+            <span id="ovTurmasCount" class="ov-kpi-pill">0 turmas</span>
+            <button type="button" id="ovActiveCursoFilterChip" class="ov-filter-chip hidden" title="Limpar filtro de curso">
+              <span id="ovActiveCursoFilterText"></span>
+              <strong aria-hidden="true">&times;</strong>
+            </button>
+          </div>
+          <div class="ov-panel-tools no-print">
+            <select id="ovTurmaStatusFilter" class="ov-mini-select" aria-label="Filtrar turmas por situação">
+              <option value="">Todas</option>
+              <option value="abertas">Abertas</option>
+              <option value="bloqueadas">Bloqueadas / Inativas</option>
+            </select>
+            <input type="text" id="ovTurmaSearchInput" class="ov-mini-input" placeholder="Filtrar turma ou curso..." aria-label="Filtrar turma ou curso">
+          </div>
+        </header>
+        <div id="ovTurmasTableWrap" class="ov-panel-body"></div>
+      </section>
+    </section>
+  </main>
+
+  <div id="adminView" class="hidden">
     <main class="dashboard-main">
       <!-- Hub de Atalhos Rápidos — Kitsune Seleção -->
       <section class="selecao-hub-bar no-print" aria-label="Atalhos rápidos do Processo Seletivo">
@@ -1776,6 +2539,7 @@
           <h1 class="selecao-hub-title">Administrativo — Processo Seletivo CCP</h1>
         </div>
         <div class="selecao-hub-actions">
+          <button type="button" id="backToOverviewBtn" class="btn btn-secondary btn-sm">&larr; Indicadores e Atalhos</button>
           <a href="triagem.html" class="btn btn-kitsune-accent btn-sm">Triagem &amp; Entrevistas &rarr;</a>
           <a href="../inscricao.html" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Abrir Página de Inscrição &#8599;</a>
           <button type="button" id="copyInscricaoLinkBtn" class="btn btn-secondary btn-sm" title="Copiar endereço público da página de inscrição">Copiar Link de Inscrição</button>
@@ -2036,6 +2800,8 @@
     </main>
   </div>
 
+  <!-- Modais Administrativos (Exclusivos Admin) -->
+  <div id="adminModalsRoot">
   <!-- =====================================================================
        MODAL: CRIAR / EDITAR CURSO
        ===================================================================== -->
@@ -2542,6 +3308,7 @@
       </div>
     </div>
   </div>
+  </div><!-- /#adminModalsRoot -->
 
   <!-- Pilha de Notificações (Toasts) -->
   <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
@@ -2575,6 +3342,10 @@
          ===================================================================== */
       const state = {
         user: null,
+        primaryRole: '',
+        isAdmin: false,
+        viewMode: 'overview',
+        sgeLoadedOnce: false,
         activeTab: 'cursos',
         processos: [],
         processosTableReady: false,
@@ -2587,6 +3358,11 @@
         instrutores: [],
         instrutoresFonte: 'nenhuma',
         inscritosPorTurma: new Map(),
+        overviewCursoFilter: '',
+        overviewTurmaStatusFilter: '',
+        overviewTurmaSearch: '',
+        overviewMobileTab: 'cursos',
+        lastUpdatedAt: null,
         editingProcesso: null,
         editingCurso: null,
         editingTurma: null,
@@ -2612,6 +3388,47 @@
          3. REFERÊNCIAS DO DOM
          ===================================================================== */
       const els = {
+        overviewWorkspaceView: document.getElementById('overviewWorkspaceView'),
+        ovRoleBadge: document.getElementById('ovRoleBadge'),
+        ovProcessoStatusBadge: document.getElementById('ovProcessoStatusBadge'),
+        ovOpenCountBadge: document.getElementById('ovOpenCountBadge'),
+        ovUpdatedAt: document.getElementById('ovUpdatedAt'),
+        ovProcessoTitulo: document.getElementById('ovProcessoTitulo'),
+        ovProcessoSelectWrap: document.getElementById('ovProcessoSelectWrap'),
+        ovProcessoSelect: document.getElementById('ovProcessoSelect'),
+        ovCopyInscricaoLinkBtn: document.getElementById('ovCopyInscricaoLinkBtn'),
+        ovRefreshBtn: document.getElementById('ovRefreshBtn'),
+        openAdminModeBtn: document.getElementById('openAdminModeBtn'),
+        backToOverviewBtn: document.getElementById('backToOverviewBtn'),
+        ovLoading: document.getElementById('ovLoading'),
+        ovAlert: document.getElementById('ovAlert'),
+        ovKpiCursosBadge: document.getElementById('ovKpiCursosBadge'),
+        ovKpiVagas: document.getElementById('ovKpiVagas'),
+        ovKpiVagasSub: document.getElementById('ovKpiVagasSub'),
+        ovKpiMediaTurmaBadge: document.getElementById('ovKpiMediaTurmaBadge'),
+        ovKpiInscricoes: document.getElementById('ovKpiInscricoes'),
+        ovKpiInscricoesSub: document.getElementById('ovKpiInscricoesSub'),
+        ovKpiMultiCpfBadge: document.getElementById('ovKpiMultiCpfBadge'),
+        ovKpiCpfsUnicos: document.getElementById('ovKpiCpfsUnicos'),
+        ovKpiCpfsSub: document.getElementById('ovKpiCpfsSub'),
+        ovKpiConcorrenciaBadge: document.getElementById('ovKpiConcorrenciaBadge'),
+        ovKpiConcorrencia: document.getElementById('ovKpiConcorrencia'),
+        ovKpiOccFill: document.getElementById('ovKpiOccFill'),
+        ovKpiConcorrenciaSub: document.getElementById('ovKpiConcorrenciaSub'),
+        ovMobTabCursos: document.getElementById('ovMobTabCursos'),
+        ovMobTabTurmas: document.getElementById('ovMobTabTurmas'),
+        ovCursosPanel: document.getElementById('ovCursosPanel'),
+        ovCursosCount: document.getElementById('ovCursosCount'),
+        ovCursosTableWrap: document.getElementById('ovCursosTableWrap'),
+        ovTurmasPanel: document.getElementById('ovTurmasPanel'),
+        ovTurmasCount: document.getElementById('ovTurmasCount'),
+        ovActiveCursoFilterChip: document.getElementById('ovActiveCursoFilterChip'),
+        ovActiveCursoFilterText: document.getElementById('ovActiveCursoFilterText'),
+        ovTurmaStatusFilter: document.getElementById('ovTurmaStatusFilter'),
+        ovTurmaSearchInput: document.getElementById('ovTurmaSearchInput'),
+        ovTurmasTableWrap: document.getElementById('ovTurmasTableWrap'),
+        adminModalsRoot: document.getElementById('adminModalsRoot'),
+
         loginView: document.getElementById('loginView'),
         loginThemeToggleBtn: document.getElementById('loginThemeToggleBtn'),
         loginAlert: document.getElementById('loginAlert'),
@@ -3304,38 +4121,116 @@
       }
 
       /* =====================================================================
-         9. CARREGAMENTO DE DADOS (CURSOS, TURMAS, INSCRIÇÕES, INSTRUTORES SGE)
+         9. CARREGAMENTO DE DADOS (EXCLUSIVO window.kitsuneSelecaoClient)
          ===================================================================== */
+      async function fetchAllRowsPaginated(client, tableName, selectVariants, orderAttempts) {
+        const PAGE_SIZE = 1000;
+        const MAX_PAGES = 25;
+        const selects = Array.isArray(selectVariants) ? selectVariants : [String(selectVariants || '*')];
+        const orders = Array.isArray(orderAttempts) && orderAttempts.length > 0 ? orderAttempts : [null];
+
+        let activeSelect = selects[0];
+        let activeOrder = orders[0];
+        let firstPageRes = null;
+
+        for (let sIdx = 0; sIdx < selects.length; sIdx++) {
+          const sel = selects[sIdx];
+          for (let oIdx = 0; oIdx < orders.length; oIdx++) {
+            const ord = orders[oIdx];
+            let q = client.from(tableName).select(sel).range(0, PAGE_SIZE - 1);
+            if (ord && ord.column) {
+              q = q.order(ord.column, { ascending: Boolean(ord.ascending) });
+            }
+            const res = await q;
+            if (!res.error) {
+              activeSelect = sel;
+              activeOrder = ord;
+              firstPageRes = res;
+              break;
+            }
+            firstPageRes = res;
+          }
+          if (firstPageRes && !firstPageRes.error) break;
+        }
+
+        if (!firstPageRes || firstPageRes.error) {
+          return firstPageRes || { data: null, error: new Error('Falha ao consultar ' + tableName) };
+        }
+
+        const allRows = Array.isArray(firstPageRes.data) ? firstPageRes.data.slice() : [];
+        if (allRows.length < PAGE_SIZE) {
+          return { data: allRows, error: null };
+        }
+
+        for (let page = 1; page < MAX_PAGES; page++) {
+          const from = page * PAGE_SIZE;
+          const to = from + PAGE_SIZE - 1;
+          let q = client.from(tableName).select(activeSelect).range(from, to);
+          if (activeOrder && activeOrder.column) {
+            q = q.order(activeOrder.column, { ascending: Boolean(activeOrder.ascending) });
+          }
+          const pageRes = await q;
+          if (pageRes.error) {
+            return { data: allRows, error: pageRes.error };
+          }
+          const chunk = Array.isArray(pageRes.data) ? pageRes.data : [];
+          for (let i = 0; i < chunk.length; i++) {
+            allRows.push(chunk[i]);
+          }
+          if (chunk.length < PAGE_SIZE) break;
+        }
+
+        return { data: allRows, error: null };
+      }
+
+      async function loadAdminInstrutoresIfNeeded() {
+        if (!state.isAdmin || state.sgeLoadedOnce) return;
+        state.sgeLoadedOnce = true;
+
+        try {
+          const sgeRes = await fetchInstrutoresFromSge({ interactive: false, syncToLocalTable: false });
+          if (!sgeRes || !sgeRes.ok || state.instrutores.length === 0) {
+            const client = getSupabase();
+            const localInstrRes = await client.from('instrutores').select('nome').order('nome', { ascending: true });
+            if (!localInstrRes.error && Array.isArray(localInstrRes.data) && localInstrRes.data.length > 0) {
+              state.instrutores = Array.from(new Set(
+                localInstrRes.data.map(function (r) { return String(r.nome || '').trim(); }).filter(Boolean)
+              ));
+              state.instrutoresFonte = 'local';
+            }
+          }
+        } catch (_ignore) {
+          // Sem instrutores carregados silenciosamente; admin pode importar manualmente
+        }
+
+        if (els.kpiInstrutoresStatus && els.sgeSyncSubtitle) {
+          updateInstrutoresStatusUI();
+        }
+      }
+
       async function loadAllData() {
         if (!state.user || state.isLoadingData) return;
         state.isLoadingData = true;
-        hideAlert(els.dashboardAlert);
-        els.dashboardLoading.classList.remove('hidden');
-        els.refreshBtn.disabled = true;
+
+        hideAlert(els.ovAlert);
+        if (els.ovLoading) els.ovLoading.classList.remove('hidden');
+        if (els.ovRefreshBtn) els.ovRefreshBtn.disabled = true;
+
+        if (state.isAdmin && els.dashboardAlert) hideAlert(els.dashboardAlert);
+        if (state.isAdmin && els.dashboardLoading) els.dashboardLoading.classList.remove('hidden');
+        if (state.isAdmin && els.refreshBtn) els.refreshBtn.disabled = true;
 
         try {
           const client = getSupabase();
+          const inscSelectVariants = state.isAdmin
+            ? ['*']
+            : ['id, turma_id, cpf, status, created_at', 'id, turma_id, cpf, status', '*'];
 
-          async function fetchInscricoesAll() {
-            const firstTry = await client
-              .from('inscricoes')
-              .select('*')
-              .order('created_at', { ascending: false });
-            if (!firstTry.error) return firstTry;
-            const secondTry = await client
-              .from('inscricoes')
-              .select('*')
-              .order('id', { ascending: false });
-            if (!secondTry.error) return secondTry;
-            return client.from('inscricoes').select('*');
-          }
-
-          const [processosRes, cursosRes, turmasRes, inscricoesRes, sgeRes] = await Promise.all([
+          const [processosRes, cursosRes, turmasRes, inscricoesRes] = await Promise.all([
             client.from('processos_seletivos').select('*').order('created_at', { ascending: false }),
             client.from('cursos').select('*').order('nome', { ascending: true }),
-            client.from('turmas').select('*').order('data_inicio', { ascending: true }),
-            fetchInscricoesAll(),
-            fetchInstrutoresFromSge({ interactive: false, syncToLocalTable: false })
+            fetchAllRowsPaginated(client, 'turmas', ['*'], [{ column: 'data_inicio', ascending: true }, { column: 'id', ascending: true }, null]),
+            fetchAllRowsPaginated(client, 'inscricoes', inscSelectVariants, [{ column: 'created_at', ascending: false }, { column: 'id', ascending: false }, null])
           ]);
 
           if (cursosRes.error) throw new Error('Erro ao carregar cursos: ' + cursosRes.error.message);
@@ -3343,39 +4238,25 @@
 
           if (!processosRes.error && Array.isArray(processosRes.data)) {
             state.processosTableReady = true;
-            state.processos = processosRes.data;
-            hideAlert(els.processoSetupAlert);
+            state.processos = sortProcessosPrioritizingActive(processosRes.data);
+            if (state.isAdmin && els.processoSetupAlert) hideAlert(els.processoSetupAlert);
           } else {
             state.processosTableReady = false;
             state.processos = [];
             const detalheErro = processosRes.error && processosRes.error.message
               ? ' (Detalhe retornado pelo Supabase: ' + processosRes.error.message + ')'
               : '';
-            showAlert(
-              els.processoSetupAlert,
-              'Não foi possível acessar a tabela processos_seletivos' + detalheErro + '. Execute o arquivo supabase_processos_seletivos.sql atualizado no SQL Editor do Supabase e clique em "Atualizar".',
-              'warning'
-            );
+            if (state.isAdmin && els.processoSetupAlert) {
+              showAlert(
+                els.processoSetupAlert,
+                'Não foi possível acessar a tabela processos_seletivos' + detalheErro + '. Execute o arquivo supabase_processos_seletivos.sql atualizado no SQL Editor do Supabase e clique em "Atualizar".',
+                'warning'
+              );
+            }
           }
 
           state.cursos = Array.isArray(cursosRes.data) ? cursosRes.data : [];
           state.allTurmas = Array.isArray(turmasRes.data) ? turmasRes.data : [];
-
-          // Fallback: se SGE não retornou instrutores (ex: precisa login diferente), tenta tabela local se existir
-          if (!sgeRes || !sgeRes.ok || state.instrutores.length === 0) {
-            try {
-              const localInstrRes = await client.from('instrutores').select('nome').order('nome', { ascending: true });
-              if (!localInstrRes.error && Array.isArray(localInstrRes.data) && localInstrRes.data.length > 0) {
-                state.instrutores = Array.from(new Set(
-                  localInstrRes.data.map(function (r) { return String(r.nome || '').trim(); }).filter(Boolean)
-                ));
-                state.instrutoresFonte = 'local';
-              }
-            } catch (_ignore) {
-              // Sem fallback local
-            }
-          }
-          updateInstrutoresStatusUI();
 
           if (!inscricoesRes.error && Array.isArray(inscricoesRes.data)) {
             state.allInscricoes = inscricoesRes.data;
@@ -3386,97 +4267,173 @@
             }
           }
 
+          state.lastUpdatedAt = new Date();
           populateProcessosSelect();
           applySelectedProcessoContext();
+
+          if (state.isAdmin && state.viewMode === 'admin') {
+            loadAdminInstrutoresIfNeeded();
+          }
         } catch (err) {
-          showAlert(els.dashboardAlert, err && err.message ? err.message : 'Erro ao carregar dados do painel.', 'error');
+          const msg = err && err.message ? err.message : 'Erro ao carregar dados do painel.';
+          showAlert(els.ovAlert, msg, 'error');
+          if (state.isAdmin && els.dashboardAlert) {
+            showAlert(els.dashboardAlert, msg, 'error');
+          }
         } finally {
           state.isLoadingData = false;
-          els.dashboardLoading.classList.add('hidden');
-          els.refreshBtn.disabled = false;
+          if (els.ovLoading) els.ovLoading.classList.add('hidden');
+          if (els.ovRefreshBtn) els.ovRefreshBtn.disabled = false;
+          if (state.isAdmin && els.dashboardLoading) els.dashboardLoading.classList.add('hidden');
+          if (state.isAdmin && els.refreshBtn) els.refreshBtn.disabled = false;
         }
       }
 
       /* =====================================================================
-         9B. GESTÃO DE PROCESSOS SELETIVOS (1/2027, 2/2027, ATIVO / ENCERRADO)
+         9B. GESTÃO E SELEÇÃO AUTOMÁTICA DE PROCESSOS SELETIVOS
          ===================================================================== */
+      function isProcessoEmAndamento(proc) {
+        if (!proc) return false;
+        const st = normalizeText(proc.status);
+        return st === 'ativo' || st === 'em andamento' || st === 'aberto' || st === 'abertos' || st === 'vigente';
+      }
+
+      function sortProcessosPrioritizingActive(list) {
+        return (Array.isArray(list) ? list.slice() : []).sort(function (a, b) {
+          const aOpen = isProcessoEmAndamento(a) ? 0 : 1;
+          const bOpen = isProcessoEmAndamento(b) ? 0 : 1;
+          if (aOpen !== bOpen) return aOpen - bOpen;
+          const aTime = a && a.created_at ? Date.parse(a.created_at) : 0;
+          const bTime = b && b.created_at ? Date.parse(b.created_at) : 0;
+          return (Number.isFinite(bTime) ? bTime : 0) - (Number.isFinite(aTime) ? aTime : 0);
+        });
+      }
+
       function getSelectedProcesso() {
         if (!state.selectedProcessoId) return null;
         return state.processos.find(function (p) { return String(p.id) === String(state.selectedProcessoId); }) || null;
       }
 
       function populateProcessosSelect() {
-        els.processoSelect.replaceChildren();
+        if (els.ovProcessoSelect) {
+          els.ovProcessoSelect.replaceChildren();
+        }
+        if (state.isAdmin && els.processoSelect) {
+          els.processoSelect.replaceChildren();
+        }
 
         if (!state.processosTableReady) {
-          const opt = document.createElement('option');
-          opt.value = '';
-          opt.textContent = 'Todos os registros (configure processos_seletivos no SQL)';
-          els.processoSelect.appendChild(opt);
-          els.processoSelect.disabled = true;
-          els.newProcessoBtn.disabled = true;
-          els.editProcessoBtn.classList.add('hidden');
-          els.toggleProcessoStatusBtn.classList.add('hidden');
-          els.deleteProcessoBtn.classList.add('hidden');
-          els.processoStatusBadge.className = 'badge badge-blocked';
-          els.processoStatusBadge.textContent = 'SQL pendente';
-          els.processoPublicStatusText.textContent = '';
+          if (els.ovProcessoSelectWrap) els.ovProcessoSelectWrap.classList.add('hidden');
+          if (els.ovOpenCountBadge) els.ovOpenCountBadge.classList.add('hidden');
+          if (state.isAdmin && els.processoSelect) {
+            const opt = document.createElement('option');
+            opt.value = '';
+            opt.textContent = 'Todos os registros (configure processos_seletivos no SQL)';
+            els.processoSelect.appendChild(opt);
+            els.processoSelect.disabled = true;
+            els.newProcessoBtn.disabled = true;
+            els.editProcessoBtn.classList.add('hidden');
+            els.toggleProcessoStatusBtn.classList.add('hidden');
+            els.deleteProcessoBtn.classList.add('hidden');
+            els.processoStatusBadge.className = 'badge badge-blocked';
+            els.processoStatusBadge.textContent = 'SQL pendente';
+            els.processoPublicStatusText.textContent = '';
+          }
           state.selectedProcessoId = '';
           return;
         }
 
-        els.processoSelect.disabled = false;
-        els.newProcessoBtn.disabled = false;
+        if (state.isAdmin && els.processoSelect) {
+          els.processoSelect.disabled = false;
+          els.newProcessoBtn.disabled = false;
+        }
 
         if (state.processos.length === 0) {
-          const emptyOpt = document.createElement('option');
-          emptyOpt.value = '';
-          emptyOpt.textContent = 'Nenhum processo cadastrado — clique em "+ Novo Processo"';
-          els.processoSelect.appendChild(emptyOpt);
+          if (els.ovProcessoSelectWrap) els.ovProcessoSelectWrap.classList.add('hidden');
+          if (els.ovOpenCountBadge) els.ovOpenCountBadge.classList.add('hidden');
+          if (state.isAdmin && els.processoSelect) {
+            const emptyOpt = document.createElement('option');
+            emptyOpt.value = '';
+            emptyOpt.textContent = 'Nenhum processo cadastrado — clique em "+ Novo Processo"';
+            els.processoSelect.appendChild(emptyOpt);
+          }
           state.selectedProcessoId = '';
           return;
+        }
+
+        const openProcs = state.processos.filter(isProcessoEmAndamento);
+        if (els.ovOpenCountBadge) {
+          if (openProcs.length > 1) {
+            els.ovOpenCountBadge.textContent = openProcs.length + ' em andamento';
+            els.ovOpenCountBadge.classList.remove('hidden');
+          } else {
+            els.ovOpenCountBadge.classList.add('hidden');
+          }
         }
 
         state.processos.forEach(function (proc) {
-          const opt = document.createElement('option');
-          opt.value = String(proc.id);
-          const tag = proc.status === 'Ativo' ? ' [ATIVO]' : ' [ENCERRADO]';
-          opt.textContent = String(proc.codigo) + ' — ' + String(proc.titulo || 'Processo Seletivo') + tag;
-          els.processoSelect.appendChild(opt);
+          const isOpen = isProcessoEmAndamento(proc);
+          const tag = isOpen ? ' [EM ANDAMENTO]' : ' [ENCERRADO]';
+          const label = String(proc.codigo) + ' — ' + String(proc.titulo || 'Processo Seletivo') + tag;
+
+          if (els.ovProcessoSelect) {
+            const ovOpt = document.createElement('option');
+            ovOpt.value = String(proc.id);
+            ovOpt.textContent = label;
+            els.ovProcessoSelect.appendChild(ovOpt);
+          }
+          if (state.isAdmin && els.processoSelect) {
+            const opt = document.createElement('option');
+            opt.value = String(proc.id);
+            opt.textContent = label;
+            els.processoSelect.appendChild(opt);
+          }
         });
 
-        // Preserva seleção atual ou seleciona o processo Ativo (ou o mais recente)
+        // Preserva seleção atual ou seleciona automaticamente o processo em andamento (ou o mais recente)
         const stillExists = state.selectedProcessoId && state.processos.some(function (p) {
           return String(p.id) === String(state.selectedProcessoId);
         });
         if (!stillExists) {
-          const activeProc = state.processos.find(function (p) { return p.status === 'Ativo'; });
-          state.selectedProcessoId = activeProc ? String(activeProc.id) : String(state.processos[0].id);
+          const activeProc = openProcs[0] || state.processos[0];
+          state.selectedProcessoId = activeProc ? String(activeProc.id) : '';
         }
-        els.processoSelect.value = state.selectedProcessoId;
+
+        if (els.ovProcessoSelect) {
+          els.ovProcessoSelect.value = state.selectedProcessoId;
+        }
+        if (els.ovProcessoSelectWrap) {
+          els.ovProcessoSelectWrap.classList.toggle('hidden', state.processos.length <= 1);
+        }
+        if (state.isAdmin && els.processoSelect) {
+          els.processoSelect.value = state.selectedProcessoId;
+        }
       }
 
       function applySelectedProcessoContext() {
         const selectedProc = getSelectedProcesso();
-        const activePublicProc = state.processos.find(function (p) { return p.status === 'Ativo'; }) || null;
+        const activePublicProc = state.processos.find(isProcessoEmAndamento) || null;
+        state.overviewCursoFilter = '';
 
         if (state.processosTableReady && selectedProc) {
-          const isAtivo = selectedProc.status === 'Ativo';
-          els.processoStatusBadge.className = 'badge ' + (isAtivo ? 'badge-active' : 'badge-inactive');
-          els.processoStatusBadge.textContent = isAtivo ? 'ATIVO (Aberto ao Público)' : 'ENCERRADO';
+          const isAtivo = isProcessoEmAndamento(selectedProc);
+          if (state.isAdmin && els.processoStatusBadge) {
+            els.processoStatusBadge.className = 'badge ' + (isAtivo ? 'badge-active' : 'badge-inactive');
+            els.processoStatusBadge.textContent = isAtivo ? 'ATIVO (Aberto ao Público)' : 'ENCERRADO';
 
-          els.toggleProcessoStatusBtn.classList.remove('hidden');
-          els.toggleProcessoStatusBtn.className = isAtivo
-            ? 'btn btn-warning-outline btn-sm'
-            : 'btn btn-success-outline btn-sm';
-          els.toggleProcessoStatusBtn.textContent = isAtivo ? 'Encerrar Processo' : 'Ativar na Página Pública';
+            els.toggleProcessoStatusBtn.classList.remove('hidden');
+            els.toggleProcessoStatusBtn.className = isAtivo
+              ? 'btn btn-warning-outline btn-sm'
+              : 'btn btn-success-outline btn-sm';
+            els.toggleProcessoStatusBtn.textContent = isAtivo ? 'Encerrar Processo' : 'Ativar na Página Pública';
 
-          els.editProcessoBtn.classList.remove('hidden');
-          els.deleteProcessoBtn.classList.remove('hidden');
+            els.editProcessoBtn.classList.remove('hidden');
+            els.deleteProcessoBtn.classList.remove('hidden');
 
-          els.processoPublicStatusText.textContent = activePublicProc
-            ? 'No ar agora: ' + activePublicProc.codigo + ' (' + activePublicProc.titulo + ')'
-            : 'No ar agora: Inscrições Encerradas (nenhum processo ativo)';
+            els.processoPublicStatusText.textContent = activePublicProc
+              ? 'No ar agora: ' + activePublicProc.codigo + ' (' + activePublicProc.titulo + ')'
+              : 'No ar agora: Inscrições Encerradas (nenhum processo ativo)';
+          }
 
           // Filtra turmas e inscrições pertencentes exclusivamente ao processo selecionado
           state.turmas = state.allTurmas.filter(function (t) {
@@ -3487,7 +4444,7 @@
             return turmaIds.has(String(i.turma_id));
           });
         } else {
-          if (state.processosTableReady) {
+          if (state.isAdmin && state.processosTableReady && els.processoStatusBadge) {
             els.processoStatusBadge.className = 'badge badge-inactive';
             els.processoStatusBadge.textContent = 'Sem processo';
             els.toggleProcessoStatusBtn.classList.add('hidden');
@@ -3509,15 +4466,514 @@
         });
         state.inscritosPorTurma = counts;
 
-        // Limpa seleção de turma nos filtros de inscrições para não apontar para turma de outro processo
-        els.inscFilterTurma.value = '';
+        // Atualiza sempre a visão compacta de Indicadores e Atalhos
+        renderOverviewDashboard();
 
-        populateFilterCursoSelect();
-        populateInscFilterSelects();
-        populateClassifTurmaSelect();
-        updateKPIs();
-        renderCoursesAndTurmas();
-        renderInscricoes();
+        // Atualiza os componentes da visão completa apenas para Admin
+        if (state.isAdmin && els.coursesList) {
+          if (els.inscFilterTurma) els.inscFilterTurma.value = '';
+          populateFilterCursoSelect();
+          populateInscFilterSelects();
+          populateClassifTurmaSelect();
+          updateKPIs();
+          renderCoursesAndTurmas();
+          renderInscricoes();
+        }
+      }
+
+      /* =====================================================================
+         9C. INDICADORES & BREAKDOWN COMPACTO (ADMIN, OPERACIONAL, DIRETORA)
+         ===================================================================== */
+      function normalizeCpfDigits(rawCpf) {
+        return onlyDigits(rawCpf);
+      }
+
+      function computeOverviewMetrics() {
+        const activeTurmas = state.turmas.filter(function (t) {
+          return normalizeText(t.status || 'Ativo') === 'ativo';
+        });
+        const vagasSourceTurmas = activeTurmas.length > 0 ? activeTurmas : state.turmas;
+        const usingInactiveVagasFallback = activeTurmas.length === 0 && state.turmas.length > 0;
+
+        let totalVagas = 0;
+        let abertasTurmas = 0;
+        let turmasLotadas = 0;
+
+        vagasSourceTurmas.forEach(function (t) {
+          const vagas = Number(t.vagas_limite);
+          if (Number.isFinite(vagas) && vagas > 0) {
+            totalVagas += vagas;
+          }
+        });
+
+        state.turmas.forEach(function (t) {
+          const isAtiva = normalizeText(t.status || 'Ativo') === 'ativo';
+          if (isAtiva && t.matriculas_bloqueadas !== true) {
+            abertasTurmas += 1;
+          }
+          const vagas = Number(t.vagas_limite) || 0;
+          const insc = state.inscritosPorTurma.get(String(t.id)) || 0;
+          if (vagas > 0 && insc >= vagas) {
+            turmasLotadas += 1;
+          }
+        });
+
+        const totalInscricoes = state.inscricoes.length;
+        const cpfCounts = new Map();
+        state.inscricoes.forEach(function (insc) {
+          const cpf = normalizeCpfDigits(insc && insc.cpf);
+          if (cpf.length > 0) {
+            cpfCounts.set(cpf, (cpfCounts.get(cpf) || 0) + 1);
+          }
+        });
+
+        const cpfsUnicos = cpfCounts.size;
+        let multiCpfCount = 0;
+        cpfCounts.forEach(function (cnt) {
+          if (cnt > 1) multiCpfCount += 1;
+        });
+
+        const ocupacaoPct = totalVagas > 0 ? Math.round((totalInscricoes / totalVagas) * 100) : 0;
+        const concorrencia = totalVagas > 0 ? (totalInscricoes / totalVagas) : 0;
+        const mediaPorTurma = state.turmas.length > 0 ? (totalInscricoes / state.turmas.length) : 0;
+        const mediaPorCpf = cpfsUnicos > 0 ? (totalInscricoes / cpfsUnicos) : 0;
+
+        // Agrupamento por curso vinculado ao processo selecionado
+        const turmaToCourseKey = new Map();
+        const courseMap = new Map();
+
+        state.turmas.forEach(function (t) {
+          const cursoNome = String(t.curso_nome || 'Curso sem nome').trim() || 'Curso sem nome';
+          const key = normalizeText(cursoNome);
+          turmaToCourseKey.set(String(t.id), key);
+
+          if (!courseMap.has(key)) {
+            courseMap.set(key, {
+              key: key,
+              cursoNome: cursoNome,
+              turmasTotal: 0,
+              turmasAtivas: 0,
+              turmasAbertas: 0,
+              vagasAtivas: 0,
+              vagasTodas: 0,
+              inscritos: 0,
+              cpfSet: new Set()
+            });
+          }
+
+          const entry = courseMap.get(key);
+          entry.turmasTotal += 1;
+          const isAtiva = normalizeText(t.status || 'Ativo') === 'ativo';
+          const v = Number(t.vagas_limite);
+          const validVagas = Number.isFinite(v) && v > 0 ? v : 0;
+          entry.vagasTodas += validVagas;
+          if (isAtiva) {
+            entry.turmasAtivas += 1;
+            entry.vagasAtivas += validVagas;
+            if (t.matriculas_bloqueadas !== true) {
+              entry.turmasAbertas += 1;
+            }
+          }
+        });
+
+        state.inscricoes.forEach(function (insc) {
+          const key = turmaToCourseKey.get(String(insc && insc.turma_id));
+          if (!key || !courseMap.has(key)) return;
+          const entry = courseMap.get(key);
+          entry.inscritos += 1;
+          const cpf = normalizeCpfDigits(insc && insc.cpf);
+          if (cpf.length > 0) entry.cpfSet.add(cpf);
+        });
+
+        const cursosBreakdown = Array.from(courseMap.values()).map(function (c) {
+          const vagas = c.turmasAtivas > 0 ? c.vagasAtivas : c.vagasTodas;
+          const cpfs = c.cpfSet.size;
+          const pct = vagas > 0 ? Math.round((c.inscritos / vagas) * 100) : 0;
+          const conc = vagas > 0 ? (c.inscritos / vagas) : 0;
+          return {
+            key: c.key,
+            cursoNome: c.cursoNome,
+            turmasTotal: c.turmasTotal,
+            turmasAtivas: c.turmasAtivas,
+            turmasAbertas: c.turmasAbertas,
+            vagas: vagas,
+            inscritos: c.inscritos,
+            cpfsUnicos: cpfs,
+            ocupacaoPct: pct,
+            concorrencia: conc
+          };
+        }).sort(function (a, b) {
+          if (b.inscritos !== a.inscritos) return b.inscritos - a.inscritos;
+          if (b.vagas !== a.vagas) return b.vagas - a.vagas;
+          return a.cursoNome.localeCompare(b.cursoNome, 'pt-BR');
+        });
+
+        const turmasBreakdown = state.turmas.map(function (t) {
+          const inscritos = state.inscritosPorTurma.get(String(t.id)) || 0;
+          const v = Number(t.vagas_limite);
+          const vagas = Number.isFinite(v) && v > 0 ? v : 0;
+          const isAtiva = normalizeText(t.status || 'Ativo') === 'ativo';
+          const isBloqueada = t.matriculas_bloqueadas === true;
+          const pct = vagas > 0 ? Math.round((inscritos / vagas) * 100) : 0;
+          const conc = vagas > 0 ? (inscritos / vagas) : 0;
+          return {
+            turma: t,
+            cursoNome: String(t.curso_nome || '—'),
+            cursoKey: normalizeText(t.curso_nome || ''),
+            nomeCurto: extractBaseTurmaName(t.identificador, t.turno, t.dia_semana) || String(t.identificador || ('Turma #' + t.id)),
+            turnoDia: [t.turno, t.dia_semana].filter(Boolean).join(' • '),
+            isAtiva: isAtiva,
+            isBloqueada: isBloqueada,
+            vagas: vagas,
+            inscritos: inscritos,
+            ocupacaoPct: pct,
+            concorrencia: conc
+          };
+        }).sort(function (a, b) {
+          const cmpCurso = a.cursoNome.localeCompare(b.cursoNome, 'pt-BR');
+          if (cmpCurso !== 0) return cmpCurso;
+          return b.inscritos - a.inscritos;
+        });
+
+        return {
+          cursosCount: cursosBreakdown.length,
+          turmasTotal: state.turmas.length,
+          turmasAtivas: activeTurmas.length,
+          turmasAbertas: abertasTurmas,
+          turmasLotadas: turmasLotadas,
+          usingInactiveVagasFallback: usingInactiveVagasFallback,
+          totalVagas: totalVagas,
+          totalInscricoes: totalInscricoes,
+          cpfsUnicos: cpfsUnicos,
+          multiCpfCount: multiCpfCount,
+          mediaPorTurma: mediaPorTurma,
+          mediaPorCpf: mediaPorCpf,
+          ocupacaoPct: ocupacaoPct,
+          concorrencia: concorrencia,
+          cursosBreakdown: cursosBreakdown,
+          turmasBreakdown: turmasBreakdown
+        };
+      }
+
+      function formatDecimalBR(num, decimals) {
+        return Number(num || 0).toLocaleString('pt-BR', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+      }
+
+      function renderOverviewDashboard() {
+        if (!els.overviewWorkspaceView) return;
+
+        const selectedProc = getSelectedProcesso();
+        const metrics = computeOverviewMetrics();
+
+        // Cabeçalho do processo selecionado
+        if (state.processosTableReady && selectedProc) {
+          const isOpen = isProcessoEmAndamento(selectedProc);
+          const tituloProc = String(selectedProc.titulo || ('Processo Seletivo ' + selectedProc.codigo));
+          els.ovProcessoTitulo.textContent = selectedProc.codigo && !tituloProc.includes(selectedProc.codigo)
+            ? selectedProc.codigo + ' — ' + tituloProc
+            : tituloProc;
+          els.ovProcessoStatusBadge.className = 'badge ' + (isOpen ? 'badge-active' : 'badge-inactive');
+          els.ovProcessoStatusBadge.textContent = isOpen ? 'Em andamento' : 'Encerrado';
+        } else if (state.processosTableReady) {
+          els.ovProcessoTitulo.textContent = 'Nenhum processo seletivo cadastrado';
+          els.ovProcessoStatusBadge.className = 'badge badge-neutral';
+          els.ovProcessoStatusBadge.textContent = 'Sem processo';
+        } else {
+          els.ovProcessoTitulo.textContent = 'Processo Seletivo CCP (Visão Geral)';
+          els.ovProcessoStatusBadge.className = 'badge badge-blocked';
+          els.ovProcessoStatusBadge.textContent = 'Tabela processos_seletivos indisponível';
+        }
+
+        if (els.ovUpdatedAt && state.lastUpdatedAt) {
+          els.ovUpdatedAt.textContent = 'Atualizado às ' + state.lastUpdatedAt.toLocaleTimeString('pt-BR', {
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+        }
+
+        // KPIs
+        els.ovKpiVagas.textContent = metrics.totalVagas.toLocaleString('pt-BR');
+        els.ovKpiCursosBadge.textContent = metrics.cursosCount + (metrics.cursosCount === 1 ? ' curso' : ' cursos');
+        els.ovKpiVagasSub.textContent = metrics.usingInactiveVagasFallback
+          ? metrics.turmasTotal + ' turma(s) encerrada(s)/inativa(s)'
+          : metrics.turmasAbertas + ' aberta(s) de ' + metrics.turmasTotal + ' turma(s)';
+
+        els.ovKpiInscricoes.textContent = metrics.totalInscricoes.toLocaleString('pt-BR');
+        els.ovKpiMediaTurmaBadge.textContent = formatDecimalBR(metrics.mediaPorTurma, 1) + '/turma';
+        els.ovKpiInscricoesSub.textContent = metrics.turmasTotal > 0
+          ? 'distribuídas em ' + metrics.turmasTotal + (metrics.turmasTotal === 1 ? ' turma' : ' turmas')
+          : 'nenhuma turma vinculada';
+
+        els.ovKpiCpfsUnicos.textContent = metrics.cpfsUnicos.toLocaleString('pt-BR');
+        els.ovKpiMultiCpfBadge.textContent = formatDecimalBR(metrics.mediaPorCpf, 2) + ' insc/CPF';
+        els.ovKpiCpfsSub.textContent = metrics.multiCpfCount > 0
+          ? metrics.multiCpfCount.toLocaleString('pt-BR') + ' candidato(s) com 2+ inscrições'
+          : 'CPFs distintos normalizados';
+
+        els.ovKpiConcorrencia.textContent = metrics.totalVagas > 0 ? (metrics.ocupacaoPct + '%') : '—';
+        els.ovKpiConcorrenciaBadge.textContent = formatDecimalBR(metrics.concorrencia, 2) + ' cand./vaga';
+        els.ovKpiConcorrenciaSub.textContent = metrics.turmasLotadas + ' de ' + metrics.turmasTotal + ' turma(s) com 100%+';
+
+        if (els.ovKpiOccFill) {
+          els.ovKpiOccFill.style.width = Math.min(100, metrics.ocupacaoPct) + '%';
+          els.ovKpiOccFill.className = 'ov-kpi-progress-fill' +
+            (metrics.ocupacaoPct >= 100 ? ' is-full' : metrics.ocupacaoPct >= 80 ? ' is-high' : '');
+        }
+
+        renderOverviewCursosTable(metrics);
+        renderOverviewTurmasTable(metrics);
+      }
+
+      function buildMiniDemandCell(inscritos, vagas, pct, conc) {
+        const td = document.createElement('td');
+        td.className = 'is-num';
+
+        const wrap = document.createElement('div');
+        wrap.className = 'ov-mini-bar-wrap';
+
+        const lbl = document.createElement('span');
+        lbl.className = 'ov-mini-bar-label';
+        lbl.textContent = vagas > 0
+          ? pct + '% • ' + formatDecimalBR(conc, 2) + 'x'
+          : inscritos + ' insc.';
+
+        const bar = document.createElement('div');
+        bar.className = 'ov-mini-bar';
+        const fill = document.createElement('div');
+        fill.className = 'ov-mini-bar-fill' + (pct >= 100 ? ' is-full' : pct >= 80 ? ' is-high' : '');
+        fill.style.width = (vagas > 0 ? Math.min(100, pct) : 0) + '%';
+        bar.appendChild(fill);
+
+        wrap.appendChild(lbl);
+        wrap.appendChild(bar);
+        td.appendChild(wrap);
+        return td;
+      }
+
+      function renderOverviewCursosTable(metrics) {
+        if (!els.ovCursosTableWrap) return;
+        els.ovCursosTableWrap.replaceChildren();
+
+        const rows = metrics.cursosBreakdown;
+        els.ovCursosCount.textContent = rows.length + (rows.length === 1 ? ' curso' : ' cursos');
+
+        if (rows.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'ov-empty';
+          empty.textContent = 'Nenhum curso com turmas vinculadas neste processo seletivo.';
+          els.ovCursosTableWrap.appendChild(empty);
+          return;
+        }
+
+        const table = document.createElement('table');
+        table.className = 'ov-table';
+
+        const thead = document.createElement('thead');
+        const headTr = document.createElement('tr');
+        [
+          { label: 'Curso', num: false },
+          { label: 'Turmas', num: true },
+          { label: 'Vagas', num: true },
+          { label: 'Inscritos', num: true },
+          { label: 'CPFs', num: true },
+          { label: 'Demanda', num: true }
+        ].forEach(function (col) {
+          const th = document.createElement('th');
+          th.textContent = col.label;
+          if (col.num) th.className = 'is-num';
+          headTr.appendChild(th);
+        });
+        thead.appendChild(headTr);
+        table.appendChild(thead);
+
+        const tbody = document.createElement('tbody');
+        rows.forEach(function (c) {
+          const tr = document.createElement('tr');
+          const isSelected = state.overviewCursoFilter === c.key;
+          tr.className = 'is-clickable' + (isSelected ? ' is-selected' : '');
+          tr.title = isSelected ? 'Clique para mostrar todas as turmas' : 'Clique para filtrar turmas de ' + c.cursoNome;
+
+          const tdNome = document.createElement('td');
+          const titleDiv = document.createElement('div');
+          titleDiv.className = 'ov-cell-title';
+          titleDiv.textContent = c.cursoNome;
+          const subDiv = document.createElement('div');
+          subDiv.className = 'ov-cell-sub';
+          subDiv.textContent = c.turmasAbertas + ' aberta(s) de ' + c.turmasTotal;
+          tdNome.appendChild(titleDiv);
+          tdNome.appendChild(subDiv);
+          tr.appendChild(tdNome);
+
+          const tdTurmas = document.createElement('td');
+          tdTurmas.className = 'is-num';
+          tdTurmas.textContent = String(c.turmasTotal);
+          tr.appendChild(tdTurmas);
+
+          const tdVagas = document.createElement('td');
+          tdVagas.className = 'is-num';
+          tdVagas.textContent = c.vagas.toLocaleString('pt-BR');
+          tr.appendChild(tdVagas);
+
+          const tdInsc = document.createElement('td');
+          tdInsc.className = 'is-num';
+          tdInsc.style.fontWeight = '700';
+          tdInsc.textContent = c.inscritos.toLocaleString('pt-BR');
+          tr.appendChild(tdInsc);
+
+          const tdCpfs = document.createElement('td');
+          tdCpfs.className = 'is-num';
+          tdCpfs.textContent = c.cpfsUnicos.toLocaleString('pt-BR');
+          tr.appendChild(tdCpfs);
+
+          tr.appendChild(buildMiniDemandCell(c.inscritos, c.vagas, c.ocupacaoPct, c.concorrencia));
+
+          tr.addEventListener('click', function () {
+            state.overviewCursoFilter = (state.overviewCursoFilter === c.key) ? '' : c.key;
+            if (window.innerWidth < 1024 && state.overviewCursoFilter) {
+              setOverviewMobileTab('turmas');
+            }
+            renderOverviewCursosTable(metrics);
+            renderOverviewTurmasTable(metrics);
+          });
+
+          tbody.appendChild(tr);
+        });
+
+        table.appendChild(tbody);
+        els.ovCursosTableWrap.appendChild(table);
+      }
+
+      function renderOverviewTurmasTable(metrics) {
+        if (!els.ovTurmasTableWrap) return;
+        els.ovTurmasTableWrap.replaceChildren();
+
+        const activeCourseEntry = state.overviewCursoFilter
+          ? metrics.cursosBreakdown.find(function (c) { return c.key === state.overviewCursoFilter; })
+          : null;
+
+        if (els.ovActiveCursoFilterChip && els.ovActiveCursoFilterText) {
+          if (activeCourseEntry) {
+            els.ovActiveCursoFilterText.textContent = activeCourseEntry.cursoNome;
+            els.ovActiveCursoFilterChip.classList.remove('hidden');
+          } else {
+            els.ovActiveCursoFilterChip.classList.add('hidden');
+          }
+        }
+
+        const q = normalizeText(state.overviewTurmaSearch);
+        const statusFilter = state.overviewTurmaStatusFilter;
+
+        const filtered = metrics.turmasBreakdown.filter(function (row) {
+          if (state.overviewCursoFilter && row.cursoKey !== state.overviewCursoFilter) return false;
+          if (statusFilter === 'abertas' && (!row.isAtiva || row.isBloqueada)) return false;
+          if (statusFilter === 'bloqueadas' && (row.isAtiva && !row.isBloqueada)) return false;
+          if (q) {
+            const match = normalizeText(row.cursoNome).includes(q) ||
+              normalizeText(row.nomeCurto).includes(q) ||
+              normalizeText(row.turnoDia).includes(q);
+            if (!match) return false;
+          }
+          return true;
+        });
+
+        els.ovTurmasCount.textContent = filtered.length === metrics.turmasBreakdown.length
+          ? filtered.length + (filtered.length === 1 ? ' turma' : ' turmas')
+          : filtered.length + ' de ' + metrics.turmasBreakdown.length;
+
+        if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'ov-empty';
+          empty.textContent = metrics.turmasBreakdown.length === 0
+            ? 'Nenhuma turma cadastrada neste processo seletivo.'
+            : 'Nenhuma turma encontrada para os filtros aplicados.';
+          els.ovTurmasTableWrap.appendChild(empty);
+          return;
+        }
+
+        const table = document.createElement('table');
+        table.className = 'ov-table';
+
+        const thead = document.createElement('thead');
+        const headTr = document.createElement('tr');
+        [
+          { label: 'Turma / Curso', num: false },
+          { label: 'Situação', num: false },
+          { label: 'Vagas', num: true },
+          { label: 'Inscritos', num: true },
+          { label: 'Ocupação', num: true }
+        ].forEach(function (col) {
+          const th = document.createElement('th');
+          th.textContent = col.label;
+          if (col.num) th.className = 'is-num';
+          headTr.appendChild(th);
+        });
+        thead.appendChild(headTr);
+        table.appendChild(thead);
+
+        const tbody = document.createElement('tbody');
+        filtered.forEach(function (row) {
+          const tr = document.createElement('tr');
+
+          const tdTurma = document.createElement('td');
+          const titleDiv = document.createElement('div');
+          titleDiv.className = 'ov-cell-title';
+          titleDiv.textContent = row.cursoNome + ' • ' + row.nomeCurto;
+          const subDiv = document.createElement('div');
+          subDiv.className = 'ov-cell-sub';
+          subDiv.textContent = row.turnoDia || 'Horário conforme edital';
+          tdTurma.appendChild(titleDiv);
+          tdTurma.appendChild(subDiv);
+          tr.appendChild(tdTurma);
+
+          const tdStatus = document.createElement('td');
+          if (!row.isAtiva) {
+            tdStatus.appendChild(createBadge('Inativa', 'badge-inactive'));
+          } else if (row.isBloqueada) {
+            tdStatus.appendChild(createBadge('Bloqueada', 'badge-blocked'));
+          } else {
+            tdStatus.appendChild(createBadge('Aberta', 'badge-active'));
+          }
+          tr.appendChild(tdStatus);
+
+          const tdVagas = document.createElement('td');
+          tdVagas.className = 'is-num';
+          tdVagas.textContent = row.vagas > 0 ? row.vagas.toLocaleString('pt-BR') : '—';
+          tr.appendChild(tdVagas);
+
+          const tdInsc = document.createElement('td');
+          tdInsc.className = 'is-num';
+          tdInsc.style.fontWeight = '700';
+          tdInsc.textContent = row.inscritos.toLocaleString('pt-BR');
+          tr.appendChild(tdInsc);
+
+          tr.appendChild(buildMiniDemandCell(row.inscritos, row.vagas, row.ocupacaoPct, row.concorrencia));
+          tbody.appendChild(tr);
+        });
+
+        table.appendChild(tbody);
+        els.ovTurmasTableWrap.appendChild(table);
+      }
+
+      function setOverviewMobileTab(tabName) {
+        const isTurmas = tabName === 'turmas';
+        state.overviewMobileTab = isTurmas ? 'turmas' : 'cursos';
+        if (els.ovMobTabCursos) {
+          els.ovMobTabCursos.classList.toggle('is-active', !isTurmas);
+          els.ovMobTabCursos.setAttribute('aria-selected', String(!isTurmas));
+        }
+        if (els.ovMobTabTurmas) {
+          els.ovMobTabTurmas.classList.toggle('is-active', isTurmas);
+          els.ovMobTabTurmas.setAttribute('aria-selected', String(isTurmas));
+        }
+        if (els.ovCursosPanel) {
+          els.ovCursosPanel.classList.toggle('is-mobile-hidden', isTurmas);
+        }
+        if (els.ovTurmasPanel) {
+          els.ovTurmasPanel.classList.toggle('is-mobile-hidden', !isTurmas);
+        }
       }
 
       function openProcessoModal(proc) {
@@ -5865,31 +7321,189 @@
       }
 
       /* =====================================================================
-         15. EVENT LISTENERS E BOOT
+         15. RBAC, ALTERNÂNCIA DE VISÃO E BOOT
          ===================================================================== */
-      function bindEvents() {
+      function resolveNormalizedRole(ctx, profile) {
+        let rawRole = (profile && profile.primaryRole) ? profile.primaryRole : '';
+
+        if (!rawRole && ctx && ctx.profile && ctx.profile.primaryRole) {
+          rawRole = ctx.profile.primaryRole;
+        }
+
+        if (!rawRole && document.body) {
+          if (document.body.classList.contains('admin-mode')) rawRole = 'admin';
+          else if (document.body.classList.contains('diretora-mode')) rawRole = 'diretora';
+          else if (document.body.classList.contains('operacional-mode')) rawRole = 'operacional';
+          else if (document.body.classList.contains('instrutor-mode')) rawRole = 'instrutor';
+        }
+
+        return String(rawRole || '').trim().toLowerCase();
+      }
+
+      function applyRoleHeaderBadge(primaryRole) {
+        if (!els.ovRoleBadge) return;
+        const norm = String(primaryRole || '').trim().toLowerCase();
+        if (norm === 'admin') {
+          els.ovRoleBadge.className = 'ov-role-badge ov-role-badge--admin';
+          els.ovRoleBadge.textContent = 'Perfil: Admin';
+        } else if (norm === 'diretora') {
+          els.ovRoleBadge.className = 'ov-role-badge ov-role-badge--diretora';
+          els.ovRoleBadge.textContent = 'Perfil: Diretora';
+        } else {
+          els.ovRoleBadge.className = 'ov-role-badge ov-role-badge--operacional';
+          els.ovRoleBadge.textContent = 'Perfil: ' + (primaryRole || 'Operacional');
+        }
+      }
+
+      function enforceNonAdminIsolation() {
+        if (state.isAdmin) return;
+
+        [els.adminView, els.adminModalsRoot, els.openAdminModeBtn].forEach(function (node) {
+          if (node && node.parentNode) {
+            node.parentNode.removeChild(node);
+          }
+        });
+
+        els.adminView = null;
+        els.adminModalsRoot = null;
+        els.openAdminModeBtn = null;
+        els.coursesList = null;
+        els.processoSelect = null;
+
+        try {
+          const url = new URL(window.location.href);
+          if (url.searchParams.has('modo')) {
+            url.searchParams.delete('modo');
+            window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
+          }
+        } catch (_err) {}
+      }
+
+      function setViewMode(mode) {
+        let nextMode = mode === 'admin' ? 'admin' : 'overview';
+        if (nextMode === 'admin' && !state.isAdmin) {
+          nextMode = 'overview';
+        }
+        state.viewMode = nextMode;
+
+        const isAdminView = nextMode === 'admin';
+        if (els.overviewWorkspaceView) {
+          els.overviewWorkspaceView.classList.toggle('hidden', isAdminView);
+        }
+        if (els.adminView) {
+          els.adminView.classList.toggle('hidden', !isAdminView);
+        }
+        document.body.classList.toggle('selecao-overview-active', !isAdminView);
+
+        if (isAdminView) {
+          loadAdminInstrutoresIfNeeded();
+          if (els.coursesList) {
+            populateFilterCursoSelect();
+            populateInscFilterSelects();
+            populateClassifTurmaSelect();
+            updateKPIs();
+            renderCoursesAndTurmas();
+            renderInscricoes();
+          }
+        }
+      }
+
+      async function handleCopyInscricaoLink(buttonEl) {
+        if (!buttonEl) return;
+        const publicUrl = new URL('../inscricao.html', window.location.href).href;
+        const originalText = buttonEl.textContent;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(publicUrl);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = publicUrl;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          buttonEl.textContent = 'Link copiado!';
+          showToast('Link da página de inscrição copiado!', 'success');
+          setTimeout(function () { buttonEl.textContent = originalText; }, 2200);
+        } catch (_err) {
+          window.prompt('Copie o link da página pública de inscrição:', publicUrl);
+        }
+      }
+
+      function bindOverviewEvents() {
+        if (els.ovCopyInscricaoLinkBtn) {
+          els.ovCopyInscricaoLinkBtn.addEventListener('click', function () {
+            handleCopyInscricaoLink(els.ovCopyInscricaoLinkBtn);
+          });
+        }
+
+        if (els.ovRefreshBtn) {
+          els.ovRefreshBtn.addEventListener('click', loadAllData);
+        }
+
+        if (els.ovProcessoSelect) {
+          els.ovProcessoSelect.addEventListener('change', function () {
+            state.selectedProcessoId = els.ovProcessoSelect.value;
+            if (state.isAdmin && els.processoSelect) {
+              els.processoSelect.value = state.selectedProcessoId;
+            }
+            applySelectedProcessoContext();
+          });
+        }
+
+        if (els.ovActiveCursoFilterChip) {
+          els.ovActiveCursoFilterChip.addEventListener('click', function () {
+            state.overviewCursoFilter = '';
+            const metrics = computeOverviewMetrics();
+            renderOverviewCursosTable(metrics);
+            renderOverviewTurmasTable(metrics);
+          });
+        }
+
+        if (els.ovTurmaStatusFilter) {
+          els.ovTurmaStatusFilter.addEventListener('change', function () {
+            state.overviewTurmaStatusFilter = els.ovTurmaStatusFilter.value;
+            renderOverviewTurmasTable(computeOverviewMetrics());
+          });
+        }
+
+        if (els.ovTurmaSearchInput) {
+          els.ovTurmaSearchInput.addEventListener('input', function () {
+            state.overviewTurmaSearch = els.ovTurmaSearchInput.value;
+            renderOverviewTurmasTable(computeOverviewMetrics());
+          });
+        }
+
+        if (els.ovMobTabCursos) {
+          els.ovMobTabCursos.addEventListener('click', function () { setOverviewMobileTab('cursos'); });
+        }
+        if (els.ovMobTabTurmas) {
+          els.ovMobTabTurmas.addEventListener('click', function () { setOverviewMobileTab('turmas'); });
+        }
+
+        if (state.isAdmin && els.openAdminModeBtn) {
+          els.openAdminModeBtn.classList.remove('hidden');
+          els.openAdminModeBtn.addEventListener('click', function () {
+            setViewMode('admin');
+          });
+        }
+      }
+
+      function bindAdminEvents() {
+        if (!state.isAdmin || !els.adminView) return;
+
+        if (els.backToOverviewBtn) {
+          els.backToOverviewBtn.addEventListener('click', function () {
+            setViewMode('overview');
+          });
+        }
+
         // Atalho: Copiar link da página pública de inscrição
         const copyInscBtn = document.getElementById('copyInscricaoLinkBtn');
         if (copyInscBtn) {
-          copyInscBtn.addEventListener('click', async function () {
-            const publicUrl = new URL('../inscricao.html', window.location.href).href;
-            const originalText = copyInscBtn.textContent;
-            try {
-              if (navigator.clipboard && navigator.clipboard.writeText) {
-                await navigator.clipboard.writeText(publicUrl);
-              } else {
-                const ta = document.createElement('textarea');
-                ta.value = publicUrl;
-                document.body.appendChild(ta);
-                ta.select();
-                document.execCommand('copy');
-                document.body.removeChild(ta);
-              }
-              copyInscBtn.textContent = 'Link copiado!';
-              setTimeout(function () { copyInscBtn.textContent = originalText; }, 2200);
-            } catch (_err) {
-              window.prompt('Copie o link da página pública de inscrição:', publicUrl);
-            }
+          copyInscBtn.addEventListener('click', function () {
+            handleCopyInscricaoLink(copyInscBtn);
           });
         }
 
@@ -5932,6 +7546,9 @@
         // Processos Seletivos (1/2027, 2/2027, Ativo / Encerrado)
         els.processoSelect.addEventListener('change', function () {
           state.selectedProcessoId = els.processoSelect.value;
+          if (els.ovProcessoSelect) {
+            els.ovProcessoSelect.value = state.selectedProcessoId;
+          }
           applySelectedProcessoContext();
         });
         els.newProcessoBtn.addEventListener('click', function () { openProcessoModal(null); });
@@ -6080,26 +7697,59 @@
 
         // Fechar modais com Escape
         document.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape') {
-            if (!els.classifConfirmModal.classList.contains('hidden')) closeClassifConfirmModal();
-            else if (!els.deleteModal.classList.contains('hidden')) closeDeleteModal();
-            else if (!els.processoModal.classList.contains('hidden')) closeProcessoModal();
-            else if (!els.editInscricaoModal.classList.contains('hidden')) closeEditInscricaoModal();
-            else if (!els.viewInscricaoModal.classList.contains('hidden')) closeViewInscricaoModal();
-            else if (!els.sgeAuthModal.classList.contains('hidden')) closeSgeAuthModal();
-            else if (!els.cursoModal.classList.contains('hidden')) closeCursoModal();
-            else if (!els.turmaModal.classList.contains('hidden')) closeTurmaModal();
+          if (e.key === 'Escape' && state.viewMode === 'admin') {
+            if (els.classifConfirmModal && !els.classifConfirmModal.classList.contains('hidden')) closeClassifConfirmModal();
+            else if (els.deleteModal && !els.deleteModal.classList.contains('hidden')) closeDeleteModal();
+            else if (els.processoModal && !els.processoModal.classList.contains('hidden')) closeProcessoModal();
+            else if (els.editInscricaoModal && !els.editInscricaoModal.classList.contains('hidden')) closeEditInscricaoModal();
+            else if (els.viewInscricaoModal && !els.viewInscricaoModal.classList.contains('hidden')) closeViewInscricaoModal();
+            else if (els.sgeAuthModal && !els.sgeAuthModal.classList.contains('hidden')) closeSgeAuthModal();
+            else if (els.cursoModal && !els.cursoModal.classList.contains('hidden')) closeCursoModal();
+            else if (els.turmaModal && !els.turmaModal.classList.contains('hidden')) closeTurmaModal();
           }
         });
       }
 
       document.addEventListener('DOMContentLoaded', function () {
-        bindEvents();
+        setOverviewMobileTab('cursos');
+
         window.KitsuneShell.init({
           activeModule: 'selecao',
-          allowedRoles: ['Admin'],
-          onReady: function (ctx) {
+          allowedRoles: ['Admin', 'Operacional', 'Diretora'],
+          onReady: async function (ctx) {
             state.user = ctx.user;
+
+            let profile = ctx.profile;
+            if ((!profile || !profile.primaryRole) && window.KitsuneSupabase && typeof window.KitsuneSupabase.getUserProfile === 'function') {
+              profile = await window.KitsuneSupabase.getUserProfile(ctx.user);
+            }
+
+            const normalizedRole = resolveNormalizedRole(ctx, profile);
+            const displayRole = (profile && profile.primaryRole)
+              ? profile.primaryRole
+              : (normalizedRole === 'admin' ? 'Admin' : normalizedRole === 'diretora' ? 'Diretora' : 'Operacional');
+
+            state.primaryRole = displayRole;
+            state.isAdmin = normalizedRole === 'admin';
+            applyRoleHeaderBadge(displayRole);
+
+            if (state.isAdmin) {
+              bindOverviewEvents();
+              bindAdminEvents();
+
+              let requestedAdmin = false;
+              try {
+                const params = new URLSearchParams(window.location.search);
+                requestedAdmin = params.get('modo') === 'admin';
+              } catch (_err) {}
+
+              setViewMode(requestedAdmin ? 'admin' : 'overview');
+            } else {
+              enforceNonAdminIsolation();
+              bindOverviewEvents();
+              setViewMode('overview');
+            }
+
             loadAllData();
           }
         });
