@@ -794,7 +794,7 @@
 
           <div class="hub-grid" id="panel-modules-grid">
             <!-- 1. Secretaria CCP -->
-            <a href="admin/secretaria.html" data-roles="Admin,Operacional" class="card card--interactive hub-card hub-card--featured">
+            <a href="admin/secretaria.html" data-roles="Admin,Operacional,Diretora" class="card card--interactive hub-card hub-card--featured">
               <div>
                 <div class="hub-card__top">
                   <span class="hub-card__icon">
@@ -834,7 +834,7 @@
             </a>
 
             <!-- 5. Cursos e Turmas -->
-            <a href="admin/cursos.html" data-roles="Admin,Operacional" class="card card--interactive hub-card">
+            <a href="admin/cursos.html" data-roles="Admin,Operacional,Diretora" class="card card--interactive hub-card">
               <div>
                 <div class="hub-card__top">
                   <span class="hub-card__icon">
@@ -874,7 +874,7 @@
             </a>
 
             <!-- 8. Estoque e Insumos -->
-            <a href="admin/estoque.html" data-roles="Admin,Operacional" class="card card--interactive hub-card">
+            <a href="admin/estoque.html" data-roles="Admin,Operacional,Diretora" class="card card--interactive hub-card">
               <div>
                 <div class="hub-card__top">
                   <span class="hub-card__icon">
@@ -1104,7 +1104,7 @@
 
       function showLoginScreen(reason) {
         stopInactivityMonitor();
-        document.body.classList.remove('admin-mode', 'operacional-mode', 'instrutor-mode');
+        document.body.classList.remove('admin-mode', 'operacional-mode', 'instrutor-mode', 'diretora-mode');
         mainPanel.hidden = true;
         loginScreen.hidden = false;
         loginPasswordInput.value = '';
@@ -1190,7 +1190,7 @@
 
         // Usuários exclusivos do Seleção/Triagem (ex.: Operador) não entram nos módulos principais do SGE
         if (!hasSgeMainAccess) {
-          if (hasSelecaoSession && (roleSelecao === 'Operador' || roleSelecao === 'Admin' || roleSelecao === 'Operacional')) {
+          if (hasSelecaoSession && (roleSelecao === 'Operador' || roleSelecao === 'Admin' || roleSelecao === 'Operacional' || roleSelecao === 'Diretora')) {
             window.location.replace('admin/triagem.html');
             return true;
           }

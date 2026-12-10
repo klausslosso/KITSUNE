@@ -1217,7 +1217,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       KitsuneShell.init({
         activeModule: 'estoque',
-        allowedRoles: ['Admin', 'Operacional'],
+        allowedRoles: ['Admin', 'Operacional', 'Diretora'],
         onReady: async function (ctx) {
           utilizadorAtual = ctx ? ctx.user : null;
           perfilAtual = ctx && ctx.profile ? ctx.profile.primaryRole : null;

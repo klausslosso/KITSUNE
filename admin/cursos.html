@@ -1139,17 +1139,20 @@
             return;
         }
 
-        const profileEl = document.getElementById('user-profile-display');
-        if (profileEl) profileEl.innerText = 'Perfil: ' + nivelAcessoUsuario;
-
-        document.body.classList.remove('admin-mode', 'operacional-mode');
+        document.body.classList.remove('admin-mode', 'operacional-mode', 'diretora-mode');
         if (nivelNorm === 'admin' || nivelNorm === 'administrador' || nivelNorm === 'adm') {
             nivelAcessoUsuario = 'Admin';
             document.body.classList.add('admin-mode');
-        } else if (nivelNorm === 'operacional') {
+        } else if (nivelNorm === 'operacional' || nivelNorm === 'secretaria') {
             nivelAcessoUsuario = 'Operacional';
             document.body.classList.add('operacional-mode');
+        } else if (nivelNorm === 'diretora' || nivelNorm === 'diretor') {
+            nivelAcessoUsuario = 'Diretora';
+            document.body.classList.add('operacional-mode', 'diretora-mode');
         }
+
+        const profileEl = document.getElementById('user-profile-display');
+        if (profileEl) profileEl.innerText = 'Perfil: ' + nivelAcessoUsuario;
 
         await carregarDashboard();
         await baixarListaGlobalAlunos();
@@ -1165,7 +1168,7 @@
     }
 
     function verificarPermissaoEscrita() {
-        if (nivelAcessoUsuario !== 'Admin' && nivelAcessoUsuario !== 'Operacional') {
+        if (nivelAcessoUsuario !== 'Admin' && nivelAcessoUsuario !== 'Operacional' && nivelAcessoUsuario !== 'Diretora') {
             alert("Acesso negado: Perfil sem permissões para realizar modificações.");
             return false;
         }
@@ -2602,7 +2605,7 @@
             return;
         }
 
-        const temPermissaoMutacao = (nivelAcessoUsuario === 'Admin' || nivelAcessoUsuario === 'Operacional');
+        const temPermissaoMutacao = (nivelAcessoUsuario === 'Admin' || nivelAcessoUsuario === 'Operacional' || nivelAcessoUsuario === 'Diretora');
 
         alunosDaTurma.forEach((aluno, idx) => {
             const cursosArray = aluno.cursos ? aluno.cursos.split('|').map(c => c.trim()).filter(Boolean) : [];

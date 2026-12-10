@@ -867,7 +867,7 @@
 
       window.KitsuneShell.init({
         activeModule: 'secretaria',
-        allowedRoles: ['Admin', 'Operacional'],
+        allowedRoles: ['Admin', 'Operacional', 'Diretora'],
         onReady: async function (ctx) {
           utilizadorAtual = ctx ? ctx.user : null;
           await iniciarSistema();

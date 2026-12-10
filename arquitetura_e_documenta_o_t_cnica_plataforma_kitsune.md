@@ -17,17 +17,17 @@
 
 ### 1.2. Módulos Administrativos (`admin/`)
 * **Módulos Principais (acessíveis via Cards do Hub e Barra Superior Global):**
-  1. `admin/secretaria.html` — Secretaria Escolar, KPIs institucionais e emissão de declarações (`Admin`, `Operacional`).
-  2. `admin/alunos.html` — Gestão de Alunos, prontuário, histórico escolar e aprovações administrativas (`Admin`, `Operacional`, `Diretora` [somente leitura]).
-  3. `admin/cursos.html` — Gestão de Cursos e Turmas, vagas e lista de espera (`Admin`, `Operacional`).
+  1. `admin/secretaria.html` — Secretaria Escolar, KPIs institucionais e emissão de declarações (`Admin`, `Operacional`, `Diretora`).
+  2. `admin/alunos.html` — Gestão de Alunos, prontuário, histórico escolar e aprovações administrativas (`Admin`, `Operacional`, `Diretora`).
+  3. `admin/cursos.html` — Gestão de Cursos e Turmas, vagas e lista de espera (`Admin`, `Operacional`, `Diretora`).
   4. `admin/instrutor.html` — Área do Instrutor: chamada diária, avaliações/notas e plano de curso (`Admin`, `Instrutor`).
-  5. `admin/estoque.html` — Controle de Estoque de Insumos e Registro de Retiradas (`Admin`, `Operacional`).
+  5. `admin/estoque.html` — Controle de Estoque de Insumos e Registro de Retiradas (`Admin`, `Operacional`, `Diretora`).
   6. `admin/comunicacao.html` — Central de Comunicação e disparo via WhatsApp com log de auditoria (`Admin`, `Operacional`, `Diretora`).
   7. `admin/godmod.html` — Painel Executivo / Super Admin: gestão de perfis, instrutores, auditoria e manutenção avançada (`Admin`).
 * **Submódulos Operacionais (acessados internamente via Secretaria / Seleção):**
-  * `admin/selecao.html` — Gestão do Processo Seletivo, editais, classificação e geração de link de inscrição (`Admin`).
-  * `admin/triagem.html` — Triagem presencial e entrevistas de candidatos (`Admin`, `Operacional` [Visão Guiada]).
-  * `admin/certificados.html` — Emissão, consulta e impressão de Certificados Digitais (`Admin`, `Operacional`).
+  * `admin/selecao.html` — Gestão do Processo Seletivo, editais, classificação e geração de link de inscrição (`Admin`, `Operacional`, `Diretora` [Visão Geral]).
+  * `admin/triagem.html` — Triagem presencial e entrevistas de candidatos (`Admin`, `Operacional`, `Diretora` [Visão Guiada]).
+  * `admin/certificados.html` — Emissão, consulta e impressão de Certificados Digitais (`Admin`, `Operacional`, `Diretora`).
 
 ### 1.3. Ativos Compartilhados (`assets/`)
 * `assets/css/kitsune-theme.css`: Design System oficial (cores, tipografia, cards, temas claro/escuro).

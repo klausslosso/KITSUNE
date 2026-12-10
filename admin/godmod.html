@@ -2902,7 +2902,7 @@
       return 'Secretaria, Alunos, Cursos, Estoque, Comunicação e Triagem';
     }
     if (nivelNorm === 'Diretora') {
-      return 'Gestão de Alunos e Comunicação';
+      return 'Secretaria, Alunos, Cursos, Estoque, Comunicação e Triagem';
     }
     if (nivelNorm === 'Instrutor') {
       return 'Área do Instrutor (Diário de classe e notas)';
@@ -3093,7 +3093,7 @@
       const peso = function (r) {
         if (r === 'Operador') return 0;
         if (r === 'Admin') return 1;
-        if (r === 'Operacional') return 2;
+        if (r === 'Operacional' || r === 'Diretora') return 2;
         return 3;
       };
       const diff = peso(rA) - peso(rB);
