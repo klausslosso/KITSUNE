@@ -119,7 +119,12 @@
       body {
         margin: 0;
         font-family: var(--font-body);
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--text-primary);
         background-color: var(--bg-page);
+        min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
         background-image:
           radial-gradient(ellipse 68% 48% at 88% 8%, rgba(232, 99, 50, 0.08), transparent 62%),
           radial-gradient(ellipse 55% 45% at 12% 92%, rgba(15, 37, 55, 0.07), transparent 64%),
@@ -162,13 +167,6 @@
         background: linear-gradient(135deg, #E86332 0%, #C84B1E 100%);
         box-shadow: 0 4px 12px rgba(232, 99, 50, 0.28);
       }
-    }
-      font-size: 14px;
-      line-height: 1.5;
-      color: var(--text-primary);
-      background-color: var(--bg-page);
-      min-height: 100vh;
-      -webkit-font-smoothing: antialiased;
     }
 
     a, button, label, span, p, h1, h2, h3, h4 {
@@ -302,6 +300,17 @@
       background: var(--bg-subtle);
       color: var(--text-secondary);
       white-space: nowrap;
+    }
+
+    .status-pill.is-clickable {
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .status-pill.is-clickable:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
     }
 
     .status-pill.is-connected {
@@ -1480,17 +1489,17 @@
     }
 
     /* =====================================================================
-       VISÃO GUIADA PASSO A PASSO ("À PROVA DE ERROS" — INSPIRADA EM inscricao.html)
+       VISÃO GUIADA PASSO A PASSO (ESPELHO DO TERMINAL BALCÃO — 3 ETAPAS)
        ===================================================================== */
     .gw-shell {
       width: 100%;
-      max-width: 720px;
-      margin: 0.5rem auto 2.5rem;
-      padding: 0 0.9rem;
+      max-width: 980px;
+      margin: 0.75rem auto 2.5rem;
+      padding: 0 1.25rem;
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 1rem;
+      gap: 1.15rem;
     }
 
     .gw-top-bar {
@@ -1510,9 +1519,9 @@
 
     .gw-progress-card {
       background: var(--bg-card);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 1rem 1.2rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.25rem;
       box-shadow: var(--shadow-sm);
     }
 
@@ -1522,87 +1531,164 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.5rem 0.75rem;
-      margin-bottom: 0.65rem;
+      margin-bottom: 0.75rem;
     }
 
     .gw-step-badge {
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid rgba(232, 99, 50, 0.35);
-      font-size: 0.9rem;
+      padding: 0.28rem 0.78rem;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.82rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
-      padding: 0.28rem 0.8rem;
-      border-radius: var(--radius-pill);
+      letter-spacing: 0.02em;
     }
 
     .gw-step-name {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--text-secondary);
-      text-align: right;
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-primary);
     }
 
-    .gw-progress-track {
-      width: 100%;
-      height: 10px;
+    .gw-stepper-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+    }
+
+    .gw-stepper-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.65rem;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .gw-stepper-item.is-active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .gw-stepper-item.is-done {
+      border-color: var(--success-border);
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .gw-stepper-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
       background: var(--border);
-      border-radius: var(--radius-pill);
-      overflow: hidden;
+      color: var(--text-primary);
+      flex-shrink: 0;
     }
 
-    .gw-progress-fill {
-      height: 100%;
-      width: 20%;
-      background: linear-gradient(90deg, var(--kitsune-primary) 0%, var(--kitsune-accent) 100%);
-      border-radius: var(--radius-pill);
-      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    .gw-stepper-item.is-active .gw-stepper-num {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .gw-stepper-item.is-done .gw-stepper-num {
+      background: var(--kitsune-success);
+      color: #ffffff;
     }
 
     .gw-card {
       background: var(--bg-card);
-      border: 1.5px solid var(--border);
+      border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 1.65rem 1.5rem 1.75rem;
+      padding: 1.85rem 2rem;
       box-shadow: var(--shadow-md);
       animation: panelFade 0.22s var(--ease-out);
     }
 
+    .gw-card--centered {
+      text-align: center;
+    }
+
     .gw-heading {
       margin: 0 0 0.4rem;
-      font-size: 1.45rem;
+      font-size: clamp(1.45rem, 2.5vw, 1.85rem);
       font-weight: 800;
       color: var(--text-primary);
-      line-height: 1.28;
+      line-height: 1.25;
     }
 
     .gw-subtitle {
       margin: 0 0 1.4rem;
-      font-size: 0.98rem;
+      font-size: 1rem;
       color: var(--text-muted);
-      line-height: 1.58;
+      line-height: 1.55;
+    }
+
+    .gw-search-stack {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.5rem;
+    }
+
+    .gw-search-or-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.85rem;
+      margin: 0.35rem 0;
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .gw-search-or-divider::before,
+    .gw-search-or-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
     }
 
     .gw-cpf-input {
-      font-size: 1.55rem !important;
+      width: 100%;
+      padding: 1.15rem 1.25rem !important;
+      font-size: clamp(1.5rem, 3vw, 2.05rem) !important;
       font-weight: 800 !important;
       letter-spacing: 0.06em;
       font-variant-numeric: tabular-nums;
       text-align: center;
-      min-height: 64px;
-      border-width: 2px !important;
+      border-width: 2.5px !important;
       border-radius: var(--radius-md) !important;
     }
 
     .gw-field-feedback {
       font-size: 0.92rem;
       font-weight: 700;
-      min-height: 1.3rem;
+      min-height: 1.45rem;
       text-align: center;
-      margin-top: 0.35rem;
+      margin-top: 0.45rem;
+      color: var(--text-muted);
     }
 
     .gw-field-feedback.is-valid { color: var(--success-text); }
@@ -1612,32 +1698,49 @@
     .gw-choice-list {
       display: flex;
       flex-direction: column;
-      gap: 0.9rem;
-      margin-top: 1.25rem;
+      gap: 0.85rem;
+      margin-top: 1rem;
     }
 
     .gw-choice-card {
       width: 100%;
       text-align: left;
       background: var(--bg-card);
-      border: 2px solid var(--border-strong);
+      border: 2px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 1.2rem 1.25rem;
+      padding: 1.15rem 1.25rem;
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 0.55rem;
-      transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease, transform 0.08s ease;
+      gap: 0.45rem;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
     }
 
     .gw-choice-card:hover {
       border-color: var(--accent);
       background: var(--accent-soft);
-      box-shadow: var(--shadow-sm);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
     }
 
-    .gw-choice-card:active {
-      transform: scale(0.995);
+    .gw-choice-card--locked {
+      cursor: default;
+      border-color: var(--success-border);
+      background: var(--bg-subtle);
+    }
+
+    .gw-choice-card--locked:hover {
+      border-color: var(--success-border);
+      background: var(--bg-subtle);
+      transform: none;
+      box-shadow: none;
+    }
+
+    .gw-choice-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
     }
 
     .gw-choice-top {
@@ -1645,6 +1748,7 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 0.75rem;
+      flex-wrap: wrap;
     }
 
     .gw-choice-title {
@@ -1656,8 +1760,8 @@
     }
 
     .gw-choice-meta {
-      font-size: 0.92rem;
-      color: var(--text-secondary);
+      font-size: 0.9rem;
+      color: var(--text-muted);
       line-height: 1.45;
     }
 
@@ -1665,11 +1769,11 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.6rem;
+      gap: 0.75rem;
       flex-wrap: wrap;
-      padding-top: 0.5rem;
+      padding-top: 0.55rem;
       border-top: 1px solid var(--border);
-      font-size: 0.85rem;
+      font-size: 0.88rem;
       font-weight: 700;
       color: var(--accent);
     }
@@ -1677,118 +1781,103 @@
     .gw-candidate-chip {
       background: var(--bg-subtle);
       border: 1.5px solid var(--border);
-      border-left: 4px solid var(--accent);
+      border-left: 5px solid var(--accent);
       border-radius: var(--radius-md);
-      padding: 0.95rem 1.1rem;
-      margin-bottom: 1.25rem;
+      padding: 1rem 1.15rem;
+      margin-bottom: 1.35rem;
       display: flex;
       flex-direction: column;
-      gap: 0.3rem;
+      gap: 0.35rem;
     }
 
     .gw-candidate-chip-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.6rem;
+      gap: 0.75rem;
       flex-wrap: wrap;
     }
 
     .gw-candidate-chip-name {
       font-family: var(--font-display);
-      font-size: 1.12rem;
+      font-size: 1.2rem;
       font-weight: 800;
       color: var(--text-primary);
     }
 
     .gw-candidate-chip-meta {
-      font-size: 0.88rem;
-      color: var(--text-secondary);
+      font-size: 0.9rem;
+      color: var(--text-muted);
     }
 
-    .gw-fields-stack {
+    .gw-sub-panel {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .gw-sub-panel-head {
       display: flex;
-      flex-direction: column;
-      gap: 1.1rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.85rem;
     }
 
-    .gw-fields-stack .form-label {
-      font-size: 0.95rem;
-      font-weight: 700;
+    .gw-sub-panel-title {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 800;
       color: var(--text-primary);
     }
 
-    .gw-fields-stack .form-control {
-      min-height: 50px;
-      font-size: 1.02rem;
-      padding: 0.72rem 0.95rem;
-      border-width: 1.5px;
-    }
-
-    .gw-fields-stack textarea.form-control {
-      min-height: 98px;
-    }
-
-    .gw-fields-stack .checkbox-row {
-      padding: 0.95rem 1.05rem;
-      border-width: 1.5px;
-      border-radius: var(--radius-md);
-    }
-
-    .gw-fields-stack .checkbox-row input[type="checkbox"] {
-      width: 24px;
-      height: 24px;
-    }
-
-    .gw-fields-stack .checkbox-label-main {
+    .gw-sub-panel .form-control {
+      min-height: 46px;
       font-size: 0.98rem;
     }
 
     .gw-nav {
       display: flex;
-      flex-direction: column-reverse;
-      gap: 0.75rem;
-      margin-top: 1.5rem;
-      padding-top: 1.2rem;
-      border-top: 1.5px solid var(--border);
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      margin-top: 1.35rem;
+      padding-top: 1.15rem;
+      border-top: 1px solid var(--border);
     }
 
-    .gw-decision-stack {
+    .gw-nav-group {
       display: flex;
-      flex-direction: column;
+      align-items: center;
       gap: 0.75rem;
-      margin-top: 1.4rem;
-      padding-top: 1.2rem;
-      border-top: 1.5px solid var(--border);
+      flex-wrap: wrap;
     }
 
     .gw-success-hero {
       text-align: center;
-      padding: 0.5rem 0 1.25rem;
+      padding: 1rem 0 1.4rem;
     }
 
     .gw-success-seal {
-      width: 68px;
-      height: 68px;
+      width: 72px;
+      height: 72px;
       border-radius: 50%;
-      margin: 0 auto 0.9rem;
+      margin: 0 auto 1rem;
       display: flex;
       align-items: center;
       justify-content: center;
       background: var(--success-bg);
       color: var(--success-text);
-      border: 2.5px solid var(--success-border);
-    }
-
-    .gw-success-seal.is-reproved {
-      background: var(--warning-bg);
-      color: var(--warning-text);
-      border-color: var(--warning-border);
+      border: 3px solid var(--kitsune-success);
     }
 
     .gw-success-seal .icon-svg {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       stroke-width: 2.4;
     }
 
@@ -1796,14 +1885,14 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0.75rem;
-      margin: 1rem 0 1.4rem;
+      margin-bottom: 1.15rem;
     }
 
     .gw-summary-item {
       padding: 0.8rem 0.95rem;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
-      background: var(--bg-subtle);
+      background: var(--bg-card);
     }
 
     .gw-summary-item.is-full {
@@ -1811,12 +1900,12 @@
     }
 
     .gw-summary-label {
-      font-size: 0.74rem;
-      font-weight: 800;
+      font-size: 0.76rem;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
       color: var(--text-muted);
-      margin-bottom: 0.2rem;
+      margin-bottom: 0.15rem;
     }
 
     .gw-summary-value {
@@ -1824,6 +1913,14 @@
       font-weight: 700;
       color: var(--text-primary);
       word-break: break-word;
+    }
+
+    .done-pendencias--alert {
+      color: var(--warning-text);
+    }
+
+    .done-pendencias--ok {
+      color: var(--success-text);
     }
 
     .gw-print-actions {
@@ -1844,7 +1941,7 @@
 
     .gw-checklist-title {
       font-family: var(--font-display);
-      font-size: 1rem;
+      font-size: 1.05rem;
       font-weight: 800;
       color: var(--text-primary);
     }
@@ -1852,7 +1949,7 @@
     .gw-checklist {
       display: flex;
       flex-direction: column;
-      gap: 0.65rem;
+      gap: 0.7rem;
       margin-bottom: 1.25rem;
     }
 
@@ -1860,13 +1957,12 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.85rem;
-      flex-wrap: wrap;
-      padding: 0.9rem 1rem;
+      gap: 1rem;
+      padding: 0.95rem 1.1rem;
       border-radius: var(--radius-md);
       border: 2px solid var(--border);
-      background: var(--bg-subtle);
-      transition: border-color 0.16s ease, background-color 0.16s ease;
+      background: var(--bg-card);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
     .gw-doc-item.is-checked {
@@ -1883,27 +1979,28 @@
     }
 
     .gw-doc-item-name {
-      font-family: var(--font-display);
-      font-size: 0.98rem;
+      font-size: 1rem;
       font-weight: 700;
       color: var(--text-primary);
     }
 
     .gw-doc-item-desc {
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       color: var(--text-muted);
     }
 
     .gw-doc-ok-btn {
-      min-width: 130px;
-      padding: 0.55rem 0.95rem;
-      border-radius: var(--radius-sm);
+      min-width: 132px;
+      min-height: 44px;
+      padding: 0.55rem 1rem;
+      border-radius: var(--radius-md);
       border: 2px solid var(--border-strong);
       background: var(--bg-card);
       color: var(--text-primary);
-      font-weight: 700;
-      font-size: 0.86rem;
+      font-size: 0.92rem;
+      font-weight: 800;
       cursor: pointer;
+      flex-shrink: 0;
       transition: all 0.15s ease;
     }
 
@@ -1918,169 +2015,129 @@
       color: #ffffff;
     }
 
-    .gw-forms-panel {
-      border: 1.5px dashed var(--border-strong);
-      border-radius: var(--radius-md);
-      padding: 1rem 1.1rem;
-      background: var(--bg-subtle);
-      margin-bottom: 1.15rem;
-    }
-
-    .gw-forms-panel-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.6rem;
-      flex-wrap: wrap;
-      margin-bottom: 0.7rem;
-    }
-
-    .gw-forms-panel-title {
-      font-family: var(--font-display);
-      font-size: 0.92rem;
-      font-weight: 800;
-      color: var(--text-primary);
-    }
-
     .gw-forms-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-      gap: 0.55rem;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
     }
 
-    /* Etapa 3: Parecer Documental (SIM / SIM JUSTIFICADO / NÃO) */
+    /* Parecer Documental (Indicador automático não-clicável) */
     .gw-parecer-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.65rem;
-      margin-bottom: 1rem;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.8rem;
+      margin-bottom: 0;
     }
 
     .gw-parecer-btn {
-      min-height: 54px;
-      padding: 0.7rem 0.8rem;
+      min-height: 74px;
+      padding: 0.85rem 0.75rem;
       border-radius: var(--radius-md);
       border: 2px solid var(--border-strong);
       background: var(--bg-card);
       color: var(--text-primary);
       font-family: var(--font-display);
-      font-size: 0.92rem;
+      font-size: 1.02rem;
       font-weight: 800;
-      cursor: pointer;
-      transition: all 0.16s ease;
-      text-align: center;
+      cursor: default;
+      pointer-events: none;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.2rem;
+      transition: all 0.15s ease;
     }
 
-    .gw-parecer-btn:hover {
-      border-color: var(--accent);
-      background: var(--accent-soft);
+    .gw-parecer-btn small {
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 600;
+      opacity: 0.85;
     }
 
     .gw-parecer-btn.is-active-sim {
       background: var(--kitsune-success);
       border-color: var(--kitsune-success);
       color: #ffffff;
-      box-shadow: 0 4px 12px rgba(21, 128, 61, 0.25);
-    }
-
-    .gw-parecer-btn.is-active-just {
-      background: var(--kitsune-warning);
-      border-color: var(--kitsune-warning);
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(180, 83, 9, 0.25);
+      box-shadow: 0 6px 16px rgba(21, 128, 61, 0.25);
     }
 
     .gw-parecer-btn.is-active-nao {
       background: var(--danger-solid);
       border-color: var(--danger-solid);
       color: #ffffff;
-      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+      box-shadow: 0 6px 16px rgba(220, 38, 38, 0.25);
     }
 
-    .gw-post-parecer-box {
-      margin-top: 1.15rem;
-      padding: 1.1rem;
-      border-radius: var(--radius-md);
-      border: 2px solid var(--success-border);
-      background: var(--success-bg);
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-    }
-
-    .gw-post-parecer-title {
-      font-family: var(--font-display);
-      font-size: 0.96rem;
-      font-weight: 800;
-      color: var(--success-text);
-    }
-
-    /* Etapa 4: Entrevista 1 Pergunta por Tela */
+    /* Etapa 3: Entrevista 1 Pergunta por Tela */
     .gw-q-progress {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.6rem;
+      gap: 0.75rem;
       flex-wrap: wrap;
-      padding: 0.7rem 0.95rem;
-      border-radius: var(--radius-sm);
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      margin-bottom: 1.1rem;
+      margin-bottom: 1.15rem;
     }
 
     .gw-q-badge {
-      font-family: var(--font-display);
-      font-size: 0.86rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: var(--radius-pill);
+      background: var(--kitsune-primary);
+      color: #ffffff;
+      font-size: 0.88rem;
       font-weight: 800;
-      color: var(--accent);
     }
 
     .gw-q-total-pill {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--text-secondary);
+      padding: 0.38rem 0.95rem;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+      font-size: 0.96rem;
+      font-weight: 800;
     }
 
     .gw-q-card {
+      background: var(--bg-subtle);
       border: 1.5px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 1.35rem 1.25rem;
-      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
     }
 
     .gw-q-heading {
       font-family: var(--font-display);
-      font-size: 1.18rem;
+      font-size: clamp(1.3rem, 2.2vw, 1.6rem);
       font-weight: 800;
       color: var(--text-primary);
-      margin: 0 0 0.45rem;
+      margin: 0 0 0.5rem;
     }
 
     .gw-q-desc {
-      margin: 0 0 1.15rem;
-      font-size: 0.96rem;
-      color: var(--text-secondary);
+      margin: 0 0 1.25rem;
+      font-size: 1.02rem;
+      color: var(--text-muted);
       line-height: 1.55;
     }
 
     .gw-score-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.55rem;
-      margin-bottom: 1rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+      gap: 0.7rem;
+      margin-bottom: 1.15rem;
     }
 
     .gw-score-pill {
-      flex: 1 1 68px;
-      min-height: 48px;
-      padding: 0.55rem 0.75rem;
-      border-radius: var(--radius-sm);
+      min-height: 62px;
+      border-radius: var(--radius-md);
       border: 2px solid var(--border-strong);
-      background: var(--bg-subtle);
+      background: var(--bg-card);
       color: var(--text-primary);
       font-family: var(--font-display);
-      font-size: 1rem;
+      font-size: 1.25rem;
       font-weight: 800;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -2088,65 +2145,76 @@
 
     .gw-score-pill:hover {
       border-color: var(--accent);
-      background: var(--accent-soft);
       color: var(--accent);
+      transform: translateY(-2px);
     }
 
     .gw-score-pill.is-active {
       background: var(--accent);
       border-color: var(--accent);
       color: #ffffff;
+      box-shadow: 0 6px 16px rgba(232, 99, 50, 0.3);
     }
 
     .gw-q-review-list {
       display: flex;
       flex-direction: column;
-      gap: 0.5rem;
-      margin-bottom: 1.1rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      overflow: hidden;
+      margin-bottom: 1.15rem;
     }
 
     .gw-q-review-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.75rem;
-      padding: 0.65rem 0.85rem;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--bg-subtle);
-      font-size: 0.9rem;
+      gap: 1rem;
+      padding: 0.8rem 1.1rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.96rem;
+    }
+
+    .gw-q-review-row:last-child {
+      border-bottom: none;
     }
 
     .gw-q-review-row.is-total {
-      background: var(--brand-soft);
-      border-color: var(--brand-border);
+      background: var(--kitsune-primary);
+      color: #ffffff;
       font-family: var(--font-display);
+      font-size: 1.15rem;
       font-weight: 800;
-      color: var(--brand-dark);
-      font-size: 1.05rem;
     }
 
-    @media (min-width: 640px) {
-      .gw-card {
-        padding: 2rem 2.15rem;
+    @media (max-width: 820px) {
+      .gw-stepper-steps {
+        grid-template-columns: repeat(2, 1fr);
       }
-
-      .gw-nav {
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-      }
-
-      .gw-nav .btn {
-        width: auto;
-        min-width: 210px;
-      }
-    }
-
-    @media (max-width: 600px) {
+      .gw-parecer-grid,
       .gw-summary-grid,
-      .gw-parecer-grid {
+      .gw-forms-grid {
         grid-template-columns: 1fr;
+      }
+      .gw-card {
+        padding: 1.35rem 1.15rem;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .gw-doc-item {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .gw-nav {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .gw-nav .btn,
+      .gw-nav-group,
+      .gw-nav-group .btn {
+        width: 100%;
       }
     }
 
@@ -2220,12 +2288,12 @@
       .print-protocol-badge {
         display: inline-block;
         padding: 3pt 8pt;
-        border: 1.5px solid #0b6b4b;
+        border: 1.5px solid #0F2537;
         border-radius: 4px;
         font-size: 9.5pt;
         font-weight: 800;
-        color: #06402c;
-        background: #ecfdf5 !important;
+        color: #0F2537;
+        background: #F1F5F9 !important;
         margin-top: 4pt;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
@@ -2244,6 +2312,37 @@
         print-color-adjust: exact;
       }
 
+      .print-pendencias-box {
+        margin-top: 7pt;
+        border: 1px solid #94a3b8;
+        border-radius: 4px;
+        padding: 6.5pt 9pt;
+        font-size: 9.2pt;
+        line-height: 1.45;
+        color: #0f172a;
+        background: #f8fafc !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .print-pendencias-box--alert {
+        border: 1.5px solid #B45309;
+        background: #FEF3C7 !important;
+        color: #78350F;
+      }
+
+      .print-pendencias-box--ok {
+        border: 1px solid #15803D;
+        background: #DCFCE7 !important;
+        color: #14532D;
+      }
+
+      #printComprovanteSheet footer,
+      #printComprovanteSheet .print-emitted-at,
+      #printComprovanteSheet .print-signature-wrap {
+        display: none !important;
+      }
+
       .print-emitted-at {
         margin-top: 18pt;
         padding-top: 6pt;
@@ -2260,7 +2359,18 @@
         gap: 12pt;
         padding-bottom: 10pt;
         margin-bottom: 12pt;
-        border-bottom: 2px solid #0b6b4b;
+        border-bottom: 2px solid #0F2537;
+      }
+
+      .print-header--centered {
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+        gap: 6pt;
+      }
+
+      .print-header--centered .print-doc-title {
+        text-align: center;
       }
 
       .print-logo {
@@ -2314,7 +2424,7 @@
         font-family: 'Plus Jakarta Sans', Arial, sans-serif;
         font-size: 10.5pt;
         font-weight: 800;
-        color: #0b6b4b;
+        color: #0F2537;
         margin: 0 0 6pt;
         padding-bottom: 3pt;
         border-bottom: 1px solid #cbd5e1;
@@ -2355,10 +2465,10 @@
       }
 
       .print-table .print-total td {
-        background: #ecfdf5 !important;
+        background: #F1F5F9 !important;
         font-weight: 800;
         font-size: 10pt;
-        color: #06402c;
+        color: #0F2537;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
@@ -2803,7 +2913,7 @@
                   <div class="form-group">
                     <label for="docTempoResidencia" class="form-label">
                       <span>Tempo de Residência</span>
-                      <span class="form-label-hint">em meses</span>
+                      <span class="form-label-hint">em meses (opcional)</span>
                     </label>
                     <input id="docTempoResidencia" type="number" min="0" max="1200" step="1" class="form-control tabular" placeholder="Ex.: 36">
                   </div>
@@ -3075,18 +3185,23 @@
     </main>
 
     <!-- ===================================================================
-         VISÃO 2: GUIADA PASSO A PASSO ("À PROVA DE ERROS" — BALCÃO)
-         Exclusiva para Operacional, Instrutor e Diretora (e simulável pelo Admin)
+         VISÃO 2: GUIADA PASSO A PASSO (ESPELHO DO TERMINAL BALCÃO — 3 ETAPAS)
+         Exclusiva para Operacional, Operador, Instrutor e Diretora (e simulável pelo Admin)
          =================================================================== -->
     <main id="guidedWizardView" class="gw-shell hidden" aria-label="Triagem Presencial Guiada Passo a Passo">
-      <!-- Barra discreta de contexto / alternância para Admin -->
+      <!-- Barra discreta de contexto / conexão Base CCP / alternância para Admin -->
       <div class="gw-top-bar no-print">
         <div class="gw-top-meta">
           <span class="badge badge-info">Atendimento Guiado &bull; Balcão CCP</span>
-          <span id="gwHistConnPill" class="status-pill" title="Status da conexão com a Base Histórica CCP">
+          <button
+            type="button"
+            id="gwHistConnPill"
+            class="status-pill is-clickable"
+            title="Clique para autenticar na Base Histórica CCP (SGE)"
+          >
             <span class="status-dot" aria-hidden="true"></span>
             <span id="gwHistConnPillText">Base Histórica: verificando</span>
-          </span>
+          </button>
         </div>
         <button id="switchToAdminBtn" type="button" class="mode-switch-btn hidden" title="Voltar para a visão completa com fila lateral">
           <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -3097,29 +3212,46 @@
         </button>
       </div>
 
-      <!-- Barra de Progresso Superior (4 Etapas) -->
+      <!-- Barra de Progresso Superior (3 Etapas) -->
       <section class="gw-progress-card no-print" aria-live="polite">
         <div class="gw-progress-top">
-          <span id="gwProgressBadge" class="gw-step-badge">Etapa 1 de 4</span>
-          <span id="gwProgressName" class="gw-step-name">Busca por CPF</span>
+          <span id="gwProgressBadge" class="gw-step-badge">Etapa 1 de 3</span>
+          <span id="gwProgressName" class="gw-step-name">Busca Rápida por CPF ou Protocolo</span>
         </div>
-        <div id="gwProgressTrack" class="gw-progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1">
-          <div id="gwProgressFill" class="gw-progress-fill" style="width: 25%;"></div>
+        <div class="gw-stepper-steps" role="list">
+          <div id="gwStepperItem1" class="gw-stepper-item is-active" role="listitem">
+            <span class="gw-stepper-num">1</span>
+            <span>Busca Rápida</span>
+          </div>
+          <div id="gwStepperItem2" class="gw-stepper-item" role="listitem">
+            <span class="gw-stepper-num">2</span>
+            <span>Documentos</span>
+          </div>
+          <div id="gwStepperItem3" class="gw-stepper-item" role="listitem">
+            <span class="gw-stepper-num">3</span>
+            <span>Entrevista</span>
+          </div>
         </div>
       </section>
 
-      <!-- ETAPA 1: BUSCA POR CPF E SELEÇÃO DE INSCRIÇÃO -->
-      <section id="gwStep1" class="gw-card">
-        <h1 class="gw-heading">1. Buscar Candidato pelo CPF</h1>
-        <p class="gw-subtitle">
-          Digite o CPF do(a) candidato(a) que está no balcão para iniciar a conferência documental e a entrevista presencial.
+      <!-- ETAPA 1: BUSCA RÁPIDA POR CPF OU PROTOCOLO -->
+      <section id="gwStep1" class="gw-card gw-card--centered">
+        <h1 id="gwStep1Heading" class="gw-heading">1. Localizar Candidato no Balcão</h1>
+        <p id="gwStep1Subtitle" class="gw-subtitle">
+          Informe o <strong>CPF</strong> ou o <strong>Protocolo</strong> de inscrição do candidato no Edital 01/2027.
         </p>
 
-        <div id="gwStep1Alert" class="alert-box hidden" role="alert"></div>
+        <div id="gwStep1Alert" class="alert-box hidden" role="alert" style="text-align:left;"></div>
 
-        <form id="gwCpfForm" novalidate>
-          <div class="form-group">
-            <label for="gwCpfInput" class="form-label" style="justify-content:center;font-size:0.95rem;">CPF do Candidato</label>
+        <div id="gwNotFoundActions" class="hidden" style="max-width:540px;margin:0 auto 1.25rem;">
+          <a href="../inscricao.html" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-lg btn-block">
+            Iniciar Nova Inscrição
+          </a>
+        </div>
+
+        <form id="gwCpfForm" class="gw-search-stack" novalidate>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="gwCpfInput" class="form-label" style="justify-content:center;font-size:1.05rem;">CPF</label>
             <input
               id="gwCpfInput"
               type="text"
@@ -3130,29 +3262,49 @@
               autocomplete="off"
               autofocus
             >
-            <div id="gwCpfFeedback" class="gw-field-feedback" aria-live="polite"></div>
           </div>
 
-          <button id="gwSearchBtn" type="submit" class="btn btn-accent btn-lg btn-block" style="margin-top:0.75rem;">
+          <div class="gw-search-or-divider" aria-hidden="true">ou</div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="gwProtocoloInput" class="form-label" style="justify-content:center;font-size:1.05rem;">Protocolo</label>
+            <input
+              id="gwProtocoloInput"
+              type="text"
+              class="form-control gw-cpf-input"
+              placeholder="Ex.: CCP-2027-0001"
+              autocomplete="off"
+            >
+          </div>
+
+          <div id="gwCpfFeedback" class="gw-field-feedback" aria-live="polite"></div>
+
+          <button id="gwSearchBtn" type="submit" class="btn btn-accent btn-lg btn-block" style="margin-top:0.35rem;">
             <span id="gwSearchSpinner" class="spinner hidden" aria-hidden="true"></span>
-            <span id="gwSearchBtnText">Buscar Candidato &rarr;</span>
+            <span id="gwSearchBtnText">Localizar Inscrições do Candidato &rarr;</span>
           </button>
         </form>
 
-        <!-- Lista de múltiplas inscrições quando o mesmo CPF tem 2 ou mais registros -->
-        <div id="gwMultipleWrap" class="hidden" style="margin-top:1.5rem;">
-          <div class="alert-box alert-info" style="margin-bottom:0.85rem;">
-            <span id="gwMultipleMsg">Encontramos mais de uma inscrição para este CPF. Selecione qual inscrição será atendida agora:</span>
+        <!-- Lista de inscrições localizadas (substitui os campos de busca) -->
+        <div id="gwMultipleWrap" class="hidden" style="margin-top:0.5rem;text-align:left;">
+          <div class="alert-box alert-info" style="margin-bottom:1rem;">
+            <span id="gwMultipleMsg">Selecione qual inscrição ativa será atendida agora:</span>
           </div>
           <div id="gwMultipleList" class="gw-choice-list"></div>
+          <div class="gw-nav" style="margin-top:1.35rem;">
+            <button id="gwNewSearchBtn" type="button" class="btn btn-outline btn-lg">&larr; Nova Busca</button>
+            <a id="gwNewInscricaoBtn" href="../inscricao.html" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-lg">
+              Iniciar Nova Inscrição
+            </a>
+          </div>
         </div>
       </section>
 
-      <!-- ETAPA 2: CONFERÊNCIA DOCUMENTAL E IMPRESSÃO DE FORMULÁRIOS -->
+      <!-- ETAPA 2: CONFERÊNCIA DOCUMENTAL, CRITÉRIOS SOCIOECONÔMICOS E FORMULÁRIOS -->
       <section id="gwStep2" class="gw-card hidden">
         <h1 class="gw-heading">2. Conferência Documental</h1>
         <p class="gw-subtitle">
-          Confira os 4 documentos obrigatórios apresentados pelo(a) candidato(a) e, se necessário, imprima os formulários oficiais.
+          Confira os documentos originais apresentados pelo(a) candidato(a) se conferem com o original e registre o status documental.
         </p>
 
         <div class="gw-candidate-chip">
@@ -3166,17 +3318,17 @@
 
         <div id="gwStep2Alert" class="alert-box hidden" role="alert"></div>
 
-        <!-- Checklist Interativo de 4 Documentos -->
+        <!-- Checklist de 5 Documentos -->
         <div class="gw-checklist-head">
-          <span class="gw-checklist-title">Documentos Obrigatórios (4 itens)</span>
-          <button id="gwMarkAllDocsBtn" type="button" class="btn btn-success btn-sm">✓ Marcar Tudo OK</button>
+          <span class="gw-checklist-title">Checklist de Documentos Exigidos</span>
+          <button id="gwMarkAllDocsBtn" type="button" class="btn btn-success btn-sm">✓ Marcar Todos OK</button>
         </div>
 
-        <div class="gw-checklist" role="group" aria-label="Checklist de documentos obrigatórios">
+        <div class="gw-checklist" role="group" aria-label="Checklist documental">
           <div id="gwDocItemRg" class="gw-doc-item">
             <div class="gw-doc-item-info">
-              <span class="gw-doc-item-name">1. RG (Documento de Identidade)</span>
-              <span class="gw-doc-item-desc">Documento oficial com foto legível e dentro da validade.</span>
+              <span class="gw-doc-item-name">1. RG ou CNH (Documento Oficial com Foto)</span>
+              <span class="gw-doc-item-desc">Documento oficial legível e dentro da validade.</span>
             </div>
             <button id="gwDocBtnRg" type="button" class="gw-doc-ok-btn" data-doc-key="rg">Marcar OK</button>
           </div>
@@ -3184,15 +3336,15 @@
           <div id="gwDocItemCpf" class="gw-doc-item">
             <div class="gw-doc-item-info">
               <span class="gw-doc-item-name">2. CPF</span>
-              <span class="gw-doc-item-desc">Cartão CPF ou número constante no RG / documento oficial.</span>
+              <span class="gw-doc-item-desc">Cartão CPF ou número constante no RG / CNH.</span>
             </div>
             <button id="gwDocBtnCpf" type="button" class="gw-doc-ok-btn" data-doc-key="cpf">Marcar OK</button>
           </div>
 
           <div id="gwDocItemResidencia" class="gw-doc-item">
             <div class="gw-doc-item-info">
-              <span class="gw-doc-item-name">3. Comprovante de Residência</span>
-              <span class="gw-doc-item-desc">Conta recente em Iguaba Grande ou Autodeclaração de Endereço.</span>
+              <span class="gw-doc-item-name">3. Comprovante de Residência em Iguaba Grande</span>
+              <span class="gw-doc-item-desc">Conta recente no município ou Autodeclaração de Endereço.</span>
             </div>
             <button id="gwDocBtnResidencia" type="button" class="gw-doc-ok-btn" data-doc-key="residencia">Marcar OK</button>
           </div>
@@ -3204,238 +3356,124 @@
             </div>
             <button id="gwDocBtnEscolaridade" type="button" class="gw-doc-ok-btn" data-doc-key="escolaridade">Marcar OK</button>
           </div>
+
+          <div id="gwDocItemRenda" class="gw-doc-item">
+            <div class="gw-doc-item-info">
+              <span class="gw-doc-item-name">5. Comprovante de Renda / CadÚnico (se aplicável)</span>
+              <span class="gw-doc-item-desc">Folha resumo do CadÚnico, NIS ou comprovante de renda/desemprego para critérios de desempate.</span>
+            </div>
+            <button id="gwDocBtnRenda" type="button" class="gw-doc-ok-btn" data-doc-key="renda">Marcar OK</button>
+          </div>
+        </div>
+
+        <!-- Critérios Socioeconômicos (Opcionais) -->
+        <div class="gw-sub-panel">
+          <div class="gw-sub-panel-head">
+            <span class="gw-sub-panel-title">Critérios Socioeconômicos</span>
+            <span class="form-label-hint">Campos opcionais</span>
+          </div>
+
+          <div class="form-grid-2" style="margin-bottom:0.9rem;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="gwDocTempoResidenciaAnos" class="form-label">Residência em Iguaba (Opcional)</label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.55rem;">
+                <input id="gwDocTempoResidenciaAnos" type="number" min="0" max="120" step="1" class="form-control tabular" placeholder="Anos (ex.: 28)">
+                <input id="gwDocTempoResidenciaMeses" type="number" min="0" max="11" step="1" class="form-control tabular" placeholder="Meses (0-11)">
+              </div>
+              <small id="gwDocResidenciaPreview" class="tabular" style="display:block;margin-top:0.3rem;font-size:0.78rem;color:var(--text-muted);"></small>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="gwDocRendaPerCapita" class="form-label">Renda Per Capita em R$ (Opcional)</label>
+              <input id="gwDocRendaPerCapita" type="number" min="0" step="0.01" class="form-control tabular" placeholder="Ex.: 750.00">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-row" for="gwDocDesempregado">
+              <input id="gwDocDesempregado" type="checkbox">
+              <span class="checkbox-label-main">Candidato(a) encontra-se desempregado(a)</span>
+            </label>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="gwDocObservacoes" class="form-label">Observações da Conferência (Opcional)</label>
+            <textarea id="gwDocObservacoes" class="form-control" rows="2" placeholder="Observações complementares (opcional)..."></textarea>
+          </div>
+        </div>
+
+        <!-- Parecer / Status Documental (Indicador automático não-clicável) -->
+        <div class="gw-sub-panel">
+          <div class="gw-sub-panel-head">
+            <span class="gw-sub-panel-title">Status da Conferência Documental</span>
+            <span class="badge badge-info">Indicador automático</span>
+          </div>
+
+          <div class="gw-parecer-grid" role="status" aria-live="polite" aria-label="Status documental">
+            <div id="gwParecerSimBtn" class="gw-parecer-btn">
+              <span>✓ SIM</span>
+              <small>Documentação OK</small>
+            </div>
+            <div id="gwParecerNaoBtn" class="gw-parecer-btn">
+              <span>✕ NÃO</span>
+              <small>Documentação Pendente</small>
+            </div>
+          </div>
         </div>
 
         <!-- Impressão de Formulários Oficiais -->
-        <div class="gw-forms-panel">
-          <div class="gw-forms-panel-head">
-            <span class="gw-forms-panel-title">Imprimir Formulários</span>
-            <span class="form-label-hint">Impressão limpa em A4 pré-preenchida</span>
+        <div class="gw-sub-panel">
+          <div class="gw-sub-panel-head">
+            <span class="gw-sub-panel-title">Formulários Oficiais (Impressão Rápida A4)</span>
+            <span class="form-label-hint">Pré-preenchidos com os dados do candidato</span>
           </div>
           <div class="gw-forms-grid">
-            <button id="gwPrintFormEscolaridadeBtn" type="button" class="btn btn-outline btn-sm">
-              <span>🖨️ Autodeclaração de Escolaridade</span>
-            </button>
-            <button id="gwPrintFormEnderecoBtn" type="button" class="btn btn-outline btn-sm">
-              <span>🖨️ Autodeclaração de Endereço</span>
-            </button>
-            <button id="gwPrintFormMenorBtn" type="button" class="btn btn-outline btn-sm">
-              <span>🖨️ Autorização para Menor de Idade</span>
-            </button>
+            <button id="gwPrintFormEscolaridadeBtn" type="button" class="btn btn-outline btn-sm">🖨️ Autodeclaração de Escolaridade</button>
+            <button id="gwPrintFormEnderecoBtn" type="button" class="btn btn-outline btn-sm">🖨️ Autodeclaração de Endereço</button>
+            <button id="gwPrintFormMenorBtn" type="button" class="btn btn-outline btn-sm">🖨️ Autorização para Menor de Idade</button>
           </div>
         </div>
 
-        <!-- Confirmação explícita opcional caso falte documento (para indeferimento / justificativa na Etapa 3) -->
-        <div class="form-group" style="margin-bottom:0;">
-          <label class="checkbox-row" for="gwDocOverrideCheck">
-            <input id="gwDocOverrideCheck" type="checkbox">
-            <span class="checkbox-label-main" style="font-size:0.86rem;">Avançar mesmo com pendência documental (para registrar justificativa ou indeferimento na Etapa 3)</span>
-          </label>
-        </div>
-
-        <div class="gw-nav">
-          <button id="gwBackToStep1Btn" type="button" class="btn btn-outline btn-lg">&larr; Trocar CPF / Inscrição</button>
-          <button id="gwToStep3Btn" type="button" class="btn btn-accent btn-lg" disabled>Continuar para Histórico e Parecer &rarr;</button>
-        </div>
-      </section>
-
-      <!-- ETAPA 3: HISTÓRICO UNIFICADO, PARECER DE TRIAGEM E CONTROLE DE ENTREVISTA -->
-      <section id="gwStep3" class="gw-card hidden">
-        <h1 class="gw-heading">3. Histórico, Dados e Parecer</h1>
-        <p class="gw-subtitle">
-          Analise o histórico no CCP junto aos dados socioeconômicos, registre o parecer documental e escolha se deseja entrevistar agora ou encerrar com entrevista pendente.
-        </p>
-
-        <div class="gw-candidate-chip">
-          <div class="gw-candidate-chip-top">
-            <span id="gwS3Nome" class="gw-candidate-chip-name">—</span>
-            <span id="gwS3DocBadge" class="badge badge-warning">PENDENTE</span>
-          </div>
-          <div id="gwS3Curso" class="gw-candidate-chip-meta">—</div>
-        </div>
-
-        <!-- Bloco A: Histórico Anterior no CCP / SGE -->
-        <div class="ficha-section">
-          <div class="ficha-section-title">
-            <span>Histórico Anterior no CCP / SGE</span>
-            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
-              <button id="gwConnectHistoricoBtn" type="button" class="btn btn-subtle-brand btn-sm hidden">Conectar Base CCP</button>
-              <button id="gwReloadHistoricoBtn" type="button" class="btn btn-outline btn-sm">Reconsultar</button>
-            </div>
-          </div>
-
-          <div id="gwHistLoading" class="alert-box alert-info hidden" style="margin-bottom:0;">
-            <span class="spinner" aria-hidden="true"></span>
-            <span>Consultando histórico do candidato na Base Histórica do CCP...</span>
-          </div>
-
-          <div id="gwHistError" class="alert-box alert-warning hidden" role="alert" style="margin-bottom:0;"></div>
-
-          <div id="gwHistAuthWrap" class="hidden"></div>
-
-          <div id="gwHistContent" class="hidden">
-            <div id="gwHistBanner" class="history-status-banner">
-              <div>
-                <div class="history-status-question">Já foi aluno do CCP?</div>
-                <div id="gwHistAnswer" class="history-status-answer">—</div>
-              </div>
-              <span id="gwHistCountBadge" class="badge badge-neutral tabular">0 cursos</span>
-            </div>
-
-            <div id="gwEvasionAlert" class="evasion-alert hidden" role="alert">
-              <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" style="margin-top:2px;">
-                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                <line x1="12" y1="9" x2="12" y2="13"></line>
-                <line x1="12" y1="17" x2="12.01" y2="17"></line>
-              </svg>
-              <div>
-                <div class="evasion-alert-title">ATENÇÃO: Histórico de Abandono / Evasão (INATIVO)</div>
-                <p class="evasion-alert-desc">
-                  Este candidato possui registro marcado como <strong>(INATIVO)</strong> em curso anterior no CCP. Verifique a disponibilidade real de frequência.
-                </p>
-              </div>
-            </div>
-
-            <div id="gwHistCoursesList" class="courses-history-list"></div>
-          </div>
-        </div>
-
-        <!-- Bloco B: Dados Extraídos da Inscrição & Critérios Socioeconômicos -->
-        <div class="ficha-section">
-          <div class="ficha-section-title">
-            <span>Dados Cadastrais &amp; Critérios Socioeconômicos (Item 5.1.3)</span>
-          </div>
-
-          <div class="gw-summary-grid" style="margin-top:0;margin-bottom:1rem;">
-            <div class="gw-summary-item">
-              <div class="gw-summary-label">Escolaridade Informada</div>
-              <div id="gwS3Escolaridade" class="gw-summary-value">—</div>
-            </div>
-            <div class="gw-summary-item">
-              <div class="gw-summary-label">Bairro / Cidade</div>
-              <div id="gwS3Local" class="gw-summary-value">—</div>
-            </div>
-            <div class="gw-summary-item">
-              <div class="gw-summary-label">Telefone / WhatsApp</div>
-              <div id="gwS3Telefone" class="gw-summary-value tabular">—</div>
-            </div>
-            <div class="gw-summary-item">
-              <div class="gw-summary-label">CadÚnico / NIS</div>
-              <div id="gwS3Cadunico" class="gw-summary-value">—</div>
-            </div>
-          </div>
-
-          <div class="gw-fields-stack">
-            <div class="form-grid-3">
-              <div class="form-group">
-                <label for="gwDocDataNascimento" class="form-label">Data de Nascimento</label>
-                <input id="gwDocDataNascimento" type="date" class="form-control tabular">
-              </div>
-
-              <div class="form-group">
-                <label for="gwDocTempoResidencia" class="form-label">
-                  <span>Residência Iguaba</span>
-                  <span class="form-label-hint">meses</span>
-                </label>
-                <input id="gwDocTempoResidencia" type="number" min="0" max="1200" step="1" class="form-control tabular" placeholder="Ex.: 36">
-              </div>
-
-              <div class="form-group">
-                <label for="gwDocRendaPerCapita" class="form-label">
-                  <span>Renda Per Capita</span>
-                  <span class="form-label-hint">R$</span>
-                </label>
-                <input id="gwDocRendaPerCapita" type="number" min="0" step="0.01" class="form-control tabular" placeholder="Ex.: 750.00">
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label class="checkbox-row" for="gwDocDesempregado">
-                <input id="gwDocDesempregado" type="checkbox">
-                <span class="checkbox-label-main">Candidato(a) encontra-se desempregado(a)</span>
-              </label>
-            </div>
-
-            <div class="form-group" style="margin-bottom:0;">
-              <label for="gwDocObservacoes" class="form-label">Observações Gerais da Inscrição / Conferência</label>
-              <textarea id="gwDocObservacoes" class="form-control" placeholder="Observações adicionais da conferência presencial..."></textarea>
-            </div>
-          </div>
-        </div>
-
-        <!-- Bloco C: Parecer Documental / Elegibilidade -->
-        <div class="ficha-section" style="margin-bottom:0;">
-          <div class="ficha-section-title">
-            <span>Parecer Documental / Elegibilidade</span>
-          </div>
-
-          <div id="gwDocAlert" class="alert-box hidden" role="alert"></div>
-
-          <div class="gw-parecer-grid" role="group" aria-label="Decisão do parecer documental">
-            <button id="gwParecerSimBtn" type="button" class="gw-parecer-btn" data-parecer="SIM">✓ SIM<br><span style="font-size:0.74rem;font-weight:600;opacity:0.85;">Aprovado</span></button>
-            <button id="gwParecerJustBtn" type="button" class="gw-parecer-btn" data-parecer="SIM_JUSTIFICADO">! SIM JUSTIFICADO<br><span style="font-size:0.74rem;font-weight:600;opacity:0.85;">Exige justificativa</span></button>
-            <button id="gwParecerNaoBtn" type="button" class="gw-parecer-btn" data-parecer="NAO">✕ NÃO<br><span style="font-size:0.74rem;font-weight:600;opacity:0.85;">Indeferido</span></button>
-          </div>
-
-          <div id="gwParecerJustWrap" class="form-group hidden">
-            <label for="gwParecerJustInput" class="form-label">
-              <span id="gwParecerJustLabel">Justificativa Obrigatória</span>
-              <span class="form-label-hint">obrigatório</span>
-            </label>
-            <textarea id="gwParecerJustInput" class="form-control" placeholder="Descreva a justificativa ou motivo detalhado para registro no sistema..."></textarea>
-          </div>
-
-          <button id="gwConfirmParecerBtn" type="button" class="btn btn-primary btn-lg btn-block" style="margin-top:0.5rem;">
-            <span id="gwConfirmParecerSpinner" class="spinner hidden" aria-hidden="true"></span>
-            <span id="gwConfirmParecerText">Confirmar Parecer e Salvar no Sistema</span>
+        <!-- Ações de Salvamento e Avanço da Etapa 2 -->
+        <div style="display:flex;flex-direction:column;gap:0.75rem;">
+          <button id="gwSaveAndInterviewBtn" type="button" class="btn btn-accent btn-lg btn-block">
+            <span id="gwSaveAndInterviewSpinner" class="spinner hidden" aria-hidden="true"></span>
+            <span>Salvar Documentação e Avançar para Entrevista &rarr;</span>
           </button>
+          <button id="gwSaveWaitInterviewBtn" type="button" class="btn btn-primary btn-lg btn-block">
+            <span id="gwSaveWaitInterviewSpinner" class="spinner hidden" aria-hidden="true"></span>
+            <span>Salvar como "Documentação Conferida / Aguardando Entrevista"</span>
+          </button>
+        </div>
 
-          <!-- Ações Pós-Parecer (quando SIM ou SIM JUSTIFICADO já salvo como Documentos OK / Entrevista Pendente) -->
-          <div id="gwPostParecerBox" class="gw-post-parecer-box hidden">
-            <div class="gw-post-parecer-title">✓ Status salvo: Documentos OK / Entrevista Pendente</div>
-            <p style="margin:0;font-size:0.88rem;color:var(--text-primary);">
-              A conferência documental já está garantida no banco de dados. Escolha como prosseguir:
-            </p>
-            <div style="display:flex;flex-direction:column;gap:0.65rem;">
-              <button id="gwStartInterviewNowBtn" type="button" class="btn btn-accent btn-lg btn-block">
-                <span>Iniciar Entrevista Agora &rarr;</span>
-              </button>
-              <button id="gwEndWithoutInterviewBtn" type="button" class="btn btn-outline btn-lg btn-block">
-                <span>Encerrar Atendimento (Entrevista Pendente)</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Ações Pós-Indeferimento (quando NÃO salvo) -->
-          <div id="gwPostReprovadoBox" class="alert-box alert-warning hidden" style="margin-top:1rem;margin-bottom:0;flex-direction:column;gap:0.75rem;">
-            <div><strong>Indeferimento registrado!</strong> A documentação foi gravada como REPROVADA no sistema.</div>
-            <div style="display:flex;gap:0.6rem;flex-wrap:wrap;width:100%;">
-              <button id="gwReprovPrintCompBtn" type="button" class="btn btn-outline btn-sm">🖨️ Imprimir Comprovante</button>
-              <button id="gwReprovNextBtn" type="button" class="btn btn-accent btn-sm">Atender Próximo Candidato &rarr;</button>
-            </div>
+        <!-- Caixa pós-salvamento intermediário -->
+        <div id="gwStep2PostSaveBox" class="alert-box alert-success hidden" style="margin-top:1.15rem;margin-bottom:0;flex-direction:column;gap:0.85rem;">
+          <div id="gwStep2PostSaveMsg" style="font-size:1rem;">Registro salvo com sucesso!</div>
+          <div style="display:flex;gap:0.65rem;flex-wrap:wrap;width:100%;">
+            <button id="gwS2PrintCompBtn" type="button" class="btn btn-primary">🖨️ Imprimir Comprovante</button>
+            <button id="gwS2StartEntLaterBtn" type="button" class="btn btn-accent">Iniciar Entrevista Agora &rarr;</button>
+            <button id="gwS2NextCandidateBtn" type="button" class="btn btn-success">Atender Próximo Candidato &rarr;</button>
           </div>
         </div>
 
         <div class="gw-nav">
-          <button id="gwBackToStep2Btn" type="button" class="btn btn-outline btn-lg">&larr; Voltar aos Documentos</button>
+          <button id="gwBackToStep1Btn" type="button" class="btn btn-outline btn-lg">&larr; Trocar Candidato</button>
         </div>
       </section>
 
-      <!-- ETAPA 4: ENTREVISTA GUIADA (UMA PERGUNTA POR TELA) -->
-      <section id="gwStep4" class="gw-card hidden">
-        <!-- Fluxo do Questionário Stepper -->
-        <div id="gwStep4Quiz">
-          <h1 class="gw-heading">4. Entrevista Guiada</h1>
+      <!-- ETAPA 3: ASSISTENTE DE ENTREVISTA PRESENCIAL (1 PERGUNTA POR TELA) -->
+      <section id="gwStep3" class="gw-card hidden">
+        <div id="gwStep3Quiz">
+          <h1 class="gw-heading">3. Assistente de Entrevista Presencial</h1>
           <p class="gw-subtitle" style="margin-bottom:1rem;">
-            Responda uma pergunta por vez. Caso precise interromper, o status <strong>Documentos OK / Entrevista Pendente</strong> permanecerá salvo.
+            Avalie 1 critério por tela. A pontuação total (0 a 100) é calculada automaticamente.
           </p>
 
           <div class="gw-candidate-chip">
             <div class="gw-candidate-chip-top">
-              <span id="gwS4Nome" class="gw-candidate-chip-name">—</span>
-              <span id="gwS4Protocolo" class="candidate-protocol-tag tabular">—</span>
+              <span id="gwS3Nome" class="gw-candidate-chip-name">—</span>
+              <span id="gwS3Protocolo" class="candidate-protocol-tag tabular">—</span>
             </div>
-            <div id="gwS4Curso" class="gw-candidate-chip-meta">—</div>
+            <div id="gwS3Curso" class="gw-candidate-chip-meta">—</div>
           </div>
 
           <div class="gw-q-progress" aria-live="polite">
@@ -3449,13 +3487,63 @@
           <div id="gwQPane1" class="gw-q-card">
             <h2 class="gw-q-heading">I. Histórico de Comprometimento (0 a 20 pontos)</h2>
             <p class="gw-q-desc">
-              Considere conclusão de cursos anteriores (+), abandono sem justificativa (-) e nunca fez ou desistência justificada (sem penalização).
+              Considere conclusão de cursos anteriores (+), abandono sem justificativa (-) e nunca realizou ou desistência justificada (sem penalização).
             </p>
 
-            <div class="ficha-section" style="margin-bottom:1rem;">
-              <div class="ficha-section-title">
-                <span>Resumo do Histórico CCP</span>
-                <span id="gwEntHistAutoBadge" class="ficha-auto-tag">Sincronizado com Base Histórica</span>
+            <!-- Consulta do Histórico Anterior no CCP (Base SGE — oculto por padrão) -->
+            <div class="gw-sub-panel" style="background:var(--bg-card);margin-bottom:1rem;padding:0.85rem 1.1rem;">
+              <div class="gw-sub-panel-head" style="margin-bottom:0;">
+                <span class="gw-sub-panel-title">Histórico Anterior no CCP (Base SGE)</span>
+                <button id="gwToggleHistPanelBtn" type="button" class="btn btn-outline btn-sm" aria-expanded="false" aria-controls="gwHistPanelBody">
+                  Ver Histórico CCP &#9662;
+                </button>
+              </div>
+
+              <div id="gwHistPanelBody" class="hidden" style="margin-top:0.85rem;">
+                <div style="display:flex;justify-content:flex-end;gap:0.45rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+                  <button id="gwConnectHistoricoBtn" type="button" class="btn btn-primary btn-sm hidden">Conectar Base CCP</button>
+                  <button id="gwReloadHistoricoBtn" type="button" class="btn btn-outline btn-sm">Reconsultar</button>
+                </div>
+
+                <div id="gwHistLoading" class="alert-box alert-info hidden" style="margin-bottom:0;">
+                  <span class="spinner" aria-hidden="true"></span>
+                  <span>Consultando histórico do candidato na Base Histórica do CCP...</span>
+                </div>
+
+                <div id="gwHistError" class="alert-box alert-warning hidden" role="alert" style="margin-bottom:0;"></div>
+
+                <div id="gwHistContent" class="hidden">
+                  <div id="gwHistBanner" class="history-status-banner">
+                    <div>
+                      <div class="history-status-question">Já foi aluno do CCP?</div>
+                      <div id="gwHistAnswer" class="history-status-answer">—</div>
+                    </div>
+                    <span id="gwHistCountBadge" class="badge badge-neutral tabular">0 cursos</span>
+                  </div>
+
+                  <div id="gwEvasionAlert" class="evasion-alert hidden" role="alert">
+                    <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true" style="margin-top:2px;">
+                      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                      <line x1="12" y1="9" x2="12" y2="13"></line>
+                      <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                    <div>
+                      <div class="evasion-alert-title">ATENÇÃO: Histórico de Abandono / Evasão (INATIVO)</div>
+                      <p class="evasion-alert-desc">
+                        Este candidato possui registro marcado como <strong>(INATIVO)</strong> em curso anterior no CCP. Avalie a disponibilidade real de frequência na entrevista.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div id="gwHistCoursesList" class="courses-history-list"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="gw-sub-panel" style="background:var(--bg-card);margin-bottom:1.15rem;">
+              <div class="gw-sub-panel-head">
+                <span class="gw-sub-panel-title">Histórico CCP na Ficha da Entrevista</span>
+                <span id="gwEntHistAutoBadge" class="badge badge-info">Sincronizado</span>
               </div>
               <div class="radio-stack">
                 <label class="radio-option" for="gwEntHistNunca">
@@ -3467,12 +3555,12 @@
                   <span>Já concluiu/realizou cursos anteriormente.</span>
                 </label>
               </div>
-              <div class="form-group" style="margin-bottom:0;">
+              <div class="form-group">
                 <label for="gwEntHistQuais" class="form-label">Qual(is) cursos?</label>
                 <input id="gwEntHistQuais" type="text" class="form-control" placeholder="Preenchido automaticamente pelo histórico ou informe manualmente">
               </div>
-              <div class="abandono-row">
-                <span class="abandono-question">Já abandonou/desistiu de curso anterior?</span>
+              <div class="form-group" style="margin-bottom:0;">
+                <span class="form-label">Já abandonou/desistiu de curso anterior?</span>
                 <div class="radio-inline">
                   <label class="radio-option" for="gwEntHistAbandonoSim">
                     <input id="gwEntHistAbandonoSim" type="radio" name="gwEntHistAbandono" value="SIM">
@@ -3483,7 +3571,7 @@
                     <span>SIM (Justificada)</span>
                   </label>
                   <label class="radio-option" for="gwEntHistAbandonoNao">
-                    <input id="gwEntHistAbandonoNao" type="radio" name="gwEntHistAbandono" value="NAO">
+                    <input id="gwEntHistAbandonoNao" type="radio" name="gwEntHistAbandono" value="NAO" checked>
                     <span>NÃO</span>
                   </label>
                 </div>
@@ -3503,7 +3591,7 @@
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label for="gwCrit1" class="form-label">Nota atribuída (0 a 20)</label>
-              <input id="gwCrit1" type="number" min="0" max="20" step="0.5" class="form-control tabular" placeholder="Digite ou selecione acima (0 a 20)" data-max="20">
+              <input id="gwCrit1" type="number" min="0" max="20" step="0.5" class="form-control tabular" placeholder="Selecione acima ou digite (0 a 20)" data-max="20">
               <span id="gwCrit1Err" class="score-input-error hidden"></span>
             </div>
           </div>
@@ -3512,7 +3600,7 @@
           <div id="gwQPane2" class="gw-q-card hidden">
             <h2 class="gw-q-heading">II. Motivação e Justificativa (0 a 25 pontos)</h2>
             <p class="gw-q-desc">
-              O candidato sabe por que quer o curso? Demonstrou interesse real ou apresentou resposta vaga?
+              O candidato sabe por que quer fazer o curso? Demonstrou interesse real e clareza nos objetivos ou apresentou resposta vaga?
             </p>
             <div class="gw-score-pills" data-pill-group="gwCrit2">
               <button type="button" class="gw-score-pill tabular" data-gw-score-target="gwCrit2" data-gw-score-val="0">0</button>
@@ -3524,7 +3612,7 @@
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label for="gwCrit2" class="form-label">Nota atribuída (0 a 25)</label>
-              <input id="gwCrit2" type="number" min="0" max="25" step="0.5" class="form-control tabular" placeholder="Digite ou selecione acima (0 a 25)" data-max="25">
+              <input id="gwCrit2" type="number" min="0" max="25" step="0.5" class="form-control tabular" placeholder="Selecione acima ou digite (0 a 25)" data-max="25">
               <span id="gwCrit2Err" class="score-input-error hidden"></span>
             </div>
           </div>
@@ -3533,7 +3621,7 @@
           <div id="gwQPane3" class="gw-q-card hidden">
             <h2 class="gw-q-heading">III. Perspectiva de Aplicação Profissional (0 a 25 pontos)</h2>
             <p class="gw-q-desc">
-              Vai utilizar o curso para trabalhar, gerar renda ou empreender? Possui urgência profissional?
+              Vai utilizar o curso para trabalhar, gerar renda ou empreender? Possui urgência profissional ou plano de atuação na área?
             </p>
             <div class="gw-score-pills" data-pill-group="gwCrit3">
               <button type="button" class="gw-score-pill tabular" data-gw-score-target="gwCrit3" data-gw-score-val="0">0</button>
@@ -3545,7 +3633,7 @@
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label for="gwCrit3" class="form-label">Nota atribuída (0 a 25)</label>
-              <input id="gwCrit3" type="number" min="0" max="25" step="0.5" class="form-control tabular" placeholder="Digite ou selecione acima (0 a 25)" data-max="25">
+              <input id="gwCrit3" type="number" min="0" max="25" step="0.5" class="form-control tabular" placeholder="Selecione acima ou digite (0 a 25)" data-max="25">
               <span id="gwCrit3Err" class="score-input-error hidden"></span>
             </div>
           </div>
@@ -3554,7 +3642,7 @@
           <div id="gwQPane4" class="gw-q-card hidden">
             <h2 class="gw-q-heading">IV. Disponibilidade e Logística (0 a 20 pontos)</h2>
             <p class="gw-q-desc">
-              Tem transporte para comparecer às aulas? O horário bate com trabalho/escola? Há risco de evasão por falta de tempo?
+              Tem transporte para comparecer às aulas? O horário é compatível com trabalho ou escola? Existe risco de evasão por falta de tempo?
             </p>
             <div class="gw-score-pills" data-pill-group="gwCrit4">
               <button type="button" class="gw-score-pill tabular" data-gw-score-target="gwCrit4" data-gw-score-val="0">0</button>
@@ -3565,7 +3653,7 @@
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label for="gwCrit4" class="form-label">Nota atribuída (0 a 20)</label>
-              <input id="gwCrit4" type="number" min="0" max="20" step="0.5" class="form-control tabular" placeholder="Digite ou selecione acima (0 a 20)" data-max="20">
+              <input id="gwCrit4" type="number" min="0" max="20" step="0.5" class="form-control tabular" placeholder="Selecione acima ou digite (0 a 20)" data-max="20">
               <span id="gwCrit4Err" class="score-input-error hidden"></span>
             </div>
           </div>
@@ -3574,7 +3662,7 @@
           <div id="gwQPane5" class="gw-q-card hidden">
             <h2 class="gw-q-heading">V. Postura e Comunicação (0 a 10 pontos)</h2>
             <p class="gw-q-desc">
-              Educação, clareza ao falar e respeito ao servidor durante o atendimento presencial.
+              Educação, clareza ao se expressar e respeito ao servidor durante o atendimento presencial.
             </p>
             <div class="gw-score-pills" data-pill-group="gwCrit5">
               <button type="button" class="gw-score-pill tabular" data-gw-score-target="gwCrit5" data-gw-score-val="0">0</button>
@@ -3585,16 +3673,16 @@
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label for="gwCrit5" class="form-label">Nota atribuída (0 a 10)</label>
-              <input id="gwCrit5" type="number" min="0" max="10" step="0.5" class="form-control tabular" placeholder="Digite ou selecione acima (0 a 10)" data-max="10">
+              <input id="gwCrit5" type="number" min="0" max="10" step="0.5" class="form-control tabular" placeholder="Selecione acima ou digite (0 a 10)" data-max="10">
               <span id="gwCrit5Err" class="score-input-error hidden"></span>
             </div>
           </div>
 
-          <!-- PERGUNTA 6 DE 6: REVISÃO, OBSERVAÇÕES E FINALIZAÇÃO -->
+          <!-- PERGUNTA 6 DE 6: REVISÃO E PARECER FINAL -->
           <div id="gwQPane6" class="gw-q-card hidden">
-            <h2 class="gw-q-heading">Revisão da Entrevista e Parecer Final</h2>
+            <h2 class="gw-q-heading">Revisão Final e Parecer do Recrutador</h2>
             <p class="gw-q-desc">
-              Confira o resumo das notas atribuídas, adicione observações opcionais e clique em finalizar para gravar a triagem completa.
+              Confira as notas lançadas, escreva o parecer do recrutador (se desejar) e clique em <strong>Concluir Triagem e Salvar</strong>.
             </p>
 
             <div class="gw-q-review-list tabular">
@@ -3607,39 +3695,40 @@
             </div>
 
             <div class="form-group" style="margin-bottom:0;">
-              <label for="gwEntObservacoes" class="form-label">Observações do Entrevistador (Opcional)</label>
-              <textarea id="gwEntObservacoes" class="form-control" placeholder="Registre parecer complementar da entrevista, disponibilidade ou observações relevantes..."></textarea>
+              <label for="gwEntObservacoes" class="form-label">Parecer do Recrutador (Opcional)</label>
+              <textarea id="gwEntObservacoes" class="form-control" rows="3" placeholder="Registre observações relevantes sobre o perfil, disponibilidade ou encaminhamento do candidato..."></textarea>
             </div>
           </div>
 
-          <!-- Navegação do Stepper da Entrevista -->
           <div class="gw-nav">
             <button id="gwQPrevBtn" type="button" class="btn btn-outline btn-lg">&larr; Anterior</button>
-            <button id="gwQNextBtn" type="button" class="btn btn-accent btn-lg">Próxima &rarr;</button>
-            <button id="gwSaveEntrevistaBtn" type="button" class="btn btn-success btn-lg hidden">
-              <span id="gwSaveEntrevistaSpinner" class="spinner hidden" aria-hidden="true"></span>
-              <span>Finalizar e Salvar Triagem Completa</span>
-            </button>
+            <div class="gw-nav-group">
+              <button id="gwQNextBtn" type="button" class="btn btn-accent btn-lg">Próxima Pergunta &rarr;</button>
+              <button id="gwSaveEntrevistaBtn" type="button" class="btn btn-success btn-lg hidden">
+                <span id="gwSaveEntrevistaSpinner" class="spinner hidden" aria-hidden="true"></span>
+                <span>✓ Concluir Triagem e Salvar</span>
+              </button>
+            </div>
           </div>
 
-          <div style="margin-top:0.85rem;text-align:center;">
+          <div style="margin-top:0.9rem;text-align:center;">
             <button id="gwAbortInterviewBtn" type="button" class="btn btn-outline btn-sm">
-              Sair sem concluir (manter Documentos OK / Entrevista Pendente)
+              Interromper entrevista (manter Documentação Conferida / Aguardando Entrevista)
             </button>
           </div>
         </div>
 
-        <!-- Tela de Conclusão após finalizar Etapa 4 -->
-        <div id="gwStep4Done" class="hidden">
+        <!-- Tela de Conclusão Pós-Salvamento -->
+        <div id="gwStep3Done" class="hidden">
           <div class="gw-success-hero">
             <div id="gwSuccessSeal" class="gw-success-seal" aria-hidden="true">
               <svg class="icon-svg" viewBox="0 0 24 24">
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
             </div>
-            <h1 id="gwS5Heading" class="gw-heading">Triagem Completa Salva com Sucesso!</h1>
-            <p id="gwS5Subtitle" class="gw-subtitle" style="margin-bottom:0;">
-              Documentação e entrevista registradas no sistema. Imprima o comprovante abaixo e entregue ao candidato.
+            <h1 id="gwS5Heading" class="gw-heading" style="text-align:center;">Triagem Concluída e Salva!</h1>
+            <p id="gwS5Subtitle" class="gw-subtitle" style="text-align:center;margin-bottom:0;">
+              Documentação, entrevista e log de auditoria registrados com sucesso no sistema.
             </p>
           </div>
 
@@ -3661,25 +3750,23 @@
               <div id="gwS5Curso" class="gw-summary-value">—</div>
             </div>
             <div class="gw-summary-item">
-              <div class="gw-summary-label">Situação Documental</div>
+              <div class="gw-summary-label">Documentação</div>
               <div id="gwS5DocStatus" class="gw-summary-value">—</div>
             </div>
             <div class="gw-summary-item">
-              <div class="gw-summary-label">Situação da Entrevista</div>
+              <div class="gw-summary-label">Entrevista</div>
               <div id="gwS5EntStatus" class="gw-summary-value">—</div>
+            </div>
+            <div class="gw-summary-item is-full">
+              <div class="gw-summary-label">Pendências Documentais</div>
+              <div id="gwS5DocPendencias" class="gw-summary-value">Documentação completa / Sem pendências</div>
             </div>
           </div>
 
           <div class="gw-print-actions">
-            <button id="gwPrintComprovanteBtn" type="button" class="btn btn-primary btn-lg btn-block">
-              <span>🖨️ Imprimir Comprovante Completo</span>
-            </button>
-            <button id="gwPrintFichaBtn" type="button" class="btn btn-outline btn-lg btn-block">
-              <span>🖨️ Imprimir Ficha da Entrevista</span>
-            </button>
-            <button id="gwNextCandidateBtn" type="button" class="btn btn-accent btn-lg btn-block" style="margin-top:0.35rem;">
-              <span>Atender Próximo Candidato (Novo CPF)</span>
-            </button>
+            <button id="gwPrintComprovanteBtn" type="button" class="btn btn-primary btn-lg btn-block">🖨️ Imprimir Comprovante Completo (Candidato)</button>
+            <button id="gwPrintFichaBtn" type="button" class="btn btn-outline btn-lg btn-block">🖨️ Imprimir Ficha da Entrevista</button>
+            <button id="gwNextCandidateBtn" type="button" class="btn btn-accent btn-lg btn-block">Atender Próximo Candidato Agora &rarr;</button>
           </div>
         </div>
       </section>
@@ -3810,20 +3897,20 @@
   </section>
 
   <!-- =====================================================================
-       FOLHA DE IMPRESSÃO A4 — COMPROVANTE COMPLETO (INSCRIÇÃO, DOCUMENTOS E ENTREVISTA)
+       FOLHA DE IMPRESSÃO A4 — COMPROVANTE COMPLETO (INSCRIÇÃO, DOCUMENTAÇÃO E ENTREVISTA)
        ===================================================================== -->
   <section id="printComprovanteSheet" class="print-sheet" aria-hidden="true">
-    <header class="print-header">
+    <header class="print-header print-header--centered">
       <img src="../assets/img/cabecalho_selecao.png" alt="Prefeitura de Iguaba Grande — CCP" class="print-logo">
       <div class="print-doc-title">
-        <div class="print-doc-heading">COMPROVANTE DE INSCRIÇÃO, DOCUMENTAÇÃO E ENTREVISTA</div>
-        <p>Processo Seletivo 2027 &bull; Centro de Capacitação Profissional (CCP) — Iguaba Grande / RJ</p>
+        <div class="print-doc-heading">COMPROVANTE DE INSCRIÇÃO</div>
+        <p>Edital 01/2027 &bull; Centro de Capacitação Profissional (CCP) — Iguaba Grande / RJ</p>
         <div id="compProtocolo" class="print-protocol-badge tabular">Protocolo: —</div>
       </div>
     </header>
 
     <div class="print-declaration">
-      Este documento <strong>substitui o comprovante de inscrição online</strong> e comprova o comparecimento presencial do(a) candidato(a) ao CCP de Iguaba Grande / RJ para entrega e conferência de documentos, registro da etapa de entrevista presencial e efetivação dos dados cadastrais do Processo Seletivo 2027.
+      Este documento <strong>substitui o comprovante de inscrição online</strong> e comprova o comparecimento presencial do(a) candidato(a) ao CCP de Iguaba Grande / RJ para conferência de documentos e etapa de entrevista do Processo Seletivo 2027.
     </div>
 
     <div class="print-sec">
@@ -3834,12 +3921,12 @@
         <div class="print-meta-item tabular"><span class="print-meta-label">Data de Nascimento: </span><span id="compNascimento">—</span></div>
         <div class="print-meta-item tabular"><span class="print-meta-label">Telefone / WhatsApp: </span><span id="compTelefone">—</span></div>
         <div class="print-meta-item"><span class="print-meta-label">Endereço / Bairro: </span><span id="compLocal">—</span></div>
-        <div class="print-meta-item"><span class="print-meta-label">Curso / Turma: </span><span id="compCurso">—</span></div>
+        <div class="print-meta-item"><span class="print-meta-label">Curso / </span><span id="compCurso">—</span></div>
       </div>
     </div>
 
     <div class="print-sec">
-      <h2 class="print-sec-title">2. ENTREGA E CONFERÊNCIA DOCUMENTAL (ITEM 5.1.3)</h2>
+      <h2 class="print-sec-title">2. CONFERÊNCIA DOCUMENTAL</h2>
       <table class="print-table">
         <tbody>
           <tr>
@@ -3854,16 +3941,15 @@
             <td><strong>Critérios de Desempate Conferidos</strong></td>
             <td id="compDocCriterios" class="tabular">—</td>
           </tr>
-          <tr>
-            <td><strong>Observações da Documentação</strong></td>
-            <td id="compDocObs">—</td>
-          </tr>
         </tbody>
       </table>
+      <div id="compDocPendenciasBox" class="print-pendencias-box print-pendencias-box--ok">
+        <span id="compDocPendencias">Documentação completa / Sem pendências</span>
+      </div>
     </div>
 
     <div class="print-sec">
-      <h2 class="print-sec-title">3. ENTREVISTA PRESENCIAL E REGISTRO DE ATENDIMENTO</h2>
+      <h2 class="print-sec-title">3. ENTREVISTA PRESENCIAL</h2>
       <table class="print-table">
         <tbody>
           <tr>
@@ -3874,15 +3960,9 @@
             <td><strong>Data/Hora da Entrevista</strong></td>
             <td id="compEntData" class="tabular">—</td>
           </tr>
-          <tr>
-            <td><strong>Observações</strong></td>
-            <td id="compEntObs">—</td>
-          </tr>
         </tbody>
       </table>
     </div>
-
-    <div id="compEmittedAt" class="print-emitted-at tabular">Emitido em —</div>
   </section>
 
   <!-- =====================================================================
@@ -3928,40 +4008,43 @@
          1. CONSTANTES E CONFIGURAÇÃO DE CRITÉRIOS
          ===================================================================== */
       const GUIDED_STEP_TITLES = [
-        'Busca por CPF e Seleção de Inscrição',
-        'Conferência Documental e Formulários',
-        'Histórico Unificado e Parecer de Triagem',
-        'Entrevista Guiada (Pergunta por Pergunta)'
+        'Busca Rápida por CPF ou Protocolo',
+        'Conferência Documental e Critérios',
+        'Assistente de Entrevista (1 Pergunta por Tela)'
+      ];
+
+      const REQUIRED_DOCS_META = [
+        { key: 'rg', label: 'RG ou CNH (Documento Oficial com Foto)', tag: 'RG/CNH' },
+        { key: 'cpf', label: 'CPF', tag: 'CPF' },
+        { key: 'residencia', label: 'Comprovante de Residência em Iguaba Grande', tag: 'Residência' },
+        { key: 'escolaridade', label: 'Comprovante de Escolaridade', tag: 'Escolaridade' }
       ];
 
       const OFFICIAL_FORM_TEMPLATES = {
         escolaridade: {
           title: 'AUTODECLARAÇÃO DE ESCOLARIDADE',
-          subtitle: 'Processo Seletivo 2027 • Centro de Capacitação Profissional (CCP) — SDETR',
+          subtitle: 'Edital 01/2027 • Centro de Capacitação Profissional (CCP) — SDETR',
           sigLabel: 'Assinatura do(a) Candidato(a) ou Responsável Legal',
-          body: '[ESPAÇO RESERVADO PARA TEXTO OFICIAL DO EDITAL — AUTODECLARAÇÃO DE ESCOLARIDADE]\n\n' +
-            'Declaro, para fins de inscrição e participação no Processo Seletivo do Centro de Capacitação Profissional (CCP) de Iguaba Grande / RJ, ' +
+          body: 'Declaro, para fins de inscrição e participação no Processo Seletivo (Edital 01/2027) do Centro de Capacitação Profissional (CCP) de Iguaba Grande / RJ, ' +
             'que possuo a escolaridade informada em minha ficha de inscrição, assumindo total responsabilidade pela veracidade das informações prestadas.\n\n' +
             'Escolaridade declarada: _____________________________________________\n' +
             'Instituição / Ano (se aplicável): _____________________________________'
         },
         endereco: {
           title: 'AUTODECLARAÇÃO DE ENDEREÇO / RESIDÊNCIA',
-          subtitle: 'Processo Seletivo 2027 • Centro de Capacitação Profissional (CCP) — SDETR',
+          subtitle: 'Edital 01/2027 • Centro de Capacitação Profissional (CCP) — SDETR',
           sigLabel: 'Assinatura do(a) Candidato(a) ou Responsável Legal',
-          body: '[ESPAÇO RESERVADO PARA TEXTO OFICIAL DO EDITAL — AUTODECLARAÇÃO DE ENDEREÇO]\n\n' +
-            'Declaro, para fins de comprovação de residência junto ao Centro de Capacitação Profissional (CCP) da Prefeitura Municipal de Iguaba Grande / RJ, ' +
+          body: 'Declaro, para fins de comprovação de residência junto ao Centro de Capacitação Profissional (CCP) da Prefeitura Municipal de Iguaba Grande / RJ, ' +
             'que resido no endereço indicado acima, estando ciente das sanções legais em caso de declaração falsa.\n\n' +
             'Tempo de residência em Iguaba Grande: ________ meses / anos\n' +
             'Ponto de referência: ________________________________________________'
         },
         menor: {
-          title: 'FORMULÁRIO DE AUTORIZAÇÃO PARA MENOR DE IDADE',
-          subtitle: 'Processo Seletivo 2027 • Centro de Capacitação Profissional (CCP) — SDETR',
+          title: 'AUTORIZAÇÃO PARA MENOR DE IDADE',
+          subtitle: 'Edital 01/2027 • Centro de Capacitação Profissional (CCP) — SDETR',
           sigLabel: 'Assinatura do(a) Responsável Legal (Pai, Mãe ou Tutor)',
-          body: '[ESPAÇO RESERVADO PARA TEXTO OFICIAL DO EDITAL — AUTORIZAÇÃO PARA MENOR DE IDADE]\n\n' +
-            'Eu, _________________________________________________________, portador(a) do CPF nº ________________________ e RG nº ________________________, ' +
-            'na qualidade de responsável legal pelo(a) candidato(a) acima identificado(a), autorizo sua participação no processo seletivo e frequência nas aulas presenciais ' +
+          body: 'Eu, _________________________________________________________, portador(a) do CPF nº ________________________ e RG nº ________________________, ' +
+            'na qualidade de responsável legal pelo(a) candidato(a) acima identificado(a), autorizo sua participação no processo seletivo (Edital 01/2027) e frequência nas aulas presenciais ' +
             'do Centro de Capacitação Profissional (CCP) de Iguaba Grande / RJ.\n\n' +
             'Telefone de contato do responsável: (____) ___________________________'
         }
@@ -3989,21 +4072,23 @@
         historicoNeedsAuth: false,
         turmas: [],
         turmasMap: new Map(),
+        processosMap: new Map(),
         operadoresMap: new Map(),
         inscricoes: [],
         filteredInscricoes: [],
         selectedId: null,
         selectedRecord: null,
+        activeRecords: [],
         historyRequestSeq: 0,
         entrevistaLoadedFromSaved: false,
         lastHistorySummary: null,
         histTurmasCache: null,
         histAvaliacoesCache: null,
-        // Estado específico da Visão Guiada (4 Etapas)
+        // Estado específico da Visão Guiada (3 Etapas)
         guidedStep: 1,
         guidedMatches: [],
-        guidedDocs: { rg: false, cpf: false, residencia: false, escolaridade: false },
-        guidedParecer: '', // 'SIM' | 'SIM_JUSTIFICADO' | 'NAO'
+        guidedDocs: { rg: false, cpf: false, residencia: false, escolaridade: false, renda: false },
+        guidedParecer: '', // 'SIM' | 'NAO'
         guidedInterviewQ: 1 // 1..6 (5 critérios + revisão final)
       };
 
@@ -4114,21 +4199,27 @@
         salvarEntrevistaBtn: document.getElementById('salvarEntrevistaBtn'),
         salvarEntrevistaSpinner: document.getElementById('salvarEntrevistaSpinner'),
 
-        // Visão Guiada Passo a Passo (4 Etapas)
+        // Visão Guiada Passo a Passo (3 Etapas — Espelho TRIAGEM)
         gwProgressBadge: document.getElementById('gwProgressBadge'),
         gwProgressName: document.getElementById('gwProgressName'),
-        gwProgressTrack: document.getElementById('gwProgressTrack'),
-        gwProgressFill: document.getElementById('gwProgressFill'),
+        gwStepperItems: [
+          document.getElementById('gwStepperItem1'),
+          document.getElementById('gwStepperItem2'),
+          document.getElementById('gwStepperItem3')
+        ],
         gwSteps: [
           document.getElementById('gwStep1'),
           document.getElementById('gwStep2'),
-          document.getElementById('gwStep3'),
-          document.getElementById('gwStep4')
+          document.getElementById('gwStep3')
         ],
 
+        gwStep1Heading: document.getElementById('gwStep1Heading'),
+        gwStep1Subtitle: document.getElementById('gwStep1Subtitle'),
         gwStep1Alert: document.getElementById('gwStep1Alert'),
+        gwNotFoundActions: document.getElementById('gwNotFoundActions'),
         gwCpfForm: document.getElementById('gwCpfForm'),
         gwCpfInput: document.getElementById('gwCpfInput'),
+        gwProtocoloInput: document.getElementById('gwProtocoloInput'),
         gwCpfFeedback: document.getElementById('gwCpfFeedback'),
         gwSearchBtn: document.getElementById('gwSearchBtn'),
         gwSearchSpinner: document.getElementById('gwSearchSpinner'),
@@ -4136,8 +4227,9 @@
         gwMultipleWrap: document.getElementById('gwMultipleWrap'),
         gwMultipleMsg: document.getElementById('gwMultipleMsg'),
         gwMultipleList: document.getElementById('gwMultipleList'),
+        gwNewSearchBtn: document.getElementById('gwNewSearchBtn'),
 
-        // Etapa 2: Checklist Documental + Formulários
+        // Etapa 2: Checklist Documental (5 itens), Critérios Socioeconômicos e Formulários
         gwS2Nome: document.getElementById('gwS2Nome'),
         gwS2Protocolo: document.getElementById('gwS2Protocolo'),
         gwS2Meta: document.getElementById('gwS2Meta'),
@@ -4148,24 +4240,44 @@
         gwDocItemCpf: document.getElementById('gwDocItemCpf'),
         gwDocItemResidencia: document.getElementById('gwDocItemResidencia'),
         gwDocItemEscolaridade: document.getElementById('gwDocItemEscolaridade'),
+        gwDocItemRenda: document.getElementById('gwDocItemRenda'),
         gwDocBtnRg: document.getElementById('gwDocBtnRg'),
         gwDocBtnCpf: document.getElementById('gwDocBtnCpf'),
         gwDocBtnResidencia: document.getElementById('gwDocBtnResidencia'),
         gwDocBtnEscolaridade: document.getElementById('gwDocBtnEscolaridade'),
+        gwDocBtnRenda: document.getElementById('gwDocBtnRenda'),
+        gwDocTempoResidenciaAnos: document.getElementById('gwDocTempoResidenciaAnos'),
+        gwDocTempoResidenciaMeses: document.getElementById('gwDocTempoResidenciaMeses'),
+        gwDocResidenciaPreview: document.getElementById('gwDocResidenciaPreview'),
+        gwDocRendaPerCapita: document.getElementById('gwDocRendaPerCapita'),
+        gwDocDesempregado: document.getElementById('gwDocDesempregado'),
+        gwDocObservacoes: document.getElementById('gwDocObservacoes'),
+        gwParecerSimBtn: document.getElementById('gwParecerSimBtn'),
+        gwParecerNaoBtn: document.getElementById('gwParecerNaoBtn'),
         gwPrintFormEscolaridadeBtn: document.getElementById('gwPrintFormEscolaridadeBtn'),
         gwPrintFormEnderecoBtn: document.getElementById('gwPrintFormEnderecoBtn'),
         gwPrintFormMenorBtn: document.getElementById('gwPrintFormMenorBtn'),
-        gwDocOverrideCheck: document.getElementById('gwDocOverrideCheck'),
+        gwSaveAndInterviewBtn: document.getElementById('gwSaveAndInterviewBtn'),
+        gwSaveAndInterviewSpinner: document.getElementById('gwSaveAndInterviewSpinner'),
+        gwSaveWaitInterviewBtn: document.getElementById('gwSaveWaitInterviewBtn'),
+        gwSaveWaitInterviewSpinner: document.getElementById('gwSaveWaitInterviewSpinner'),
+        gwStep2PostSaveBox: document.getElementById('gwStep2PostSaveBox'),
+        gwStep2PostSaveMsg: document.getElementById('gwStep2PostSaveMsg'),
+        gwS2PrintCompBtn: document.getElementById('gwS2PrintCompBtn'),
+        gwS2StartEntLaterBtn: document.getElementById('gwS2StartEntLaterBtn'),
+        gwS2NextCandidateBtn: document.getElementById('gwS2NextCandidateBtn'),
         gwBackToStep1Btn: document.getElementById('gwBackToStep1Btn'),
-        gwToStep3Btn: document.getElementById('gwToStep3Btn'),
 
-        // Etapa 3: Histórico Unificado + Dados + Parecer + Salvamento Intermediário
+        // Etapa 3: Assistente de Entrevista (1 Pergunta por Tela) + Histórico CCP colapsável + Conclusão
+        gwStep3Quiz: document.getElementById('gwStep3Quiz'),
+        gwStep3Done: document.getElementById('gwStep3Done'),
         gwS3Nome: document.getElementById('gwS3Nome'),
-        gwS3DocBadge: document.getElementById('gwS3DocBadge'),
+        gwS3Protocolo: document.getElementById('gwS3Protocolo'),
         gwS3Curso: document.getElementById('gwS3Curso'),
+        gwToggleHistPanelBtn: document.getElementById('gwToggleHistPanelBtn'),
+        gwHistPanelBody: document.getElementById('gwHistPanelBody'),
         gwHistLoading: document.getElementById('gwHistLoading'),
         gwHistError: document.getElementById('gwHistError'),
-        gwHistAuthWrap: document.getElementById('gwHistAuthWrap'),
         gwConnectHistoricoBtn: document.getElementById('gwConnectHistoricoBtn'),
         gwReloadHistoricoBtn: document.getElementById('gwReloadHistoricoBtn'),
         gwHistContent: document.getElementById('gwHistContent'),
@@ -4174,39 +4286,6 @@
         gwHistCountBadge: document.getElementById('gwHistCountBadge'),
         gwEvasionAlert: document.getElementById('gwEvasionAlert'),
         gwHistCoursesList: document.getElementById('gwHistCoursesList'),
-        gwS3Escolaridade: document.getElementById('gwS3Escolaridade'),
-        gwS3Local: document.getElementById('gwS3Local'),
-        gwS3Telefone: document.getElementById('gwS3Telefone'),
-        gwS3Cadunico: document.getElementById('gwS3Cadunico'),
-        gwDocAlert: document.getElementById('gwDocAlert'),
-        gwDocDataNascimento: document.getElementById('gwDocDataNascimento'),
-        gwDocTempoResidencia: document.getElementById('gwDocTempoResidencia'),
-        gwDocRendaPerCapita: document.getElementById('gwDocRendaPerCapita'),
-        gwDocDesempregado: document.getElementById('gwDocDesempregado'),
-        gwDocObservacoes: document.getElementById('gwDocObservacoes'),
-        gwParecerSimBtn: document.getElementById('gwParecerSimBtn'),
-        gwParecerJustBtn: document.getElementById('gwParecerJustBtn'),
-        gwParecerNaoBtn: document.getElementById('gwParecerNaoBtn'),
-        gwParecerJustWrap: document.getElementById('gwParecerJustWrap'),
-        gwParecerJustLabel: document.getElementById('gwParecerJustLabel'),
-        gwParecerJustInput: document.getElementById('gwParecerJustInput'),
-        gwConfirmParecerBtn: document.getElementById('gwConfirmParecerBtn'),
-        gwConfirmParecerSpinner: document.getElementById('gwConfirmParecerSpinner'),
-        gwConfirmParecerText: document.getElementById('gwConfirmParecerText'),
-        gwPostParecerBox: document.getElementById('gwPostParecerBox'),
-        gwStartInterviewNowBtn: document.getElementById('gwStartInterviewNowBtn'),
-        gwEndWithoutInterviewBtn: document.getElementById('gwEndWithoutInterviewBtn'),
-        gwPostReprovadoBox: document.getElementById('gwPostReprovadoBox'),
-        gwReprovPrintCompBtn: document.getElementById('gwReprovPrintCompBtn'),
-        gwReprovNextBtn: document.getElementById('gwReprovNextBtn'),
-        gwBackToStep2Btn: document.getElementById('gwBackToStep2Btn'),
-
-        // Etapa 4: Entrevista Guiada (1 Pergunta por Tela) + Conclusão
-        gwStep4Quiz: document.getElementById('gwStep4Quiz'),
-        gwStep4Done: document.getElementById('gwStep4Done'),
-        gwS4Nome: document.getElementById('gwS4Nome'),
-        gwS4Protocolo: document.getElementById('gwS4Protocolo'),
-        gwS4Curso: document.getElementById('gwS4Curso'),
         gwQProgressBadge: document.getElementById('gwQProgressBadge'),
         gwQTotalPill: document.getElementById('gwQTotalPill'),
         gwEntAlert: document.getElementById('gwEntAlert'),
@@ -4259,6 +4338,7 @@
         gwS5Curso: document.getElementById('gwS5Curso'),
         gwS5DocStatus: document.getElementById('gwS5DocStatus'),
         gwS5EntStatus: document.getElementById('gwS5EntStatus'),
+        gwS5DocPendencias: document.getElementById('gwS5DocPendencias'),
         gwPrintComprovanteBtn: document.getElementById('gwPrintComprovanteBtn'),
         gwPrintFichaBtn: document.getElementById('gwPrintFichaBtn'),
         gwNextCandidateBtn: document.getElementById('gwNextCandidateBtn'),
@@ -4304,11 +4384,10 @@
         compDocStatus: document.getElementById('compDocStatus'),
         compDocData: document.getElementById('compDocData'),
         compDocCriterios: document.getElementById('compDocCriterios'),
-        compDocObs: document.getElementById('compDocObs'),
+        compDocPendenciasBox: document.getElementById('compDocPendenciasBox'),
+        compDocPendencias: document.getElementById('compDocPendencias'),
         compEntStatus: document.getElementById('compEntStatus'),
         compEntData: document.getElementById('compEntData'),
-        compEntObs: document.getElementById('compEntObs'),
-        compEmittedAt: document.getElementById('compEmittedAt'),
 
         // Modal Base Histórica
         historicoAuthModal: document.getElementById('historicoAuthModal'),
@@ -5520,7 +5599,7 @@
           return {
             card: null,
             sourceMeta: null,
-            connectWrap: els.gwHistAuthWrap,
+            connectWrap: null,
             connectBtn: els.gwConnectHistoricoBtn,
             loading: els.gwHistLoading,
             error: els.gwHistError,
@@ -5719,53 +5798,25 @@
       /* =====================================================================
          10. GRAVAÇÃO COMPARTILHADA: DOCUMENTAÇÃO E ENTREVISTA
          ===================================================================== */
-      async function saveDocumentDecision(decision, scope) {
+      async function saveDocumentDecision(decision) {
         if (!state.selectedRecord || !state.user) return false;
 
-        const isGuided = scope === 'guided';
-        const alertEl = isGuided ? els.gwDocAlert : els.docAlert;
-        const nascEl = isGuided ? els.gwDocDataNascimento : els.docDataNascimento;
-        const tempoEl = isGuided ? els.gwDocTempoResidencia : els.docTempoResidencia;
-        const rendaEl = isGuided ? els.gwDocRendaPerCapita : els.docRendaPerCapita;
-        const desempEl = isGuided ? els.gwDocDesempregado : els.docDesempregado;
-        const obsEl = isGuided ? els.gwDocObservacoes : els.docObservacoes;
-        const approveBtn = isGuided ? els.gwConfirmParecerBtn : els.aprovarDocBtn;
-        const reproveBtn = isGuided ? els.gwConfirmParecerBtn : els.reprovarDocBtn;
-        const approveSpin = isGuided ? els.gwConfirmParecerSpinner : els.aprovarDocSpinner;
-        const reproveSpin = isGuided ? els.gwConfirmParecerSpinner : els.reprovarDocSpinner;
+        const alertEl = els.docAlert;
+        const nascEl = els.docDataNascimento;
+        const tempoEl = els.docTempoResidencia;
+        const rendaEl = els.docRendaPerCapita;
+        const desempEl = els.docDesempregado;
+        const obsEl = els.docObservacoes;
+        const approveBtn = els.aprovarDocBtn;
+        const reproveBtn = els.reprovarDocBtn;
+        const approveSpin = els.aprovarDocSpinner;
+        const reproveSpin = els.reprovarDocSpinner;
 
         hideAlert(alertEl);
 
-        let observacoes = obsEl.value.trim();
+        const observacoes = obsEl.value.trim();
 
-        if (isGuided) {
-          const parecer = state.guidedParecer;
-          const justText = els.gwParecerJustInput.value.trim();
-          if (parecer === 'SIM_JUSTIFICADO' && !justText) {
-            showAlert(alertEl, 'Para o parecer SIM JUSTIFICADO, preencha obrigatoriamente o campo de justificativa.', 'error');
-            els.gwParecerJustInput.focus();
-            return false;
-          }
-          if (parecer === 'NAO' && !justText) {
-            showAlert(alertEl, 'Para indeferir a documentação (NÃO), informe obrigatoriamente o motivo.', 'error');
-            els.gwParecerJustInput.focus();
-            return false;
-          }
-
-          const checkedList = [];
-          if (state.guidedDocs.rg) checkedList.push('RG');
-          if (state.guidedDocs.cpf) checkedList.push('CPF');
-          if (state.guidedDocs.residencia) checkedList.push('Residência');
-          if (state.guidedDocs.escolaridade) checkedList.push('Escolaridade');
-
-          const parts = [];
-          if (parecer === 'SIM_JUSTIFICADO') parts.push('[SIM JUSTIFICADO] ' + justText);
-          else if (parecer === 'NAO') parts.push('[INDEFERIDO] ' + justText);
-          else parts.push('[SIM - Documentos OK]');
-          if (checkedList.length > 0) parts.push('Docs conferidos: ' + checkedList.join(', '));
-          if (observacoes) parts.push(observacoes);
-          observacoes = parts.join(' | ');
-        } else if (decision === 'REPROVADO' && !observacoes) {
+        if (decision === 'REPROVADO' && !observacoes) {
           showAlert(
             alertEl,
             'Para reprovar a documentação, preencha obrigatoriamente o campo de Observações da Conferência Documental.',
@@ -5828,7 +5879,6 @@
 
           Object.assign(state.selectedRecord, payload);
 
-          // Mantém lista Admin sincronizada caso já carregada
           if (state.adminDataLoaded) {
             const key = getCandidateKey(state.selectedRecord);
             const found = state.inscricoes.find(function (r) { return getCandidateKey(r) === key; });
@@ -5837,30 +5887,15 @@
             applyFiltersAndRender();
           }
 
-          if (isGuided) {
-            applyStatusBadge(els.gwS3DocBadge, decision);
-            if (isApprove) {
-              els.gwPostParecerBox.classList.remove('hidden');
-              els.gwPostReprovadoBox.classList.add('hidden');
-              showToast('Salvo como Documentos OK / Entrevista Pendente!', 'success');
-              els.gwPostParecerBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            } else {
-              els.gwPostParecerBox.classList.add('hidden');
-              els.gwPostReprovadoBox.classList.remove('hidden');
-              showToast('Documentação registrada como indeferida (REPROVADA).', 'warning');
-              els.gwPostReprovadoBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }
-          } else {
-            selectCandidate(state.selectedRecord, false);
-            showAlert(
-              alertEl,
-              isApprove
-                ? 'Documentação marcada como ENTREGUE com sucesso. O Bloco 2 (Entrevista Presencial) foi liberado.'
-                : 'Documentação marcada como REPROVADA e registrada no histórico.',
-              isApprove ? 'success' : 'warning'
-            );
-            showToast(isApprove ? 'Documentos confirmados como entregues!' : 'Documentos reprovados.', isApprove ? 'success' : 'warning');
-          }
+          selectCandidate(state.selectedRecord, false);
+          showAlert(
+            alertEl,
+            isApprove
+              ? 'Documentação marcada como ENTREGUE com sucesso. O Bloco 2 (Entrevista Presencial) foi liberado.'
+              : 'Documentação marcada como REPROVADA e registrada no histórico.',
+            isApprove ? 'success' : 'warning'
+          );
+          showToast(isApprove ? 'Documentos confirmados como entregues!' : 'Documentos reprovados.', isApprove ? 'success' : 'warning');
           return true;
         } catch (err) {
           showAlert(alertEl, err && err.message ? err.message : 'Falha ao gravar análise documental.', 'error');
@@ -5892,7 +5927,7 @@
 
         hideAlert(alertEl);
 
-        if (getStatusDocumental(state.selectedRecord) !== 'APROVADO') {
+        if (!isGuided && getStatusDocumental(state.selectedRecord) !== 'APROVADO') {
           showAlert(alertEl, 'A entrevista só pode ser salva quando a documentação estiver marcada como ENTREGUE.', 'warning');
           return false;
         }
@@ -5908,7 +5943,7 @@
 
           if (res.empty) {
             inputEl.classList.add('is-invalid');
-            errEl.textContent = 'Obrigatório';
+            errEl.textContent = isGuided ? 'Selecione ou digite uma nota para continuar.' : 'Obrigatório';
             errEl.classList.remove('hidden');
             if (!firstInvalidEl) firstInvalidEl = inputEl;
           } else if (!res.valid) {
@@ -5919,8 +5954,23 @@
         }
 
         if (firstInvalidEl) {
-          showAlert(alertEl, 'Preencha corretamente todas as 5 notas da tabela de pontuação respeitando o limite de cada critério.', 'error');
-          firstInvalidEl.focus();
+          showAlert(
+            alertEl,
+            isGuided
+              ? 'Verifique todas as 5 pontuações antes de concluir.'
+              : 'Preencha corretamente todas as 5 notas da tabela de pontuação respeitando o limite de cada critério.',
+            'error'
+          );
+          if (isGuided) {
+            for (let idx = 0; idx < CRITERIOS_CONFIG.length; idx += 1) {
+              if (els[CRITERIOS_CONFIG[idx].gwInputKey] === firstInvalidEl) {
+                goToInterviewQuestion(idx + 1);
+                break;
+              }
+            }
+          } else {
+            firstInvalidEl.focus();
+          }
           return false;
         }
 
@@ -5964,36 +6014,62 @@
         saveSpin.classList.remove('hidden');
 
         try {
-          const client = getSupaSeletivo();
-          const orig = state.selectedRecord;
-          let query = client.from('inscricoes').update(payload);
-          query = (orig.id !== undefined && orig.id !== null)
-            ? query.eq('id', orig.id)
-            : query.eq('protocolo', orig.protocolo);
-
-          const res = await query.select('id');
-          if (res.error) {
-            throw new Error(
-              isRlsOrAuthError(res.error)
-                ? 'Sem permissão (RLS) para gravar a entrevista na tabela inscricoes. Contate o Administrador.'
-                : (res.error.message || 'Erro ao salvar entrevista presencial.')
-            );
-          }
-
-          Object.assign(state.selectedRecord, payload);
-
-          if (state.adminDataLoaded) {
-            const key = getCandidateKey(state.selectedRecord);
-            const found = state.inscricoes.find(function (r) { return getCandidateKey(r) === key; });
-            if (found && found !== state.selectedRecord) Object.assign(found, payload);
-            updateSummaryCounters();
-            applyFiltersAndRender();
-          }
-
           if (isGuided) {
-            showToast('Triagem completa salva com sucesso!', 'success');
-            showGuidedStep4Done();
+            const records = getActiveRecords();
+            await updateRecordsInSupabase(records, payload);
+
+            records.forEach(function (r) {
+              Object.assign(r, payload);
+              if (state.adminDataLoaded) {
+                const key = getCandidateKey(r);
+                const found = state.inscricoes.find(function (row) { return getCandidateKey(row) === key; });
+                if (found && found !== r) Object.assign(found, payload);
+              }
+            });
+
+            if (state.adminDataLoaded) {
+              updateSummaryCounters();
+              applyFiltersAndRender();
+            }
+
+            await registrarLogAuditoria('conclusao_triagem_entrevista', {
+              nota_entrevista: totalGeral,
+              criterios: notas,
+              status_documentos: getStatusDocumental(state.selectedRecord),
+              qtd_inscricoes: records.length,
+              protocolos: records.map(function (r) { return r.protocolo || r.id; })
+            });
+
+            const multiSuffix = records.length > 1 ? (' (' + records.length + ' inscrições atualizadas)') : '';
+            showToast('Triagem completa salva com sucesso' + multiSuffix + '! (' + totalGeral.toFixed(1).replace('.', ',') + ' pts)', 'success');
+            showGuidedStep3Done();
           } else {
+            const client = getSupaSeletivo();
+            const orig = state.selectedRecord;
+            let query = client.from('inscricoes').update(payload);
+            query = (orig.id !== undefined && orig.id !== null)
+              ? query.eq('id', orig.id)
+              : query.eq('protocolo', orig.protocolo);
+
+            const res = await query.select('id');
+            if (res.error) {
+              throw new Error(
+                isRlsOrAuthError(res.error)
+                  ? 'Sem permissão (RLS) para gravar a entrevista na tabela inscricoes. Contate o Administrador.'
+                  : (res.error.message || 'Erro ao salvar entrevista presencial.')
+              );
+            }
+
+            Object.assign(state.selectedRecord, payload);
+
+            if (state.adminDataLoaded) {
+              const key = getCandidateKey(state.selectedRecord);
+              const found = state.inscricoes.find(function (r) { return getCandidateKey(r) === key; });
+              if (found && found !== state.selectedRecord) Object.assign(found, payload);
+              updateSummaryCounters();
+              applyFiltersAndRender();
+            }
+
             applyOverallStatusBadge(els.detailStatusBadge, getStatusGeralTriagem(state.selectedRecord));
             updateInterviewBlockUI(state.selectedRecord);
             showAlert(
@@ -6015,16 +6091,254 @@
       }
 
       /* =====================================================================
-         11. VISÃO GUIADA PASSO A PASSO — FLUXO DE 4 ETAPAS (NÃO-ADMIN)
+         11. VISÃO GUIADA PASSO A PASSO — FLUXO DE 3 ETAPAS (ESPELHO TRIAGEM)
          ===================================================================== */
-      function goToGuidedStep(stepNum) {
-        let target = Math.max(1, Math.min(4, Number(stepNum) || 1));
-
-        // Guarda de segurança: Etapa 4 exige documentação APROVADA
-        if (target === 4 && (!state.selectedRecord || getStatusDocumental(state.selectedRecord) !== 'APROVADO')) {
-          target = state.selectedRecord ? 3 : 1;
+      async function registrarLogAuditoria(acao, detalheObj) {
+        try {
+          const client = getSupaSeletivo();
+          const rec = state.selectedRecord || {};
+          const payload = {
+            acao: acao,
+            modulo: 'triagem-balcao',
+            usuario_id: state.user ? state.user.id : null,
+            usuario_email: state.user ? state.user.email : null,
+            perfil: state.primaryRole || null,
+            inscricao_id: rec.id !== undefined ? rec.id : null,
+            protocolo: rec.protocolo || null,
+            detalhes: detalheObj || {},
+            created_at: new Date().toISOString()
+          };
+          const res = await client.from('logs_auditoria').insert(payload);
+          if (res.error) {
+            await client.from('logs_auditoria').insert({
+              acao: acao,
+              usuario_id: state.user ? state.user.id : null,
+              detalhes: JSON.stringify(detalheObj || {})
+            });
+          }
+        } catch (_err) {
+          // Log de auditoria nunca deve travar o atendimento presencial no balcão
         }
-        // Etapas 2, 3 e 4 exigem candidato selecionado
+      }
+
+      async function loadGuidedCatalogs() {
+        try {
+          const client = getSupaSeletivo();
+          const [turmasRes, procRes] = await Promise.all([
+            client.from('turmas').select('id, curso_nome, identificador, turno, dia_semana'),
+            client.from('processos_seletivos').select('*')
+          ]);
+          if (!turmasRes.error && Array.isArray(turmasRes.data)) {
+            state.turmas = turmasRes.data;
+            state.turmasMap = new Map();
+            turmasRes.data.forEach(function (t) { state.turmasMap.set(String(t.id), t); });
+          }
+          if (!procRes.error && Array.isArray(procRes.data)) {
+            state.processosMap = new Map();
+            procRes.data.forEach(function (p) { state.processosMap.set(String(p.id), p); });
+          }
+        } catch (_err) {
+          // Segue com lookup sob demanda
+        }
+      }
+
+      function getActiveRecords() {
+        if (state.viewMode === 'guided' && Array.isArray(state.activeRecords) && state.activeRecords.length > 0) {
+          return state.activeRecords;
+        }
+        return state.selectedRecord ? [state.selectedRecord] : [];
+      }
+
+      function formatActiveProtocolosLabel(records) {
+        const list = (records || []).map(function (r) {
+          return r.protocolo || ('ID ' + (r.id || '—'));
+        });
+        return list.join(' • ') || '—';
+      }
+
+      function formatTurmaComprovante(turma, fallback) {
+        if (!turma) return fallback || 'Turma não informada';
+
+        const stripParens = function (s) {
+          return String(s || '').replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+        };
+
+        const curso = stripParens(turma.curso_nome || fallback || '');
+        const rawIdent = String(turma.identificador || '');
+        const identBase = stripParens(rawIdent).replace(/^turma\s+/i, '').trim();
+        const turmaPart = identBase ? ('Turma ' + identBase) : '';
+
+        const turno = String(turma.turno || '').trim();
+        const dia = String(turma.dia_semana || '')
+          .replace(/^(?:toda|todo|todas\s+as|todos\s+os)\s+/i, '')
+          .trim();
+
+        const horarioMatch = rawIdent.match(/\d{1,2}:\d{2}\s*(?:às|as|-|a)\s*\d{1,2}:\d{2}/i);
+        const horario = turma.horario
+          ? String(turma.horario).trim()
+          : (horarioMatch ? horarioMatch[0].replace(/\s+/g, ' ').trim() : '');
+
+        const meio = [turmaPart, turno, dia].filter(Boolean).join(' ');
+        const partes = [curso, meio, horario].filter(Boolean);
+        return partes.join(' • ') || fallback || 'Turma';
+      }
+
+      function formatGuidedTurmaLabel(turma, fallback) {
+        if (!turma) return fallback || 'Turma não informada';
+
+        const stripParens = function (s) {
+          return String(s || '').replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+        };
+
+        const curso = stripParens(turma.curso_nome || fallback || '');
+        const rawIdent = String(turma.identificador || '');
+        const identBase = stripParens(rawIdent).replace(/^turma\s+/i, '').trim();
+        const turmaPart = identBase ? ('Turma ' + identBase) : '';
+        const turno = String(turma.turno || '').trim();
+
+        const horarioMatch = rawIdent.match(/\d{1,2}:\d{2}\s*(?:às|as|-|a)\s*\d{1,2}:\d{2}/i);
+        const horario = turma.horario
+          ? String(turma.horario).trim()
+          : (horarioMatch ? horarioMatch[0].replace(/\s+/g, ' ').trim() : '');
+        const dia = String(turma.dia_semana || '').trim();
+
+        const blocoTurma = [turmaPart, turno].filter(Boolean).join(' ');
+        const blocoAgenda = [horario, dia].filter(Boolean).join(' - ');
+        return [curso, blocoTurma, blocoAgenda].filter(Boolean).join(' • ') || fallback || 'Turma';
+      }
+
+      function formatActiveCoursesLabel(records, forComprovante) {
+        const list = (records || []).map(function (r) {
+          const t = getTurmaInfo(r);
+          return forComprovante
+            ? formatTurmaComprovante(t, r.curso_nome)
+            : formatGuidedTurmaLabel(t, r.curso_nome);
+        });
+        return list.join(' | ') || 'Turma não informada';
+      }
+
+      async function updateRecordsInSupabase(records, payload) {
+        const client = getSupaSeletivo();
+        const ids = records
+          .map(function (r) { return r.id; })
+          .filter(function (id) { return id !== undefined && id !== null; });
+
+        if (ids.length === records.length && ids.length > 0) {
+          const res = await client.from('inscricoes').update(payload).in('id', ids).select('id');
+          if (res.error) {
+            throw new Error(isRlsOrAuthError(res.error)
+              ? 'Sem permissão (RLS) para atualizar a tabela inscricoes.'
+              : (res.error.message || 'Falha ao atualizar inscrições.'));
+          }
+          return;
+        }
+
+        for (let i = 0; i < records.length; i += 1) {
+          const r = records[i];
+          let q = client.from('inscricoes').update(payload);
+          q = (r.id !== undefined && r.id !== null) ? q.eq('id', r.id) : q.eq('protocolo', r.protocolo);
+          const res = await q.select('id');
+          if (res.error) {
+            throw new Error(isRlsOrAuthError(res.error)
+              ? 'Sem permissão (RLS) para atualizar a tabela inscricoes.'
+              : (res.error.message || 'Falha ao atualizar inscrição.'));
+          }
+        }
+      }
+
+      function getPendingDocsFromCurrentChecklist() {
+        return REQUIRED_DOCS_META
+          .filter(function (item) { return !state.guidedDocs[item.key]; })
+          .map(function (item) { return item.label; });
+      }
+
+      function parsePendingDocsFromRecord(rec) {
+        if (!rec) return [];
+        if (Array.isArray(rec._pendingDocs)) {
+          return rec._pendingDocs.slice();
+        }
+        if (
+          state.viewMode === 'guided' &&
+          state.guidedStep >= 2 &&
+          state.selectedRecord &&
+          ((rec.id !== undefined && state.selectedRecord.id === rec.id) ||
+           (rec.protocolo && state.selectedRecord.protocolo === rec.protocolo))
+        ) {
+          return getPendingDocsFromCurrentChecklist();
+        }
+        if (getStatusDocumental(rec) === 'APROVADO') {
+          return [];
+        }
+
+        const obs = String(rec.observacoes_documentos || '');
+        const pendMatch = obs.match(/(?:^|\|\s*)Pendentes:\s*([^|]+)/i);
+        if (pendMatch && pendMatch[1]) {
+          return pendMatch[1]
+            .split(',')
+            .map(function (s) { return s.trim(); })
+            .filter(Boolean);
+        }
+
+        const docsMatch = obs.match(/(?:^|\|\s*)Docs(?: conferidos)?:\s*([^|]+)/i);
+        if (docsMatch && docsMatch[1]) {
+          const checkedNorm = docsMatch[1]
+            .split(',')
+            .map(function (s) { return normalizeText(s); })
+            .filter(Boolean);
+
+          return REQUIRED_DOCS_META
+            .filter(function (item) {
+              const tagNorm = normalizeText(item.tag);
+              const labelNorm = normalizeText(item.label);
+              return !checkedNorm.some(function (entry) {
+                return entry === tagNorm || entry === labelNorm || entry.indexOf(tagNorm) !== -1;
+              });
+            })
+            .map(function (item) { return item.label; });
+        }
+
+        return REQUIRED_DOCS_META.map(function (item) { return item.label; });
+      }
+
+      function formatPendenciasText(pendingList) {
+        if (Array.isArray(pendingList) && pendingList.length > 0) {
+          return 'Documentos Pendentes: ' + pendingList.join(', ');
+        }
+        return 'Documentação completa / Sem pendências';
+      }
+
+      function formatTempoResidenciaHuman(totalMeses) {
+        if (totalMeses === null || totalMeses === undefined || !Number.isFinite(Number(totalMeses))) return '';
+        const tot = Math.max(0, Math.floor(Number(totalMeses)));
+        const anos = Math.floor(tot / 12);
+        const meses = tot % 12;
+        if (anos > 0 && meses > 0) {
+          return anos + (anos === 1 ? ' ano' : ' anos') + ' e ' + meses + (meses === 1 ? ' mês' : ' meses');
+        }
+        if (anos > 0) return anos + (anos === 1 ? ' ano' : ' anos');
+        return meses + (meses === 1 ? ' mês' : ' meses');
+      }
+
+      function updateGuidedResidenciaPreview() {
+        const anosRaw = els.gwDocTempoResidenciaAnos.value.trim();
+        const mesesRaw = els.gwDocTempoResidenciaMeses.value.trim();
+        if (anosRaw === '' && mesesRaw === '') {
+          els.gwDocResidenciaPreview.textContent = '';
+          return;
+        }
+        const anos = anosRaw === '' ? 0 : Number(anosRaw);
+        const meses = mesesRaw === '' ? 0 : Number(mesesRaw);
+        if (!Number.isFinite(anos) || anos < 0 || !Number.isFinite(meses) || meses < 0) {
+          els.gwDocResidenciaPreview.textContent = 'Valor inválido';
+          return;
+        }
+        const total = Math.floor(anos) * 12 + Math.floor(meses);
+        els.gwDocResidenciaPreview.textContent = 'Equivale a ' + total + (total === 1 ? ' mês' : ' meses') + ' (' + formatTempoResidenciaHuman(total) + ')';
+      }
+
+      function goToGuidedStep(stepNum) {
+        let target = Math.max(1, Math.min(3, Number(stepNum) || 1));
+
         if (target > 1 && !state.selectedRecord) {
           target = 1;
         }
@@ -6035,43 +6349,48 @@
           sec.classList.toggle('hidden', idx !== target - 1);
         });
 
-        const pct = target * 25;
-        els.gwProgressBadge.textContent = 'Etapa ' + target + ' de 4';
+        els.gwStepperItems.forEach(function (item, idx) {
+          item.classList.remove('is-active', 'is-done');
+          if (idx + 1 < target) item.classList.add('is-done');
+          else if (idx + 1 === target) item.classList.add('is-active');
+        });
+
+        els.gwProgressBadge.textContent = 'Etapa ' + target + ' de 3';
         els.gwProgressName.textContent = GUIDED_STEP_TITLES[target - 1] || '';
-        els.gwProgressTrack.setAttribute('aria-valuenow', String(target));
-        els.gwProgressFill.style.width = pct + '%';
 
         if (target === 2) {
           renderGuidedStep2();
         } else if (target === 3) {
           renderGuidedStep3();
-        } else if (target === 4) {
-          renderGuidedStep4();
         }
 
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
-      function updateGuidedCpfFeedback() {
+      function handleGuidedCpfInput() {
         const masked = maskCPF(els.gwCpfInput.value);
         els.gwCpfInput.value = masked;
-        const digits = onlyDigits(masked);
-
         els.gwCpfInput.classList.remove('is-valid', 'is-invalid');
+        els.gwProtocoloInput.classList.remove('is-valid', 'is-invalid');
         els.gwCpfFeedback.className = 'gw-field-feedback';
+
+        const digits = onlyDigits(masked);
+        if (digits.length > 0 && els.gwProtocoloInput.value) {
+          els.gwProtocoloInput.value = '';
+        }
 
         if (digits.length === 0) {
           els.gwCpfFeedback.textContent = '';
           return false;
         }
         if (digits.length < 11) {
-          els.gwCpfFeedback.textContent = 'Digite os 11 números do CPF (' + digits.length + '/11)';
+          els.gwCpfFeedback.textContent = 'CPF: ' + digits.length + '/11 dígitos';
           els.gwCpfFeedback.classList.add('is-info');
           return false;
         }
         if (isValidCPF(digits)) {
           els.gwCpfInput.classList.add('is-valid');
-          els.gwCpfFeedback.textContent = 'CPF válido';
+          els.gwCpfFeedback.textContent = 'CPF válido — pressione Enter para buscar';
           els.gwCpfFeedback.classList.add('is-valid');
           return true;
         }
@@ -6081,183 +6400,283 @@
         return false;
       }
 
-      async function handleGuidedCpfSearch(event) {
+      function handleGuidedProtocoloInput() {
+        const val = els.gwProtocoloInput.value.toUpperCase();
+        els.gwProtocoloInput.value = val;
+        els.gwCpfInput.classList.remove('is-valid', 'is-invalid');
+        els.gwProtocoloInput.classList.remove('is-valid', 'is-invalid');
+        els.gwCpfFeedback.className = 'gw-field-feedback';
+
+        if (val.trim()) {
+          if (els.gwCpfInput.value) els.gwCpfInput.value = '';
+          els.gwProtocoloInput.classList.add('is-valid');
+          els.gwCpfFeedback.textContent = 'Busca por Protocolo — pressione Enter para buscar';
+        } else {
+          els.gwCpfFeedback.textContent = '';
+        }
+      }
+
+      async function handleGuidedSearch(event) {
         event.preventDefault();
         hideAlert(els.gwStep1Alert);
+        els.gwNotFoundActions.classList.add('hidden');
         els.gwMultipleWrap.classList.add('hidden');
         els.gwMultipleList.replaceChildren();
 
-        const digits = onlyDigits(els.gwCpfInput.value);
-        if (digits.length !== 11 || !isValidCPF(digits)) {
-          updateGuidedCpfFeedback();
-          showAlert(els.gwStep1Alert, 'Informe um CPF válido com 11 dígitos para buscar o candidato.', 'error');
+        const cpfRaw = els.gwCpfInput.value.trim();
+        const protoRaw = els.gwProtocoloInput.value.trim();
+
+        if (!cpfRaw && !protoRaw) {
+          showAlert(els.gwStep1Alert, 'Digite o CPF ou o Protocolo do candidato para iniciar.', 'error');
           els.gwCpfInput.focus();
           return;
         }
 
-        const formatted = formatCPF(digits);
+        const byProtocol = Boolean(protoRaw && !cpfRaw);
+        const raw = byProtocol ? protoRaw : cpfRaw;
+        const digits = onlyDigits(cpfRaw);
+
+        if (!byProtocol && (digits.length !== 11 || !isValidCPF(digits))) {
+          handleGuidedCpfInput();
+          showAlert(els.gwStep1Alert, 'Informe um CPF válido com 11 dígitos ou utilize o campo Protocolo.', 'error');
+          els.gwCpfInput.focus();
+          return;
+        }
+
         els.gwSearchBtn.disabled = true;
         els.gwSearchSpinner.classList.remove('hidden');
-        els.gwSearchBtnText.textContent = 'Buscando candidato...';
+        els.gwSearchBtnText.textContent = 'Buscando inscrições...';
 
         try {
           const client = getSupaSeletivo();
-          const cpfLikePattern = '%' + digits.slice(0, 3) + '%' + digits.slice(3, 6) + '%' + digits.slice(6, 9) + '%' + digits.slice(9) + '%';
+          let matches = [];
 
-          let res = await client
-            .from('inscricoes')
-            .select('*, turmas(id, curso_nome, identificador, turno, dia_semana)')
-            .in('cpf', [formatted, digits])
-            .order('created_at', { ascending: false });
-
-          if (res.error) {
-            res = await client
+          if (byProtocol) {
+            let res = await client
               .from('inscricoes')
               .select('*, turmas(id, curso_nome, identificador, turno, dia_semana)')
-              .in('cpf', [formatted, digits]);
-          }
+              .ilike('protocolo', '%' + raw + '%')
+              .order('created_at', { ascending: false });
 
-          if (res.error) {
-            res = await client
-              .from('inscricoes')
-              .select('*')
-              .in('cpf', [formatted, digits]);
-          }
-
-          if (res.error) {
-            throw new Error(
-              isRlsOrAuthError(res.error)
-                ? 'Sem permissão (RLS) para consultar a tabela inscricoes no Supabase. Contate o Administrador.'
-                : (res.error.message || 'Erro ao consultar inscrições.')
-            );
-          }
-
-          let matches = Array.isArray(res.data) ? res.data : [];
-
-          if (matches.length === 0) {
-            let likeRes = await client
-              .from('inscricoes')
-              .select('*, turmas(id, curso_nome, identificador, turno, dia_semana)')
-              .ilike('cpf', cpfLikePattern);
-
-            if (likeRes.error) {
-              likeRes = await client
-                .from('inscricoes')
-                .select('*')
-                .ilike('cpf', cpfLikePattern);
+            if (res.error) {
+              res = await client.from('inscricoes').select('*').ilike('protocolo', '%' + raw + '%');
             }
-
-            if (!likeRes.error && Array.isArray(likeRes.data) && likeRes.data.length > 0) {
-              matches = likeRes.data.filter(function (row) {
-                return onlyDigits(row && row.cpf) === digits;
-              });
+            if (res.error) {
+              throw new Error(isRlsOrAuthError(res.error)
+                ? 'Sem permissão (RLS) para consultar inscricoes. Contate o Administrador.'
+                : (res.error.message || 'Erro ao buscar por protocolo.'));
             }
-          }
+            matches = Array.isArray(res.data) ? res.data : [];
 
-          if (matches.length === 0) {
-            try {
-              const rpcCheck = await client.rpc('consultar_inscricoes_por_cpf', {
-                p_cpf: formatted,
-                p_processo_id: null
-              });
-              if (!rpcCheck.error && Array.isArray(rpcCheck.data) && rpcCheck.data.length > 0) {
-                showAlert(
-                  els.gwStep1Alert,
-                  'Inscrição localizada para o CPF ' + formatted + ', mas a política RLS da tabela inscricoes bloqueou a leitura para o seu perfil (' + (state.primaryRole || 'atual') + '). Solicite ao Administrador a liberação no Supabase.',
-                  'error'
-                );
-                return;
+            if (matches.length > 0 && matches[0].cpf) {
+              const pDigits = onlyDigits(matches[0].cpf);
+              if (pDigits.length === 11) {
+                const pFmt = formatCPF(pDigits);
+                let allByCpf = await client
+                  .from('inscricoes')
+                  .select('*, turmas(id, curso_nome, identificador, turno, dia_semana)')
+                  .in('cpf', [pFmt, pDigits])
+                  .order('created_at', { ascending: false });
+                if (allByCpf.error) {
+                  allByCpf = await client.from('inscricoes').select('*').in('cpf', [pFmt, pDigits]);
+                }
+                if (!allByCpf.error && Array.isArray(allByCpf.data) && allByCpf.data.length > matches.length) {
+                  matches = allByCpf.data;
+                }
               }
-            } catch (_rpcErr) {
-              // Ignora se RPC não existir
+            }
+          } else {
+            const formatted = formatCPF(digits);
+            let res = await client
+              .from('inscricoes')
+              .select('*, turmas(id, curso_nome, identificador, turno, dia_semana)')
+              .in('cpf', [formatted, digits])
+              .order('created_at', { ascending: false });
+
+            if (res.error) {
+              res = await client
+                .from('inscricoes')
+                .select('*, turmas(id, curso_nome, identificador, turno, dia_semana)')
+                .in('cpf', [formatted, digits]);
+            }
+            if (res.error) {
+              res = await client.from('inscricoes').select('*').in('cpf', [formatted, digits]);
+            }
+            if (res.error) {
+              throw new Error(isRlsOrAuthError(res.error)
+                ? 'Sem permissão (RLS) para consultar inscricoes. Contate o Administrador.'
+                : (res.error.message || 'Erro ao consultar inscrições.'));
+            }
+            matches = Array.isArray(res.data) ? res.data : [];
+
+            if (matches.length === 0) {
+              const pattern = '%' + digits.slice(0, 3) + '%' + digits.slice(3, 6) + '%' + digits.slice(6, 9) + '%' + digits.slice(9) + '%';
+              let likeRes = await client
+                .from('inscricoes')
+                .select('*, turmas(id, curso_nome, identificador, turno, dia_semana)')
+                .ilike('cpf', pattern);
+              if (likeRes.error) {
+                likeRes = await client.from('inscricoes').select('*').ilike('cpf', pattern);
+              }
+              if (!likeRes.error && Array.isArray(likeRes.data)) {
+                matches = likeRes.data.filter(function (r) { return onlyDigits(r && r.cpf) === digits; });
+              }
+            }
+
+            if (matches.length === 0) {
+              try {
+                const rpcRes = await client.rpc('consultar_inscricoes_por_cpf', { p_cpf: formatted, p_processo_id: null });
+                if (!rpcRes.error && Array.isArray(rpcRes.data) && rpcRes.data.length > 0) {
+                  showAlert(
+                    els.gwStep1Alert,
+                    'Inscrição localizada para o CPF ' + formatted + ', porém a política RLS bloqueou a leitura para o perfil ' + (state.primaryRole || 'atual') + '.',
+                    'error'
+                  );
+                  return;
+                }
+              } catch (_e) {}
             }
           }
-
-          const needsTurmasLookup = matches.some(function (m) {
-            return m && m.turma_id && (!m.turmas || typeof m.turmas !== 'object') && !state.turmasMap.has(String(m.turma_id));
-          });
-          if (needsTurmasLookup) {
-            const turmasRes = await client
-              .from('turmas')
-              .select('id, curso_nome, identificador, turno, dia_semana');
-            if (!turmasRes.error && Array.isArray(turmasRes.data)) {
-              turmasRes.data.forEach(function (t) {
-                state.turmasMap.set(String(t.id), t);
-              });
-            }
-          }
-
-          state.guidedMatches = matches;
 
           if (matches.length === 0) {
             showAlert(
               els.gwStep1Alert,
-              'Nenhuma inscrição encontrada para o CPF ' + formatted + '. Verifique se o CPF foi digitado corretamente ou se o candidato realizou a inscrição online.',
+              'Nenhuma inscrição ativa encontrada para "' + raw + '". Confira o CPF/protocolo ou inicie uma nova inscrição abaixo.',
               'warning'
             );
+            els.gwNotFoundActions.classList.remove('hidden');
             els.gwCpfInput.focus();
             els.gwCpfInput.select();
             return;
           }
 
-          if (matches.length === 1) {
-            selectGuidedCandidate(matches[0]);
-            return;
+          const missingTurma = matches.some(function (m) {
+            return m && m.turma_id && (!m.turmas || typeof m.turmas !== 'object') && !state.turmasMap.has(String(m.turma_id));
+          });
+          if (missingTurma) {
+            await loadGuidedCatalogs();
           }
 
-          renderGuidedMultipleChoices(matches);
+          state.guidedMatches = matches;
+          renderGuidedMatches(matches);
         } catch (err) {
-          showAlert(els.gwStep1Alert, err && err.message ? err.message : 'Falha ao consultar CPF no sistema.', 'error');
+          showAlert(els.gwStep1Alert, err && err.message ? err.message : 'Erro ao consultar o banco de dados.', 'error');
         } finally {
           els.gwSearchBtn.disabled = false;
           els.gwSearchSpinner.classList.add('hidden');
-          els.gwSearchBtnText.textContent = 'Buscar Candidato →';
+          els.gwSearchBtnText.textContent = 'Localizar Inscrições do Candidato →';
         }
       }
 
-      function renderGuidedMultipleChoices(matches) {
+      function renderGuidedMatches(matches) {
         els.gwMultipleList.replaceChildren();
-        els.gwMultipleMsg.textContent = 'Encontramos ' + matches.length + ' inscrições para este CPF. Selecione qual inscrição será atendida agora:';
+        els.gwCpfForm.classList.add('hidden');
+        els.gwStep1Subtitle.classList.add('hidden');
+
+        const firstName = getCandidateName(matches[0]);
+        els.gwStep1Heading.textContent = firstName;
+
+        const pendingRecords = matches.filter(function (rec) {
+          return !(getStatusDocumental(rec) === 'APROVADO' && hasEntrevistaFinalizada(rec));
+        });
+        const allDone = pendingRecords.length === 0;
+
+        if (allDone) {
+          els.gwMultipleMsg.textContent = matches.length === 1
+            ? 'Esta inscrição já está com a triagem concluída. Você pode reimprimir o comprovante abaixo, iniciar uma nova inscrição ou fazer uma nova busca.'
+            : 'Todas as ' + matches.length + ' inscrições localizadas já estão concluídas. Você pode reimprimir os comprovantes abaixo, iniciar uma nova inscrição ou fazer uma nova busca.';
+        } else if (pendingRecords.length > 1) {
+          els.gwMultipleMsg.textContent = 'Localizamos ' + pendingRecords.length + ' inscrições pendentes para este candidato. A conferência documental e a entrevista são feitas uma única vez e aplicadas a todos os cursos abaixo.';
+        } else {
+          els.gwMultipleMsg.textContent = '1 inscrição pendente localizada. Clique abaixo para iniciar o atendimento ou inicie uma nova inscrição:';
+        }
 
         const frag = document.createDocumentFragment();
+
+        if (pendingRecords.length > 1) {
+          const unifiedBtn = createEl(
+            'button',
+            'btn btn-accent btn-lg btn-block',
+            'Iniciar Atendimento Unificado (' + pendingRecords.length + ' inscrições) →'
+          );
+          unifiedBtn.type = 'button';
+          unifiedBtn.style.marginBottom = '0.35rem';
+          unifiedBtn.addEventListener('click', function () {
+            selectGuidedCandidateBatch(pendingRecords);
+          });
+          frag.appendChild(unifiedBtn);
+        }
+
         matches.forEach(function (rec) {
           const turma = getTurmaInfo(rec);
           const docStatus = getStatusDocumental(rec);
           const hasEnt = hasEntrevistaFinalizada(rec);
+          const isConcluida = docStatus === 'APROVADO' && hasEnt;
 
-          const card = createEl('button', 'gw-choice-card');
-          card.type = 'button';
+          const stripParens = function (txt) {
+            return String(txt || '').replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+          };
+
+          const card = isConcluida
+            ? createEl('div', 'gw-choice-card gw-choice-card--locked')
+            : createEl('button', 'gw-choice-card');
+          if (!isConcluida) card.type = 'button';
 
           const top = createEl('div', 'gw-choice-top');
-          const courseTitle = (turma && turma.curso_nome) ? turma.curso_nome : (rec.curso_nome || 'Curso não informado');
-          top.appendChild(createEl('span', 'gw-choice-title', courseTitle));
+          const rawTitle = (turma && turma.curso_nome) ? turma.curso_nome : (rec.curso_nome || 'Curso não informado');
+          const title = stripParens(rawTitle) || rawTitle;
+          top.appendChild(createEl('span', 'gw-choice-title', title));
 
           const stBadge = createEl('span', 'badge');
-          if (docStatus === 'APROVADO' && !hasEnt) {
+          if (docStatus === 'REPROVADO') {
+            stBadge.classList.add('badge-danger');
+            stBadge.textContent = 'INDEFERIDO';
+          } else if (isConcluida) {
+            stBadge.classList.add('badge-success');
+            stBadge.textContent = 'TRIAGEM CONCLUÍDA';
+          } else if (docStatus === 'APROVADO') {
             stBadge.classList.add('badge-info');
-            stBadge.textContent = 'DOCS OK • ENTREVISTA PENDENTE';
+            stBadge.textContent = 'DOCS OK • FALTA ENTREVISTA';
           } else {
-            applyOverallStatusBadge(stBadge, getStatusGeralTriagem(rec));
+            stBadge.classList.add('badge-warning');
+            stBadge.textContent = 'PENDENTE';
           }
           top.appendChild(stBadge);
           card.appendChild(top);
 
-          const metaParts = [];
-          if (turma && turma.identificador) metaParts.push(formatarIdentificadorTurmaTriagem(turma.identificador) || turma.identificador);
-          if (turma && turma.turno) metaParts.push('Turno: ' + turma.turno);
-          if (rec.edital || rec.processo_nome) metaParts.push('Edital: ' + (rec.edital || rec.processo_nome));
-          else metaParts.push('Edital CCP 2027');
+          const metaParts = [getCandidateName(rec)];
+          const cleanIdent = turma && turma.identificador ? stripParens(turma.identificador) : '';
+          if (cleanIdent) metaParts.push('Turma ' + cleanIdent);
           card.appendChild(createEl('div', 'gw-choice-meta', metaParts.join(' • ')));
 
           const footer = createEl('div', 'gw-choice-footer tabular');
           footer.appendChild(createEl('span', '', 'Protocolo: ' + (rec.protocolo || ('ID ' + (rec.id || '—')))));
-          footer.appendChild(createEl('span', '', 'Atender esta inscrição →'));
+
+          if (isConcluida) {
+            const actionsWrap = createEl('div', 'gw-choice-actions');
+            const btnComp = createEl('button', 'btn btn-primary btn-sm', '🖨️ Reimprimir Comprovante');
+            btnComp.type = 'button';
+            btnComp.addEventListener('click', function () {
+              state.selectedRecord = rec;
+              state.selectedId = getCandidateKey(rec);
+              state.activeRecords = [rec];
+              handlePrintComprovanteCompleto('guided', [rec]);
+            });
+            actionsWrap.appendChild(btnComp);
+            footer.appendChild(actionsWrap);
+          } else {
+            const actionText = pendingRecords.length > 1
+              ? 'Atendimento Unificado (' + pendingRecords.length + ' cursos) →'
+              : (docStatus === 'APROVADO'
+                ? 'Continuar para Entrevista →'
+                : (docStatus === 'REPROVADO' ? 'Revisar Pendência →' : 'Iniciar Atendimento →'));
+            footer.appendChild(createEl('span', '', actionText));
+            card.addEventListener('click', function () {
+              selectGuidedCandidateBatch(pendingRecords.length > 1 ? pendingRecords : [rec]);
+            });
+          }
+
           card.appendChild(footer);
-
-          card.addEventListener('click', function () {
-            selectGuidedCandidate(rec);
-          });
-
           frag.appendChild(card);
         });
 
@@ -6266,35 +6685,63 @@
         els.gwMultipleWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
 
-      function selectGuidedCandidate(record) {
-        state.selectedRecord = record;
-        state.selectedId = getCandidateKey(record);
+      function selectGuidedCandidateBatch(records) {
+        const list = Array.isArray(records) && records.length > 0 ? records : [];
+        if (list.length === 0) return;
+
+        const baseRec = list.find(function (r) { return getStatusDocumental(r) === 'APROVADO'; }) || list[0];
+        state.selectedRecord = baseRec;
+        state.selectedId = getCandidateKey(baseRec);
+        state.activeRecords = list;
         state.lastHistorySummary = null;
         state.entrevistaLoadedFromSaved = false;
 
-        // Se a documentação já foi aprovada anteriormente, pré-marca os 4 itens como OK
-        const alreadyApproved = getStatusDocumental(record) === 'APROVADO';
+        const allDocsApproved = list.every(function (r) { return getStatusDocumental(r) === 'APROVADO'; });
         state.guidedDocs = {
-          rg: alreadyApproved,
-          cpf: alreadyApproved,
-          residencia: alreadyApproved,
-          escolaridade: alreadyApproved
+          rg: allDocsApproved,
+          cpf: allDocsApproved,
+          residencia: allDocsApproved,
+          escolaridade: allDocsApproved,
+          renda: allDocsApproved
         };
-        state.guidedParecer = alreadyApproved ? 'SIM' : (getStatusDocumental(record) === 'REPROVADO' ? 'NAO' : '');
+
+        if (!allDocsApproved && baseRec && baseRec.observacoes_documentos) {
+          const obsRaw = String(baseRec.observacoes_documentos);
+          const docsMatch = obsRaw.match(/(?:^|\|\s*)Docs(?: conferidos)?:\s*([^|]+)/i);
+          if (docsMatch && docsMatch[1]) {
+            const savedItems = docsMatch[1].split(',').map(function (s) { return normalizeText(s); }).filter(Boolean);
+            state.guidedDocs.rg = savedItems.some(function (t) { return t.indexOf('rg') !== -1 || t.indexOf('cnh') !== -1; });
+            state.guidedDocs.cpf = savedItems.some(function (t) { return t === 'cpf' || t.indexOf('cpf') !== -1; });
+            state.guidedDocs.residencia = savedItems.some(function (t) { return t.indexOf('residencia') !== -1; });
+            state.guidedDocs.escolaridade = savedItems.some(function (t) { return t.indexOf('escolaridade') !== -1; });
+            state.guidedDocs.renda = savedItems.some(function (t) { return t.indexOf('renda') !== -1 || t.indexOf('cadunico') !== -1; });
+          }
+        }
+
+        const requiredOkInit = REQUIRED_DOCS_META.every(function (item) { return Boolean(state.guidedDocs[item.key]); });
+        state.guidedParecer = (allDocsApproved || requiredOkInit) ? 'SIM' : 'NAO';
         state.guidedInterviewQ = 1;
-        els.gwDocOverrideCheck.checked = false;
 
         goToGuidedStep(2);
       }
 
-      /* --- ETAPA 2: CHECKLIST DE 4 DOCUMENTOS E FORMULÁRIOS --- */
+      /* --- ETAPA 2: CHECKLIST DOCUMENTAL (5 ITENS), CRITÉRIOS E FORMULÁRIOS --- */
+      function setGuidedParecer(parecer) {
+        state.guidedParecer = parecer === 'SIM' ? 'SIM' : 'NAO';
+        hideAlert(els.gwStep2Alert);
+        els.gwParecerSimBtn.classList.toggle('is-active-sim', state.guidedParecer === 'SIM');
+        els.gwParecerNaoBtn.classList.toggle('is-active-nao', state.guidedParecer === 'NAO');
+      }
+
       function syncGuidedDocsUI() {
         const items = [
           { key: 'rg', row: els.gwDocItemRg, btn: els.gwDocBtnRg },
           { key: 'cpf', row: els.gwDocItemCpf, btn: els.gwDocBtnCpf },
           { key: 'residencia', row: els.gwDocItemResidencia, btn: els.gwDocBtnResidencia },
-          { key: 'escolaridade', row: els.gwDocItemEscolaridade, btn: els.gwDocBtnEscolaridade }
+          { key: 'escolaridade', row: els.gwDocItemEscolaridade, btn: els.gwDocBtnEscolaridade },
+          { key: 'renda', row: els.gwDocItemRenda, btn: els.gwDocBtnRenda }
         ];
+        const requiredKeys = ['rg', 'cpf', 'residencia', 'escolaridade'];
 
         let allOk = true;
         items.forEach(function (it) {
@@ -6305,9 +6752,9 @@
           it.btn.setAttribute('aria-pressed', checked ? 'true' : 'false');
         });
 
-        els.gwMarkAllDocsBtn.textContent = allOk ? '✓ Todos os 4 OK' : '✓ Marcar Tudo OK';
-        const canProceed = allOk || Boolean(els.gwDocOverrideCheck.checked);
-        els.gwToStep3Btn.disabled = !canProceed;
+        const requiredOk = requiredKeys.every(function (k) { return Boolean(state.guidedDocs[k]); });
+        els.gwMarkAllDocsBtn.textContent = allOk ? '✓ Todos OK' : '✓ Marcar Todos OK';
+        setGuidedParecer(requiredOk ? 'SIM' : 'NAO');
       }
 
       function toggleGuidedDoc(docKey) {
@@ -6317,23 +6764,159 @@
       }
 
       function markAllGuidedDocsOk() {
-        state.guidedDocs = { rg: true, cpf: true, residencia: true, escolaridade: true };
+        state.guidedDocs = { rg: true, cpf: true, residencia: true, escolaridade: true, renda: true };
         syncGuidedDocsUI();
-        showToast('Todos os 4 documentos marcados como OK!', 'success');
+        showToast('Todos os documentos marcados como OK!', 'success');
       }
 
       function renderGuidedStep2() {
         const rec = state.selectedRecord;
         if (!rec) return;
-        const turma = getTurmaInfo(rec);
+        const records = getActiveRecords();
 
         hideAlert(els.gwStep2Alert);
+        els.gwStep2PostSaveBox.classList.add('hidden');
         els.gwS2Nome.textContent = getCandidateName(rec);
-        els.gwS2Protocolo.textContent = rec.protocolo || ('ID ' + (rec.id || '—'));
-        els.gwS2Meta.textContent = 'CPF: ' + formatCPF(rec.cpf) + (rec.telefone ? (' • Tel: ' + rec.telefone) : '');
-        els.gwS2Curso.textContent = formatTurmaLabel(turma, rec.curso_nome);
+        els.gwS2Protocolo.textContent = formatActiveProtocolosLabel(records);
+        els.gwS2Meta.textContent = 'CPF: ' + formatCPF(rec.cpf) + (rec.telefone ? (' • Tel: ' + rec.telefone) : '') + (records.length > 1 ? (' • Triagem unificada (' + records.length + ' inscrições)') : '');
+        els.gwS2Curso.textContent = formatActiveCoursesLabel(records, false);
+
+        if (rec.tempo_residencia_meses !== null && rec.tempo_residencia_meses !== undefined && Number(rec.tempo_residencia_meses) > 0) {
+          const tot = Math.floor(Number(rec.tempo_residencia_meses));
+          const anos = Math.floor(tot / 12);
+          const meses = tot % 12;
+          els.gwDocTempoResidenciaAnos.value = anos > 0 ? String(anos) : '';
+          els.gwDocTempoResidenciaMeses.value = meses > 0 ? String(meses) : '';
+        } else {
+          els.gwDocTempoResidenciaAnos.value = '';
+          els.gwDocTempoResidenciaMeses.value = '';
+        }
+        updateGuidedResidenciaPreview();
+
+        els.gwDocRendaPerCapita.value = (rec.renda_per_capita !== null && rec.renda_per_capita !== undefined)
+          ? String(rec.renda_per_capita)
+          : '';
+        els.gwDocDesempregado.checked = Boolean(rec.desempregado);
+        els.gwDocObservacoes.value = rec.observacoes_documentos || '';
 
         syncGuidedDocsUI();
+      }
+
+      async function saveGuidedDocumentation(nextAction) {
+        if (!state.selectedRecord || !state.user) return;
+        hideAlert(els.gwStep2Alert);
+
+        const decision = state.guidedParecer === 'NAO' ? 'PENDENTE' : 'APROVADO';
+        const anosRaw = els.gwDocTempoResidenciaAnos.value.trim();
+        const mesesRaw = els.gwDocTempoResidenciaMeses.value.trim();
+        const rendaRaw = els.gwDocRendaPerCapita.value.trim();
+
+        let tempoVal = null;
+        if (anosRaw !== '' || mesesRaw !== '') {
+          const anosNum = anosRaw === '' ? 0 : Number(anosRaw);
+          const mesesNum = mesesRaw === '' ? 0 : Number(mesesRaw);
+          if (!Number.isFinite(anosNum) || anosNum < 0 || !Number.isFinite(mesesNum) || mesesNum < 0) {
+            showAlert(els.gwStep2Alert, 'Informe um tempo de residência válido (números maiores ou iguais a 0) ou deixe em branco.', 'error');
+            els.gwDocTempoResidenciaAnos.focus();
+            return;
+          }
+          tempoVal = Math.floor(anosNum) * 12 + Math.floor(mesesNum);
+        }
+
+        const rendaVal = rendaRaw === '' ? null : Number(rendaRaw);
+        if (rendaVal !== null && (!Number.isFinite(rendaVal) || rendaVal < 0)) {
+          showAlert(els.gwStep2Alert, 'Informe uma renda per capita válida ou deixe em branco.', 'error');
+          els.gwDocRendaPerCapita.focus();
+          return;
+        }
+
+        const checkedDocs = [];
+        if (state.guidedDocs.rg) checkedDocs.push('RG/CNH');
+        if (state.guidedDocs.cpf) checkedDocs.push('CPF');
+        if (state.guidedDocs.residencia) checkedDocs.push('Residência');
+        if (state.guidedDocs.escolaridade) checkedDocs.push('Escolaridade');
+        if (state.guidedDocs.renda) checkedDocs.push('Renda/CadÚnico');
+        const pendingDocs = getPendingDocsFromCurrentChecklist();
+
+        const extraObs = els.gwDocObservacoes.value.trim();
+        const parts = [];
+        if (state.guidedParecer === 'NAO') parts.push('[PENDÊNCIA DOCUMENTAL]');
+        else parts.push('[SIM - Documentos OK]');
+        if (checkedDocs.length > 0) parts.push('Docs: ' + checkedDocs.join(', '));
+        if (pendingDocs.length > 0) parts.push('Pendentes: ' + pendingDocs.join(', '));
+        if (extraObs) parts.push(extraObs);
+
+        const payload = {
+          tempo_residencia_meses: tempoVal,
+          renda_per_capita: rendaVal,
+          desempregado: Boolean(els.gwDocDesempregado.checked),
+          observacoes_documentos: parts.join(' | ') || null,
+          status_documentos: decision,
+          conferido_por: state.user.id,
+          conferido_em: new Date().toISOString()
+        };
+
+        const btns = [els.gwSaveAndInterviewBtn, els.gwSaveWaitInterviewBtn];
+        btns.forEach(function (b) { b.disabled = true; });
+        if (nextAction === 'interview') els.gwSaveAndInterviewSpinner.classList.remove('hidden');
+        else els.gwSaveWaitInterviewSpinner.classList.remove('hidden');
+
+        try {
+          const records = getActiveRecords();
+          await updateRecordsInSupabase(records, payload);
+
+          records.forEach(function (r) {
+            Object.assign(r, payload);
+            r._pendingDocs = pendingDocs.slice();
+            if (state.adminDataLoaded) {
+              const key = getCandidateKey(r);
+              const found = state.inscricoes.find(function (row) { return getCandidateKey(row) === key; });
+              if (found && found !== r) {
+                Object.assign(found, payload);
+                found._pendingDocs = pendingDocs.slice();
+              }
+            }
+          });
+
+          if (state.adminDataLoaded) {
+            updateSummaryCounters();
+            applyFiltersAndRender();
+          }
+
+          await registrarLogAuditoria('conferencia_documental', {
+            status_documentos: decision,
+            parecer: state.guidedParecer,
+            docs_conferidos: checkedDocs,
+            docs_pendentes: pendingDocs,
+            qtd_inscricoes: records.length,
+            protocolos: records.map(function (r) { return r.protocolo || r.id; })
+          });
+
+          const multiSuffix = records.length > 1 ? (' em todas as ' + records.length + ' inscrições') : '';
+          if (nextAction === 'interview') {
+            showToast('Documentação salva' + multiSuffix + '! Iniciando entrevista...', 'success');
+            goToGuidedStep(3);
+            return;
+          }
+
+          els.gwStep2PostSaveBox.className = 'alert-box ' + (decision === 'APROVADO' ? 'alert-success' : 'alert-warning');
+          els.gwStep2PostSaveBox.style.marginTop = '1.15rem';
+          els.gwStep2PostSaveBox.style.marginBottom = '0';
+          els.gwStep2PostSaveBox.style.flexDirection = 'column';
+          els.gwStep2PostSaveBox.style.gap = '0.85rem';
+          els.gwStep2PostSaveMsg.textContent = decision === 'APROVADO'
+            ? '✓ Salvo como "Documentação Conferida / Aguardando Entrevista"' + multiSuffix + '. Você pode imprimir o comprovante ou chamar o próximo candidato.'
+            : 'Documentação salva com pendência registrada' + multiSuffix + (pendingDocs.length > 0 ? (' (Documentos Pendentes: ' + pendingDocs.join(', ') + ')') : '') + '. Você pode imprimir o comprovante, iniciar a entrevista ou chamar o próximo candidato.';
+          els.gwStep2PostSaveBox.classList.remove('hidden');
+          showToast(decision === 'APROVADO' ? 'Documentação salva' + multiSuffix + '!' : 'Documentação salva com pendência.', decision === 'APROVADO' ? 'success' : 'warning');
+          els.gwStep2PostSaveBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } catch (err) {
+          showAlert(els.gwStep2Alert, err && err.message ? err.message : 'Erro ao gravar conferência documental.', 'error');
+        } finally {
+          btns.forEach(function (b) { b.disabled = false; });
+          els.gwSaveAndInterviewSpinner.classList.add('hidden');
+          els.gwSaveWaitInterviewSpinner.classList.add('hidden');
+        }
       }
 
       function handlePrintOfficialForm(formType) {
@@ -6349,7 +6932,7 @@
         els.printFormSubtitle.textContent = tpl.subtitle;
         els.printFormNome.textContent = getCandidateName(rec);
         els.printFormCpf.textContent = formatCPF(rec.cpf);
-        els.printFormCurso.textContent = formatTurmaLabel(turma, rec.curso_nome);
+        els.printFormCurso.textContent = formatGuidedTurmaLabel(turma, rec.curso_nome);
         els.printFormProtocolo.textContent = rec.protocolo || ('ID ' + (rec.id || '—'));
         els.printFormEndereco.textContent = endParts.length ? endParts.join(' — ') : 'Iguaba Grande / RJ';
         els.printFormBody.textContent = tpl.body;
@@ -6360,78 +6943,7 @@
         window.print();
       }
 
-      /* --- ETAPA 3: HISTÓRICO UNIFICADO + DADOS + PARECER + SALVAMENTO INTERMEDIÁRIO --- */
-      function setGuidedParecer(parecer) {
-        state.guidedParecer = parecer;
-        hideAlert(els.gwDocAlert);
-
-        els.gwParecerSimBtn.classList.toggle('is-active-sim', parecer === 'SIM');
-        els.gwParecerJustBtn.classList.toggle('is-active-just', parecer === 'SIM_JUSTIFICADO');
-        els.gwParecerNaoBtn.classList.toggle('is-active-nao', parecer === 'NAO');
-
-        const needsJust = parecer === 'SIM_JUSTIFICADO' || parecer === 'NAO';
-        els.gwParecerJustWrap.classList.toggle('hidden', !needsJust);
-        if (parecer === 'SIM_JUSTIFICADO') {
-          els.gwParecerJustLabel.textContent = 'Justificativa Obrigatória (SIM JUSTIFICADO)';
-        } else if (parecer === 'NAO') {
-          els.gwParecerJustLabel.textContent = 'Motivo do Indeferimento (NÃO)';
-        }
-
-        if (parecer === 'NAO') {
-          els.gwConfirmParecerText.textContent = 'Confirmar Indeferimento e Salvar';
-        } else {
-          els.gwConfirmParecerText.textContent = 'Confirmar Parecer (Salvar Documentos OK / Entrevista Pendente)';
-        }
-      }
-
-      function renderGuidedStep3() {
-        const rec = state.selectedRecord;
-        if (!rec) return;
-        const turma = getTurmaInfo(rec);
-        const docStatus = getStatusDocumental(rec);
-
-        hideAlert(els.gwDocAlert);
-        els.gwS3Nome.textContent = getCandidateName(rec);
-        applyStatusBadge(els.gwS3DocBadge, docStatus);
-        els.gwS3Curso.textContent = formatTurmaLabel(turma, rec.curso_nome);
-
-        // Dados extraídos da inscrição
-        els.gwS3Escolaridade.textContent = rec.escolaridade || 'Não informada';
-        const localParts = [rec.bairro, rec.cidade].filter(Boolean);
-        els.gwS3Local.textContent = localParts.length ? localParts.join(' — ') : 'Não informado';
-        els.gwS3Telefone.textContent = rec.telefone || '—';
-        els.gwS3Cadunico.textContent = rec.cadunico || 'Não informado';
-
-        // Campos socioeconômicos editáveis
-        els.gwDocDataNascimento.value = rec.data_nascimento ? String(rec.data_nascimento).slice(0, 10) : '';
-        els.gwDocTempoResidencia.value = (rec.tempo_residencia_meses !== null && rec.tempo_residencia_meses !== undefined)
-          ? String(rec.tempo_residencia_meses)
-          : '';
-        els.gwDocRendaPerCapita.value = (rec.renda_per_capita !== null && rec.renda_per_capita !== undefined)
-          ? String(rec.renda_per_capita)
-          : '';
-        els.gwDocDesempregado.checked = Boolean(rec.desempregado);
-        els.gwDocObservacoes.value = rec.observacoes_documentos || '';
-
-        // Atualiza parecer e caixas pós-parecer
-        setGuidedParecer(state.guidedParecer || (docStatus === 'APROVADO' ? 'SIM' : (docStatus === 'REPROVADO' ? 'NAO' : '')));
-        els.gwPostParecerBox.classList.toggle('hidden', docStatus !== 'APROVADO');
-        els.gwPostReprovadoBox.classList.toggle('hidden', docStatus !== 'REPROVADO');
-
-        // Consulta automática do Histórico Anterior no CCP / SGE
-        loadCandidateHistory(rec, 'guided');
-      }
-
-      async function handleGuidedConfirmParecer() {
-        if (!state.guidedParecer) {
-          showAlert(els.gwDocAlert, 'Selecione um parecer documental (SIM, SIM JUSTIFICADO ou NÃO) antes de salvar.', 'error');
-          return;
-        }
-        const decision = state.guidedParecer === 'NAO' ? 'REPROVADO' : 'APROVADO';
-        await saveDocumentDecision(decision, 'guided');
-      }
-
-      /* --- ETAPA 4: ENTREVISTA GUIADA (1 PERGUNTA POR TELA) --- */
+      /* --- ETAPA 3: ASSISTENTE DE ENTREVISTA (1 PERGUNTA POR TELA) --- */
       function syncScorePillsUI() {
         CRITERIOS_CONFIG.forEach(function (cfg) {
           const val = els[cfg.gwInputKey].value.trim();
@@ -6464,7 +6976,7 @@
         });
 
         els.gwQProgressBadge.textContent = 'Pergunta ' + targetQ + ' de 6';
-        els.gwQPrevBtn.textContent = targetQ === 1 ? '← Voltar à Etapa 3' : '← Anterior';
+        els.gwQPrevBtn.textContent = targetQ === 1 ? '← Voltar aos Documentos' : '← Pergunta Anterior';
 
         const isLast = targetQ === 6;
         els.gwQNextBtn.classList.toggle('hidden', isLast);
@@ -6480,9 +6992,9 @@
           const res = validateSingleCriterion(cfg, 'guided');
           if (res.empty) {
             els[cfg.gwInputKey].classList.add('is-invalid');
-            els[cfg.gwErrKey].textContent = 'Selecione ou digite uma nota para avançar';
+            els[cfg.gwErrKey].textContent = 'Selecione ou digite uma nota para continuar.';
             els[cfg.gwErrKey].classList.remove('hidden');
-            showAlert(els.gwEntAlert, 'Informe a nota da pergunta atual antes de avançar para a próxima.', 'error');
+            showAlert(els.gwEntAlert, 'Informe a nota da pergunta atual antes de avançar.', 'error');
             els[cfg.gwInputKey].focus();
             return;
           }
@@ -6497,77 +7009,94 @@
 
       function handleInterviewPrevQuestion() {
         if (state.guidedInterviewQ <= 1) {
-          goToGuidedStep(3);
+          goToGuidedStep(2);
           return;
         }
         goToInterviewQuestion(state.guidedInterviewQ - 1);
       }
 
-      function renderGuidedStep4() {
+      function renderGuidedStep3() {
         const rec = state.selectedRecord;
         if (!rec) return;
-        const turma = getTurmaInfo(rec);
+        const records = getActiveRecords();
 
         hideAlert(els.gwEntAlert);
-        els.gwStep4Quiz.classList.remove('hidden');
-        els.gwStep4Done.classList.add('hidden');
+        els.gwStep3Quiz.classList.remove('hidden');
+        els.gwStep3Done.classList.add('hidden');
 
-        els.gwS4Nome.textContent = getCandidateName(rec);
-        els.gwS4Protocolo.textContent = rec.protocolo || ('ID ' + (rec.id || '—'));
-        els.gwS4Curso.textContent = formatTurmaLabel(turma, rec.curso_nome);
+        els.gwS3Nome.textContent = getCandidateName(rec);
+        els.gwS3Protocolo.textContent = formatActiveProtocolosLabel(records);
+        els.gwS3Curso.textContent = formatActiveCoursesLabel(records, false);
 
         populateInterviewFieldsFromRecord(rec, 'guided');
+        els.gwHistPanelBody.classList.add('hidden');
+        els.gwToggleHistPanelBtn.textContent = 'Ver Histórico CCP ▾';
+        els.gwToggleHistPanelBtn.setAttribute('aria-expanded', 'false');
         goToInterviewQuestion(1);
+        loadCandidateHistory(rec, 'guided');
       }
 
-      function showGuidedStep4Done() {
+      function showGuidedStep3Done() {
         const rec = state.selectedRecord;
         if (!rec) return;
-        const turma = getTurmaInfo(rec);
+        const records = getActiveRecords();
         const docStatus = getStatusDocumental(rec);
         const hasEnt = hasEntrevistaFinalizada(rec);
 
-        els.gwStep4Quiz.classList.add('hidden');
-        els.gwStep4Done.classList.remove('hidden');
+        els.gwStep3Quiz.classList.add('hidden');
+        els.gwStep3Done.classList.remove('hidden');
 
         els.gwS5Nome.textContent = getCandidateName(rec);
         els.gwS5Cpf.textContent = formatCPF(rec.cpf);
-        els.gwS5Protocolo.textContent = rec.protocolo || ('ID ' + (rec.id || '—'));
-        els.gwS5Curso.textContent = formatTurmaLabel(turma, rec.curso_nome);
-        els.gwS5DocStatus.textContent = docStatus === 'APROVADO' ? 'DOCUMENTOS OK (Aprovada)' : docStatus;
-        els.gwS5EntStatus.textContent = hasEnt ? 'CONCLUÍDA (Confirmada)' : 'Entrevista Pendente';
-        els.gwPrintFichaBtn.disabled = !(docStatus === 'APROVADO' && hasEnt);
+        els.gwS5Protocolo.textContent = formatActiveProtocolosLabel(records);
+        els.gwS5Curso.textContent = formatActiveCoursesLabel(records, false);
+        els.gwS5DocStatus.textContent = docStatus === 'APROVADO' ? 'DOCUMENTOS OK (Conferido)' : 'PENDÊNCIA REGISTRADA';
+        els.gwS5EntStatus.textContent = hasEnt ? ('CONCLUÍDA • ' + formatNumberForPrint(rec.nota_entrevista) + ' pts') : 'Entrevista Pendente';
+
+        const pendingDone = parsePendingDocsFromRecord(rec);
+        if (els.gwS5DocPendencias) {
+          els.gwS5DocPendencias.textContent = formatPendenciasText(pendingDone);
+          els.gwS5DocPendencias.classList.toggle('done-pendencias--alert', pendingDone.length > 0);
+          els.gwS5DocPendencias.classList.toggle('done-pendencias--ok', pendingDone.length === 0);
+        }
+
+        els.gwPrintFichaBtn.disabled = !hasEnt;
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
       function resetGuidedWizard() {
         state.selectedRecord = null;
         state.selectedId = null;
+        state.activeRecords = [];
         state.lastHistorySummary = null;
         state.entrevistaLoadedFromSaved = false;
         state.guidedMatches = [];
-        state.guidedDocs = { rg: false, cpf: false, residencia: false, escolaridade: false };
+        state.guidedDocs = { rg: false, cpf: false, residencia: false, escolaridade: false, renda: false };
         state.guidedParecer = '';
         state.guidedInterviewQ = 1;
 
+        els.gwStep1Heading.textContent = '1. Localizar Candidato no Balcão';
+        els.gwStep1Subtitle.classList.remove('hidden');
+        els.gwCpfForm.classList.remove('hidden');
         els.gwCpfInput.value = '';
         els.gwCpfInput.classList.remove('is-valid', 'is-invalid');
+        els.gwProtocoloInput.value = '';
+        els.gwProtocoloInput.classList.remove('is-valid', 'is-invalid');
         els.gwCpfFeedback.textContent = '';
         els.gwCpfFeedback.className = 'gw-field-feedback';
         hideAlert(els.gwStep1Alert);
+        els.gwNotFoundActions.classList.add('hidden');
         els.gwMultipleWrap.classList.add('hidden');
         els.gwMultipleList.replaceChildren();
 
-        els.gwDocOverrideCheck.checked = false;
-        els.gwDocDataNascimento.value = '';
-        els.gwDocTempoResidencia.value = '';
+        els.gwDocTempoResidenciaAnos.value = '';
+        els.gwDocTempoResidenciaMeses.value = '';
+        els.gwDocResidenciaPreview.textContent = '';
         els.gwDocRendaPerCapita.value = '';
         els.gwDocDesempregado.checked = false;
         els.gwDocObservacoes.value = '';
-        els.gwParecerJustInput.value = '';
-        els.gwPostParecerBox.classList.add('hidden');
-        els.gwPostReprovadoBox.classList.add('hidden');
-        hideAlert(els.gwDocAlert);
+        els.gwStep2PostSaveBox.classList.add('hidden');
+        hideAlert(els.gwStep2Alert);
 
         els.gwEntHistNunca.checked = false;
         els.gwEntHistConcluiu.checked = false;
@@ -6585,8 +7114,8 @@
         });
         els.gwEntTotalDisplay.textContent = '0,0';
         els.gwEntObservacoes.value = '';
-        els.gwStep4Quiz.classList.remove('hidden');
-        els.gwStep4Done.classList.add('hidden');
+        els.gwStep3Quiz.classList.remove('hidden');
+        els.gwStep3Done.classList.add('hidden');
         hideAlert(els.gwEntAlert);
 
         goToGuidedStep(1);
@@ -6697,33 +7226,32 @@
         window.print();
       }
 
-      function handlePrintComprovanteCompleto(scope) {
-        if (!state.selectedRecord) return;
-        const record = state.selectedRecord;
-        const turma = getTurmaInfo(record);
-        const docStatus = getStatusDocumental(record);
+      function handlePrintComprovanteCompleto(scope, customRecords) {
         const isGuided = (scope || state.viewMode) === 'guided';
+        const records = (Array.isArray(customRecords) && customRecords.length > 0)
+          ? customRecords
+          : (isGuided ? getActiveRecords() : (state.selectedRecord ? [state.selectedRecord] : []));
+        if (records.length === 0) return;
+
+        const record = records[0];
+        const docStatus = getStatusDocumental(record);
 
         const nascVal = isGuided
-          ? (record.data_nascimento || els.gwDocDataNascimento.value)
+          ? record.data_nascimento
           : (els.docDataNascimento.value || record.data_nascimento);
-        const tempoVal = isGuided
-          ? (record.tempo_residencia_meses !== null && record.tempo_residencia_meses !== undefined ? String(record.tempo_residencia_meses) : els.gwDocTempoResidencia.value.trim())
-          : els.docTempoResidencia.value.trim();
+        const tempoValNum = isGuided
+          ? (record.tempo_residencia_meses !== null && record.tempo_residencia_meses !== undefined && Number(record.tempo_residencia_meses) > 0
+              ? Number(record.tempo_residencia_meses)
+              : null)
+          : (els.docTempoResidencia.value.trim() !== '' ? Number(els.docTempoResidencia.value.trim()) : null);
         const rendaVal = isGuided
-          ? (record.renda_per_capita !== null && record.renda_per_capita !== undefined ? String(record.renda_per_capita) : els.gwDocRendaPerCapita.value.trim())
+          ? (record.renda_per_capita !== null && record.renda_per_capita !== undefined ? String(record.renda_per_capita) : '')
           : els.docRendaPerCapita.value.trim();
         const isDesemp = isGuided
           ? Boolean(record.desempregado)
           : Boolean(els.docDesempregado.checked);
-        const docObsVal = isGuided
-          ? (record.observacoes_documentos || els.gwDocObservacoes.value.trim())
-          : els.docObservacoes.value.trim();
-        const entObsVal = isGuided
-          ? (record.observacoes_entrevista || els.gwEntObservacoes.value.trim())
-          : els.entrevistaObservacoes.value.trim();
 
-        els.compProtocolo.textContent = 'Protocolo: ' + (record.protocolo || ('ID ' + (record.id || '—')));
+        els.compProtocolo.textContent = (records.length > 1 ? 'Protocolos: ' : 'Protocolo: ') + formatActiveProtocolosLabel(records);
         els.compNome.textContent = getCandidateName(record);
         els.compCpf.textContent = formatCPF(record.cpf);
         els.compNascimento.textContent = formatDateBR(nascVal);
@@ -6731,26 +7259,37 @@
 
         const localParts = [record.logradouro, record.bairro, record.cidade].filter(Boolean);
         els.compLocal.textContent = localParts.length ? localParts.join(' — ') : '—';
-        els.compCurso.textContent = formatTurmaLabel(turma, record.curso_nome);
+        els.compCurso.textContent = formatActiveCoursesLabel(records, true);
 
         if (docStatus === 'APROVADO') {
-          els.compDocStatus.textContent = 'ENTREGUE — Documentação entregue e conferida presencialmente';
+          els.compDocStatus.textContent = 'ENTREGUE — Documentação conferida presencialmente';
         } else if (docStatus === 'REPROVADO') {
           els.compDocStatus.textContent = 'REPROVADO — Pendência ou divergência documental';
         } else {
-          els.compDocStatus.textContent = 'PENDENTE — Aguardando conclusão da conferência documental';
+          els.compDocStatus.textContent = 'PENDENTE';
         }
-        els.compDocData.textContent = record.conferido_em ? formatDateTimeBR(record.conferido_em) : 'Não conferido';
+        els.compDocData.textContent = record.conferido_em
+          ? formatDateTimeBR(record.conferido_em)
+          : formatDateTimeBR(new Date().toISOString());
 
         const criteriosParts = [];
-        if (tempoVal !== '') criteriosParts.push('Residência: ' + tempoVal + ' meses');
+        if (tempoValNum !== null && Number.isFinite(tempoValNum) && tempoValNum > 0) {
+          criteriosParts.push('Residência: ' + formatTempoResidenciaHuman(tempoValNum));
+        }
         if (rendaVal !== '') {
           const rNum = Number(rendaVal);
           criteriosParts.push('Renda per capita: R$ ' + (Number.isFinite(rNum) ? rNum.toFixed(2).replace('.', ',') : rendaVal));
         }
         criteriosParts.push('Desempregado(a): ' + (isDesemp ? 'Sim' : 'Não'));
         els.compDocCriterios.textContent = criteriosParts.join(' • ');
-        els.compDocObs.textContent = docObsVal || 'Sem observações.';
+
+        const pendingComp = parsePendingDocsFromRecord(record);
+        if (els.compDocPendencias) {
+          els.compDocPendencias.textContent = formatPendenciasText(pendingComp);
+        }
+        if (els.compDocPendenciasBox) {
+          els.compDocPendenciasBox.className = 'print-pendencias-box ' + (pendingComp.length > 0 ? 'print-pendencias-box--alert' : 'print-pendencias-box--ok');
+        }
 
         // Seção 3: Entrevista Presencial (sem exibição de nota numérica no comprovante do candidato)
         const hasNotaSalva = hasEntrevistaFinalizada(record);
@@ -6759,22 +7298,17 @@
         if (docStatus !== 'APROVADO') {
           els.compEntStatus.textContent = docStatus === 'REPROVADO'
             ? 'Não aplicável (Documentação Reprovada)'
-            : 'Aguardando entrega documental';
+            : 'Aguardando conferência documental';
           els.compEntData.textContent = '—';
-          els.compEntObs.textContent = '—';
         } else if (hasNotaSalva || calcAny) {
           els.compEntStatus.textContent = 'REALIZADA — Comparecimento presencial confirmado';
           els.compEntData.textContent = record.entrevistado_em
             ? formatDateTimeBR(record.entrevistado_em)
             : formatDateTimeBR(new Date().toISOString());
-          els.compEntObs.textContent = entObsVal || 'Sem observações.';
         } else {
-          els.compEntStatus.textContent = 'Pendente de realização';
+          els.compEntStatus.textContent = 'Aguardando realização da entrevista';
           els.compEntData.textContent = '—';
-          els.compEntObs.textContent = '—';
         }
-
-        els.compEmittedAt.textContent = 'Emitido em ' + formatDateTimeBR(new Date().toISOString()) + ' • Sistema de Triagem CCP Iguaba Grande / RJ';
 
         document.body.setAttribute('data-print-mode', 'comprovante');
         window.print();
@@ -6905,58 +7439,44 @@
           if (state.selectedRecord) loadCandidateHistory(state.selectedRecord, 'admin');
         });
 
-        // Eventos da Visão Guiada Passo a Passo (4 Etapas)
-        els.gwCpfInput.addEventListener('input', updateGuidedCpfFeedback);
-        els.gwCpfForm.addEventListener('submit', handleGuidedCpfSearch);
+        // Eventos da Visão Guiada Passo a Passo (3 Etapas — Espelho TRIAGEM)
+        els.gwHistConnPill.addEventListener('click', openHistoricoAuthModal);
+        els.gwCpfInput.addEventListener('input', handleGuidedCpfInput);
+        els.gwProtocoloInput.addEventListener('input', handleGuidedProtocoloInput);
+        els.gwCpfForm.addEventListener('submit', handleGuidedSearch);
+        els.gwNewSearchBtn.addEventListener('click', resetGuidedWizard);
 
-        // Etapa 2: Checklist 4 documentos + Formulários
+        // Etapa 2: Checklist 5 documentos, Critérios Socioeconômicos e Formulários
         els.gwMarkAllDocsBtn.addEventListener('click', markAllGuidedDocsOk);
-        [els.gwDocBtnRg, els.gwDocBtnCpf, els.gwDocBtnResidencia, els.gwDocBtnEscolaridade].forEach(function (btn) {
+        [els.gwDocBtnRg, els.gwDocBtnCpf, els.gwDocBtnResidencia, els.gwDocBtnEscolaridade, els.gwDocBtnRenda].forEach(function (btn) {
           btn.addEventListener('click', function () {
             toggleGuidedDoc(btn.getAttribute('data-doc-key'));
           });
         });
-        els.gwDocOverrideCheck.addEventListener('change', syncGuidedDocsUI);
+        els.gwDocTempoResidenciaAnos.addEventListener('input', updateGuidedResidenciaPreview);
+        els.gwDocTempoResidenciaMeses.addEventListener('input', updateGuidedResidenciaPreview);
 
         els.gwPrintFormEscolaridadeBtn.addEventListener('click', function () { handlePrintOfficialForm('escolaridade'); });
         els.gwPrintFormEnderecoBtn.addEventListener('click', function () { handlePrintOfficialForm('endereco'); });
         els.gwPrintFormMenorBtn.addEventListener('click', function () { handlePrintOfficialForm('menor'); });
 
-        els.gwBackToStep1Btn.addEventListener('click', function () {
-          goToGuidedStep(1);
-          setTimeout(function () { els.gwCpfInput.focus(); }, 60);
-        });
-        els.gwToStep3Btn.addEventListener('click', function () {
-          goToGuidedStep(3);
-        });
+        els.gwSaveAndInterviewBtn.addEventListener('click', function () { saveGuidedDocumentation('interview'); });
+        els.gwSaveWaitInterviewBtn.addEventListener('click', function () { saveGuidedDocumentation('wait'); });
+        els.gwS2PrintCompBtn.addEventListener('click', function () { handlePrintComprovanteCompleto('guided'); });
+        els.gwS2StartEntLaterBtn.addEventListener('click', function () { goToGuidedStep(3); });
+        els.gwS2NextCandidateBtn.addEventListener('click', resetGuidedWizard);
+        els.gwBackToStep1Btn.addEventListener('click', resetGuidedWizard);
 
-        // Etapa 3: Histórico Unificado + Parecer + Salvamento Intermediário
+        // Etapa 3: Assistente de Entrevista (1 pergunta por tela) + Histórico CCP colapsável
+        els.gwToggleHistPanelBtn.addEventListener('click', function () {
+          const isHidden = els.gwHistPanelBody.classList.toggle('hidden');
+          els.gwToggleHistPanelBtn.textContent = isHidden ? 'Ver Histórico CCP ▾' : 'Ocultar Histórico CCP ▴';
+          els.gwToggleHistPanelBtn.setAttribute('aria-expanded', String(!isHidden));
+        });
         els.gwConnectHistoricoBtn.addEventListener('click', openHistoricoAuthModal);
         els.gwReloadHistoricoBtn.addEventListener('click', function () {
           if (state.selectedRecord) loadCandidateHistory(state.selectedRecord, 'guided');
         });
-
-        [els.gwParecerSimBtn, els.gwParecerJustBtn, els.gwParecerNaoBtn].forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            setGuidedParecer(btn.getAttribute('data-parecer'));
-          });
-        });
-
-        els.gwConfirmParecerBtn.addEventListener('click', handleGuidedConfirmParecer);
-        els.gwStartInterviewNowBtn.addEventListener('click', function () {
-          goToGuidedStep(4);
-        });
-        els.gwEndWithoutInterviewBtn.addEventListener('click', function () {
-          showToast('Atendimento encerrado com status: Documentos OK / Entrevista Pendente.', 'success');
-          resetGuidedWizard();
-        });
-        els.gwReprovPrintCompBtn.addEventListener('click', function () { handlePrintComprovanteCompleto('guided'); });
-        els.gwReprovNextBtn.addEventListener('click', resetGuidedWizard);
-        els.gwBackToStep2Btn.addEventListener('click', function () {
-          goToGuidedStep(2);
-        });
-
-        // Etapa 4: Entrevista Guiada (1 pergunta por tela)
         els.gwEntHistAbandonoSim.addEventListener('change', function () { toggleMotivoAbandonoVisibility('guided'); });
         els.gwEntHistAbandonoJust.addEventListener('change', function () { toggleMotivoAbandonoVisibility('guided'); });
         els.gwEntHistAbandonoNao.addEventListener('change', function () { toggleMotivoAbandonoVisibility('guided'); });
@@ -6982,8 +7502,8 @@
           saveEntrevista('guided');
         });
         els.gwAbortInterviewBtn.addEventListener('click', function () {
-          if (confirm('Deseja sair da entrevista agora? O status "Documentos OK / Entrevista Pendente" já salvo na Etapa 3 será preservado.')) {
-            showToast('Entrevista interrompida. Status Documentos OK / Entrevista Pendente preservado.', 'warning');
+          if (confirm('Interromper a entrevista agora? O status "Documentação Conferida / Aguardando Entrevista" permanecerá salvo.')) {
+            showToast('Atendimento encerrado. Status Documentação Conferida preservado.', 'warning');
             resetGuidedWizard();
           }
         });
@@ -7008,7 +7528,15 @@
       }
 
       function resolveNormalizedRole(ctx, profile) {
-        let rawRole = (profile && profile.primaryRole) ? profile.primaryRole : '';
+        let rawRole = (ctx && ctx.effectiveRole) ? ctx.effectiveRole : '';
+
+        if (!rawRole && profile && profile.roleSelecao) {
+          rawRole = profile.roleSelecao;
+        }
+
+        if (!rawRole && profile && profile.primaryRole) {
+          rawRole = profile.primaryRole;
+        }
 
         if (!rawRole && ctx && ctx.profile && ctx.profile.primaryRole) {
           rawRole = ctx.profile.primaryRole;
@@ -7029,17 +7557,21 @@
 
         window.KitsuneShell.init({
           activeModule: 'triagem',
-          allowedRoles: ['Admin', 'Operacional'],
+          allowedRoles: ['Admin', 'Operacional', 'Operador'],
           onReady: async function (ctx) {
             state.user = ctx.user;
 
             let profile = ctx.profile;
-            if ((!profile || !profile.primaryRole) && window.KitsuneSupabase && typeof window.KitsuneSupabase.getUserProfile === 'function') {
+            if ((!profile || (!profile.roleSelecao && !profile.primaryRole)) && window.KitsuneSupabase && typeof window.KitsuneSupabase.getUserProfile === 'function') {
               profile = await window.KitsuneSupabase.getUserProfile(ctx.user);
             }
 
             const normalizedRole = resolveNormalizedRole(ctx, profile);
-            const displayRole = (profile && profile.primaryRole) ? profile.primaryRole : (normalizedRole || 'Operacional');
+            const displayRole =
+              (ctx && ctx.effectiveRole) ||
+              (profile && profile.roleSelecao) ||
+              (profile && profile.primaryRole) ||
+              (normalizedRole === 'operador' ? 'Operador' : (normalizedRole || 'Operacional'));
 
             state.primaryRole = displayRole;
             state.isAdmin = normalizedRole === 'admin';
@@ -7062,6 +7594,7 @@
               // Remove definitivamente do DOM a visão completa de Admin e o botão de alternância
               enforceNonAdminDomIsolation();
               updateHistoricoStatusPill();
+              loadGuidedCatalogs();
               resetGuidedWizard();
               setViewMode('guided');
             }

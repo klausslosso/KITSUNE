@@ -211,6 +211,9 @@
     if (norm === 'instrutor' || norm === 'instrutores') {
       return 'Instrutor';
     }
+    if (norm === 'operador' || norm === 'operadora') {
+      return 'Operador';
+    }
     if (norm === 'aluno' || norm === 'alunos') {
       return 'Alunos';
     }
@@ -223,6 +226,7 @@
     if (rolesList.includes('Operacional')) return 'Operacional';
     if (rolesList.includes('Diretora')) return 'Diretora';
     if (rolesList.includes('Instrutor')) return 'Instrutor';
+    if (rolesList.includes('Operador')) return 'Operador';
     if (rolesList.includes('Alunos')) return 'Alunos';
     return null;
   }
@@ -324,19 +328,67 @@
     return null;
   }
 
+  async function getAuthSessionsStatus() {
+    const [sgeRes, selecaoRes] = await Promise.all([
+      kitsuneSgeClient && kitsuneSgeClient.auth
+        ? kitsuneSgeClient.auth.getSession().catch(function () { return null; })
+        : Promise.resolve(null),
+      kitsuneSelecaoClient && kitsuneSelecaoClient.auth
+        ? kitsuneSelecaoClient.auth.getSession().catch(function () { return null; })
+        : Promise.resolve(null),
+    ]);
+
+    const sgeSession =
+      sgeRes && sgeRes.data && sgeRes.data.session && sgeRes.data.session.user
+        ? sgeRes.data.session
+        : null;
+    const selecaoSession =
+      selecaoRes && selecaoRes.data && selecaoRes.data.session && selecaoRes.data.session.user
+        ? selecaoRes.data.session
+        : null;
+
+    const primarySession = sgeSession || selecaoSession || null;
+    return {
+      sgeSession: sgeSession,
+      selecaoSession: selecaoSession,
+      hasSgeSession: Boolean(sgeSession),
+      hasSelecaoSession: Boolean(selecaoSession),
+      primarySession: primarySession,
+      primaryUser: primarySession ? primarySession.user : null,
+    };
+  }
+
   async function getUserProfile(user) {
-    if (!user) {
-      return { roleSge: null, roleSelecao: null, primaryRole: null };
+    const sessions = await getAuthSessionsStatus();
+    const targetUser = user || sessions.primaryUser;
+
+    if (!targetUser) {
+      return {
+        roleSge: null,
+        roleSelecao: null,
+        primaryRole: null,
+        hasSgeSession: false,
+        hasSelecaoSession: false,
+      };
     }
 
+    const sgeUser = sessions.hasSgeSession ? (sessions.sgeSession.user || targetUser) : null;
+    const selecaoUser = sessions.hasSelecaoSession ? (sessions.selecaoSession.user || targetUser) : null;
+
     const [roleSge, roleSelecao] = await Promise.all([
-      fetchRoleFromClient(kitsuneSgeClient, user),
-      fetchRoleFromClient(kitsuneSelecaoClient, user),
+      sessions.hasSgeSession ? fetchRoleFromClient(kitsuneSgeClient, sgeUser) : Promise.resolve(null),
+      sessions.hasSelecaoSession ? fetchRoleFromClient(kitsuneSelecaoClient, selecaoUser) : Promise.resolve(null),
     ]);
 
     const primaryRole = pickHighestRole([roleSge, roleSelecao]);
 
-    return { roleSge, roleSelecao, primaryRole };
+    return {
+      roleSge: roleSge,
+      roleSelecao: roleSelecao,
+      primaryRole: primaryRole,
+      hasSgeSession: sessions.hasSgeSession,
+      hasSelecaoSession: sessions.hasSelecaoSession,
+    };
   }
 
   // Exposição global dos clientes individuais
@@ -356,6 +408,7 @@
     signInAdmin,
     signOut,
     getSession,
+    getAuthSessionsStatus,
     normalizeRole,
     getUserProfile,
   };

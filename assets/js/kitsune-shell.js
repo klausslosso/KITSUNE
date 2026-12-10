@@ -281,12 +281,12 @@
 
   function getRoleBadgeClass(primaryRole) {
     if (primaryRole === 'Admin') return 'kitsune-session-role--admin';
-    if (primaryRole === 'Operacional' || primaryRole === 'Diretora') return 'kitsune-session-role--operacional';
+    if (primaryRole === 'Operacional' || primaryRole === 'Diretora' || primaryRole === 'Operador') return 'kitsune-session-role--operacional';
     if (primaryRole === 'Instrutor') return 'kitsune-session-role--instrutor';
     return '';
   }
 
-  function renderTopBar(options, userEmail, primaryRole) {
+  function renderTopBar(options, userEmail, primaryRole, profile) {
     const existing = document.getElementById('kitsune-shell-topbar');
     if (existing) {
       existing.remove();
@@ -298,10 +298,18 @@
     const platformSubtitle =
       (options && options.platformSubtitle) || 'Plataforma Kitsune • Tecnologia & Gestão Integrada';
 
-    const visibleModules = MODULES.filter(function (mod) {
-      if (!Array.isArray(mod.allowedRoles) || mod.allowedRoles.length === 0) return true;
-      return mod.allowedRoles.indexOf(primaryRole) !== -1;
-    });
+    const hasSgeAccess = Boolean(profile && profile.hasSgeSession && profile.roleSge && profile.roleSge !== 'Alunos' && profile.roleSge !== 'Operador');
+    const visibleModules = (!hasSgeAccess || primaryRole === 'Operador')
+      ? []
+      : MODULES.filter(function (mod) {
+          if (!Array.isArray(mod.allowedRoles) || mod.allowedRoles.length === 0) return true;
+          return mod.allowedRoles.indexOf(primaryRole) !== -1;
+        });
+
+    const brandHref = (!hasSgeAccess && primaryRole === 'Operador') ? 'triagem.html' : '../index.html';
+    const brandAriaLabel = (!hasSgeAccess && primaryRole === 'Operador')
+      ? 'Ir para Triagem Presencial Kitsune'
+      : 'Ir para o Painel Principal Kitsune';
 
     const navLinksHtml = visibleModules.map(function (mod) {
       const isActive = mod.id === activeModule;
@@ -337,7 +345,7 @@
     headerEl.setAttribute('role', 'banner');
     headerEl.innerHTML =
       '<div class="kitsune-topbar__row-top">' +
-      '  <a href="../index.html" class="kitsune-topbar__brand" aria-label="Ir para o Painel Principal Kitsune">' +
+      '  <a href="' + brandHref + '" class="kitsune-topbar__brand" aria-label="' + brandAriaLabel + '">' +
       '    <img' +
       '      src="../assets/img/logo-kitsune.png"' +
       '      alt="Logo Kitsune"' +
@@ -459,51 +467,96 @@
 
     const sgeClient = global.kitsuneSgeClient;
     const selecaoClient = global.kitsuneSelecaoClient;
-    const client = (sgeClient && sgeClient.auth && typeof sgeClient.auth.getSession === 'function')
-      ? sgeClient
-      : selecaoClient;
 
-    if (!client || !client.auth || typeof client.auth.getSession !== 'function') {
+    if ((!sgeClient || !sgeClient.auth) && (!selecaoClient || !selecaoClient.auth)) {
       console.error(
-        '[KitsuneShell] window.kitsuneSgeClient não encontrado. Redirecionando para o login.'
+        '[KitsuneShell] Nenhum cliente de autenticação Supabase encontrado. Redirecionando para o login.'
       );
       redirectToLogin();
       return null;
     }
 
     try {
-      let activeAuthClient = client;
-      let response = await client.auth.getSession();
-      let session = response && response.data ? response.data.session : null;
+      const authStatus =
+        global.KitsuneSupabase && typeof global.KitsuneSupabase.getAuthSessionsStatus === 'function'
+          ? await global.KitsuneSupabase.getAuthSessionsStatus()
+          : null;
 
-      if ((!session || !session.user) && selecaoClient && selecaoClient !== client && selecaoClient.auth && typeof selecaoClient.auth.getSession === 'function') {
-        const fallbackRes = await selecaoClient.auth.getSession();
-        if (fallbackRes && fallbackRes.data && fallbackRes.data.session && fallbackRes.data.session.user) {
-          session = fallbackRes.data.session;
-          activeAuthClient = selecaoClient;
+      let sgeSession = authStatus ? authStatus.sgeSession : null;
+      let selecaoSession = authStatus ? authStatus.selecaoSession : null;
+
+      if (!authStatus) {
+        if (sgeClient && sgeClient.auth && typeof sgeClient.auth.getSession === 'function') {
+          const rSge = await sgeClient.auth.getSession();
+          sgeSession = rSge && rSge.data ? rSge.data.session : null;
+        }
+        if (selecaoClient && selecaoClient.auth && typeof selecaoClient.auth.getSession === 'function') {
+          const rSel = await selecaoClient.auth.getSession();
+          selecaoSession = rSel && rSel.data ? rSel.data.session : null;
         }
       }
 
-      if (!session || !session.user) {
+      const primarySession = sgeSession || selecaoSession;
+      if (!primarySession || !primarySession.user) {
         redirectToLogin();
         return null;
       }
 
-      const userEmail = session.user.email || 'Servidor autenticado';
-
-      // Consulta centralizada do perfil de acesso (SGE + Seleção, com precedência para Admin)
+      // Consulta centralizada do perfil de acesso por sessão ativa (SGE + Seleção)
       const profile =
         global.KitsuneSupabase && typeof global.KitsuneSupabase.getUserProfile === 'function'
-          ? await global.KitsuneSupabase.getUserProfile(session.user)
-          : { roleSge: null, roleSelecao: null, primaryRole: null };
+          ? await global.KitsuneSupabase.getUserProfile(primarySession.user)
+          : {
+              roleSge: null,
+              roleSelecao: null,
+              primaryRole: null,
+              hasSgeSession: Boolean(sgeSession),
+              hasSelecaoSession: Boolean(selecaoSession),
+            };
 
-      const primaryRole = profile ? profile.primaryRole : null;
+      const isSelecaoModule = config.activeModule === 'triagem' || config.activeModule === 'selecao';
+      let activeSession = primarySession;
+      let effectiveRole = null;
 
-      // Bloqueia contas de Alunos ou sem nível de acesso válido
-      if (!primaryRole || primaryRole === 'Alunos') {
+      if (isSelecaoModule) {
+        if (!profile.hasSelecaoSession || !selecaoSession || !selecaoSession.user) {
+          global.alert(
+            'Acesso restrito: este módulo exige autenticação ativa no projeto Processo Seletivo / Triagem.'
+          );
+          redirectToLogin({ erro: 'acesso_restrito' });
+          return null;
+        }
+        activeSession = selecaoSession;
+        effectiveRole = profile.roleSelecao || (profile.hasSgeSession ? profile.roleSge : null);
+      } else {
+        if (
+          !profile.hasSgeSession ||
+          !sgeSession ||
+          !sgeSession.user ||
+          !profile.roleSge ||
+          profile.roleSge === 'Alunos' ||
+          profile.roleSge === 'Operador'
+        ) {
+          if (profile.hasSelecaoSession && profile.roleSelecao === 'Operador') {
+            global.location.replace('triagem.html');
+            return null;
+          }
+          global.alert(
+            'Acesso restrito: o seu perfil não possui autorização para acessar este módulo do SGE.'
+          );
+          redirectToLogin({ erro: 'acesso_restrito' });
+          return null;
+        }
+        activeSession = sgeSession;
+        effectiveRole = profile.roleSge;
+      }
+
+      if (!effectiveRole || effectiveRole === 'Alunos') {
         await logout({ erro: 'acesso_negado' });
         return null;
       }
+
+      const userEmail = activeSession.user.email || 'Servidor autenticado';
 
       // Verifica restrição por módulo (allowedRoles explícito ou padrão do módulo)
       const activeModConfig = MODULES.find(function (m) {
@@ -523,10 +576,10 @@
             : function (r) { return r; };
         const normalizedAllowed = requiredRoles.map(normalize).filter(Boolean);
 
-        if (normalizedAllowed.indexOf(primaryRole) === -1) {
+        if (normalizedAllowed.indexOf(effectiveRole) === -1) {
           global.alert(
             'Acesso restrito: o seu perfil (' +
-              primaryRole +
+              effectiveRole +
               ') não possui autorização para acessar este módulo.'
           );
           redirectToLogin({ erro: 'acesso_restrito' });
@@ -534,14 +587,15 @@
         }
       }
 
-      applyRoleBodyClasses(primaryRole);
-      renderTopBar(config, userEmail, primaryRole);
+      applyRoleBodyClasses(effectiveRole);
+      renderTopBar(config, userEmail, effectiveRole, profile);
       renderFooter();
       startInactivityMonitor();
 
-      // Monitora encerramento de sessão em outra aba ou expiração do token
-      if (typeof activeAuthClient.auth.onAuthStateChange === 'function') {
-        activeAuthClient.auth.onAuthStateChange(function (event, nextSession) {
+      // Monitora encerramento de sessão no cliente que autorizou o módulo atual
+      const monitoredClient = isSelecaoModule ? selecaoClient : sgeClient;
+      if (monitoredClient && monitoredClient.auth && typeof monitoredClient.auth.onAuthStateChange === 'function') {
+        monitoredClient.auth.onAuthStateChange(function (event, nextSession) {
           if (event === 'INITIAL_SESSION') return;
           if (event === 'SIGNED_OUT' || !nextSession) {
             redirectToLogin();
@@ -551,7 +605,12 @@
 
       document.body.classList.remove('kitsune-auth-pending');
 
-      const readyCtx = { session: session, user: session.user, profile: profile };
+      const readyCtx = {
+        session: activeSession,
+        user: activeSession.user,
+        profile: profile,
+        effectiveRole: effectiveRole,
+      };
 
       if (typeof config.onReady === 'function') {
         config.onReady(readyCtx);

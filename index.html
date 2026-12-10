@@ -1138,7 +1138,7 @@
             'kitsune-session-role' +
             (primaryRole === 'Admin'
               ? ' kitsune-session-role--admin'
-              : (primaryRole === 'Operacional' || primaryRole === 'Diretora')
+              : (primaryRole === 'Operacional' || primaryRole === 'Diretora' || primaryRole === 'Operador')
               ? ' kitsune-session-role--operacional'
               : primaryRole === 'Instrutor'
               ? ' kitsune-session-role--instrutor'
@@ -1147,6 +1147,11 @@
 
         const cards = document.querySelectorAll('#panel-modules-grid [data-roles]');
         cards.forEach(function (card) {
+          if (primaryRole === 'Operador') {
+            card.hidden = true;
+            card.style.display = 'none';
+            return;
+          }
           const allowed = (card.getAttribute('data-roles') || '')
             .split(',')
             .map(function (r) { return r.trim(); })
@@ -1167,36 +1172,57 @@
         const profile =
           window.KitsuneSupabase && typeof window.KitsuneSupabase.getUserProfile === 'function'
             ? await window.KitsuneSupabase.getUserProfile(user)
-            : { roleSge: null, roleSelecao: null, primaryRole: null };
+            : { roleSge: null, roleSelecao: null, primaryRole: null, hasSgeSession: false, hasSelecaoSession: false };
 
+        const roleSge = profile ? profile.roleSge : null;
+        const roleSelecao = profile ? profile.roleSelecao : null;
         const primaryRole = profile ? profile.primaryRole : null;
+        const hasSgeSession = Boolean(profile && profile.hasSgeSession);
+        const hasSelecaoSession = Boolean(profile && profile.hasSelecaoSession);
 
         if (!primaryRole || primaryRole === 'Alunos') {
           await performLogout('acesso_negado');
           return false;
         }
 
+        const sgeMainRoles = ['Admin', 'Operacional', 'Diretora', 'Instrutor'];
+        const hasSgeMainAccess = Boolean(hasSgeSession && roleSge && sgeMainRoles.indexOf(roleSge) !== -1);
+
+        // Usuários exclusivos do Seleção/Triagem (ex.: Operador) não entram nos módulos principais do SGE
+        if (!hasSgeMainAccess) {
+          if (hasSelecaoSession && (roleSelecao === 'Operador' || roleSelecao === 'Admin' || roleSelecao === 'Operacional')) {
+            window.location.replace('admin/triagem.html');
+            return true;
+          }
+          await performLogout('acesso_negado');
+          return false;
+        }
+
+        const effectiveSgeRole = roleSge;
         const email = user.email || 'Servidor autenticado';
         userEmailEl.textContent = email;
-        userBadgeEl.setAttribute('title', 'Servidor autenticado: ' + email + ' (' + primaryRole + ')');
+        userBadgeEl.setAttribute('title', 'Servidor autenticado: ' + email + ' (' + effectiveSgeRole + ')');
         welcomeEl.textContent =
           'Bem-vindo(a), ' +
           email +
           ' (' +
-          primaryRole +
+          effectiveSgeRole +
           '). Selecione um módulo autorizado abaixo para gerenciar as rotinas do CCP / SDETR.';
 
-        applyPanelRoleUI(primaryRole);
+        applyPanelRoleUI(effectiveSgeRole);
 
         if (mascotRoleEl) {
-          mascotRoleEl.textContent = primaryRole || 'Servidor';
+          mascotRoleEl.textContent = effectiveSgeRole || 'Servidor';
         }
         if (mascotMsgEl) {
+          const basesLabel = hasSelecaoSession ? 'SGE + Seleção' : 'SGE';
           mascotMsgEl.textContent =
-            'Sessão ativa para ' +
+            'Sessão ativa (' +
+            basesLabel +
+            ') para ' +
             email +
             ' no perfil ' +
-            primaryRole +
+            effectiveSgeRole +
             '. Módulos autorizados liberados abaixo.';
         }
 
@@ -1208,7 +1234,7 @@
         if (urlError === 'acesso_restrito') {
           welcomeEl.textContent =
             'Acesso restrito ao módulo anterior para o perfil ' +
-            primaryRole +
+            effectiveSgeRole +
             '. Utilize abaixo os módulos autorizados para a sua conta.';
         }
 
@@ -1244,7 +1270,7 @@
 
         const initialBanner = urlErro === 'acesso_negado' ? 'acesso_negado' : urlReason;
 
-        if (!window.kitsuneSgeClient || !window.kitsuneSgeClient.auth) {
+        if ((!window.kitsuneSgeClient || !window.kitsuneSgeClient.auth) && (!window.kitsuneSelecaoClient || !window.kitsuneSelecaoClient.auth)) {
           showLoginScreen(initialBanner);
           showLoginFeedback(
             'Cliente de autenticação indisponível. Verifique sua conexão e recarregue a página.',
@@ -1254,16 +1280,19 @@
         }
 
         try {
-          let activeAuthClient = window.kitsuneSgeClient;
-          let response = await window.kitsuneSgeClient.auth.getSession();
-          let session = response && response.data ? response.data.session : null;
+          const authStatus =
+            window.KitsuneSupabase && typeof window.KitsuneSupabase.getAuthSessionsStatus === 'function'
+              ? await window.KitsuneSupabase.getAuthSessionsStatus()
+              : { sgeSession: null, selecaoSession: null, primarySession: null };
 
-          if ((!session || !session.user) && window.kitsuneSelecaoClient && window.kitsuneSelecaoClient.auth) {
-            const fallbackRes = await window.kitsuneSelecaoClient.auth.getSession();
-            if (fallbackRes && fallbackRes.data && fallbackRes.data.session && fallbackRes.data.session.user) {
-              session = fallbackRes.data.session;
-              activeAuthClient = window.kitsuneSelecaoClient;
-            }
+          let session = authStatus ? authStatus.primarySession : null;
+          if (!session && window.kitsuneSgeClient && window.kitsuneSgeClient.auth) {
+            const sgeRes = await window.kitsuneSgeClient.auth.getSession();
+            session = sgeRes && sgeRes.data ? sgeRes.data.session : null;
+          }
+          if (!session && window.kitsuneSelecaoClient && window.kitsuneSelecaoClient.auth) {
+            const selRes = await window.kitsuneSelecaoClient.auth.getSession();
+            session = selRes && selRes.data ? selRes.data.session : null;
           }
 
           if (session && session.user) {
@@ -1272,7 +1301,7 @@
             showLoginScreen(initialBanner);
           }
 
-          activeAuthClient.auth.onAuthStateChange(function (event, nextSession) {
+          const handleStateChange = function (event, nextSession) {
             if (event === 'INITIAL_SESSION' || isLoggingOut || isAuthenticating) {
               return;
             }
@@ -1283,7 +1312,14 @@
                 }
               });
             }
-          });
+          };
+
+          if (window.kitsuneSgeClient && window.kitsuneSgeClient.auth) {
+            window.kitsuneSgeClient.auth.onAuthStateChange(handleStateChange);
+          }
+          if (window.kitsuneSelecaoClient && window.kitsuneSelecaoClient.auth) {
+            window.kitsuneSelecaoClient.auth.onAuthStateChange(handleStateChange);
+          }
         } catch (err) {
           console.error('[Kitsune] Erro ao verificar sessão:', err);
           showLoginScreen(initialBanner);
@@ -1302,8 +1338,8 @@
           return;
         }
 
-        if (!window.kitsuneSgeClient || !window.kitsuneSgeClient.auth) {
-          showLoginFeedback('Serviço de autenticação SGE indisponível no momento.', 'error');
+        if ((!window.kitsuneSgeClient || !window.kitsuneSgeClient.auth) && (!window.kitsuneSelecaoClient || !window.kitsuneSelecaoClient.auth)) {
+          showLoginFeedback('Serviço de autenticação indisponível no momento.', 'error');
           return;
         }
 
@@ -1316,18 +1352,38 @@
           // Garante que nenhuma sessão anterior no sessionStorage conflite com o novo login
           await clearAllClientSessions();
 
-          const result = await window.kitsuneSgeClient.auth.signInWithPassword({
-            email: email,
-            password: password,
-          });
+          const [sgeAuthRes, selecaoAuthRes] = await Promise.all([
+            window.kitsuneSgeClient && window.kitsuneSgeClient.auth
+              ? window.kitsuneSgeClient.auth.signInWithPassword({ email: email, password: password }).catch(function (err) {
+                  return { data: { session: null, user: null }, error: err };
+                })
+              : Promise.resolve({ data: { session: null, user: null }, error: null }),
+            window.kitsuneSelecaoClient && window.kitsuneSelecaoClient.auth
+              ? window.kitsuneSelecaoClient.auth.signInWithPassword({ email: email, password: password }).catch(function (err) {
+                  return { data: { session: null, user: null }, error: err };
+                })
+              : Promise.resolve({ data: { session: null, user: null }, error: null }),
+          ]);
 
-          if (result.error) {
-            showLoginFeedback('Não foi possível autenticar: ' + result.error.message, 'error');
+          const sgeSession =
+            sgeAuthRes && !sgeAuthRes.error && sgeAuthRes.data && sgeAuthRes.data.session && sgeAuthRes.data.session.user
+              ? sgeAuthRes.data.session
+              : null;
+          const selecaoSession =
+            selecaoAuthRes && !selecaoAuthRes.error && selecaoAuthRes.data && selecaoAuthRes.data.session && selecaoAuthRes.data.session.user
+              ? selecaoAuthRes.data.session
+              : null;
+
+          if (!sgeSession && !selecaoSession) {
+            const errMsg =
+              (sgeAuthRes && sgeAuthRes.error && sgeAuthRes.error.message) ||
+              (selecaoAuthRes && selecaoAuthRes.error && selecaoAuthRes.error.message) ||
+              'E-mail ou senha inválidos.';
+            showLoginFeedback('Não foi possível autenticar: ' + errMsg, 'error');
             return;
           }
 
-          const session = result.data ? result.data.session : null;
-          await validateAndUnlockMainPanel(session, '');
+          await validateAndUnlockMainPanel(sgeSession || selecaoSession, '');
         } catch (err) {
           showLoginFeedback('Erro inesperado ao conectar ao servidor de autenticação.', 'error');
         } finally {

@@ -693,6 +693,51 @@
       align-items: center;
       flex-wrap: wrap;
     }
+
+    .perfil-row--admin {
+      border-left: 3px solid var(--kitsune-accent);
+    }
+
+    .db-status-stack {
+      display: flex;
+      gap: 0.3rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .perfil-row--saved {
+      background-color: var(--kitsune-success-bg);
+      outline: 2px solid var(--kitsune-success);
+      outline-offset: -2px;
+    }
+
+    .acessos-filter-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin: -0.35rem 0 0.85rem;
+      font-size: 0.82rem;
+      color: var(--kitsune-text-muted);
+    }
+
+    .acessos-saved-pill {
+      display: inline-block;
+      margin-left: 0.45rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: var(--kitsune-success-bg);
+      color: var(--kitsune-success);
+      border: 1px solid var(--kitsune-success);
+      vertical-align: middle;
+    }
+
+    [data-theme="dark"] .acessos-saved-pill {
+      color: #4ade80;
+    }
   </style>
 </head>
 <body>
@@ -1029,7 +1074,7 @@
     <!-- ABA: ACESSOS -->
     <div id="aba-acessos" style="display: none;">
       <h2>
-        <span>Controle de Níveis de Acesso (Perfis SGE)</span>
+        <span>Controle de Níveis de Acesso (Perfis SGE + Seleção/Triagem)</span>
         <div class="sync-actions-group no-print">
           <button type="button" id="btn-toggle-form-perfil" class="btn btn-secondary btn-sm" onclick="toggleForm('form-criar-perfil')">+ Criar / Vincular Perfil</button>
           <button type="button" id="btn-recarregar-perfis" class="btn btn-outline btn-sm" onclick="carregarPerfis()">↻ Atualizar</button>
@@ -1037,11 +1082,34 @@
         </div>
       </h2>
       <p style="font-size: 0.88rem; color: var(--kitsune-text-muted); margin-bottom: 1rem;">
-        Nota: A criação de novos utilizadores com credenciais (e-mail e palavra-passe) deve ser feita diretamente no painel do Supabase. Aqui, você define os privilégios dos utilizadores já registados no SGE ou vincula um perfil ausente em <code>public.perfis</code>.
+        Nota: A listagem unificada abaixo exibe os perfis do SGE (<code>qdmityjaqwvcesejsexh</code>) e do Seleção/Triagem (<code>gcpfsqanznlmfqhdemic</code>), permitindo editar níveis no SGE e criar/editar perfis <strong>Operador</strong> diretamente no projeto <code>gcpfsqanznlmfqhdemic</code>.
       </p>
 
       <div id="acessosSessionNotice" class="sync-feedback-box no-print" role="status" aria-live="polite"></div>
       <div id="acessosFeedbackBox" class="sync-feedback-box no-print" role="alert" aria-live="polite"></div>
+
+      <div class="sync-stats-grid" aria-live="polite">
+        <div class="sync-stat-card">
+          <span class="sync-stat-label">Sessões Ativas (2 Bancos)</span>
+          <span id="acessosStatSessoes" class="sync-stat-value" style="font-size: 1.05rem;">—</span>
+          <span class="sync-stat-hint">SGE (qdmity…) • Seleção (gcpfsq…)</span>
+        </div>
+        <div class="sync-stat-card">
+          <span class="sync-stat-label">Admins (2 Bancos)</span>
+          <span id="acessosStatAdmins" class="sync-stat-value" style="color: var(--kitsune-accent);">—</span>
+          <span class="sync-stat-hint">Provisionados em ambos os projetos</span>
+        </div>
+        <div class="sync-stat-card">
+          <span class="sync-stat-label">Operadores (Triagem)</span>
+          <span id="acessosStatOperadores" class="sync-stat-value" style="color: var(--kitsune-warning);">—</span>
+          <span class="sync-stat-hint">Exclusivo gcpfsq… (Balcão)</span>
+        </div>
+        <div class="sync-stat-card">
+          <span class="sync-stat-label">Perfis Unificados</span>
+          <span id="acessosStatSgeTotal" class="sync-stat-value">—</span>
+          <span class="sync-stat-hint">SGE (qdmity…) + Seleção (gcpfsq…)</span>
+        </div>
+      </div>
 
       <div id="form-criar-perfil" class="filter-panel no-print" style="display: none;">
         <h3 style="margin-top: 0;">Criar ou Vincular Perfil em <code>public.perfis</code></h3>
@@ -1063,13 +1131,17 @@
           </div>
           <div class="form-group">
             <label for="novo-perfil-nivel">Nível de Acesso</label>
-            <select id="novo-perfil-nivel">
+            <select id="novo-perfil-nivel" onchange="atualizarHintDestinoNovoPerfil()">
               <option value="Admin">Admin</option>
               <option value="Operacional" selected>Operacional</option>
               <option value="Diretora">Diretora</option>
               <option value="Instrutor">Instrutor</option>
+              <option value="Operador">Operador (Triagem / Balcão)</option>
               <option value="Alunos">Alunos</option>
             </select>
+            <small id="novo-perfil-destino-hint" style="font-size: 0.75rem; color: var(--kitsune-text-muted);">
+              Destino padrão: SGE Principal (qdmityjaqwvcesejsexh).
+            </small>
           </div>
         </div>
         <div style="margin-top: 15px; text-align: right; display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;">
@@ -1091,10 +1163,16 @@
             <option value="Operacional">Operacional</option>
             <option value="Diretora">Diretora</option>
             <option value="Instrutor">Instrutor</option>
+            <option value="Operador">Operador (Triagem / Balcão)</option>
             <option value="Alunos">Alunos</option>
           </select>
         </div>
+        <div class="form-group" style="justify-content: flex-end;">
+          <button type="button" id="btn-limpar-filtros-perfis" class="btn btn-outline btn-sm" onclick="limparFiltrosPerfis()" style="width: fit-content;">✖ Limpar filtros</button>
+        </div>
       </div>
+
+      <div id="acessosFiltroStatus" class="acessos-filter-meta no-print" aria-live="polite"></div>
 
       <div style="overflow-x: auto;">
         <table class="styled-table">
@@ -1103,13 +1181,39 @@
               <th>Identificação (E-mail / ID)</th>
               <th>CPF</th>
               <th>Nível de Acesso Atual</th>
+              <th>Presença nos Bancos (SGE / Seleção)</th>
               <th class="no-print" style="text-align: center; width: 280px;">Ações e Modificações</th>
             </tr>
           </thead>
           <tbody id="tbody-godmod-perfis">
-            <tr><td colspan="4" style="text-align:center; color:var(--kitsune-text-muted);">A carregar perfis...</td></tr>
+            <tr><td colspan="5" style="text-align:center; color:var(--kitsune-text-muted);">A carregar perfis...</td></tr>
           </tbody>
         </table>
+      </div>
+
+      <div style="margin-top: 1.65rem; padding-top: 1.15rem; border-top: 1px solid var(--kitsune-border);">
+        <h3 style="margin-top: 0;">Perfis do Projeto Seleção / Triagem (<code>gcpfsqanznlmfqhdemic</code>) — Operadores e Conferência Dual-DB</h3>
+        <p style="font-size: 0.86rem; color: var(--kitsune-text-muted); margin-bottom: 0.85rem;">
+          O perfil <strong>Operador</strong> é exclusivo do projeto Seleção/Triagem (<code>gcpfsqanznlmfqhdemic</code>) e possui acesso restrito à <strong>Triagem / Entrevista Guiada Balcão</strong>. Perfis <strong>Admin</strong> exibem abaixo seu status de provisionamento nos dois projetos (<code>qdmityjaqwvcesejsexh</code> e <code>gcpfsqanznlmfqhdemic</code>).
+        </p>
+
+        <div id="selecaoPerfisNotice" class="sync-feedback-box no-print" role="status" aria-live="polite"></div>
+
+        <div style="overflow-x: auto;">
+          <table class="styled-table" aria-label="Perfis cadastrados no projeto Seleção e Triagem">
+            <thead>
+              <tr>
+                <th>Identificação (E-mail / Nome / ID)</th>
+                <th>Perfil no Seleção (gcpfsq…)</th>
+                <th>Presença nos Bancos</th>
+                <th>Escopo de Acesso</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-godmod-perfis-selecao">
+              <tr><td colspan="4" style="text-align:center; color:var(--kitsune-text-muted);">A carregar perfis do Seleção/Triagem...</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
 
@@ -1299,7 +1403,7 @@
   'use strict';
 
   const DOMINIO_PADRAO_ALUNO = '@aluno.local';
-  const SYNC_VALID_ROLES = ['admin', 'operacional', 'instrutor', 'diretora', 'secretaria', 'atendente'];
+  const SYNC_VALID_ROLES = ['admin', 'operacional', 'operador', 'instrutor', 'diretora', 'secretaria', 'atendente'];
 
   // Instâncias globais exclusivas definidas em assets/js/supabase-client.js
   function getSgeClient() {
@@ -1323,6 +1427,9 @@
   let nivelAcessoUsuario = null;
   let instrutoresMemoria = [];
   let perfisMemoria = [];
+  let perfisSelecaoMemoria = [];
+  let selecaoSessionUserAtual = null;
+  let erroLeituraSelecaoPerfis = null;
 
   // Variáveis para Godmod Gestão de Presenças e Notas
   let godmodTurmasMemoria = [];
@@ -1596,12 +1703,22 @@
 
     if (res.error) {
       const msg = String(res.error.message || '').toLowerCase();
-      // Fallback caso a coluna "nome" ainda não exista na tabela perfis
-      if (msg.includes('nome') || String(res.error.code || '') === '42703') {
+      const code = String(res.error.code || '');
+      // Fallback caso a coluna "nome" ainda não exista na tabela perfis ou haja diferença de cache PostgREST
+      if (msg.includes('nome') || msg.includes('column') || code === '42703' || code === 'PGRST204') {
         res = await client
           .from('perfis')
           .select('id, email, nivel_acesso')
           .order('email', { ascending: true });
+      }
+      if (res.error) {
+        const msgRetry = String(res.error.message || '').toLowerCase();
+        const codeRetry = String(res.error.code || '');
+        if (msgRetry.includes('order') || msgRetry.includes('column') || codeRetry === '42703' || codeRetry === 'PGRST204') {
+          res = await client
+            .from('perfis')
+            .select('id, email, nivel_acesso');
+        }
       }
     }
     return res;
@@ -1668,6 +1785,20 @@
       };
     });
 
+    // Inclui também perfis exclusivos do projeto Seleção (ex.: Operador de Triagem ou Admin exclusivo do Seleção)
+    destinoMap.forEach(function (dest) {
+      if (seenEmails.has(dest.email)) return;
+      if (dest.roleKey === 'alunos' || dest.roleKey === 'aluno') return;
+      if (SYNC_VALID_ROLES.indexOf(dest.roleKey) === -1) return;
+
+      rows.push({
+        origem: null,
+        destino: dest,
+        status: 'EXCLUSIVO_SELETIVO',
+        statusLabel: dest.roleKey === 'operador' ? 'Operador • Restrito à Triagem' : 'Somente Seleção'
+      });
+    });
+
     return {
       origemFiltrados: origemFiltrados,
       destinoCount: destinoMap.size,
@@ -1686,7 +1817,7 @@
 
     comparison.rows.forEach(function (r) {
       if (r.status === 'SINCRONIZADO') countOk += 1;
-      else countNeedsAction += 1;
+      else if (r.status === 'PENDENTE' || r.status === 'DIVERGENTE') countNeedsAction += 1;
     });
 
     document.getElementById('syncStatOrigem').textContent = String(totalOrigem);
@@ -1711,6 +1842,41 @@
     const frag = document.createDocumentFragment();
     comparison.rows.forEach(function (row) {
       const tr = createSafeEl('tr');
+
+      if (row.status === 'EXCLUSIVO_SELETIVO' && row.destino) {
+        const tdNome = createSafeEl('td');
+        tdNome.appendChild(createSafeEl('strong', '', row.destino.nome || '—'));
+        tr.appendChild(tdNome);
+
+        tr.appendChild(createSafeEl('td', '', row.destino.email));
+
+        const tdSge = createSafeEl('td', '', 'Não cadastrado no SGE');
+        tdSge.style.color = 'var(--kitsune-text-muted)';
+        tr.appendChild(tdSge);
+
+        const tdDest = createSafeEl('td');
+        tdDest.appendChild(
+          createSafeEl(
+            'span',
+            row.destino.roleKey === 'admin' ? 'badge badge-accent' : 'badge badge-warning',
+            row.destino.nivel_acesso || 'Sem nível'
+          )
+        );
+        tr.appendChild(tdDest);
+
+        const tdStatus = createSafeEl('td');
+        tdStatus.appendChild(createSafeEl('span', 'badge-tag sync-badge--ok', row.statusLabel));
+        tr.appendChild(tdStatus);
+
+        const tdAction = createSafeEl('td', '', row.destino.roleKey === 'operador' ? 'Restrito à Triagem' : 'Exclusivo Seleção');
+        tdAction.style.textAlign = 'center';
+        tdAction.style.fontSize = '0.78rem';
+        tdAction.style.color = 'var(--kitsune-text-muted)';
+        tr.appendChild(tdAction);
+
+        frag.appendChild(tr);
+        return;
+      }
 
       const tdNome = createSafeEl('td');
       tdNome.appendChild(createSafeEl('strong', '', row.origem.nome || '—'));
@@ -1970,7 +2136,7 @@
     const comparison = await verificarDiferencasPerfis();
     if (!comparison) return;
 
-    const targets = comparison.rows.filter(function (r) { return r.status !== 'SINCRONIZADO'; });
+    const targets = comparison.rows.filter(function (r) { return r.status === 'PENDENTE' || r.status === 'DIVERGENTE'; });
     if (targets.length === 0) {
       showSyncFeedback('Nenhuma ação necessária: todos os perfis administrativos já estão sincronizados.', 'success');
       return;
@@ -2623,10 +2789,30 @@
     await carregarInstrutores();
   }
 
-  /* --- LÓGICA DE DADOS: PERFIS E ACESSOS (SGE: id, email, cpf, nivel_acesso) --- */
-  const NIVEIS_ACESSO_PERMITIDOS = ['Admin', 'Operacional', 'Diretora', 'Instrutor', 'Alunos'];
+  /* --- LÓGICA DE DADOS: PERFIS E ACESSOS (MERGE SGE + SELEÇÃO) --- */
+  const NIVEIS_ACESSO_PERMITIDOS = ['Admin', 'Operacional', 'Diretora', 'Instrutor', 'Operador', 'Alunos'];
   const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const AVISO_AUTH_OPERADOR_SELECAO =
+    'Lembrete: o perfil foi gravado em public.perfis do projeto Seleção/Triagem (gcpfsqanznlmfqhdemic). ' +
+    'Confira se o mesmo e-mail e senha também estão cadastrados em Authentication -> Users do projeto gcpfsqanznlmfqhdemic para que o login funcione.';
   let sgeSessionUserAtual = null;
+  let perfisUnificadosMemoria = [];
+  let ultimoPerfilSalvoKey = null;
+
+  function atualizarHintDestinoNovoPerfil() {
+    const nivelSelect = document.getElementById('novo-perfil-nivel');
+    const hintEl = document.getElementById('novo-perfil-destino-hint');
+    if (!nivelSelect || !hintEl) return;
+    if (nivelSelect.value === 'Operador') {
+      hintEl.textContent =
+        'Destino: public.perfis do projeto Seleção/Triagem (gcpfsqanznlmfqhdemic) — acesso restrito à Triagem/Balcão. ' +
+        'UUID é opcional se o perfil já existir por e-mail. Importante: confira se o mesmo e-mail/senha existe em Authentication -> Users de gcpfsqanznlmfqhdemic para que o login funcione.';
+      hintEl.style.color = 'var(--kitsune-warning)';
+    } else {
+      hintEl.textContent = 'Destino padrão: SGE Principal (qdmityjaqwvcesejsexh).';
+      hintEl.style.color = 'var(--kitsune-text-muted)';
+    }
+  }
 
   function normalizarNivelAcessoPerfil(valor) {
     if (!valor) return null;
@@ -2641,6 +2827,23 @@
     if (key === 'operacional' || key === 'secretaria') return 'Operacional';
     if (key === 'diretor' || key === 'diretora') return 'Diretora';
     if (key === 'instrutor' || key === 'instrutores') return 'Instrutor';
+    if (key === 'operador' || key === 'operadora') return 'Operador';
+    if (key === 'aluno' || key === 'alunos') return 'Alunos';
+    return null;
+  }
+
+  function normalizarNivelQualquerBanco(valor) {
+    if (!valor) return null;
+    if (window.KitsuneSupabase && typeof window.KitsuneSupabase.normalizeRole === 'function') {
+      const norm = window.KitsuneSupabase.normalizeRole(valor);
+      if (norm) return norm;
+    }
+    const key = normalizeRoleKey(valor);
+    if (key === 'admin' || key === 'administrador' || key === 'adm') return 'Admin';
+    if (key === 'operacional' || key === 'secretaria') return 'Operacional';
+    if (key === 'diretor' || key === 'diretora') return 'Diretora';
+    if (key === 'instrutor' || key === 'instrutores') return 'Instrutor';
+    if (key === 'operador' || key === 'operadora') return 'Operador';
     if (key === 'aluno' || key === 'alunos') return 'Alunos';
     return null;
   }
@@ -2671,8 +2874,325 @@
     if (nivelNorm === 'Admin') return 'badge badge-accent';
     if (nivelNorm === 'Diretora') return 'badge badge-warning';
     if (nivelNorm === 'Operacional') return 'badge badge-success';
+    if (nivelNorm === 'Operador') return 'badge badge-warning';
     if (nivelNorm === 'Instrutor') return 'badge badge-primary';
     return 'badge';
+  }
+
+  function buildPerfisMapByEmail(list) {
+    const map = new Map();
+    (list || []).forEach(function (item) {
+      const emailNorm = normalizeEmail(item && item.email);
+      if (!emailNorm) return;
+      map.set(emailNorm, item);
+    });
+    return map;
+  }
+
+  function getEscopoAcessoDescricao(nivelNorm, origemBanco) {
+    if (nivelNorm === 'Admin') {
+      return origemBanco === 'selecao'
+        ? 'Admin no Processo Seletivo / Triagem (gcpfsq…)'
+        : 'Administração integral do SGE (e Seleção se provisionado)';
+    }
+    if (nivelNorm === 'Operador') {
+      return 'Restrito à Triagem / Entrevista Guiada Balcão (sem acesso aos módulos SGE)';
+    }
+    if (nivelNorm === 'Operacional') {
+      return 'Secretaria, Alunos, Cursos, Estoque, Comunicação e Triagem';
+    }
+    if (nivelNorm === 'Diretora') {
+      return 'Gestão de Alunos e Comunicação';
+    }
+    if (nivelNorm === 'Instrutor') {
+      return 'Área do Instrutor (Diário de classe e notas)';
+    }
+    if (nivelNorm === 'Alunos') {
+      return 'Portal do Aluno (bloqueado no painel administrativo)';
+    }
+    return 'Nível não reconhecido';
+  }
+
+  function atualizarResumoDualDbAcessos() {
+    const statSessoes = document.getElementById('acessosStatSessoes');
+    const statAdmins = document.getElementById('acessosStatAdmins');
+    const statOperadores = document.getElementById('acessosStatOperadores');
+    const statSgeTotal = document.getElementById('acessosStatSgeTotal');
+
+    if (statSessoes) {
+      statSessoes.textContent =
+        'SGE ' + (sgeSessionUserAtual ? '✓' : '✕') + ' • Seleção ' + (selecaoSessionUserAtual ? '✓' : '✕');
+    }
+
+    const sgeMap = buildPerfisMapByEmail(perfisMemoria);
+    const selMap = buildPerfisMapByEmail(perfisSelecaoMemoria);
+    const adminEmailsAll = new Set();
+    let adminsAmbos = 0;
+
+    perfisMemoria.forEach(function (p) {
+      if (normalizarNivelQualquerBanco(p && p.nivel_acesso) === 'Admin') {
+        const em = normalizeEmail(p.email);
+        if (em) adminEmailsAll.add(em);
+      }
+    });
+    perfisSelecaoMemoria.forEach(function (p) {
+      if (normalizarNivelQualquerBanco(p && p.nivel_acesso) === 'Admin') {
+        const em = normalizeEmail(p.email);
+        if (em) adminEmailsAll.add(em);
+      }
+    });
+    adminEmailsAll.forEach(function (em) {
+      const sgeP = sgeMap.get(em);
+      const selP = selMap.get(em);
+      const isAdmSge = sgeP && normalizarNivelQualquerBanco(sgeP.nivel_acesso) === 'Admin';
+      const isAdmSel = selP && normalizarNivelQualquerBanco(selP.nivel_acesso) === 'Admin';
+      if (isAdmSge && isAdmSel) adminsAmbos += 1;
+    });
+
+    const operadoresCount = perfisSelecaoMemoria.filter(function (p) {
+      return normalizarNivelQualquerBanco(p && p.nivel_acesso) === 'Operador';
+    }).length;
+
+    if (statAdmins) {
+      statAdmins.textContent = adminsAmbos + ' / ' + adminEmailsAll.size;
+    }
+    if (statOperadores) {
+      statOperadores.textContent = erroLeituraSelecaoPerfis ? '—' : String(operadoresCount);
+    }
+    if (statSgeTotal) {
+      statSgeTotal.textContent = String(perfisUnificadosMemoria.length);
+    }
+  }
+
+  function construirPerfisUnificados(sgeList, selecaoList) {
+    const map = new Map();
+    const byIdMap = new Map();
+
+    (sgeList || []).forEach(function (sgeRow) {
+      if (!sgeRow) return;
+      const emailNorm = normalizeEmail(sgeRow.email);
+      const idStr = sgeRow.id ? String(sgeRow.id).trim() : '';
+      const key = emailNorm || (idStr ? 'id:' + idStr : '');
+      if (!key) return;
+
+      const entry = {
+        mergeKey: key,
+        id: sgeRow.id || null,
+        sgeId: sgeRow.id || null,
+        selecaoId: null,
+        email: emailNorm || String(sgeRow.email || '').trim(),
+        nome: '',
+        cpf: String(sgeRow.cpf || '').trim(),
+        sgeRecord: sgeRow,
+        selecaoRecord: null,
+        origem: 'SGE',
+        nivelSge: String(sgeRow.nivel_acesso || '').trim(),
+        nivelSelecao: '',
+        nivel_acesso: String(sgeRow.nivel_acesso || '').trim(),
+        nivelNorm: normalizarNivelAcessoPerfil(sgeRow.nivel_acesso)
+      };
+
+      map.set(key, entry);
+      if (idStr) byIdMap.set(idStr, key);
+    });
+
+    (selecaoList || []).forEach(function (selRow) {
+      if (!selRow) return;
+      const emailNorm = normalizeEmail(selRow.email);
+      const idStr = selRow.id ? String(selRow.id).trim() : '';
+      let key = emailNorm || (idStr ? 'id:' + idStr : '');
+      if (!key) return;
+
+      let existing = map.get(key);
+      if (!existing && idStr && byIdMap.has(idStr)) {
+        key = byIdMap.get(idStr);
+        existing = map.get(key);
+      }
+
+      const selNivelBruto = String(selRow.nivel_acesso || '').trim();
+      const selNivelNorm = normalizarNivelQualquerBanco(selNivelBruto);
+      const selNivelFinal = selNivelBruto || selNivelNorm || '';
+
+      if (existing) {
+        existing.selecaoId = selRow.id || null;
+        existing.selecaoRecord = selRow;
+        existing.origem = 'AMBOS';
+        existing.nivelSelecao = selNivelFinal;
+        if (!existing.email && (emailNorm || selRow.email)) {
+          existing.email = emailNorm || String(selRow.email || '').trim();
+        }
+        if (!existing.nome && selRow.nome) existing.nome = String(selRow.nome).trim();
+        if (!existing.nivel_acesso && selNivelFinal) {
+          existing.nivel_acesso = selNivelFinal;
+          existing.nivelNorm = selNivelNorm;
+        }
+        if (idStr && !byIdMap.has(idStr)) byIdMap.set(idStr, existing.mergeKey);
+      } else {
+        const entry = {
+          mergeKey: key,
+          id: selRow.id || ('sel-' + (emailNorm || Math.random().toString(36).slice(2, 8))),
+          sgeId: null,
+          selecaoId: selRow.id || null,
+          email: emailNorm || String(selRow.email || '').trim(),
+          nome: String(selRow.nome || '').trim(),
+          cpf: '',
+          sgeRecord: null,
+          selecaoRecord: selRow,
+          origem: 'SELECAO',
+          nivelSge: '',
+          nivelSelecao: selNivelFinal,
+          nivel_acesso: selNivelFinal,
+          nivelNorm: selNivelNorm
+        };
+        map.set(key, entry);
+        if (idStr) byIdMap.set(idStr, key);
+      }
+    });
+
+    return Array.from(map.values()).sort(function (a, b) {
+      return normalizeEmail(a.email || a.id).localeCompare(normalizeEmail(b.email || b.id));
+    });
+  }
+
+  function renderizarTabelaPerfisSelecao() {
+    const tbody = document.getElementById('tbody-godmod-perfis-selecao');
+    const notice = document.getElementById('selecaoPerfisNotice');
+    if (!tbody) return;
+    tbody.replaceChildren();
+
+    if (notice) {
+      if (!selecaoSessionUserAtual) {
+        notice.className = 'sync-feedback-box no-print is-visible is-warning';
+        notice.textContent =
+          'Sessão do projeto Seleção (gcpfsqanznlmfqhdemic) não ativa nesta aba. Caso as políticas RLS exijam autenticação no Seleção, faça login com uma conta habilitada nos dois bancos para listar Operadores e Admins de gcpfsqanznlmfqhdemic.';
+      } else if (erroLeituraSelecaoPerfis) {
+        notice.className = 'sync-feedback-box no-print is-visible is-error';
+        notice.textContent =
+          'Não foi possível ler public.perfis do Seleção (gcpfsqanznlmfqhdemic): ' + erroLeituraSelecaoPerfis;
+      } else {
+        notice.className = 'sync-feedback-box no-print';
+        notice.textContent = '';
+      }
+    }
+
+    if (erroLeituraSelecaoPerfis && perfisSelecaoMemoria.length === 0) {
+      const tr = createSafeEl('tr');
+      const td = createSafeEl('td', '', 'Falha ao consultar public.perfis no projeto Seleção: ' + erroLeituraSelecaoPerfis);
+      td.colSpan = 4;
+      td.style.textAlign = 'center';
+      td.style.color = 'var(--kitsune-error)';
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+      return;
+    }
+
+    const sgeMap = buildPerfisMapByEmail(perfisMemoria);
+    const ordenados = perfisSelecaoMemoria.slice().sort(function (a, b) {
+      const rA = normalizarNivelQualquerBanco(a && a.nivel_acesso) || '';
+      const rB = normalizarNivelQualquerBanco(b && b.nivel_acesso) || '';
+      const peso = function (r) {
+        if (r === 'Operador') return 0;
+        if (r === 'Admin') return 1;
+        if (r === 'Operacional') return 2;
+        return 3;
+      };
+      const diff = peso(rA) - peso(rB);
+      if (diff !== 0) return diff;
+      return normalizeEmail(a && a.email).localeCompare(normalizeEmail(b && b.email));
+    });
+
+    if (ordenados.length === 0) {
+      const tr = createSafeEl('tr');
+      const td = createSafeEl('td', '', 'Nenhum perfil localizado em public.perfis do projeto Seleção (gcpfsqanznlmfqhdemic).');
+      td.colSpan = 4;
+      td.style.textAlign = 'center';
+      td.style.color = 'var(--kitsune-text-muted)';
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+
+    ordenados.forEach(function (perfilSel) {
+      const emailStr = String(perfilSel.email || '').trim();
+      const emailNorm = normalizeEmail(emailStr);
+      const nomeStr = String(perfilSel.nome || '').trim();
+      const idStr = String(perfilSel.id || '');
+      const nivelBruto = String(perfilSel.nivel_acesso || '').trim();
+      const nivelNorm = normalizarNivelQualquerBanco(nivelBruto);
+      const matchSge = emailNorm ? sgeMap.get(emailNorm) : null;
+      const nivelSgeNorm = matchSge ? normalizarNivelQualquerBanco(matchSge.nivel_acesso) : null;
+
+      const keySel = emailNorm || (idStr ? 'id:' + idStr : '');
+      const isSavedSel = Boolean(
+        ultimoPerfilSalvoKey &&
+        (keySel === ultimoPerfilSalvoKey || (emailNorm && emailNorm === ultimoPerfilSalvoKey))
+      );
+      const rowClasses = [];
+      if (nivelNorm === 'Admin') rowClasses.push('perfil-row--admin');
+      if (isSavedSel) rowClasses.push('perfil-row--saved');
+      const tr = createSafeEl('tr', rowClasses.join(' '));
+
+      // Coluna 1: Identificação
+      const tdIdent = createSafeEl('td');
+      tdIdent.appendChild(createSafeEl('strong', '', emailStr || nomeStr || 'Sem e-mail cadastrado'));
+      if (nomeStr && emailStr) {
+        const nomeMeta = createSafeEl('div', '', nomeStr);
+        nomeMeta.style.fontSize = '0.78rem';
+        nomeMeta.style.color = 'var(--kitsune-text-muted)';
+        tdIdent.appendChild(nomeMeta);
+      }
+      if (idStr) {
+        const idMeta = createSafeEl('div', 'perfil-id-meta', 'ID: ' + idStr.substring(0, 8) + '...');
+        idMeta.title = idStr;
+        tdIdent.appendChild(idMeta);
+      }
+      tr.appendChild(tdIdent);
+
+      // Coluna 2: Perfil no Seleção
+      const tdPerfilSel = createSafeEl('td');
+      tdPerfilSel.appendChild(
+        createSafeEl('span', getBadgeClassPorNivel(nivelNorm), nivelBruto || 'Não definido')
+      );
+      if (nivelNorm === 'Operador') {
+        const tagOp = createSafeEl('div', '', 'Exclusivo Triagem / Balcão');
+        tagOp.style.fontSize = '0.74rem';
+        tagOp.style.fontWeight = '600';
+        tagOp.style.color = 'var(--kitsune-warning)';
+        tagOp.style.marginTop = '0.2rem';
+        tdPerfilSel.appendChild(tagOp);
+      }
+      tr.appendChild(tdPerfilSel);
+
+      // Coluna 3: Presença nos Bancos
+      const tdBancos = createSafeEl('td');
+      const stack = createSafeEl('div', 'db-status-stack');
+      stack.appendChild(createSafeEl('span', 'badge-tag sync-badge--ok', 'Seleção (gcpfsq…) ✓'));
+      if (matchSge) {
+        stack.appendChild(
+          createSafeEl(
+            'span',
+            'badge-tag sync-badge--ok',
+            'SGE (qdmity…) ✓' + (nivelSgeNorm ? (' (' + nivelSgeNorm + ')') : '')
+          )
+        );
+      } else {
+        stack.appendChild(createSafeEl('span', 'badge-tag sync-badge--pending', 'Somente Seleção'));
+      }
+      tdBancos.appendChild(stack);
+      tr.appendChild(tdBancos);
+
+      // Coluna 4: Escopo de Acesso
+      const tdEscopo = createSafeEl('td', '', getEscopoAcessoDescricao(nivelNorm, 'selecao'));
+      tdEscopo.style.fontSize = '0.82rem';
+      tdEscopo.style.color = 'var(--kitsune-text-muted)';
+      tr.appendChild(tdEscopo);
+
+      frag.appendChild(tr);
+    });
+
+    tbody.appendChild(frag);
   }
 
   function isPostUpdateReadError(err) {
@@ -2782,12 +3302,20 @@
     const tbody = document.getElementById('tbody-godmod-perfis');
     try {
       const sgeClient = getSgeClient();
-      const [perfisRes, sessionRes] = await Promise.all([
+      const selecaoClient = window.kitsuneSelecaoClient || null;
+
+      const [perfisRes, sessionRes, selPerfisRes, selSessionRes] = await Promise.all([
         sgeClient
           .from('perfis')
           .select('id, email, cpf, nivel_acesso')
           .order('email', { ascending: true }),
-        sgeClient.auth.getSession().catch(function () { return null; })
+        sgeClient.auth.getSession().catch(function () { return null; }),
+        selecaoClient
+          ? fetchPerfisSafely(selecaoClient).catch(function (err) { return { data: null, error: err }; })
+          : Promise.resolve({ data: null, error: new Error('kitsuneSelecaoClient indisponível') }),
+        selecaoClient && selecaoClient.auth
+          ? selecaoClient.auth.getSession().catch(function () { return null; })
+          : Promise.resolve(null)
       ]);
 
       sgeSessionUserAtual =
@@ -2795,27 +3323,40 @@
           ? sessionRes.data.session.user
           : null;
 
+      selecaoSessionUserAtual =
+        selSessionRes && selSessionRes.data && selSessionRes.data.session && selSessionRes.data.session.user
+          ? selSessionRes.data.session.user
+          : null;
+
+      if (selPerfisRes && !selPerfisRes.error) {
+        perfisSelecaoMemoria = Array.isArray(selPerfisRes.data) ? selPerfisRes.data : [];
+        erroLeituraSelecaoPerfis = null;
+      } else {
+        perfisSelecaoMemoria = [];
+        erroLeituraSelecaoPerfis = selPerfisRes && selPerfisRes.error
+          ? formatarErroSupabase(selPerfisRes.error)
+          : 'Erro ao consultar Seleção';
+      }
+
       if (perfisRes.error) {
         console.error('[Godmod] Erro ao carregar public.perfis:', perfisRes.error);
         const msgErro = 'Erro ao carregar public.perfis no SGE: ' + formatarErroSupabase(perfisRes.error);
         showAcessosFeedback(msgErro, 'error');
+        perfisMemoria = [];
+        perfisUnificadosMemoria = construirPerfisUnificados(perfisMemoria, perfisSelecaoMemoria);
         atualizarAvisoSessaoEPerfilAutenticado(sgeSessionUserAtual);
-        if (tbody) {
-          tbody.replaceChildren();
-          const tr = createSafeEl('tr');
-          const td = createSafeEl('td', '', msgErro);
-          td.colSpan = 4;
-          td.style.textAlign = 'center';
-          td.style.color = 'var(--kitsune-error)';
-          tr.appendChild(td);
-          tbody.appendChild(tr);
-        }
+        atualizarResumoDualDbAcessos();
+        renderizarTabelaPerfis();
+        renderizarTabelaPerfisSelecao();
         return;
       }
 
       perfisMemoria = Array.isArray(perfisRes.data) ? perfisRes.data : [];
+      perfisUnificadosMemoria = construirPerfisUnificados(perfisMemoria, perfisSelecaoMemoria);
       atualizarAvisoSessaoEPerfilAutenticado(sgeSessionUserAtual);
+      atualizarResumoDualDbAcessos();
       renderizarTabelaPerfis();
+      renderizarTabelaPerfisSelecao();
     } catch (err) {
       const msg = 'Falha inesperada ao consultar public.perfis: ' + formatarErroSupabase(err);
       console.error('[Godmod] Exceção em carregarPerfis:', err);
@@ -2824,13 +3365,103 @@
         tbody.replaceChildren();
         const tr = createSafeEl('tr');
         const td = createSafeEl('td', '', msg);
-        td.colSpan = 4;
+        td.colSpan = 5;
         td.style.textAlign = 'center';
         td.style.color = 'var(--kitsune-error)';
         tr.appendChild(td);
         tbody.appendChild(tr);
       }
     }
+  }
+
+  function perfilCorrespondeFiltros(item, termoBusca, nivelFiltro) {
+    if (!item) return false;
+    const nivelPrincipal = item.nivelNorm;
+    const nivelSgeNorm = normalizarNivelQualquerBanco(item.nivelSge);
+    const nivelSelNorm = normalizarNivelQualquerBanco(item.nivelSelecao);
+
+    if (nivelFiltro) {
+      const matchNivel =
+        nivelPrincipal === nivelFiltro ||
+        nivelSgeNorm === nivelFiltro ||
+        nivelSelNorm === nivelFiltro;
+      if (!matchNivel) return false;
+    }
+    if (!termoBusca) return true;
+    const emailTxt = String(item.email || '').toLowerCase();
+    const nomeTxt = String(item.nome || '').toLowerCase();
+    const cpfTxt = String(item.cpf || '').toLowerCase();
+    const idSgeTxt = String(item.sgeId || '').toLowerCase();
+    const idSelTxt = String(item.selecaoId || '').toLowerCase();
+    const idTxt = String(item.id || '').toLowerCase();
+    return (
+      emailTxt.indexOf(termoBusca) !== -1 ||
+      nomeTxt.indexOf(termoBusca) !== -1 ||
+      cpfTxt.indexOf(termoBusca) !== -1 ||
+      idSgeTxt.indexOf(termoBusca) !== -1 ||
+      idSelTxt.indexOf(termoBusca) !== -1 ||
+      idTxt.indexOf(termoBusca) !== -1
+    );
+  }
+
+  function limparFiltrosPerfis() {
+    const buscaEl = document.getElementById('filtro-perfis-busca');
+    const filtroNivelEl = document.getElementById('filtro-perfis-nivel');
+    if (buscaEl) buscaEl.value = '';
+    if (filtroNivelEl) filtroNivelEl.value = '';
+    renderizarTabelaPerfis();
+  }
+
+  function garantirVisibilidadePerfilSalvo(identificador) {
+    const identRaw = String(identificador || '').trim();
+    const identNorm = normalizeEmail(identRaw);
+    const encontrado = perfisUnificadosMemoria.find(function (p) {
+      if (!p) return false;
+      if (identRaw && (
+        String(p.mergeKey || '') === identRaw ||
+        String(p.sgeId || '') === identRaw ||
+        String(p.selecaoId || '') === identRaw ||
+        String(p.id || '') === identRaw
+      )) {
+        return true;
+      }
+      if (identNorm && (
+        String(p.mergeKey || '') === identNorm ||
+        normalizeEmail(p.email) === identNorm
+      )) {
+        return true;
+      }
+      return false;
+    }) || null;
+
+    ultimoPerfilSalvoKey = encontrado ? encontrado.mergeKey : (identNorm || identRaw || null);
+
+    const buscaEl = document.getElementById('filtro-perfis-busca');
+    const filtroNivelEl = document.getElementById('filtro-perfis-nivel');
+    const termoBusca = buscaEl ? buscaEl.value.trim().toLowerCase() : '';
+    const nivelFiltro = filtroNivelEl ? filtroNivelEl.value : '';
+    const temFiltroAtivo = Boolean(termoBusca || nivelFiltro);
+
+    let filtrosLimpos = false;
+    if (temFiltroAtivo && (!encontrado || !perfilCorrespondeFiltros(encontrado, termoBusca, nivelFiltro))) {
+      if (buscaEl) buscaEl.value = '';
+      if (filtroNivelEl) filtroNivelEl.value = '';
+      filtrosLimpos = true;
+    }
+
+    renderizarTabelaPerfis();
+    renderizarTabelaPerfisSelecao();
+
+    const savedRow = document.querySelector('#tbody-godmod-perfis tr.perfil-row--saved');
+    if (savedRow && typeof savedRow.scrollIntoView === 'function') {
+      savedRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    return {
+      encontrado: Boolean(encontrado),
+      filtrosLimpos: filtrosLimpos,
+      item: encontrado
+    };
   }
 
   function renderizarTabelaPerfis() {
@@ -2840,37 +3471,70 @@
 
     const buscaEl = document.getElementById('filtro-perfis-busca');
     const filtroNivelEl = document.getElementById('filtro-perfis-nivel');
+    const statusEl = document.getElementById('acessosFiltroStatus');
+    const btnLimpar = document.getElementById('btn-limpar-filtros-perfis');
     const termoBusca = buscaEl ? buscaEl.value.trim().toLowerCase() : '';
     const nivelFiltro = filtroNivelEl ? filtroNivelEl.value : '';
+    const temFiltroAtivo = Boolean(termoBusca || nivelFiltro);
 
-    const listaFiltrada = perfisMemoria.filter(function (perfil) {
-      const nivelNorm = normalizarNivelAcessoPerfil(perfil && perfil.nivel_acesso);
-      if (nivelFiltro && nivelNorm !== nivelFiltro) {
-        return false;
-      }
-      if (!termoBusca) return true;
-      const emailTxt = String((perfil && perfil.email) || '').toLowerCase();
-      const cpfTxt = String((perfil && perfil.cpf) || '').toLowerCase();
-      const idTxt = String((perfil && perfil.id) || '').toLowerCase();
-      return (
-        emailTxt.indexOf(termoBusca) !== -1 ||
-        cpfTxt.indexOf(termoBusca) !== -1 ||
-        idTxt.indexOf(termoBusca) !== -1
-      );
+    const listaFiltrada = perfisUnificadosMemoria.filter(function (item) {
+      return perfilCorrespondeFiltros(item, termoBusca, nivelFiltro);
     });
+
+    const totalOperadoresSelecao = perfisUnificadosMemoria.filter(function (item) {
+      return item && (item.nivelNorm === 'Operador' || normalizarNivelQualquerBanco(item.nivelSelecao) === 'Operador');
+    }).length;
+
+    if (btnLimpar) {
+      btnLimpar.disabled = !temFiltroAtivo;
+    }
+
+    if (statusEl) {
+      statusEl.replaceChildren();
+      const summaryText =
+        'Exibindo ' + listaFiltrada.length + ' de ' + perfisUnificadosMemoria.length +
+        ' perfis unificados (' + totalOperadoresSelecao + ' Operador(es) no Seleção gcpfsqanznlmfqhdemic).';
+      statusEl.appendChild(createSafeEl('span', '', summaryText));
+
+      if (temFiltroAtivo) {
+        const rightGroup = createSafeEl('span');
+        rightGroup.style.display = 'inline-flex';
+        rightGroup.style.alignItems = 'center';
+        rightGroup.style.gap = '0.5rem';
+        const warnSpan = createSafeEl('span', '', 'Filtros ativos podem ocultar outros perfis.');
+        warnSpan.style.color = 'var(--kitsune-warning)';
+        warnSpan.style.fontWeight = '600';
+        const quickClearBtn = createSafeEl('button', 'btn btn-outline btn-sm', 'Limpar filtros');
+        quickClearBtn.type = 'button';
+        quickClearBtn.addEventListener('click', limparFiltrosPerfis);
+        rightGroup.appendChild(warnSpan);
+        rightGroup.appendChild(quickClearBtn);
+        statusEl.appendChild(rightGroup);
+      }
+    }
 
     if (listaFiltrada.length === 0) {
       const tr = createSafeEl('tr');
-      const td = createSafeEl(
-        'td',
-        '',
-        perfisMemoria.length === 0
-          ? 'Nenhum perfil localizado em public.perfis.'
-          : 'Nenhum perfil encontrado para os filtros aplicados.'
-      );
-      td.colSpan = 4;
+      const td = createSafeEl('td');
+      td.colSpan = 5;
       td.style.textAlign = 'center';
       td.style.color = 'var(--kitsune-text-muted)';
+      td.appendChild(
+        createSafeEl(
+          'span',
+          '',
+          perfisUnificadosMemoria.length === 0
+            ? 'Nenhum perfil localizado em public.perfis (SGE / Seleção).'
+            : 'Nenhum perfil encontrado para os filtros aplicados.'
+        )
+      );
+      if (perfisUnificadosMemoria.length > 0 && temFiltroAtivo) {
+        const clearInlineBtn = createSafeEl('button', 'btn btn-outline btn-sm', 'Limpar filtros');
+        clearInlineBtn.type = 'button';
+        clearInlineBtn.style.marginLeft = '0.75rem';
+        clearInlineBtn.addEventListener('click', limparFiltrosPerfis);
+        td.appendChild(clearInlineBtn);
+      }
       tr.appendChild(td);
       tbody.appendChild(tr);
       return;
@@ -2878,17 +3542,38 @@
 
     const frag = document.createDocumentFragment();
 
-    listaFiltrada.forEach(function (perfil) {
-      const tr = createSafeEl('tr');
-      const idStr = String(perfil.id || '');
-      const emailStr = String(perfil.email || '').trim();
-      const cpfStr = String(perfil.cpf || '').trim();
-      const nivelAtualBruto = String(perfil.nivel_acesso || '').trim();
-      const nivelNorm = normalizarNivelAcessoPerfil(nivelAtualBruto);
+    listaFiltrada.forEach(function (item) {
+      const idStr = String(item.sgeId || item.selecaoId || item.id || '');
+      const emailStr = String(item.email || '').trim();
+      const nomeStr = String(item.nome || '').trim();
+      const cpfStr = String(item.cpf || '').trim();
+      const nivelAtualBruto = String(item.nivel_acesso || '').trim();
+      const nivelNorm = item.nivelNorm || normalizarNivelAcessoPerfil(nivelAtualBruto);
+      const nivelSelNorm = normalizarNivelQualquerBanco(item.nivelSelecao);
+      const nivelSgeNorm = normalizarNivelQualquerBanco(item.nivelSge);
+
+      const isAdminRow = nivelNorm === 'Admin' || nivelSelNorm === 'Admin';
+      const isSavedRow = Boolean(ultimoPerfilSalvoKey && item.mergeKey === ultimoPerfilSalvoKey);
+      const rowClasses = [];
+      if (isAdminRow) rowClasses.push('perfil-row--admin');
+      if (isSavedRow) rowClasses.push('perfil-row--saved');
+      const tr = createSafeEl('tr', rowClasses.join(' '));
+      tr.setAttribute('data-merge-key', String(item.mergeKey || ''));
 
       // Coluna 1: Identificação
       const tdIdent = createSafeEl('td');
-      tdIdent.appendChild(createSafeEl('strong', '', emailStr || 'Sem e-mail cadastrado'));
+      const identHead = createSafeEl('div');
+      identHead.appendChild(createSafeEl('strong', '', emailStr || nomeStr || 'Sem e-mail cadastrado'));
+      if (isSavedRow) {
+        identHead.appendChild(createSafeEl('span', 'acessos-saved-pill', 'Recém-salvo'));
+      }
+      tdIdent.appendChild(identHead);
+      if (nomeStr && emailStr) {
+        const nomeMeta = createSafeEl('div', '', nomeStr);
+        nomeMeta.style.fontSize = '0.78rem';
+        nomeMeta.style.color = 'var(--kitsune-text-muted)';
+        tdIdent.appendChild(nomeMeta);
+      }
       const idMeta = createSafeEl(
         'div',
         'perfil-id-meta',
@@ -2908,14 +3593,54 @@
       tdNivel.appendChild(
         createSafeEl('span', getBadgeClassPorNivel(nivelNorm), nivelAtualBruto || 'Não definido')
       );
+      if (nivelNorm === 'Operador' || nivelSelNorm === 'Operador') {
+        const opHint = createSafeEl('div', '', 'Exclusivo Triagem / Entrevista Guiada Balcão');
+        opHint.style.fontSize = '0.73rem';
+        opHint.style.fontWeight = '600';
+        opHint.style.color = 'var(--kitsune-warning)';
+        opHint.style.marginTop = '0.2rem';
+        tdNivel.appendChild(opHint);
+      }
       tr.appendChild(tdNivel);
 
-      // Coluna 4: Ações e Modificações
+      // Coluna 4: Presença nos Bancos (SGE / Seleção)
+      const tdBancos = createSafeEl('td');
+      const stack = createSafeEl('div', 'db-status-stack');
+      if (item.origem === 'AMBOS') {
+        stack.appendChild(createSafeEl('span', 'badge-tag sync-badge--ok', 'SGE ✓ (' + (item.nivelSge || '—') + ')'));
+        const mesmoNivel = nivelSgeNorm && nivelSelNorm === nivelSgeNorm;
+        stack.appendChild(
+          createSafeEl(
+            'span',
+            mesmoNivel ? 'badge-tag sync-badge--ok' : 'badge-tag sync-badge--divergent',
+            'Seleção ✓ (' + (item.nivelSelecao || '—') + ')'
+          )
+        );
+      } else if (item.origem === 'SELECAO') {
+        stack.appendChild(
+          createSafeEl(
+            'span',
+            nivelSelNorm === 'Operador' ? 'badge-tag sync-badge--ok' : 'badge-tag sync-badge--pending',
+            'Somente Seleção (gcpfsq…)'
+          )
+        );
+      } else {
+        stack.appendChild(createSafeEl('span', 'badge-tag sync-badge--ok', 'SGE ✓'));
+        if (erroLeituraSelecaoPerfis && perfisSelecaoMemoria.length === 0) {
+          stack.appendChild(createSafeEl('span', 'badge-tag sync-badge--pending', 'Seleção ?'));
+        } else {
+          stack.appendChild(createSafeEl('span', 'badge-tag sync-badge--pending', 'Somente SGE'));
+        }
+      }
+      tdBancos.appendChild(stack);
+      tr.appendChild(tdBancos);
+
+      // Coluna 5: Ações e Modificações
       const tdAcoes = createSafeEl('td', 'no-print');
       const actionsWrap = createSafeEl('div', 'acessos-actions-cell');
 
       const select = createSafeEl('select');
-      select.id = 'select-nivel-' + idStr;
+      select.id = 'select-nivel-' + String(item.mergeKey || idStr);
       select.style.padding = '4px 8px';
       select.style.fontSize = '0.84rem';
       select.setAttribute('aria-label', 'Nível de acesso de ' + (emailStr || idStr));
@@ -2929,7 +3654,7 @@
       }
 
       NIVEIS_ACESSO_PERMITIDOS.forEach(function (nivelOpt) {
-        const opt = createSafeEl('option', '', nivelOpt);
+        const opt = createSafeEl('option', '', nivelOpt === 'Operador' ? 'Operador (Triagem)' : nivelOpt);
         opt.value = nivelOpt;
         if (nivelNorm === nivelOpt) {
           opt.selected = true;
@@ -2949,7 +3674,7 @@
       });
 
       saveBtn.addEventListener('click', function () {
-        salvarNivelAcesso(perfil, select, saveBtn);
+        salvarNivelAcesso(item, select, saveBtn);
       });
 
       actionsWrap.appendChild(select);
@@ -2961,6 +3686,117 @@
     });
 
     tbody.appendChild(frag);
+  }
+
+  async function executarPersistenciaNivelSelecao(selecaoClient, item, novoNivel, hasSelecaoSession) {
+    const emailNorm = normalizeEmail(item && item.email);
+    const emailAlvo = (item && item.selecaoRecord && item.selecaoRecord.email) || emailNorm;
+    const hasExistingSelecao = Boolean(item && item.selecaoRecord);
+
+    if (hasExistingSelecao) {
+      let query = selecaoClient.from('perfis').update({ nivel_acesso: novoNivel });
+      query = item.selecaoId ? query.eq('id', item.selecaoId) : query.eq('email', emailAlvo);
+      const updateRes = await query.select('id, email, nivel_acesso');
+
+      if (updateRes.error) {
+        if (isPostUpdateReadError(updateRes.error)) {
+          let retryQ = selecaoClient.from('perfis').update({ nivel_acesso: novoNivel });
+          retryQ = item.selecaoId ? retryQ.eq('id', item.selecaoId) : retryQ.eq('email', emailAlvo);
+          const retryRes = await retryQ;
+
+          if (retryRes.error) {
+            return { ok: false, reason: 'update_error', error: retryRes.error, hasSession: hasSelecaoSession };
+          }
+
+          let checkQ = selecaoClient.from('perfis').select('id, email, nivel_acesso');
+          checkQ = item.selecaoId ? checkQ.eq('id', item.selecaoId) : checkQ.eq('email', emailAlvo);
+          const check = await checkQ.maybeSingle();
+
+          if (check.error) {
+            return { ok: true, verified: false, row: null, readWarning: formatarErroSupabase(check.error) };
+          }
+          if (!check.data) {
+            return { ok: false, reason: 'not_found', hasSession: hasSelecaoSession };
+          }
+          if (check.data.nivel_acesso === novoNivel) {
+            return { ok: true, verified: true, row: check.data };
+          }
+          return {
+            ok: false,
+            reason: 'zero_rows',
+            persistedRole: check.data.nivel_acesso || null,
+            hasSession: hasSelecaoSession
+          };
+        }
+        return { ok: false, reason: 'update_error', error: updateRes.error, hasSession: hasSelecaoSession };
+      }
+
+      if (Array.isArray(updateRes.data) && updateRes.data.length > 0) {
+        const updatedRow = updateRes.data[0];
+        if (updatedRow.nivel_acesso === novoNivel) {
+          return { ok: true, verified: true, row: updatedRow };
+        }
+        return {
+          ok: false,
+          reason: 'zero_rows',
+          persistedRole: updatedRow.nivel_acesso || null,
+          hasSession: hasSelecaoSession
+        };
+      }
+
+      let checkQ = selecaoClient.from('perfis').select('id, email, nivel_acesso');
+      checkQ = item.selecaoId ? checkQ.eq('id', item.selecaoId) : checkQ.eq('email', emailAlvo);
+      const check = await checkQ.maybeSingle();
+
+      if (check.error) {
+        return { ok: false, reason: 'zero_rows_read_error', error: check.error, hasSession: hasSelecaoSession };
+      }
+      if (!check.data) {
+        return { ok: false, reason: 'not_found', hasSession: hasSelecaoSession };
+      }
+      if (check.data.nivel_acesso === novoNivel) {
+        return { ok: true, verified: true, row: check.data };
+      }
+      return {
+        ok: false,
+        reason: 'zero_rows',
+        persistedRole: check.data.nivel_acesso || null,
+        hasSession: hasSelecaoSession
+      };
+    }
+
+    if (!isValidEmailAddress(emailNorm)) {
+      return {
+        ok: false,
+        reason: 'update_error',
+        error: { message: 'E-mail válido é obrigatório para criar o perfil no projeto Seleção (gcpfsqanznlmfqhdemic).' },
+        hasSession: hasSelecaoSession
+      };
+    }
+
+    const insertRes = await selecaoClient
+      .from('perfis')
+      .insert({ email: emailNorm, nivel_acesso: novoNivel })
+      .select('id, email, nivel_acesso');
+
+    if (insertRes.error) {
+      if (isPostUpdateReadError(insertRes.error)) {
+        const retryIns = await selecaoClient
+          .from('perfis')
+          .insert({ email: emailNorm, nivel_acesso: novoNivel });
+
+        if (retryIns.error) {
+          return { ok: false, reason: 'update_error', error: retryIns.error, hasSession: hasSelecaoSession };
+        }
+        return { ok: true, verified: false, row: { email: emailNorm, nivel_acesso: novoNivel } };
+      }
+      return { ok: false, reason: 'update_error', error: insertRes.error, hasSession: hasSelecaoSession };
+    }
+
+    if (Array.isArray(insertRes.data) && insertRes.data.length > 0) {
+      return { ok: true, verified: true, row: insertRes.data[0] };
+    }
+    return { ok: false, reason: 'zero_rows', persistedRole: null, hasSession: hasSelecaoSession };
   }
 
   async function executarPersistenciaNivelSge(sgeClient, idPerfil, novoNivel, hasSgeSession) {
@@ -3060,18 +3896,22 @@
   async function salvarNivelAcesso(perfilOrId, selectElArg, saveBtnArg) {
     if (!verificarPermissaoAdmin()) return;
 
-    const perfil =
+    const item =
       perfilOrId && typeof perfilOrId === 'object'
         ? perfilOrId
-        : perfisMemoria.find(function (p) { return String(p.id) === String(perfilOrId); });
+        : perfisUnificadosMemoria.find(function (p) {
+            return String(p.id) === String(perfilOrId) ||
+              String(p.sgeId) === String(perfilOrId) ||
+              String(p.selecaoId) === String(perfilOrId);
+          });
 
-    const idPerfil = perfil ? perfil.id : perfilOrId;
-    if (!idPerfil) {
-      showAcessosFeedback('Registro de perfil inválido (ID ausente).', 'error');
+    const idPerfil = item ? (item.sgeId || item.selecaoId || item.id) : perfilOrId;
+    if (!idPerfil && !(item && item.email)) {
+      showAcessosFeedback('Registro de perfil inválido (ID/E-mail ausente).', 'error');
       return;
     }
 
-    const selectEl = selectElArg || document.getElementById('select-nivel-' + idPerfil);
+    const selectEl = selectElArg || document.getElementById('select-nivel-' + (item ? item.mergeKey : idPerfil)) || document.getElementById('select-nivel-' + idPerfil);
     if (!selectEl) {
       showAcessosFeedback('Elemento seletor de nível não encontrado para o perfil ' + idPerfil + '.', 'error');
       return;
@@ -3079,22 +3919,24 @@
 
     const novoNivel = String(selectEl.value || '').trim();
     if (NIVEIS_ACESSO_PERMITIDOS.indexOf(novoNivel) === -1) {
-      showAcessosFeedback('Selecione um nível de acesso válido (Admin, Operacional, Diretora, Instrutor ou Alunos).', 'warning');
+      showAcessosFeedback('Selecione um nível de acesso válido (Admin, Operacional, Diretora, Instrutor, Operador ou Alunos).', 'warning');
       return;
     }
 
-    const nivelAtualBruto = perfil && perfil.nivel_acesso ? String(perfil.nivel_acesso).trim() : '';
+    const nivelAtualBruto = item && item.nivel_acesso ? String(item.nivel_acesso).trim() : '';
     const nivelAtualNorm = normalizarNivelAcessoPerfil(nivelAtualBruto);
-    const emailPerfil = perfil && perfil.email ? String(perfil.email).trim() : String(idPerfil);
+    const emailPerfil = item && item.email ? String(item.email).trim() : String(idPerfil);
 
     if (novoNivel === nivelAtualBruto) {
       showAcessosFeedback('O perfil ' + emailPerfil + ' já está definido como "' + novoNivel + '".', 'info');
       return;
     }
 
+    const gravarNoSelecao = Boolean(novoNivel === 'Operador' || (item && item.origem === 'SELECAO'));
+
     const isProprioUsuario =
-      (sgeSessionUserAtual && String(sgeSessionUserAtual.id) === String(idPerfil)) ||
-      (utilizadorAtual && perfil && perfil.email && normalizeEmail(utilizadorAtual.email) === normalizeEmail(perfil.email));
+      (sgeSessionUserAtual && item && item.sgeId && String(sgeSessionUserAtual.id) === String(item.sgeId)) ||
+      (utilizadorAtual && item && item.email && normalizeEmail(utilizadorAtual.email) === normalizeEmail(item.email));
 
     if (isProprioUsuario && nivelAtualNorm === 'Admin' && novoNivel !== 'Admin') {
       if (!confirm('Atenção: você está prestes a remover o seu próprio nível Admin (' + emailPerfil + ') para "' + novoNivel + '". Deseja continuar?')) {
@@ -3117,14 +3959,27 @@
       saveBtn.textContent = 'Salvando...';
     }
 
-    showAcessosFeedback('Atualizando nível de acesso de ' + emailPerfil + ' para "' + novoNivel + '"...', 'info');
+    const nomeProjetoDestino = gravarNoSelecao
+      ? 'Seleção / Triagem (gcpfsqanznlmfqhdemic)'
+      : 'SGE Principal (qdmityjaqwvcesejsexh)';
+
+    showAcessosFeedback('Atualizando nível de acesso de ' + emailPerfil + ' para "' + novoNivel + '" em ' + nomeProjetoDestino + '...', 'info');
 
     try {
-      const sgeClient = getSgeClient();
-      const sessRes = await sgeClient.auth.getSession().catch(function () { return null; });
-      const hasSgeSession = Boolean(sessRes && sessRes.data && sessRes.data.session && sessRes.data.session.user);
+      let resultado;
+      let hasActiveSession = false;
 
-      const resultado = await executarPersistenciaNivelSge(sgeClient, idPerfil, novoNivel, hasSgeSession);
+      if (gravarNoSelecao) {
+        const selecaoClient = getSelecaoClient();
+        const selSessRes = await selecaoClient.auth.getSession().catch(function () { return null; });
+        hasActiveSession = Boolean(selSessRes && selSessRes.data && selSessRes.data.session && selSessRes.data.session.user);
+        resultado = await executarPersistenciaNivelSelecao(selecaoClient, item, novoNivel, hasActiveSession);
+      } else {
+        const sgeClient = getSgeClient();
+        const sessRes = await sgeClient.auth.getSession().catch(function () { return null; });
+        hasActiveSession = Boolean(sessRes && sessRes.data && sessRes.data.session && sessRes.data.session.user);
+        resultado = await executarPersistenciaNivelSge(sgeClient, item && item.sgeId ? item.sgeId : idPerfil, novoNivel, hasActiveSession);
+      }
 
       if (!resultado.ok) {
         const valorPersistido = resultado.persistedRole
@@ -3137,27 +3992,27 @@
           saveBtn.className = 'btn btn-secondary btn-sm';
         }
 
-        let msgFalha = 'Falha ao atualizar o nível de acesso de ' + emailPerfil + '. ';
+        let msgFalha = 'Falha ao atualizar o nível de acesso de ' + emailPerfil + ' em ' + nomeProjetoDestino + '. ';
         if (resultado.reason === 'update_error') {
           msgFalha += 'Erro do Supabase: ' + formatarErroSupabase(resultado.error) + '.';
-          if (isRlsOrSessionError(resultado.error) || !hasSgeSession) {
-            msgFalha += !hasSgeSession
-              ? ' Sessão do cliente SGE (kitsuneSgeClient) não autenticada; faça login novamente.'
-              : ' Verifique as políticas RLS e permissões (GRANT UPDATE) em public.perfis no SGE.';
+          if (isRlsOrSessionError(resultado.error) || !hasActiveSession) {
+            msgFalha += !hasActiveSession
+              ? ' Sessão do cliente não autenticada neste projeto; faça login novamente.'
+              : ' Verifique as políticas RLS e permissões (GRANT INSERT/UPDATE) em public.perfis.';
           }
         } else if (resultado.reason === 'zero_rows') {
           msgFalha +=
             '0 linhas foram atualizadas em public.perfis (valor permaneceu como "' +
             (resultado.persistedRole || 'não definido') +
             '"). ' +
-            (!hasSgeSession
-              ? 'O cliente SGE (kitsuneSgeClient) está sem sessão autenticada ativa nesta aba.'
-              : 'Verifique a política RLS de UPDATE em public.perfis no projeto SGE.');
+            (!hasActiveSession
+              ? 'O cliente de destino está sem sessão autenticada ativa nesta aba.'
+              : 'Verifique a política RLS de UPDATE em public.perfis no projeto de destino.');
         } else if (resultado.reason === 'zero_rows_read_error') {
           msgFalha +=
             '0 linhas retornadas no UPDATE e falha ao reconsultar o registro: ' +
             formatarErroSupabase(resultado.error) +
-            (!hasSgeSession ? ' (sessão SGE ausente).' : ' (verifique RLS de SELECT/UPDATE em public.perfis).');
+            (!hasActiveSession ? ' (sessão ausente).' : ' (verifique RLS de SELECT/UPDATE em public.perfis).');
         } else if (resultado.reason === 'not_found') {
           msgFalha += 'Registro não encontrado em public.perfis para o ID informado. Utilize "+ Criar / Vincular Perfil".';
         }
@@ -3167,24 +4022,46 @@
         return;
       }
 
+      const dadosNovosAuditoria = {
+        banco: gravarNoSelecao ? 'selecao' : 'sge',
+        projeto_supabase: gravarNoSelecao ? 'gcpfsqanznlmfqhdemic' : 'qdmityjaqwvcesejsexh',
+        tabela_destino: 'public.perfis',
+        email: item && item.email ? item.email : null,
+        cpf: item && item.cpf ? item.cpf : null,
+        nivel_acesso: novoNivel
+      };
+      if (gravarNoSelecao || novoNivel === 'Operador') {
+        dadosNovosAuditoria.observacao_auth =
+          'Registro salvo em public.perfis de gcpfsqanznlmfqhdemic; conferir se o mesmo e-mail e senha existem em Authentication -> Users deste projeto para que o login funcione.';
+      }
+
       const auditRes = await registrarAuditoriaPerfil(
         'UPDATE',
-        idPerfil,
+        idPerfil || emailPerfil,
         {
-          email: perfil && perfil.email ? perfil.email : null,
-          cpf: perfil && perfil.cpf ? perfil.cpf : null,
+          banco: gravarNoSelecao ? 'selecao' : 'sge',
+          projeto_supabase: gravarNoSelecao ? 'gcpfsqanznlmfqhdemic' : 'qdmityjaqwvcesejsexh',
+          tabela_destino: 'public.perfis',
+          email: item && item.email ? item.email : null,
+          cpf: item && item.cpf ? item.cpf : null,
           nivel_acesso: nivelAtualBruto || null
         },
-        {
-          email: perfil && perfil.email ? perfil.email : null,
-          cpf: perfil && perfil.cpf ? perfil.cpf : null,
-          nivel_acesso: novoNivel
-        }
+        dadosNovosAuditoria
       );
 
       await carregarPerfis();
+      const vis = garantirVisibilidadePerfilSalvo(emailPerfil || idPerfil);
 
-      let msgSucesso = 'Nível de acesso de ' + emailPerfil + ' atualizado com sucesso para "' + novoNivel + '".';
+      let msgSucesso =
+        gravarNoSelecao || novoNivel === 'Operador'
+          ? 'Perfil ' + emailPerfil + ' atualizado para "' + novoNivel + '" em public.perfis do projeto Seleção/Triagem (gcpfsqanznlmfqhdemic). ' + AVISO_AUTH_OPERADOR_SELECAO
+          : 'Nível de acesso de ' + emailPerfil + ' atualizado com sucesso para "' + novoNivel + '" em ' + nomeProjetoDestino + '.';
+      if (vis.filtrosLimpos) {
+        msgSucesso += ' Filtros ativos foram limpos automaticamente para exibir o registro salvo.';
+      }
+      if (!vis.encontrado && (gravarNoSelecao || novoNivel === 'Operador')) {
+        msgSucesso += ' Atenção: o registro foi gravado, mas não retornou na listagem de gcpfsqanznlmfqhdemic (verifique a sessão do Seleção e a política RLS de SELECT em public.perfis).';
+      }
       if (resultado.verified === false && resultado.readWarning) {
         msgSucesso += ' (Atualização enviada, mas leitura pós-update restrita: ' + resultado.readWarning + ').';
       }
@@ -3224,16 +4101,169 @@
     const cpfInformado = cpfInput ? cpfInput.value.trim() : '';
     const nivel = nivelSelect ? String(nivelSelect.value || '').trim() : '';
 
+    if (NIVEIS_ACESSO_PERMITIDOS.indexOf(nivel) === -1) {
+      showAcessosFeedback('Selecione um nível de acesso válido.', 'warning');
+      return;
+    }
+
+    if (nivel === 'Operador') {
+      if (userId && !UUID_REGEX.test(userId)) {
+        showAcessosFeedback('Se informado, o ID do usuário deve ser um UUID válido.', 'warning');
+        return;
+      }
+      if (!isValidEmailAddress(email)) {
+        showAcessosFeedback('Informe um endereço de e-mail válido para o Operador.', 'warning');
+        return;
+      }
+
+      if (btnSalvar) {
+        btnSalvar.disabled = true;
+        btnSalvar.textContent = 'Gravando...';
+      }
+
+      try {
+        const selecaoClient = getSelecaoClient();
+        const selSessRes = await selecaoClient.auth.getSession().catch(function () { return null; });
+        const hasSelSession = Boolean(selSessRes && selSessRes.data && selSessRes.data.session && selSessRes.data.session.user);
+
+        const byEmailRes = await selecaoClient
+          .from('perfis')
+          .select('id, email, nivel_acesso')
+          .eq('email', email)
+          .maybeSingle();
+
+        if (byEmailRes.error && !isPostUpdateReadError(byEmailRes.error)) {
+          showAcessosFeedback('Erro ao verificar e-mail existente em Seleção public.perfis: ' + formatarErroSupabase(byEmailRes.error), 'error');
+          return;
+        }
+
+        const existingSel =
+          byEmailRes.data ||
+          perfisSelecaoMemoria.find(function (p) {
+            return normalizeEmail(p && p.email) === email;
+          }) ||
+          null;
+        let opResult;
+
+        if (userId) {
+          const payloadOp = { id: userId, email: email, nivel_acesso: 'Operador' };
+          let resOp = await selecaoClient
+            .from('perfis')
+            .upsert(payloadOp, { onConflict: 'id' })
+            .select('id, email, nivel_acesso');
+
+          if (resOp.error && isPostUpdateReadError(resOp.error)) {
+            const retryOp = await selecaoClient.from('perfis').upsert(payloadOp, { onConflict: 'id' });
+            if (retryOp.error) throw retryOp.error;
+            opResult = { verified: false, readWarning: formatarErroSupabase(resOp.error) };
+          } else if (resOp.error) {
+            throw resOp.error;
+          } else if (Array.isArray(resOp.data) && resOp.data.length === 0) {
+            throw new Error(
+              !hasSelSession
+                ? 'Sessão do cliente Seleção (gcpfsqanznlmfqhdemic) não autenticada nesta aba.'
+                : '0 linhas retornadas — verifique política RLS (INSERT/UPDATE) em public.perfis do Seleção.'
+            );
+          } else {
+            opResult = { verified: true };
+          }
+        } else if (existingSel) {
+          opResult = await executarPersistenciaNivelSelecao(
+            selecaoClient,
+            { email: existingSel.email || email, selecaoId: existingSel.id, selecaoRecord: existingSel, origem: 'SELECAO' },
+            'Operador',
+            hasSelSession
+          );
+          if (!opResult.ok) {
+            throw opResult.error || new Error('0 linhas atualizadas em public.perfis do Seleção.');
+          }
+        } else {
+          opResult = await executarPersistenciaNivelSelecao(
+            selecaoClient,
+            { email: email, selecaoId: null, selecaoRecord: null, origem: 'SELECAO' },
+            'Operador',
+            hasSelSession
+          );
+          if (!opResult.ok) {
+            throw opResult.error || new Error('0 linhas inseridas em public.perfis do Seleção.');
+          }
+        }
+
+        const auditResOp = await registrarAuditoriaPerfil(
+          existingSel ? 'UPDATE' : 'INSERT',
+          userId || (existingSel && existingSel.id) || email,
+          existingSel
+            ? {
+                banco: 'selecao',
+                projeto_supabase: 'gcpfsqanznlmfqhdemic',
+                tabela_destino: 'public.perfis',
+                email: existingSel.email,
+                nivel_acesso: existingSel.nivel_acesso
+              }
+            : null,
+          {
+            banco: 'selecao',
+            projeto_supabase: 'gcpfsqanznlmfqhdemic',
+            tabela_destino: 'public.perfis',
+            email: email,
+            nivel_acesso: 'Operador',
+            observacao_auth:
+              'Registro salvo em public.perfis de gcpfsqanznlmfqhdemic; conferir se o mesmo e-mail e senha existem em Authentication -> Users deste projeto para que o login funcione.'
+          }
+        );
+
+        if (idInput) idInput.value = '';
+        if (emailInput) emailInput.value = '';
+        if (cpfInput) cpfInput.value = '';
+        const formEl = document.getElementById('form-criar-perfil');
+        if (formEl) formEl.style.display = 'none';
+
+        await carregarPerfis();
+        const visOp = garantirVisibilidadePerfilSalvo(email || userId);
+
+        let msgOp =
+          'Perfil Operador (' + email + ') salvo em public.perfis do projeto Seleção/Triagem (gcpfsqanznlmfqhdemic). ' +
+          AVISO_AUTH_OPERADOR_SELECAO;
+        if (visOp.filtrosLimpos) {
+          msgOp += ' Filtros ativos foram limpos automaticamente para exibir o registro salvo.';
+        }
+        if (!visOp.encontrado) {
+          msgOp += ' Atenção: o registro foi salvo, mas não apareceu na listagem retornada por gcpfsqanznlmfqhdemic (verifique a sessão do Seleção e a política RLS de SELECT em public.perfis).';
+        }
+        if (opResult && opResult.readWarning) {
+          msgOp += ' (Leitura pós-gravação restrita: ' + opResult.readWarning + ').';
+        }
+        if (!auditResOp.ok) {
+          msgOp += ' Observação: o log de auditoria não pôde ser gravado manualmente.';
+        }
+        showAcessosFeedback(msgOp, 'success');
+      } catch (err) {
+        const code = String((err && err.code) || '');
+        let msgErro = 'Erro ao salvar perfil Operador em Seleção (gcpfsqanznlmfqhdemic): ' + formatarErroSupabase(err);
+        if (code === '23502') {
+          msgErro += ' A tabela perfis do Seleção exige o UUID de auth.users no campo ID do Usuário.';
+        } else if (code === '23503') {
+          msgErro += ' O UUID informado não existe em auth.users do projeto Seleção.';
+        } else if (isRlsOrSessionError(err)) {
+          msgErro += ' Verifique a sessão do cliente Seleção e as políticas RLS (INSERT/UPDATE) em public.perfis.';
+        }
+        console.error('[Godmod] Erro ao salvar Operador no Seleção:', err);
+        showAcessosFeedback(msgErro, 'error');
+      } finally {
+        if (btnSalvar) {
+          btnSalvar.disabled = false;
+          btnSalvar.textContent = '💾 Salvar / Vincular Perfil';
+        }
+      }
+      return;
+    }
+
     if (!UUID_REGEX.test(userId)) {
       showAcessosFeedback('Informe um UUID válido de auth.users no campo ID do Usuário.', 'warning');
       return;
     }
     if (!isValidEmailAddress(email)) {
       showAcessosFeedback('Informe um endereço de e-mail válido.', 'warning');
-      return;
-    }
-    if (NIVEIS_ACESSO_PERMITIDOS.indexOf(nivel) === -1) {
-      showAcessosFeedback('Selecione um nível de acesso válido.', 'warning');
       return;
     }
 
@@ -3368,11 +4398,15 @@
       if (formEl) formEl.style.display = 'none';
 
       await carregarPerfis();
+      const visSge = garantirVisibilidadePerfilSalvo(email || userId);
 
       let msgOk =
         'Perfil ' + email + ' (' + nivel + ') ' +
         (existingById ? 'atualizado' : 'criado/vinculado') +
         ' com sucesso em public.perfis!';
+      if (visSge.filtrosLimpos) {
+        msgOk += ' Filtros ativos foram limpos automaticamente para exibir o registro salvo.';
+      }
       if (readWarning) {
         msgOk += ' (Leitura pós-gravação restrita: ' + readWarning + ').';
       }
