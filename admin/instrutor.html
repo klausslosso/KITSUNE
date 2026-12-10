@@ -1799,11 +1799,15 @@
 
     let utilizadorAtual = null;
     let nomeInstrutorValidado = "";
+    let instrutorIdValidado = null;
     let nivelAcessoAtual = "";
 
     let turmasCarregadasCache = [];
     let turmasVisiveisCache = [];
+    let turmasDoDocenteTotalCount = 0;
     let alunosGeralCache = [];
+    let erroContagemAlunosAtual = null;
+    let erroAlunosTurmaAtiva = null;
     let turmaAtiva = null;
     let alunosTurmaAtiva = [];
     let avaliacoesTurmaAtiva = [];
@@ -1932,7 +1936,96 @@
     }
 
     function normalizarTextoInstrutor(str) {
+        if (window.KitsuneAcademico && typeof window.KitsuneAcademico.normalizarTexto === 'function') {
+            return window.KitsuneAcademico.normalizarTexto(str);
+        }
         return String(str || '').trim().replace(/\s+/g, ' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function formatarErroSupabase(err) {
+        if (!err) return 'Erro desconhecido na consulta ao banco de dados.';
+        const code = err.code ? String(err.code) : '';
+        const msg = err.message ? String(err.message) : String(err);
+        const hint = err.hint ? ` (${err.hint})` : '';
+        const details = err.details ? ` — ${err.details}` : '';
+        let orientacao = '';
+
+        if (code === '42501' || /permission denied|row-level security|rls/i.test(msg)) {
+            orientacao = ' Verifique as políticas RLS no Supabase para este perfil.';
+        } else if (code === '42703' || /column .* does not exist/i.test(msg)) {
+            orientacao = ' Estrutura de coluna incompatível na tabela consultada.';
+        } else if (/failed to fetch|network|fetch/i.test(msg)) {
+            orientacao = ' Falha de rede ao conectar ao Supabase SGE.';
+        }
+
+        return `${code ? '[' + code + '] ' : ''}${msg}${details}${hint}${orientacao}`.trim();
+    }
+
+    function registrarErroSupabase(etapa, err, extra) {
+        const resumo = formatarErroSupabase(err);
+        console.error('[Área do Instrutor][' + etapa + ']', {
+            resumo: resumo,
+            error: err || null,
+            userId: utilizadorAtual && utilizadorAtual.id ? utilizadorAtual.id : null,
+            userEmail: utilizadorAtual && utilizadorAtual.email ? utilizadorAtual.email : null,
+            nivelAcesso: nivelAcessoAtual || null,
+            extra: extra || null
+        });
+        return resumo;
+    }
+
+    async function buscarTodasLinhasPaginado(criarQuery, tamanhoLote = 1000) {
+        const acumulado = [];
+        let inicio = 0;
+
+        while (true) {
+            const fim = inicio + tamanhoLote - 1;
+            const { data, error } = await criarQuery().range(inicio, fim);
+            if (error) {
+                return { data: null, error: error };
+            }
+            const lote = Array.isArray(data) ? data : [];
+            acumulado.push(...lote);
+            if (lote.length < tamanhoLote) {
+                break;
+            }
+            inicio += tamanhoLote;
+        }
+
+        return { data: acumulado, error: null };
+    }
+
+    function turmaEstaAtivaNoDiario(turma) {
+        if (!turma) return false;
+        if (window.KitsuneAcademico && typeof window.KitsuneAcademico.turmaEstaEmAndamento === 'function') {
+            return window.KitsuneAcademico.turmaEstaEmAndamento(turma);
+        }
+        const st = normalizarTextoInstrutor(turma.status || '');
+        if (st.includes('inativ') || st.includes('cancelad') || st.includes('arquivad') || st.includes('conclu') || st.includes('encerrad') || st.includes('finalizad')) {
+            return false;
+        }
+        return true;
+    }
+
+    function turmaPertenceAoInstrutor(turma, nomeDocente, emailDocente, instrutorId) {
+        if (!turma) return false;
+
+        if (instrutorId && turma.instrutor_id != null && String(turma.instrutor_id) === String(instrutorId)) {
+            return true;
+        }
+
+        const instrutorTurmaRaw = String(turma.instrutor || '').trim();
+        const instrutorTurmaNorm = normalizarTextoInstrutor(instrutorTurmaRaw);
+        const nomeDocenteNorm = normalizarTextoInstrutor(nomeDocente || '');
+        const emailDocenteNorm = String(emailDocente || '').trim().toLowerCase();
+
+        if (nomeDocenteNorm && instrutorTurmaNorm && instrutorTurmaNorm === nomeDocenteNorm) {
+            return true;
+        }
+        if (emailDocenteNorm && instrutorTurmaRaw.toLowerCase() === emailDocenteNorm) {
+            return true;
+        }
+        return false;
     }
 
     function normalizarCodigoTurmaInstrutor(raw) {
@@ -2117,30 +2210,113 @@
                         : null
                 );
 
-                nivelAcessoAtual = (profile && (profile.primaryRole || profile.roleSge)) || 'Instrutor';
+                nivelAcessoAtual =
+                    (ctx && ctx.effectiveRole) ||
+                    (profile && (profile.roleSge || profile.primaryRole)) ||
+                    'Instrutor';
                 await iniciarSistema();
             }
         });
     });
+
+    async function resolverVinculoInstrutor(user) {
+        const emailAlvo = user && user.email ? String(user.email).trim() : '';
+        const emailAlvoLower = emailAlvo.toLowerCase();
+        const userId = user && user.id ? String(user.id) : '';
+
+        if (!emailAlvo && !userId) {
+            return { instrutor: null, error: new Error('Usuário autenticado sem e-mail ou ID válido na sessão SGE.') };
+        }
+
+        if (emailAlvo) {
+            const { data, error } = await supa
+                .from('instrutores')
+                .select('id, nome, email')
+                .ilike('email', emailAlvo)
+                .limit(10);
+
+            if (error) {
+                return { instrutor: null, error: error };
+            }
+
+            const exato = (Array.isArray(data) ? data : []).find(
+                row => row && String(row.email || '').trim().toLowerCase() === emailAlvoLower
+            );
+            if (exato) {
+                return { instrutor: exato, error: null };
+            }
+        }
+
+        // Fallback caso haja espaços extras no e-mail gravado ou correspondência por ID
+        const { data: listaFallback, error: errFallback } = await supa
+            .from('instrutores')
+            .select('id, nome, email')
+            .limit(500);
+
+        if (errFallback) {
+            return { instrutor: null, error: errFallback };
+        }
+
+        const matchFallback = (Array.isArray(listaFallback) ? listaFallback : []).find(row => {
+            if (!row) return false;
+            const rowEmail = String(row.email || '').trim().toLowerCase();
+            if (emailAlvoLower && rowEmail === emailAlvoLower) return true;
+            if (userId && row.id != null && String(row.id) === userId) return true;
+            return false;
+        });
+
+        return { instrutor: matchFallback || null, error: null };
+    }
 
     async function iniciarSistema() {
         const container = document.getElementById('lista-turmas-container');
         const displayEl = document.getElementById('nome-instrutor-display');
 
         try {
-            if (!supa) {
+            if (!supa || !supa.auth) {
                 throw new Error("Cliente SGE indisponível. Verifique o carregamento de supabase-client.js.");
             }
 
-            // Vinculação do usuário logado ao registro correspondente na tabela instrutores (via e-mail)
-            const { data: instrutorData } = await supa
-                .from('instrutores')
-                .select('nome')
-                .eq('email', utilizadorAtual.email)
-                .maybeSingle();
+            if (!utilizadorAtual || !utilizadorAtual.email) {
+                throw new Error("Sessão SGE inválida ou sem usuário autenticado.");
+            }
+
+            // Garante que a sessão ativa pertence ao cliente SGE antes de consultar tabelas acadêmicas
+            const sgeSessionRes = await supa.auth.getSession().catch(function () { return null; });
+            const sgeSessionUser = sgeSessionRes && sgeSessionRes.data && sgeSessionRes.data.session
+                ? sgeSessionRes.data.session.user
+                : null;
+            if (!sgeSessionUser) {
+                console.warn('[Área do Instrutor] Sessão local do kitsuneSgeClient não encontrada em sessionStorage.', {
+                    userEmail: utilizadorAtual.email,
+                    userId: utilizadorAtual.id || null
+                });
+            } else if (sgeSessionUser.id) {
+                utilizadorAtual = sgeSessionUser;
+            }
+
+            // Vinculação do usuário logado ao registro correspondente na tabela instrutores (case-insensitive)
+            const { instrutor: instrutorData, error: instrutorError } = await resolverVinculoInstrutor(utilizadorAtual);
+
+            if (instrutorError) {
+                const erroFormatado = registrarErroSupabase('buscar_instrutor', instrutorError);
+                if (nivelAcessoAtual === 'Instrutor') {
+                    displayEl.innerText = utilizadorAtual.email + " (Erro de consulta)";
+                    container.innerHTML =
+                        '<div class="alerta-vinculo">Não foi possível verificar seu vínculo docente na tabela <code>instrutores</code>: ' +
+                        escapeHtml(erroFormatado) +
+                        '<div style="margin-top:0.75rem;"><button type="button" class="btn btn-sm btn-accent" onclick="iniciarSistema()">Tentar novamente</button></div></div>';
+                    atualizarFalaRaposa("Houve uma falha ao consultar seu vínculo docente.");
+                    return;
+                }
+            }
 
             if (nivelAcessoAtual === 'Instrutor') {
-                if (!instrutorData || !instrutorData.nome) {
+                if (!instrutorData || !String(instrutorData.nome || '').trim()) {
+                    console.warn('[Área do Instrutor] Usuário sem vínculo na tabela instrutores.', {
+                        userId: utilizadorAtual.id || null,
+                        userEmail: utilizadorAtual.email
+                    });
                     displayEl.innerText = utilizadorAtual.email + " (Sem vínculo docente)";
                     container.innerHTML =
                         '<div class="alerta-vinculo">O seu e-mail (' +
@@ -2149,10 +2325,12 @@
                     atualizarFalaRaposa("Ops! Seu e-mail ainda não foi vinculado pela coordenação.");
                     return;
                 }
-                nomeInstrutorValidado = instrutorData.nome;
+                nomeInstrutorValidado = String(instrutorData.nome).trim();
+                instrutorIdValidado = instrutorData.id != null ? instrutorData.id : null;
             } else {
                 // Perfil Admin visualiza e gerencia todos os instrutores e turmas
-                nomeInstrutorValidado = (instrutorData && instrutorData.nome) ? instrutorData.nome : "Administrador";
+                nomeInstrutorValidado = (instrutorData && instrutorData.nome) ? String(instrutorData.nome).trim() : "Administrador";
+                instrutorIdValidado = (instrutorData && instrutorData.id != null) ? instrutorData.id : null;
             }
 
             let displayNome = nomeInstrutorValidado;
@@ -2161,37 +2339,85 @@
 
             await carregarTurmasDoInstrutor();
         } catch (err) {
-            console.error("[Área do Instrutor] Erro na inicialização:", err);
+            registrarErroSupabase('iniciar_sistema', err);
             container.innerHTML =
                 '<div class="alerta-vinculo">Erro ao carregar o módulo do instrutor: ' +
-                escapeHtml(err.message) +
-                '</div>';
+                escapeHtml(formatarErroSupabase(err)) +
+                '<div style="margin-top:0.75rem;"><button type="button" class="btn btn-sm btn-accent" onclick="iniciarSistema()">Tentar novamente</button></div></div>';
         }
     }
 
     async function carregarTurmasDoInstrutor() {
         const container = document.getElementById('lista-turmas-container');
-
-        let queryTurmas = supa.from('turmas').select('*').eq('status', 'Ativo').order('curso_nome');
-
-        // Instrutor vê apenas as próprias turmas vinculadas; Admin vê todas as turmas ativas
-        if (nivelAcessoAtual !== 'Admin') {
-            queryTurmas = queryTurmas.eq('instrutor', nomeInstrutorValidado);
-        }
+        erroContagemAlunosAtual = null;
+        turmasDoDocenteTotalCount = 0;
 
         const [resTurmas, resAlunos] = await Promise.all([
-            queryTurmas,
-            supa.from('alunos_ccp').select('cursos, observacoes, status')
+            buscarTodasLinhasPaginado(() =>
+                supa.from('turmas').select('*').order('curso_nome')
+            ),
+            buscarTodasLinhasPaginado(() =>
+                supa.from('alunos_ccp').select('cursos, observacoes')
+            )
         ]);
 
-        if (resTurmas.error || resAlunos.error) {
-            container.innerHTML = '<p style="color: var(--danger);">Falha de comunicação com a base de dados ao carregar turmas.</p>';
+        if (resTurmas.error) {
+            const msgTurmas = registrarErroSupabase('carregar_turmas', resTurmas.error);
+            turmasCarregadasCache = [];
+            turmasVisiveisCache = [];
+            atualizarFalaRaposa("Não foi possível carregar as turmas no banco de dados.");
+            container.innerHTML =
+                '<div class="alerta-vinculo">Falha de comunicação com o Supabase ao carregar turmas: ' +
+                escapeHtml(msgTurmas) +
+                '<div style="margin-top:0.75rem;"><button type="button" class="btn btn-sm btn-accent" onclick="carregarTurmasDoInstrutor()">Tentar novamente</button></div></div>';
             return;
         }
 
-        turmasCarregadasCache = resTurmas.data || [];
+        if (resAlunos.error) {
+            erroContagemAlunosAtual = registrarErroSupabase('carregar_alunos_contagem', resAlunos.error);
+            alunosGeralCache = [];
+        } else {
+            alunosGeralCache = resAlunos.data || [];
+        }
+
+        const todasTurmas = resTurmas.data || [];
+        let turmasFiltradas = [];
+
+        if (nivelAcessoAtual !== 'Admin') {
+            const turmasDoDocenteTodas = todasTurmas.filter(t =>
+                turmaPertenceAoInstrutor(
+                    t,
+                    nomeInstrutorValidado,
+                    utilizadorAtual ? utilizadorAtual.email : '',
+                    instrutorIdValidado
+                )
+            );
+            turmasDoDocenteTotalCount = turmasDoDocenteTodas.length;
+            turmasFiltradas = turmasDoDocenteTodas.filter(turmaEstaAtivaNoDiario);
+
+            if (turmasFiltradas.length === 0) {
+                console.warn('[Área do Instrutor] Nenhuma turma ativa encontrada para o docente.', {
+                    nomeInstrutorValidado: nomeInstrutorValidado,
+                    instrutorIdValidado: instrutorIdValidado,
+                    userEmail: utilizadorAtual ? utilizadorAtual.email : null,
+                    totalTurmasSge: todasTurmas.length,
+                    totalTurmasDocenteQualquerStatus: turmasDoDocenteTodas.length,
+                    statusesDocente: turmasDoDocenteTodas.map(t => ({
+                        id: t.id,
+                        curso: t.curso_nome,
+                        identificador: t.identificador,
+                        status: t.status,
+                        data_fim: t.data_fim,
+                        instrutor: t.instrutor
+                    }))
+                });
+            }
+        } else {
+            turmasFiltradas = todasTurmas.filter(turmaEstaAtivaNoDiario);
+        }
+
+        turmasCarregadasCache = turmasFiltradas;
         turmasVisiveisCache = turmasCarregadasCache;
-        alunosGeralCache = resAlunos.data || [];
 
         const resumoEl = document.getElementById('dash-turmas-resumo');
         if (resumoEl) {
@@ -2204,11 +2430,17 @@
         if (nivelAcessoAtual === 'Admin') {
             const selectFiltro = document.getElementById('filtro-instrutor-admin');
             if (selectFiltro) {
-                const instrutoresUnicos = [...new Set(
-                    turmasCarregadasCache
-                        .map(t => (t.instrutor || '').trim())
-                        .filter(Boolean)
-                )].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+                const instrutoresPorChave = new Map();
+                turmasCarregadasCache.forEach(t => {
+                    const bruto = String(t.instrutor || '').trim();
+                    const chave = normalizarTextoInstrutor(bruto);
+                    if (chave && !instrutoresPorChave.has(chave)) {
+                        instrutoresPorChave.set(chave, bruto);
+                    }
+                });
+
+                const instrutoresUnicos = Array.from(instrutoresPorChave.values())
+                    .sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
                 selectFiltro.innerHTML = '<option value="">Todos os Instrutores (' + turmasCarregadasCache.length + ' turmas)</option>';
                 instrutoresUnicos.forEach(nome => {
@@ -2232,19 +2464,46 @@
             renderizarListaTurmas(turmasVisiveisCache);
             return;
         }
-        turmasVisiveisCache = turmasCarregadasCache.filter(t => (t.instrutor || '').trim() === instrutorSelecionado);
+        const alvoNorm = normalizarTextoInstrutor(instrutorSelecionado);
+        turmasVisiveisCache = turmasCarregadasCache.filter(
+            t => normalizarTextoInstrutor(t.instrutor || '') === alvoNorm
+        );
         renderizarListaTurmas(turmasVisiveisCache);
     }
 
     function renderizarListaTurmas(turmas) {
         const container = document.getElementById('lista-turmas-container');
 
+        let avisoContagemHtml = '';
+        if (erroContagemAlunosAtual) {
+            avisoContagemHtml =
+                '<div class="alerta-vinculo" style="margin-bottom: 0.9rem;">Aviso: as turmas foram carregadas, mas não foi possível calcular a quantidade de alunos em <code>alunos_ccp</code> (' +
+                escapeHtml(erroContagemAlunosAtual) +
+                ').</div>';
+        }
+
         if (!turmas || turmas.length === 0) {
-            container.innerHTML = '<p style="text-align: center; color: var(--text-muted);">Não possui turmas ativas vinculadas no momento.</p>';
+            if (nivelAcessoAtual !== 'Admin' && turmasDoDocenteTotalCount > 0) {
+                container.innerHTML =
+                    avisoContagemHtml +
+                    '<div class="alerta-vinculo" style="text-align: center;">Foram localizadas <strong>' +
+                    turmasDoDocenteTotalCount +
+                    '</strong> turma(s) para <strong>' +
+                    escapeHtml(nomeInstrutorValidado) +
+                    '</strong>, mas nenhuma está em andamento/ativa no momento (status concluído, encerrado ou prazo expirado).</div>';
+                return;
+            }
+            container.innerHTML =
+                avisoContagemHtml +
+                '<p style="text-align: center; color: var(--text-muted);">Não possui turmas ativas vinculadas no momento' +
+                (nivelAcessoAtual !== 'Admin' && nomeInstrutorValidado
+                    ? ' para <strong>' + escapeHtml(nomeInstrutorValidado) + '</strong>.'
+                    : '.') +
+                '</p>';
             return;
         }
 
-        let htmlFinal = '';
+        let htmlFinal = avisoContagemHtml;
 
         turmas.forEach(turma => {
             const stringBuscaMatricula = `${turma.curso_nome} [${turma.identificador}]`;
@@ -2287,6 +2546,7 @@
 
     async function abrirGestaoTurma(turmaBase64, abaInicial) {
         fecharSeletorRapidoTurma();
+        erroAlunosTurmaAtiva = null;
         turmaAtiva = JSON.parse(decodeURIComponent(atob(turmaBase64)));
         const identExibAtiva = formatarIdentificadorTurmaInstrutor(turmaAtiva.identificador) || turmaAtiva.identificador;
         document.getElementById('titulo-gestao-turma').innerText = `⚙️ Gestão: ${limparTextoExibicao(turmaAtiva.curso_nome)} • ${limparTextoExibicao(identExibAtiva)}`;
@@ -2301,13 +2561,34 @@
         rolarParaElementoNoNotebook(document.getElementById('painel-gestao-turma'));
         atualizarFalaRaposa(`Turma ${limparTextoExibicao(turmaAtiva.curso_nome)} carregada! Escolha uma aba ou use os cards superiores.`);
 
-        const { data: alunos, error } = await supa
-            .from('alunos_ccp')
-            .select('cpf, nome, cursos, observacoes, status, telefone, email')
-            .ilike('cursos', `%${turmaAtiva.curso_nome}%`)
-            .order('nome');
+        let { data: alunos, error } = await buscarTodasLinhasPaginado(() =>
+            supa
+                .from('alunos_ccp')
+                .select('cpf, nome, cursos, observacoes, telefone, email')
+                .ilike('cursos', `%${turmaAtiva.curso_nome}%`)
+                .order('nome')
+        );
 
-        if (!error && alunos) {
+        // Fallback caso haja diferença de acentuação entre turmas.curso_nome e alunos_ccp.cursos
+        if (!error && Array.isArray(alunos) && alunos.length === 0) {
+            const fallbackRes = await buscarTodasLinhasPaginado(() =>
+                supa
+                    .from('alunos_ccp')
+                    .select('cpf, nome, cursos, observacoes, telefone, email')
+                    .order('nome')
+            );
+            alunos = fallbackRes.data;
+            error = fallbackRes.error;
+        }
+
+        if (error) {
+            erroAlunosTurmaAtiva = registrarErroSupabase('carregar_alunos_turma', error, {
+                curso: turmaAtiva.curso_nome,
+                identificador: turmaAtiva.identificador
+            });
+            alunosTurmaAtiva = [];
+            atualizarFalaRaposa("Atenção: não foi possível consultar os alunos desta turma no banco.");
+        } else if (Array.isArray(alunos)) {
             alunosTurmaAtiva = alunos.filter(a => {
                 if (!a.cursos) return false;
                 const vincs = window.KitsuneAcademico.parseVinculosAluno(a);
@@ -2358,6 +2639,11 @@
         const tbody = document.getElementById('tbody-alunos-matriculados');
         tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Calculando frequências e médias...</td></tr>';
 
+        if (erroAlunosTurmaAtiva) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--danger);">Falha ao carregar alunos desta turma: ' + escapeHtml(erroAlunosTurmaAtiva) + '</td></tr>';
+            return;
+        }
+
         if (alunosTurmaAtiva.length === 0) {
             tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Nenhum aluno ativo nesta turma no momento.</td></tr>';
             return;
@@ -2366,7 +2652,10 @@
         const variantesBusca = gerarVariantesTurmaIdentificadorInstrutor(turmaAtiva.curso_nome, turmaAtiva.identificador);
 
         // 1. Busca dados para cálculo de Frequência
-        const { data: presencas } = await supa.from('presencas').select('aluno_cpf, status, data_aula').in('turma_identificador', variantesBusca);
+        const { data: presencas, error: errPresencas } = await supa.from('presencas').select('aluno_cpf, status, data_aula').in('turma_identificador', variantesBusca);
+        if (errPresencas) {
+            registrarErroSupabase('carregar_presencas_resumo', errPresencas, { curso: turmaAtiva.curso_nome, identificador: turmaAtiva.identificador });
+        }
         let totalAulas = 0;
         let presencasAluno = {};
 
@@ -2386,12 +2675,18 @@
         }
 
         // 2. Busca dados para cálculo da Média das Avaliações
-        const { data: avaliacoes } = await supa.from('avaliacoes').select('id').in('turma_identificador', variantesBusca);
+        const { data: avaliacoes, error: errAvaliacoes } = await supa.from('avaliacoes').select('id').in('turma_identificador', variantesBusca);
+        if (errAvaliacoes) {
+            registrarErroSupabase('carregar_avaliacoes_resumo', errAvaliacoes, { curso: turmaAtiva.curso_nome, identificador: turmaAtiva.identificador });
+        }
         let mediaAluno = {};
 
         if (avaliacoes && avaliacoes.length > 0) {
             const avalIds = avaliacoes.map(a => a.id);
-            const { data: notas } = await supa.from('notas_avaliacoes').select('avaliacao_id, aluno_cpf, nota, faltou').in('avaliacao_id', avalIds);
+            const { data: notas, error: errNotas } = await supa.from('notas_avaliacoes').select('avaliacao_id, aluno_cpf, nota, faltou').in('avaliacao_id', avalIds);
+            if (errNotas) {
+                registrarErroSupabase('carregar_notas_resumo', errNotas, { avalIds: avalIds });
+            }
 
             if (notas) {
                 let alunoNotas = {};
@@ -2472,8 +2767,16 @@
             .select('data_aula')
             .in('turma_identificador', variantesBusca);
 
+        if (error) {
+            const msgErr = registrarErroSupabase('carregar_datas_presencas', error, { curso: turmaAtiva.curso_nome, identificador: turmaAtiva.identificador });
+            selectDatas.innerHTML = '<option value="">Erro ao consultar presenças</option>';
+            atualizarFalaRaposa("Falha ao consultar as presenças registradas no banco.");
+            alert("Erro ao consultar datas de presença: " + msgErr);
+            return;
+        }
+
         let datasOcultas = [];
-        if (!error && datasGravadas) {
+        if (datasGravadas) {
             datasOcultas = [...new Set(datasGravadas.map(p => p.data_aula))];
         }
 
@@ -2567,6 +2870,10 @@
         document.getElementById('area-chamada').style.display = 'block';
 
         tbody.innerHTML = '';
+        if (erroAlunosTurmaAtiva) {
+            tbody.innerHTML = '<tr><td colspan="2" style="text-align:center; color:var(--danger);">Falha ao carregar alunos da turma: ' + escapeHtml(erroAlunosTurmaAtiva) + '</td></tr>';
+            return;
+        }
         if (alunosTurmaAtiva.length === 0) {
             tbody.innerHTML = '<tr><td colspan="2" style="text-align:center;">Sem alunos nesta turma.</td></tr>';
             return;
@@ -2753,18 +3060,25 @@
         const selectAval = document.getElementById('select-avaliacao');
         selectAval.innerHTML = '<option value="">Selecione a avaliação registrada...</option>';
 
-        if (error || !avaliacoes) return;
+        if (error) {
+            registrarErroSupabase('carregar_avaliacoes_turma', error, { curso: turmaAtiva.curso_nome, identificador: turmaAtiva.identificador });
+            selectAval.innerHTML = '<option value="">Erro ao consultar avaliações no banco</option>';
+            return;
+        }
+        if (!avaliacoes) return;
 
         avaliacoesTurmaAtiva = avaliacoes || [];
         const avalIds = avaliacoesTurmaAtiva.map(a => a.id);
 
         let avaliacoesOcultas = [];
         if (avalIds.length > 0) {
-            const { data: notasGravadas } = await supa.from('notas_avaliacoes')
+            const { data: notasGravadas, error: errNotasGrav } = await supa.from('notas_avaliacoes')
                 .select('avaliacao_id')
                 .in('avaliacao_id', avalIds);
 
-            if (notasGravadas) {
+            if (errNotasGrav) {
+                registrarErroSupabase('carregar_notas_gravadas', errNotasGrav, { avalIds: avalIds });
+            } else if (notasGravadas) {
                 avaliacoesOcultas = [...new Set(notasGravadas.map(n => n.avaliacao_id))];
             }
         }
@@ -2802,6 +3116,10 @@
         if (!avaliacao) return;
 
         tbody.innerHTML = '';
+        if (erroAlunosTurmaAtiva) {
+            tbody.innerHTML = '<tr><td colspan="2" style="text-align:center; color:var(--danger);">Falha ao carregar alunos da turma: ' + escapeHtml(erroAlunosTurmaAtiva) + '</td></tr>';
+            return;
+        }
         if (alunosTurmaAtiva.length === 0) {
             tbody.innerHTML = '<tr><td colspan="2" style="text-align:center;">Sem alunos nesta turma.</td></tr>';
             return;
@@ -2925,8 +3243,16 @@
             .select('data_aula')
             .in('turma_identificador', variantesBusca);
 
+        if (error) {
+            const msgErr = registrarErroSupabase('carregar_conteudo_programatico', error, { curso: turmaAtiva.curso_nome, identificador: turmaAtiva.identificador });
+            selectDatas.innerHTML = '<option value="">Erro ao consultar plano de aula</option>';
+            atualizarFalaRaposa("Falha ao consultar o conteúdo programático no banco.");
+            alert("Erro ao consultar conteúdo programático: " + msgErr);
+            return;
+        }
+
         let datasOcultas = [];
-        if (!error && datasGravadas) {
+        if (datasGravadas) {
             datasOcultas = [...new Set(datasGravadas.map(p => p.data_aula))];
         }
 
