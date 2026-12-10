@@ -3,8 +3,8 @@
  * Configuração das conexões Supabase via CDN (@supabase/supabase-js v2)
  *
  * Conexões:
- * - kitsuneSelecaoClient: Cliente principal (Seleção / Autenticação), com isolamento de sessão via sessionStorage.
- * - kitsuneSgeClient: Cliente secundário SGE (Acadêmico: perfis, cursos, turmas, alunos_ccp, instrutores).
+ * - kitsuneSgeClient: Cliente principal SGE (Autenticação única + Acadêmico: perfis, cursos, turmas, alunos_ccp, instrutores).
+ * - kitsuneSelecaoClient: Cliente Seleção (processos_seletivos, turmas, inscricoes, perfis, logs_auditoria), com isolamento de sessão via sessionStorage.
  * - kitsuneCertificadosClient: Cliente dedicado Kitsune Certifica (certificados e validação pública).
  *
  * Requer o script da CDN carregado antes deste arquivo:
@@ -117,29 +117,78 @@
     kitsuneCertificadosClient,
   } = createClients();
 
-  // Helpers de autenticação compatíveis com o portal (index.html) usando o cliente principal
+  const AUTH_STORAGE_KEYS = [
+    'kitsune-selecao-auth',
+    'kitsune-sge-auth',
+    'kitsune-certificados-auth',
+  ];
+
+  // Helpers de autenticação compatíveis com o portal (index.html) usando o cliente principal SGE
+  async function clearAllSessions() {
+    const clients = [kitsuneSelecaoClient, kitsuneSgeClient, kitsuneCertificadosClient];
+
+    for (let i = 0; i < clients.length; i += 1) {
+      const client = clients[i];
+      if (!client || !client.auth || typeof client.auth.signOut !== 'function') {
+        continue;
+      }
+      try {
+        await client.auth.signOut({ scope: 'local' });
+      } catch (_localErr) {
+        try {
+          await client.auth.signOut();
+        } catch (_fallbackErr) {
+          // Ignora falha ao encerrar sessão expirada/inválida
+        }
+      }
+    }
+
+    try {
+      if (global.sessionStorage) {
+        AUTH_STORAGE_KEYS.forEach(function (storageKey) {
+          global.sessionStorage.removeItem(storageKey);
+        });
+      }
+    } catch (_storageErr) {
+      // Ignora erro de acesso ao sessionStorage
+    }
+
+    return { error: null };
+  }
+
   async function signInAdmin(email, password) {
-    if (!kitsuneSelecaoClient) {
+    if (!kitsuneSgeClient) {
       return {
         data: null,
         error: new Error(
-          'Cliente principal do Supabase indisponível. Verifique o carregamento da CDN.'
+          'Cliente principal SGE do Supabase indisponível. Verifique o carregamento da CDN.'
         ),
         notConfigured: true,
       };
     }
 
-    return kitsuneSelecaoClient.auth.signInWithPassword({ email, password });
+    const cleanEmail = String(email || '').trim();
+    return kitsuneSgeClient.auth.signInWithPassword({ email: cleanEmail, password: password });
   }
 
   async function signOut() {
-    if (!kitsuneSelecaoClient) return { error: null };
-    return kitsuneSelecaoClient.auth.signOut();
+    return clearAllSessions();
   }
 
   async function getSession() {
-    if (!kitsuneSelecaoClient) return { data: { session: null }, error: null };
-    return kitsuneSelecaoClient.auth.getSession();
+    if (kitsuneSgeClient && kitsuneSgeClient.auth) {
+      const sgeRes = await kitsuneSgeClient.auth.getSession();
+      if (sgeRes && sgeRes.data && sgeRes.data.session) {
+        return sgeRes;
+      }
+      if (!kitsuneSelecaoClient || !kitsuneSelecaoClient.auth) {
+        return sgeRes;
+      }
+    }
+    if (kitsuneSelecaoClient && kitsuneSelecaoClient.auth) {
+      return kitsuneSelecaoClient.auth.getSession();
+    }
+    return { data: { session: null }, error: null };
   }
 
   function normalizeRole(rawRole) {
@@ -168,31 +217,104 @@
     return null;
   }
 
+  function pickHighestRole(rolesList) {
+    if (!Array.isArray(rolesList) || rolesList.length === 0) return null;
+    if (rolesList.includes('Admin')) return 'Admin';
+    if (rolesList.includes('Operacional')) return 'Operacional';
+    if (rolesList.includes('Diretora')) return 'Diretora';
+    if (rolesList.includes('Instrutor')) return 'Instrutor';
+    if (rolesList.includes('Alunos')) return 'Alunos';
+    return null;
+  }
+
   async function fetchRoleFromClient(client, user) {
     if (!client || !user) return null;
 
+    const targetEmail = user.email ? String(user.email).trim() : '';
+    const targetEmailLower = targetEmail.toLowerCase();
+
     try {
-      if (user.id) {
+      let ownUserId = null;
+      if (client.auth && typeof client.auth.getSession === 'function') {
+        const ownSessionRes = await client.auth.getSession().catch(function () { return null; });
+        const ownUser =
+          ownSessionRes && ownSessionRes.data && ownSessionRes.data.session
+            ? ownSessionRes.data.session.user
+            : null;
+        if (ownUser && ownUser.id) {
+          const ownEmailLower = String(ownUser.email || '').trim().toLowerCase();
+          if (!targetEmailLower || !ownEmailLower || ownEmailLower === targetEmailLower) {
+            ownUserId = ownUser.id;
+            const resOwn = await client
+              .from('perfis')
+              .select('nivel_acesso')
+              .eq('id', ownUserId)
+              .maybeSingle();
+
+            if (resOwn && resOwn.error) {
+              console.warn('[KitsuneSupabase] Erro ao consultar perfis pelo ID da sessão local:', resOwn.error);
+            } else if (resOwn && resOwn.data && resOwn.data.nivel_acesso) {
+              const roleOwn = normalizeRole(resOwn.data.nivel_acesso);
+              if (roleOwn) return roleOwn;
+            }
+          }
+        }
+      }
+
+      if (user.id && user.id !== ownUserId) {
         const resById = await client
           .from('perfis')
           .select('nivel_acesso')
           .eq('id', user.id)
           .maybeSingle();
 
-        if (resById && resById.data && resById.data.nivel_acesso) {
-          return normalizeRole(resById.data.nivel_acesso);
+        if (resById && resById.error) {
+          console.warn('[KitsuneSupabase] Erro ao consultar perfis pelo ID informado:', resById.error);
+        } else if (resById && resById.data && resById.data.nivel_acesso) {
+          const roleById = normalizeRole(resById.data.nivel_acesso);
+          if (roleById) return roleById;
         }
       }
 
-      if (user.email) {
-        const resByEmail = await client
+      if (targetEmail) {
+        let resByEmail = await client
           .from('perfis')
-          .select('nivel_acesso')
-          .eq('email', user.email)
-          .maybeSingle();
+          .select('email, nivel_acesso')
+          .eq('email', targetEmail)
+          .limit(5);
 
-        if (resByEmail && resByEmail.data && resByEmail.data.nivel_acesso) {
-          return normalizeRole(resByEmail.data.nivel_acesso);
+        if (resByEmail && resByEmail.error) {
+          console.warn('[KitsuneSupabase] Erro ao consultar perfis por e-mail exato:', resByEmail.error);
+        }
+
+        let rows = resByEmail && !resByEmail.error && Array.isArray(resByEmail.data) ? resByEmail.data : [];
+
+        if (rows.length === 0) {
+          const resByIlike = await client
+            .from('perfis')
+            .select('email, nivel_acesso')
+            .ilike('email', targetEmail)
+            .limit(5);
+
+          if (resByIlike && resByIlike.error) {
+            console.warn('[KitsuneSupabase] Erro ao consultar perfis por e-mail (ilike):', resByIlike.error);
+          } else if (resByIlike && Array.isArray(resByIlike.data)) {
+            rows = resByIlike.data;
+          }
+        }
+
+        const matchedRoles = rows
+          .filter(function (row) {
+            return row && String(row.email || '').trim().toLowerCase() === targetEmailLower;
+          })
+          .map(function (row) {
+            return normalizeRole(row.nivel_acesso);
+          })
+          .filter(Boolean);
+
+        const bestEmailRole = pickHighestRole(matchedRoles);
+        if (bestEmailRole) {
+          return bestEmailRole;
         }
       }
     } catch (err) {
@@ -212,20 +334,7 @@
       fetchRoleFromClient(kitsuneSelecaoClient, user),
     ]);
 
-    const roles = [roleSge, roleSelecao];
-    let primaryRole = null;
-
-    if (roles.includes('Admin')) {
-      primaryRole = 'Admin';
-    } else if (roles.includes('Operacional')) {
-      primaryRole = 'Operacional';
-    } else if (roles.includes('Diretora')) {
-      primaryRole = 'Diretora';
-    } else if (roles.includes('Instrutor')) {
-      primaryRole = 'Instrutor';
-    } else if (roles.includes('Alunos')) {
-      primaryRole = 'Alunos';
-    }
+    const primaryRole = pickHighestRole([roleSge, roleSelecao]);
 
     return { roleSge, roleSelecao, primaryRole };
   }
@@ -237,12 +346,13 @@
 
   // Namespace consolidado (compatível com index.html e módulos internos)
   global.KitsuneSupabase = {
-    client: kitsuneSelecaoClient,
+    client: kitsuneSgeClient,
     kitsuneSelecaoClient,
     kitsuneSgeClient,
     kitsuneCertificadosClient,
     certificadosClient: kitsuneCertificadosClient,
     isConfigured,
+    clearAllSessions,
     signInAdmin,
     signOut,
     getSession,

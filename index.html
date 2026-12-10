@@ -984,6 +984,29 @@
       let timerIntervalId = null;
       let activityListenersAttached = false;
       let isLoggingOut = false;
+      let isAuthenticating = false;
+
+      async function clearAllClientSessions() {
+        if (window.KitsuneSupabase && typeof window.KitsuneSupabase.clearAllSessions === 'function') {
+          await window.KitsuneSupabase.clearAllSessions();
+        } else {
+          const clients = [window.kitsuneSelecaoClient, window.kitsuneSgeClient, window.kitsuneCertificadosClient];
+          for (let i = 0; i < clients.length; i += 1) {
+            const client = clients[i];
+            if (client && client.auth && typeof client.auth.signOut === 'function') {
+              await client.auth.signOut().catch(function () {});
+            }
+          }
+        }
+
+        try {
+          if (window.sessionStorage) {
+            ['kitsune-selecao-auth', 'kitsune-sge-auth', 'kitsune-certificados-auth'].forEach(function (key) {
+              window.sessionStorage.removeItem(key);
+            });
+          }
+        } catch (_) {}
+      }
 
       function showLoginFeedback(message, type) {
         if (!message) {
@@ -1198,12 +1221,7 @@
         stopInactivityMonitor();
 
         try {
-          if (window.kitsuneSelecaoClient && window.kitsuneSelecaoClient.auth) {
-            await window.kitsuneSelecaoClient.auth.signOut();
-          }
-          if (window.kitsuneSgeClient && window.kitsuneSgeClient.auth) {
-            await window.kitsuneSgeClient.auth.signOut().catch(function () {});
-          }
+          await clearAllClientSessions();
         } catch (err) {
           console.warn('[Kitsune] Erro ao encerrar sessão:', err);
         } finally {
@@ -1226,7 +1244,7 @@
 
         const initialBanner = urlErro === 'acesso_negado' ? 'acesso_negado' : urlReason;
 
-        if (!window.kitsuneSelecaoClient || !window.kitsuneSelecaoClient.auth) {
+        if (!window.kitsuneSgeClient || !window.kitsuneSgeClient.auth) {
           showLoginScreen(initialBanner);
           showLoginFeedback(
             'Cliente de autenticação indisponível. Verifique sua conexão e recarregue a página.',
@@ -1236,8 +1254,17 @@
         }
 
         try {
-          const response = await window.kitsuneSelecaoClient.auth.getSession();
-          const session = response && response.data ? response.data.session : null;
+          let activeAuthClient = window.kitsuneSgeClient;
+          let response = await window.kitsuneSgeClient.auth.getSession();
+          let session = response && response.data ? response.data.session : null;
+
+          if ((!session || !session.user) && window.kitsuneSelecaoClient && window.kitsuneSelecaoClient.auth) {
+            const fallbackRes = await window.kitsuneSelecaoClient.auth.getSession();
+            if (fallbackRes && fallbackRes.data && fallbackRes.data.session && fallbackRes.data.session.user) {
+              session = fallbackRes.data.session;
+              activeAuthClient = window.kitsuneSelecaoClient;
+            }
+          }
 
           if (session && session.user) {
             await validateAndUnlockMainPanel(session, urlErro);
@@ -1245,11 +1272,16 @@
             showLoginScreen(initialBanner);
           }
 
-          window.kitsuneSelecaoClient.auth.onAuthStateChange(function (event, nextSession) {
-            if (event === 'SIGNED_OUT' || !nextSession) {
-              if (!isLoggingOut) {
-                showLoginScreen();
-              }
+          activeAuthClient.auth.onAuthStateChange(function (event, nextSession) {
+            if (event === 'INITIAL_SESSION' || isLoggingOut || isAuthenticating) {
+              return;
+            }
+            if (event === 'SIGNED_OUT' || (!nextSession && !mainPanel.hidden)) {
+              clearAllClientSessions().catch(function () {}).finally(function () {
+                if (!isLoggingOut && !isAuthenticating) {
+                  showLoginScreen();
+                }
+              });
             }
           });
         } catch (err) {
@@ -1260,6 +1292,7 @@
 
       loginForm.addEventListener('submit', async function (event) {
         event.preventDefault();
+        if (isAuthenticating) return;
 
         const email = loginEmailInput.value.trim();
         const password = loginPasswordInput.value;
@@ -1269,17 +1302,21 @@
           return;
         }
 
-        if (!window.kitsuneSelecaoClient || !window.kitsuneSelecaoClient.auth) {
-          showLoginFeedback('Serviço de autenticação indisponível no momento.', 'error');
+        if (!window.kitsuneSgeClient || !window.kitsuneSgeClient.auth) {
+          showLoginFeedback('Serviço de autenticação SGE indisponível no momento.', 'error');
           return;
         }
 
+        isAuthenticating = true;
         loginSubmitBtn.disabled = true;
         loginSubmitBtn.textContent = 'Autenticando...';
         showLoginFeedback('', '');
 
         try {
-          const result = await window.kitsuneSelecaoClient.auth.signInWithPassword({
+          // Garante que nenhuma sessão anterior no sessionStorage conflite com o novo login
+          await clearAllClientSessions();
+
+          const result = await window.kitsuneSgeClient.auth.signInWithPassword({
             email: email,
             password: password,
           });
@@ -1289,20 +1326,12 @@
             return;
           }
 
-          // Autenticação silenciosa no cliente secundário SGE (Acadêmico / Certifica)
-          if (window.kitsuneSgeClient && window.kitsuneSgeClient.auth) {
-            await window.kitsuneSgeClient.auth
-              .signInWithPassword({ email: email, password: password })
-              .catch(function (sgeErr) {
-                console.warn('[Kitsune] Autenticação silenciosa no SGE não concluída:', sgeErr);
-              });
-          }
-
           const session = result.data ? result.data.session : null;
           await validateAndUnlockMainPanel(session, '');
         } catch (err) {
           showLoginFeedback('Erro inesperado ao conectar ao servidor de autenticação.', 'error');
         } finally {
+          isAuthenticating = false;
           loginSubmitBtn.disabled = false;
           loginSubmitBtn.textContent = 'Entrar na Plataforma';
         }

@@ -195,11 +195,15 @@
     }
 
     try {
-      if (global.kitsuneSelecaoClient && global.kitsuneSelecaoClient.auth) {
-        await global.kitsuneSelecaoClient.auth.signOut();
-      }
-      if (global.kitsuneSgeClient && global.kitsuneSgeClient.auth) {
-        await global.kitsuneSgeClient.auth.signOut().catch(function () {});
+      if (global.KitsuneSupabase && typeof global.KitsuneSupabase.clearAllSessions === 'function') {
+        await global.KitsuneSupabase.clearAllSessions();
+      } else {
+        if (global.kitsuneSgeClient && global.kitsuneSgeClient.auth) {
+          await global.kitsuneSgeClient.auth.signOut().catch(function () {});
+        }
+        if (global.kitsuneSelecaoClient && global.kitsuneSelecaoClient.auth) {
+          await global.kitsuneSelecaoClient.auth.signOut().catch(function () {});
+        }
       }
     } catch (err) {
       console.warn('[KitsuneShell] Erro ao encerrar sessão:', err);
@@ -453,18 +457,32 @@
     // Oculta conteúdo enquanto valida sessão para evitar flash de tela protegida
     document.body.classList.add('kitsune-auth-pending');
 
-    const client = global.kitsuneSelecaoClient;
+    const sgeClient = global.kitsuneSgeClient;
+    const selecaoClient = global.kitsuneSelecaoClient;
+    const client = (sgeClient && sgeClient.auth && typeof sgeClient.auth.getSession === 'function')
+      ? sgeClient
+      : selecaoClient;
+
     if (!client || !client.auth || typeof client.auth.getSession !== 'function') {
       console.error(
-        '[KitsuneShell] window.kitsuneSelecaoClient não encontrado. Redirecionando para o login.'
+        '[KitsuneShell] window.kitsuneSgeClient não encontrado. Redirecionando para o login.'
       );
       redirectToLogin();
       return null;
     }
 
     try {
-      const response = await client.auth.getSession();
-      const session = response && response.data ? response.data.session : null;
+      let activeAuthClient = client;
+      let response = await client.auth.getSession();
+      let session = response && response.data ? response.data.session : null;
+
+      if ((!session || !session.user) && selecaoClient && selecaoClient !== client && selecaoClient.auth && typeof selecaoClient.auth.getSession === 'function') {
+        const fallbackRes = await selecaoClient.auth.getSession();
+        if (fallbackRes && fallbackRes.data && fallbackRes.data.session && fallbackRes.data.session.user) {
+          session = fallbackRes.data.session;
+          activeAuthClient = selecaoClient;
+        }
+      }
 
       if (!session || !session.user) {
         redirectToLogin();
@@ -522,8 +540,9 @@
       startInactivityMonitor();
 
       // Monitora encerramento de sessão em outra aba ou expiração do token
-      if (typeof client.auth.onAuthStateChange === 'function') {
-        client.auth.onAuthStateChange(function (event, nextSession) {
+      if (typeof activeAuthClient.auth.onAuthStateChange === 'function') {
+        activeAuthClient.auth.onAuthStateChange(function (event, nextSession) {
+          if (event === 'INITIAL_SESSION') return;
           if (event === 'SIGNED_OUT' || !nextSession) {
             redirectToLogin();
           }

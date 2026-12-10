@@ -4645,15 +4645,27 @@
         try {
           const client = getSupaSeletivo();
 
+          state.operadoresMap = new Map();
+          try {
+            const histClient = getSupaHistorico();
+            const sgePerfisRes = await histClient.from('perfis').select('id, email');
+            if (!sgePerfisRes.error && Array.isArray(sgePerfisRes.data)) {
+              sgePerfisRes.data.forEach(function (p) {
+                if (p && p.id) {
+                  state.operadoresMap.set(String(p.id), p.email || ('ID ' + String(p.id).slice(0, 8)));
+                }
+              });
+            }
+          } catch (_sgePerfisErr) {}
+
           try {
             let perfisRes = await client.from('perfis').select('id, nome, email');
             if (perfisRes.error) {
               perfisRes = await client.from('perfis').select('id, email');
             }
             if (!perfisRes.error && Array.isArray(perfisRes.data)) {
-              state.operadoresMap = new Map();
               perfisRes.data.forEach(function (p) {
-                if (p && p.id) {
+                if (p && p.id && !state.operadoresMap.has(String(p.id))) {
                   state.operadoresMap.set(String(p.id), p.nome || p.email || ('ID ' + String(p.id).slice(0, 8)));
                 }
               });
