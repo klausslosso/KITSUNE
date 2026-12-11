@@ -1,0 +1,3251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Matrícula Presencial — Kitsune Acadêmico | Prefeitura de Iguaba Grande</title>
+  <link rel="stylesheet" href="../assets/css/kitsune-theme.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+  <script src="../assets/js/supabase-client.js"></script>
+  <script src="../assets/js/kitsune-academico.js"></script>
+  <script src="../assets/js/kitsune-shell.js"></script>
+  <style>
+    /* ========================================================================
+       Kitsune Acadêmico — Matrícula Presencial (Padrão Visual Kitsune)
+       ======================================================================== */
+    :root {
+      --primary-color: var(--kitsune-primary, #0F2537);
+      --accent-color: var(--kitsune-accent, #E86332);
+      --accent-secondary: var(--kitsune-secondary, #F28C52);
+      --secondary-color: var(--kitsune-success, #15803D);
+      --bg-color: #F4F7FA;
+      --card-bg: rgba(255, 255, 255, 0.86);
+      --card-bg-strong: rgba(255, 255, 255, 0.96);
+      --bg-input: rgba(255, 255, 255, 0.96);
+      --text-color: var(--kitsune-text, #0F2537);
+      --text-muted: var(--kitsune-text-muted, #475569);
+      --label-color: #334155;
+      --border-color: rgba(15, 37, 55, 0.12);
+      --border-hover: rgba(232, 99, 50, 0.55);
+      --glass-shadow: 0 8px 28px rgba(15, 37, 55, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      --table-head-bg: rgba(15, 37, 55, 0.04);
+      --table-row-hover: rgba(232, 99, 50, 0.06);
+      --diff-bg: rgba(245, 158, 11, 0.12);
+      --diff-border: rgba(217, 119, 6, 0.45);
+      --modal-backdrop: rgba(8, 21, 33, 0.65);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --primary-color: #93C5FD;
+      --accent-color: #E86332;
+      --accent-secondary: #F28C52;
+      --secondary-color: #4ADE80;
+      --bg-color: #091724;
+      --card-bg: rgba(17, 36, 54, 0.72);
+      --card-bg-strong: rgba(15, 33, 50, 0.96);
+      --bg-input: rgba(12, 28, 43, 0.94);
+      --text-color: #F1F5F9;
+      --text-muted: #94A3B8;
+      --label-color: #CBD5E1;
+      --border-color: rgba(255, 255, 255, 0.12);
+      --border-hover: rgba(232, 99, 50, 0.72);
+      --glass-shadow: 0 10px 32px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      --table-head-bg: rgba(9, 23, 36, 0.62);
+      --table-row-hover: rgba(232, 99, 50, 0.12);
+      --diff-bg: rgba(245, 158, 11, 0.16);
+      --diff-border: rgba(251, 191, 36, 0.45);
+      --modal-backdrop: rgba(4, 10, 18, 0.78);
+    }
+
+    body {
+      font-family: var(--font-body, 'Inter', sans-serif);
+      background-color: var(--bg-color);
+      background-image:
+        radial-gradient(ellipse 68% 48% at 88% 8%, rgba(232, 99, 50, 0.08), transparent 62%),
+        radial-gradient(ellipse 55% 45% at 12% 92%, rgba(15, 37, 55, 0.08), transparent 64%),
+        radial-gradient(rgba(15, 37, 55, 0.05) 1px, transparent 0),
+        linear-gradient(160deg, #F8FAFC 0%, #EEF3F8 52%, #F4F7FB 100%);
+      background-size: 100% 100%, 100% 100%, 26px 26px, 100% 100%;
+      background-attachment: fixed;
+      margin: 0;
+      color: var(--text-color);
+    }
+
+    [data-theme="dark"] body,
+    html[data-theme="dark"] body {
+      background-color: #091724;
+      background-image:
+        radial-gradient(ellipse 62% 45% at 84% 12%, rgba(232, 99, 50, 0.15), transparent 60%),
+        radial-gradient(ellipse 52% 44% at 14% 86%, rgba(242, 140, 82, 0.09), transparent 62%),
+        linear-gradient(168deg, #081521 0%, #0F2537 48%, #0B1B2B 100%);
+      background-size: 100% 100%;
+    }
+
+    .mat-workspace {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1380px;
+      margin: 1.15rem auto 2.5rem;
+      padding: 0 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .glass-panel {
+      border-radius: 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 1.15rem 1.25rem;
+    }
+
+    .mat-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      border-left: 4px solid var(--accent-color);
+    }
+
+    .mat-hero__eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.35rem;
+    }
+
+    .mat-hero__title {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: clamp(1.25rem, 2vw, 1.62rem);
+      font-weight: 800;
+      color: var(--text-color);
+      line-height: 1.2;
+    }
+
+    .mat-hero__subtitle {
+      margin: 0.25rem 0 0;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .mat-hero__actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    /* Botões padrão pílula */
+    .btn-pill-orange {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.6rem 1.15rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 232, 210, 0.3);
+      background: linear-gradient(135deg, #E86332 0%, #C84B1E 100%);
+      color: #FFFFFF;
+      font-family: var(--font-body);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 4px 14px rgba(232, 99, 50, 0.32);
+      transition: transform 160ms ease, filter 160ms ease, box-shadow 160ms ease;
+      white-space: nowrap;
+    }
+
+    .btn-pill-orange:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+      color: #FFFFFF;
+    }
+
+    .btn-pill-orange:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-pill-emerald {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.62rem 1.25rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(167, 243, 208, 0.35);
+      background: linear-gradient(135deg, #16A34A 0%, #15803D 100%);
+      color: #FFFFFF;
+      font-family: var(--font-body);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(21, 128, 61, 0.32);
+      transition: transform 160ms ease, filter 160ms ease;
+      white-space: nowrap;
+    }
+
+    .btn-pill-emerald:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+
+    .btn-pill-emerald:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-pill-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.52rem 0.98rem;
+      border-radius: 9999px;
+      border: 1px solid var(--border-color);
+      background: var(--card-bg-strong);
+      color: var(--text-color);
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 160ms ease, color 160ms ease, transform 160ms ease;
+      white-space: nowrap;
+    }
+
+    .btn-pill-secondary:hover:not(:disabled) {
+      border-color: var(--accent-color);
+      color: var(--accent-color);
+      transform: translateY(-1px);
+    }
+
+    .btn-pill-secondary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-xs {
+      padding: 0.32rem 0.68rem;
+      font-size: 0.75rem;
+    }
+
+    /* Alertas */
+    .alert-banner {
+      display: none;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      border: 1px solid transparent;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .alert-banner.is-visible {
+      display: flex;
+    }
+
+    .alert-banner--warning {
+      background: var(--kitsune-warning-bg);
+      color: var(--kitsune-warning);
+      border-color: rgba(180, 83, 9, 0.35);
+    }
+
+    [data-theme="dark"] .alert-banner--warning {
+      color: #FBBF24;
+    }
+
+    .alert-banner--error {
+      background: var(--kitsune-error-bg);
+      color: var(--kitsune-error);
+      border-color: rgba(185, 28, 28, 0.35);
+    }
+
+    [data-theme="dark"] .alert-banner--error {
+      color: #FCA5A5;
+    }
+
+    .alert-banner--success {
+      background: var(--kitsune-success-bg);
+      color: var(--kitsune-success);
+      border-color: rgba(21, 128, 61, 0.35);
+    }
+
+    [data-theme="dark"] .alert-banner--success {
+      color: #4ADE80;
+    }
+
+    .alert-banner--info {
+      background: rgba(15, 37, 55, 0.08);
+      color: var(--text-color);
+      border-color: var(--border-color);
+    }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+
+    .kpi-card {
+      padding: 0.9rem 1.05rem;
+      border-radius: 14px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--glass-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .kpi-card__label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .kpi-card__value {
+      font-family: var(--font-heading);
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--text-color);
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-card__hint {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* Filtros de busca */
+    .filters-grid {
+      display: grid;
+      grid-template-columns: minmax(200px, 1.3fr) minmax(200px, 1.2fr) minmax(160px, 0.9fr) minmax(220px, 1.5fr);
+      gap: 0.75rem;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      min-width: 0;
+    }
+
+    .field label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--label-color);
+    }
+
+    .input-ctrl,
+    .select-ctrl,
+    .textarea-ctrl {
+      width: 100%;
+      padding: 0.56rem 0.78rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-color);
+      font-family: var(--font-body);
+      font-size: 0.86rem;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .input-ctrl:focus,
+    .select-ctrl:focus,
+    .textarea-ctrl:focus {
+      outline: none;
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px rgba(232, 99, 50, 0.18);
+    }
+
+    .select-ctrl option {
+      background: var(--kitsune-surface);
+      color: var(--text-color);
+    }
+
+    /* Layout principal de 2 colunas: Lista de Candidatos + Área de Conciliação */
+    .mat-split {
+      display: grid;
+      grid-template-columns: minmax(320px, 0.95fr) minmax(0, 1.45fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .cand-list-panel {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 1.15rem;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--table-head-bg);
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-color);
+    }
+
+    .panel-head__meta {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .cand-scroll {
+      max-height: 680px;
+      overflow-y: auto;
+    }
+
+    .cand-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.85rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      cursor: pointer;
+      color: inherit;
+      font-family: inherit;
+      transition: background-color 150ms ease;
+    }
+
+    .cand-item:last-child {
+      border-bottom: none;
+    }
+
+    .cand-item:hover {
+      background: var(--table-row-hover);
+    }
+
+    .cand-item.is-selected {
+      background: rgba(232, 99, 50, 0.12);
+      box-shadow: inset 3px 0 0 var(--accent-color);
+    }
+
+    .cand-item__top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .cand-item__nome {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text-color);
+      line-height: 1.25;
+    }
+
+    .cand-item__meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 0.75rem;
+    }
+
+    .cand-item__curso {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent-color);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.18rem 0.58rem;
+      border-radius: 9999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .status-pill--matriculado {
+      background: var(--kitsune-success-bg);
+      color: var(--kitsune-success);
+      border: 1px solid rgba(21, 128, 61, 0.3);
+    }
+
+    [data-theme="dark"] .status-pill--matriculado {
+      color: #4ADE80;
+    }
+
+    .status-pill--aguardando {
+      background: var(--kitsune-warning-bg);
+      color: var(--kitsune-warning);
+      border: 1px solid rgba(180, 83, 9, 0.3);
+    }
+
+    [data-theme="dark"] .status-pill--aguardando {
+      color: #FBBF24;
+    }
+
+    /* Painel Direito: Atendimento & Reconciliação */
+    .atendimento-empty {
+      text-align: center;
+      padding: 3.5rem 1.5rem;
+      color: var(--text-muted);
+    }
+
+    .student-header-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding-bottom: 1rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .student-photo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .student-photo-box {
+      width: 66px;
+      height: 88px;
+      border-radius: 10px;
+      border: 2px solid var(--border-color);
+      background: var(--table-head-bg);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-family: var(--font-heading);
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--text-muted);
+    }
+
+    .student-photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .history-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.5rem;
+    }
+
+    .history-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.22rem 0.6rem;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: var(--table-head-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    .section-divider {
+      font-family: var(--font-heading);
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-color);
+      margin: 1rem 0 0.65rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    /* Tabela de Reconciliação Lado a Lado */
+    .diff-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+
+    .diff-table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--card-bg-strong);
+    }
+
+    .diff-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    .diff-table th {
+      text-align: left;
+      padding: 0.65rem 0.75rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      background: var(--table-head-bg);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .diff-table td {
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: middle;
+    }
+
+    .diff-row--divergent {
+      background: var(--diff-bg);
+    }
+
+    .diff-choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 0.45rem 0.6rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-color);
+      font-family: inherit;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .diff-choice-btn:hover {
+      border-color: var(--accent-color);
+    }
+
+    .diff-choice-btn.is-picked {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 2px rgba(232, 99, 50, 0.25);
+      font-weight: 600;
+    }
+
+    .diff-choice-tag {
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent-color);
+    }
+
+    .identical-details {
+      margin-top: 0.85rem;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 0.65rem 0.9rem;
+      background: var(--card-bg-strong);
+    }
+
+    .identical-details summary {
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* Painel do Kit de Impressão */
+    .kit-panel {
+      margin-top: 1.15rem;
+      padding: 1.05rem;
+      border-radius: 14px;
+      border: 1.5px solid rgba(21, 128, 61, 0.35);
+      background: rgba(21, 128, 61, 0.06);
+    }
+
+    [data-theme="dark"] .kit-panel {
+      background: rgba(21, 128, 61, 0.12);
+    }
+
+    .kit-checks {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.55rem;
+      margin: 0.8rem 0 1rem;
+    }
+
+    .kit-check-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--card-bg-strong);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .kit-check-item input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent-color);
+    }
+
+    .kit-quick-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.65rem;
+    }
+
+    /* Modal de Importação do Edital */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-overlay.is-open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(860px, 100%);
+      max-height: 90vh;
+      border-radius: 16px;
+      background: var(--card-bg-strong);
+      border: 1px solid var(--border-color);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-card__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--table-head-bg);
+    }
+
+    .modal-card__head h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-color);
+    }
+
+    .modal-card__body {
+      padding: 1.15rem 1.25rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .modal-card__foot {
+      padding: 0.9rem 1.25rem;
+      border-top: 1px solid var(--border-color);
+      background: var(--table-head-bg);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 1020px) {
+      .kpi-grid,
+      .filters-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .mat-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .mat-workspace {
+        padding: 0 0.85rem;
+      }
+      .kpi-grid,
+      .filters-grid,
+      .form-grid-2,
+      .form-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ========================================================================
+       ÁREA DE IMPRESSÃO (@media print) — KIT DE MATRÍCULA A4
+       ======================================================================== */
+    #print-area {
+      display: none;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+
+    @media print {
+      :root,
+      html,
+      html[data-theme="dark"],
+      [data-theme="dark"] {
+        color-scheme: light !important;
+        --kitsune-bg: #ffffff !important;
+        --kitsune-surface: #ffffff !important;
+        --kitsune-text: #000000 !important;
+        --kitsune-text-muted: #333333 !important;
+        --kitsune-border: #cccccc !important;
+      }
+
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+
+      html,
+      html[data-theme="dark"],
+      body,
+      body.kitsune-shell-active {
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+        background-image: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        color: #000000 !important;
+        min-height: auto !important;
+      }
+
+      .no-print,
+      .kitsune-topbar,
+      #kitsune-shell-topbar,
+      .footer-kitsune,
+      #kitsune-shell-footer,
+      #main-content,
+      #modal-importar-edital {
+        display: none !important;
+      }
+
+      #print-area {
+        display: block !important;
+        width: 100%;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 12px;
+        color: #000000 !important;
+        background-color: #ffffff !important;
+      }
+
+      [data-theme="dark"] #print-area,
+      [data-theme="dark"] #print-area h1,
+      [data-theme="dark"] #print-area h2,
+      [data-theme="dark"] #print-area h3,
+      [data-theme="dark"] #print-area p,
+      [data-theme="dark"] #print-area li,
+      [data-theme="dark"] #print-area td,
+      [data-theme="dark"] #print-area th,
+      [data-theme="dark"] #print-area span,
+      [data-theme="dark"] #print-area div {
+        color: #000000 !important;
+      }
+
+      .kit-print-section {
+        display: none !important;
+      }
+
+      .kit-print-section.is-visible {
+        display: block !important;
+      }
+
+      .kit-print-section.is-visible.has-page-break {
+        page-break-before: always !important;
+        break-before: page !important;
+        padding-top: 4px;
+      }
+
+      /* Cabeçalho Institucional de Impressão */
+      .header-print {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        border-bottom: 2px solid #000;
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+      }
+
+      .header-content {
+        flex-grow: 1;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .header-text-default h2 {
+        font-size: 15px;
+        margin: 8px 0 0 0;
+        border: none;
+        font-weight: bold;
+        text-transform: uppercase;
+        color: #000 !important;
+      }
+
+      .photo-box {
+        width: 3cm;
+        height: 4cm;
+        border: 1px solid #000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background: #fff;
+        flex-shrink: 0;
+        margin-left: 10px;
+      }
+
+      .photo-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .section-title {
+        background-color: #f0f0f0 !important;
+        border: 1px solid #000;
+        padding: 5px 8px;
+        font-weight: bold;
+        margin-top: 12px;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+        color: #000 !important;
+      }
+
+      .data-row {
+        display: flex;
+        border-bottom: 1px solid #ccc;
+        padding: 4px 0;
+      }
+
+      .data-col {
+        flex: 1;
+        padding-right: 10px;
+      }
+
+      .data-label {
+        font-weight: bold;
+        display: block;
+        font-size: 10px;
+        color: #555 !important;
+      }
+
+      .data-value {
+        display: block;
+        font-size: 13px;
+        margin-top: 2px;
+        min-height: 15px;
+        color: #000 !important;
+      }
+
+      .signatures {
+        margin-top: 38px;
+        display: flex;
+        justify-content: space-between;
+        text-align: center;
+      }
+
+      .sig-line {
+        width: 45%;
+        border-top: 1px solid #000;
+        padding-top: 5px;
+        color: #000 !important;
+      }
+
+      .termo {
+        font-size: 10px;
+        text-align: center;
+        margin-top: 22px;
+        font-style: italic;
+        color: #000 !important;
+      }
+
+      .instrucao-corte {
+        font-size: 10px;
+        color: #555 !important;
+        text-align: center;
+        margin-bottom: 15px;
+        font-style: italic;
+      }
+
+      .historico-table th {
+        background-color: #f0f0f0 !important;
+        color: #000 !important;
+        font-weight: bold;
+        border: 1px solid #000 !important;
+        padding: 6px;
+      }
+
+      .historico-table td {
+        border: 1px solid #000;
+        padding: 6px;
+        font-size: 12px;
+        height: 25px;
+        vertical-align: middle;
+        color: #000 !important;
+        background-color: #fff !important;
+      }
+
+      /* Carteirinha Estudantil (Reaproveitada de alunos.html) */
+      .carteirinha-container {
+        width: 17cm;
+        height: 6.5cm;
+        border: 2px solid #333;
+        border-radius: 6px;
+        margin: 0 auto;
+        display: flex;
+        box-sizing: border-box;
+        background-color: #fff !important;
+        overflow: hidden;
+      }
+
+      .carteirinha-lado {
+        width: 50%;
+        height: 100%;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        background-color: #fff !important;
+      }
+
+      .carteirinha-frente {
+        border-right: 1px dashed #999;
+      }
+
+      .c-cabecalho {
+        background-color: #004494 !important;
+        color: #ffffff !important;
+        text-align: center;
+        padding: 6px 0;
+      }
+
+      .c-cabecalho h3,
+      [data-theme="dark"] #print-area .c-cabecalho h3 {
+        margin: 0;
+        font-size: 11px;
+        font-weight: bold;
+        text-transform: uppercase;
+        color: #ffffff !important;
+      }
+
+      .c-cabecalho h4,
+      [data-theme="dark"] #print-area .c-cabecalho h4 {
+        margin: 1px 0 0 0;
+        font-size: 9px;
+        font-weight: normal;
+        color: #eaf4fc !important;
+      }
+
+      .c-body-frente {
+        display: flex;
+        padding: 8px;
+        height: calc(100% - 30px);
+        box-sizing: border-box;
+        gap: 10px;
+      }
+
+      .c-coluna-foto {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 3cm;
+        flex-shrink: 0;
+      }
+
+      .c-foto-mini {
+        width: 3cm;
+        height: 4cm;
+        border: 1px solid #999;
+        background-color: #f9f9f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+
+      .c-foto-mini img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .c-validade {
+        font-size: 8px;
+        font-weight: bold;
+        color: #444 !important;
+        margin-top: 4px;
+        text-align: center;
+      }
+
+      .c-coluna-dados {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        overflow: hidden;
+      }
+
+      .c-nome {
+        font-size: 13px;
+        font-weight: 900;
+        color: #000 !important;
+        text-transform: uppercase;
+        line-height: 1.1;
+        margin-bottom: 6px;
+      }
+
+      .c-docs {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 6px;
+        border-bottom: 1px dotted #ccc;
+        padding-bottom: 4px;
+      }
+
+      .c-doc-item {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .c-lbl {
+        font-size: 8px;
+        color: #666 !important;
+        font-weight: bold;
+        text-transform: uppercase;
+      }
+
+      .c-val {
+        font-size: 11px;
+        font-weight: bold;
+        color: #222 !important;
+      }
+
+      .c-cursos-box {
+        margin-bottom: 6px;
+        flex-grow: 1;
+      }
+
+      .c-cursos-txt {
+        font-size: 10px;
+        font-weight: bold;
+        color: #004494 !important;
+        line-height: 1.2;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .c-alerta-box {
+        background-color: #fff0f0 !important;
+        border: 1px solid #ffcccc;
+        border-radius: 4px;
+        padding: 6px;
+        margin-top: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .c-alerta-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2px;
+        border-bottom: 1px solid #ffcccc;
+        padding-bottom: 2px;
+      }
+
+      .c-alerta-titulo {
+        font-size: 9px;
+        font-weight: bold;
+        color: #cc0000 !important;
+      }
+
+      .c-badge-sangue {
+        background-color: #cc0000 !important;
+        color: #ffffff !important;
+        padding: 2px 5px;
+        border-radius: 3px;
+        font-size: 9px;
+        font-weight: bold;
+      }
+
+      .c-alerta-linha {
+        font-size: 9px;
+        color: #333 !important;
+        line-height: 1.1;
+        display: flex;
+      }
+
+      .c-alerta-lbl {
+        font-weight: bold;
+        width: 55px;
+        flex-shrink: 0;
+      }
+
+      .c-alerta-val {
+        font-weight: normal;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .c-body-verso {
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        height: calc(100% - 30px);
+        box-sizing: border-box;
+      }
+
+      .c-assinaturas {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-top: auto;
+        margin-bottom: 15px;
+      }
+
+      .c-ass-bloco {
+        width: 90%;
+        text-align: center;
+        position: relative;
+      }
+
+      .c-ass-linha-container {
+        height: 1.5cm;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        position: relative;
+        margin-bottom: 3px;
+      }
+
+      .c-ass-linha {
+        border-bottom: 1px solid #000;
+        width: 100%;
+        position: absolute;
+        bottom: 0;
+        z-index: 0;
+      }
+
+      .c-ass-img {
+        max-height: 100%;
+        max-width: 100%;
+        z-index: 1;
+        position: relative;
+      }
+
+      .c-ass-texto {
+        font-size: 10px;
+        color: #111 !important;
+        font-weight: bold;
+        line-height: 1.2;
+      }
+
+      .c-ass-subtexto {
+        font-size: 9px;
+        color: #444 !important;
+      }
+
+      .c-barcode-container {
+        text-align: center;
+        margin-top: auto;
+        width: 100%;
+      }
+
+      .c-barcode-container svg {
+        max-height: 55px;
+        width: 95%;
+      }
+
+      /* Grade de Horários */
+      .grade-card {
+        border: 2px solid #0F2537;
+        border-radius: 8px;
+        padding: 16px;
+        margin-top: 12px;
+      }
+
+      .grade-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px 16px;
+        margin-top: 10px;
+      }
+
+      .grade-box {
+        border: 1px solid #bbb;
+        padding: 8px 10px;
+        border-radius: 4px;
+      }
+
+      /* Manual de Conduta + Canhoto Destacável */
+      .manual-body {
+        font-size: 12px;
+        line-height: 1.5;
+        text-align: justify;
+      }
+
+      .manual-body h3 {
+        font-size: 13px;
+        margin: 12px 0 4px;
+        text-transform: uppercase;
+      }
+
+      .manual-body ul {
+        margin: 4px 0 10px 18px;
+        padding: 0;
+      }
+
+      .manual-body li {
+        margin-bottom: 4px;
+      }
+
+      .canhoto-destacavel {
+        margin-top: 28px;
+        padding-top: 14px;
+        border-top: 2px dashed #333;
+        page-break-inside: avoid;
+      }
+
+      .canhoto-titulo {
+        text-align: center;
+        font-weight: bold;
+        font-size: 12px;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+      }
+    }
+  </style>
+</head>
+<body class="kitsune-auth-pending">
+
+  <main class="mat-workspace no-print" id="main-content">
+    <!-- Cabeçalho Operacional -->
+    <section class="glass-panel mat-hero" aria-label="Cabeçalho Matrícula Presencial">
+      <div>
+        <div class="mat-hero__eyebrow">
+          <span class="badge badge-accent">Kitsune Acadêmico</span>
+          <span class="badge badge-primary">Secretaria CCP &bull; Processo Seletivo &rarr; SGE</span>
+        </div>
+        <h1 class="mat-hero__title">Matrícula Presencial &amp; Conciliação de Dados</h1>
+        <p class="mat-hero__subtitle">
+          Cruze os candidatos aprovados do Processo Seletivo com a base oficial do CCP, concilie divergências por CPF e emita o kit completo de matrícula.
+        </p>
+      </div>
+
+      <div class="mat-hero__actions">
+        <button type="button" id="btnAbrirImportarEdital" class="btn-pill-orange admin-only" onclick="abrirModalImportacao()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Importar Cursos e Turmas do Edital para o SGE</span>
+        </button>
+
+        <a href="estacao-foto.html" class="btn-pill-secondary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span>Estação de Foto</span>
+        </a>
+
+        <button type="button" class="btn-pill-secondary" onclick="carregarTudo()" title="Sincronizar Seleção e SGE">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          <span>Atualizar</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Banner de Alerta Global (ex.: sessão Seleção ausente) -->
+    <div id="global-alert" class="alert-banner" role="alert"></div>
+
+    <!-- KPIs do Edital Selecionado -->
+    <section class="kpi-grid" aria-label="Indicadores do Edital">
+      <div class="kpi-card">
+        <span class="kpi-card__label">Aprovados / Classificados</span>
+        <span class="kpi-card__value" id="kpi-aprovados">0</span>
+        <span class="kpi-card__hint">Elegíveis neste edital</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-card__label">Aguardando Matrícula</span>
+        <span class="kpi-card__value" id="kpi-aguardando" style="color: var(--accent-color);">0</span>
+        <span class="kpi-card__hint">Pendentes de efetivação</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-card__label">Já Matriculados</span>
+        <span class="kpi-card__value" id="kpi-matriculados" style="color: var(--secondary-color);">0</span>
+        <span class="kpi-card__hint">Concluídos na secretaria</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-card__label">Turmas Sincronizadas no SGE</span>
+        <span class="kpi-card__value" id="kpi-turmas-sge">0 / 0</span>
+        <span class="kpi-card__hint">Turmas do edital importadas</span>
+      </div>
+    </section>
+
+    <!-- Barra de Filtros -->
+    <section class="glass-panel" aria-label="Seleção de Edital e Busca de Candidato">
+      <div class="filters-grid">
+        <div class="field">
+          <label for="selectEdital">Edital / Processo Seletivo</label>
+          <select id="selectEdital" class="select-ctrl" onchange="onEditalChange()">
+            <option value="">Carregando editais...</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="selectTurmaEdital">Turma do Edital</label>
+          <select id="selectTurmaEdital" class="select-ctrl" onchange="filtrarCandidatos()">
+            <option value="">Todas as turmas do edital</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="selectStatusFiltro">Situação</label>
+          <select id="selectStatusFiltro" class="select-ctrl" onchange="filtrarCandidatos()">
+            <option value="todos">Todos os aprovados</option>
+            <option value="aguardando">Aguardando Matrícula</option>
+            <option value="matriculado">Já Matriculados</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="buscaCandidato">Busca Rápida (CPF, Nome ou Protocolo)</label>
+          <input type="text" id="buscaCandidato" class="input-ctrl" placeholder="Digite nome, CPF ou protocolo..." oninput="filtrarCandidatos()">
+        </div>
+      </div>
+    </section>
+
+    <!-- Área Principal: Lista à Esquerda + Atendimento/Conciliação à Direita -->
+    <section class="mat-split">
+      <!-- Coluna Esquerda: Candidatos Aprovados -->
+      <div class="glass-panel cand-list-panel">
+        <div class="panel-head">
+          <h2>Candidatos Aprovados</h2>
+          <span class="panel-head__meta" id="cand-count-label">0 registros</span>
+        </div>
+        <div class="cand-scroll" id="cand-list-body">
+          <div class="atendimento-empty">Carregando candidatos do Processo Seletivo...</div>
+        </div>
+      </div>
+
+      <!-- Coluna Direita: Cruzamento, Conciliação e Kit de Impressão -->
+      <div class="glass-panel" id="atendimento-panel">
+        <div class="atendimento-empty" id="atendimento-placeholder">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="margin: 0 auto 0.6rem; opacity: 0.55;"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
+          <h3 style="margin: 0 0 0.3rem;">Selecione um Candidato Aprovado</h3>
+          <p style="margin: 0; font-size: 0.86rem;">
+            Clique em um candidato na lista ao lado para cruzar automaticamente o CPF com a tabela <code>alunos_ccp</code>, conciliar divergências e efetivar a matrícula.
+          </p>
+        </div>
+
+        <div id="atendimento-conteudo" style="display: none;"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Importar Cursos e Turmas do Edital para o SGE (Exclusivo Admin) -->
+  <div id="modal-importar-edital" class="modal-overlay no-print" role="dialog" aria-modal="true" aria-labelledby="modal-import-title" onclick="if(event.target === this) fecharModalImportacao();">
+    <div class="modal-card">
+      <div class="modal-card__head">
+        <h2 id="modal-import-title">Importar Cursos e Turmas do Edital para o SGE</h2>
+        <button type="button" class="btn-pill-secondary btn-xs" onclick="fecharModalImportacao()" aria-label="Fechar modal">&times; Fechar</button>
+      </div>
+      <div class="modal-card__body">
+        <div class="field">
+          <label for="importEditalSelect">Selecione o Edital de Origem (Kitsune Seleção)</label>
+          <select id="importEditalSelect" class="select-ctrl" onchange="renderPreviewImportacao()"></select>
+        </div>
+
+        <div id="import-feedback" class="alert-banner" role="status"></div>
+        <div id="import-preview-container"></div>
+      </div>
+      <div class="modal-card__foot">
+        <button type="button" class="btn-pill-secondary" onclick="fecharModalImportacao()">Cancelar</button>
+        <button type="button" id="btnConfirmarImportacao" class="btn-pill-orange" onclick="executarImportacaoEdital()">
+          Importar Novos Cursos e Turmas
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       ÁREA DE IMPRESSÃO ISOLADA (@media print) — KIT COMPLETO DE MATRÍCULA
+       ====================================================================== -->
+  <div id="print-area">
+    <!-- A) CARTEIRINHA DO ALUNO (3ª VIA / FRENTE + VERSO + JsBarcode) -->
+    <div id="kit-sec-carteirinha" class="kit-print-section">
+      <div class="instrucao-corte">Recorte na linha pontilhada e dobre ao meio para formar a carteirinha.</div>
+      <div class="carteirinha-container">
+        <div class="carteirinha-lado carteirinha-frente">
+          <div class="c-cabecalho"><h3>Prefeitura de Iguaba Grande</h3><h4>Centro de Capacitação Profissional</h4></div>
+          <div class="c-body-frente">
+            <div class="c-coluna-foto">
+              <div class="c-foto-mini"><img id="print-img-cart" src="" alt="Foto"></div>
+              <div class="c-validade" id="c-validade">Validade: 31/12/2026</div>
+            </div>
+            <div class="c-coluna-dados">
+              <div class="c-nome" id="c-nome"></div>
+              <div class="c-docs">
+                <div class="c-doc-item"><span class="c-lbl">CPF</span><span class="c-val" id="c-cpf"></span></div>
+                <div class="c-doc-item" style="text-align: right;"><span class="c-lbl">Nasc.</span><span class="c-val" id="c-nascimento"></span></div>
+              </div>
+              <div class="c-cursos-box"><span class="c-lbl">CURSOS / TURMAS ATIVOS</span><div class="c-cursos-txt" id="c-cursos-lista"></div></div>
+              <div class="c-alerta-box">
+                <div class="c-alerta-header"><span class="c-alerta-titulo">⚠ INFORMAÇÕES MÉDICAS</span><span class="c-badge-sangue" id="c-sangue-badge"></span></div>
+                <div class="c-alerta-linha"><span class="c-alerta-lbl">Alergias:</span><span class="c-alerta-val" id="c-alergia-cart"></span></div>
+                <div class="c-alerta-linha"><span class="c-alerta-lbl">Uso Med.:</span><span class="c-alerta-val" id="c-medicamento-cart"></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="carteirinha-lado carteirinha-verso">
+          <div class="c-cabecalho"><h3>Identificação Estudantil</h3><h4>Válido para o semestre vigente</h4></div>
+          <div class="c-body-verso">
+            <div class="c-barcode-container"><svg id="barcode"></svg></div>
+            <div class="c-assinaturas">
+              <div class="c-ass-bloco">
+                <div class="c-ass-linha-container">
+                  <img id="print-ass-img" class="c-ass-img" src="../assets/img/asseliz.png" alt="Assinatura">
+                  <div class="c-ass-linha"></div>
+                </div>
+                <div class="c-ass-texto">Elizetth dos Santos Peixoto</div><div class="c-ass-subtexto">Coordenadora do CCP</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B) FICHA CADASTRAL DO ALUNO (1ª VIA CCP) -->
+    <div id="kit-sec-ficha" class="kit-print-section">
+      <div class="header-print">
+        <div class="header-content">
+          <img id="print-cabecalho-ficha" src="../assets/img/image_773d3e.png" alt="Cabeçalho Institucional" style="max-width: 100%; max-height: 100px; display: block; margin: 0 auto;">
+          <div class="header-text-default"><h2>FICHA DE CADASTRO - CCP</h2></div>
+        </div>
+        <div class="photo-box"><img id="print-img-ficha" src="" alt="Foto"></div>
+      </div>
+
+      <div class="section-title">Dados do Cadastro</div>
+      <div class="data-row"><div class="data-col"><span class="data-label">CPF</span><span class="data-value" id="p-cpf"></span></div><div class="data-col"><span class="data-label">Data do Cadastro</span><span class="data-value" id="p-dataCadastro"></span></div></div>
+
+      <div class="section-title">Dados Pessoais</div>
+      <div class="data-row"><div class="data-col" style="flex: 2;"><span class="data-label">Nome Completo</span><span class="data-value" id="p-nome"></span></div></div>
+      <div class="data-row"><div class="data-col"><span class="data-label">Data de Nascimento</span><span class="data-value" id="p-nascimento"></span></div><div class="data-col"><span class="data-label">Sexo</span><span class="data-value" id="p-sexo"></span></div></div>
+
+      <div class="section-title">Dados de Contato e Endereço</div>
+      <div class="data-row"><div class="data-col"><span class="data-label">Telefone</span><span class="data-value" id="p-telefone"></span></div><div class="data-col"><span class="data-label">E-mail</span><span class="data-value" id="p-email"></span></div></div>
+      <div class="data-row"><div class="data-col" style="flex: 2;"><span class="data-label">Logradouro</span><span class="data-value" id="p-logradouro"></span></div><div class="data-col"><span class="data-label">Bairro</span><span class="data-value" id="p-bairro"></span></div></div>
+      <div class="data-row"><div class="data-col"><span class="data-label">CEP</span><span class="data-value" id="p-cep"></span></div><div class="data-col"><span class="data-label">Cidade</span><span class="data-value" id="p-cidade"></span></div><div class="data-col"><span class="data-label">Referência</span><span class="data-value" id="p-referencia"></span></div></div>
+
+      <div class="section-title">Escolaridade</div>
+      <div class="data-row"><div class="data-col"><span class="data-label">Nível Selecionado</span><span class="data-value" id="p-escolaridade"></span></div></div>
+
+      <div class="section-title">Informações de Saúde e Sociais</div>
+      <div class="data-row"><div class="data-col"><span class="data-label">Tipo Sanguíneo</span><span class="data-value" id="p-tipoSanguineo"></span></div><div class="data-col"><span class="data-label">CadÚnico / NIS</span><span class="data-value" id="p-cadunico"></span></div></div>
+      <div class="data-row"><div class="data-col"><span class="data-label">Alergias</span><span class="data-value" id="p-alergia"></span></div><div class="data-col"><span class="data-label">Medicamentos</span><span class="data-value" id="p-medicamento"></span></div></div>
+
+      <div class="section-title">Informações Adicionais</div>
+      <div class="data-row"><div class="data-col"><span class="data-label">Observações Gerais</span><span class="data-value" id="p-observacoes"></span></div></div>
+
+      <div class="termo">Ao assinar este formulário, declaro que as informações são verdadeiras.</div>
+      <div class="signatures"><div class="sig-line">Assinatura do Aluno</div><div class="sig-line">Assinatura do Funcionário</div></div>
+    </div>
+
+    <!-- C) HISTÓRICO NO CCP (2ª VIA) -->
+    <div id="kit-sec-historico" class="kit-print-section">
+      <div class="header-print">
+        <div class="header-content">
+          <img id="print-cabecalho-historico" src="../assets/img/image_773d3e.png" alt="Cabeçalho Institucional" style="max-width: 100%; max-height: 100px; display: block; margin: 0 auto;">
+          <div class="header-text-default"><h2>HISTÓRICO DO ALUNO - CCP</h2></div>
+        </div>
+      </div>
+
+      <div class="section-title">Dados do Aluno</div>
+      <div class="data-row"><div class="data-col" style="flex: 2;"><span class="data-label">Nome Completo</span><span class="data-value" id="h-nome"></span></div></div>
+      <div class="data-row">
+        <div class="data-col"><span class="data-label">CPF</span><span class="data-value" id="h-cpf"></span></div>
+        <div class="data-col"><span class="data-label">Telefone</span><span class="data-value" id="h-telefone"></span></div>
+        <div class="data-col"><span class="data-label">E-mail</span><span class="data-value" id="h-email"></span></div>
+      </div>
+
+      <div class="section-title">Desempenho Acadêmico (Cursos e Turmas)</div>
+      <table class="historico-table" style="width: 100%; margin-top: 10px; border-collapse: collapse;">
+        <thead>
+          <tr>
+            <th style="border: 1px solid #000; padding: 5px; text-align: left; font-size: 11px; width: 40%;">Curso / Turma</th>
+            <th style="border: 1px solid #000; padding: 5px; text-align: center; font-size: 11px; width: 20%;">Frequência (%)</th>
+            <th style="border: 1px solid #000; padding: 5px; text-align: center; font-size: 11px; width: 20%;">Média das Notas</th>
+            <th style="border: 1px solid #000; padding: 5px; text-align: center; font-size: 11px; width: 20%;">Situação</th>
+          </tr>
+        </thead>
+        <tbody id="h-cursos-tbody"></tbody>
+      </table>
+
+      <div class="termo" style="margin-top: 30px;">Declaramos para os devidos fins que o aluno supracitado possui os registros acadêmicos acima detalhados, sujeitos a preenchimento e verificação da coordenação.</div>
+
+      <div style="margin-top: 60px; display: flex; justify-content: center;">
+        <div style="width: 50%; border-top: 1px solid #000; padding-top: 5px; text-align: center; font-size: 12px; font-weight: bold;">
+          Assinatura da Coordenação
+        </div>
+      </div>
+    </div>
+
+    <!-- D) GRADE DE DIAS E HORÁRIOS DO CURSO/TURMA -->
+    <div id="kit-sec-grade" class="kit-print-section">
+      <div class="header-print">
+        <div class="header-content">
+          <img src="../assets/img/image_773d3e.png" alt="Cabeçalho Institucional" style="max-width: 100%; max-height: 100px; display: block; margin: 0 auto;">
+          <div class="header-text-default"><h2>COMPROVANTE DE MATRÍCULA &amp; GRADE DE HORÁRIOS</h2></div>
+        </div>
+      </div>
+
+      <div class="grade-card">
+        <div class="section-title" style="margin-top: 0;">Identificação do Aluno Matriculado</div>
+        <div class="data-row">
+          <div class="data-col" style="flex: 2;"><span class="data-label">Nome do Aluno</span><span class="data-value" id="g-nome"></span></div>
+          <div class="data-col"><span class="data-label">CPF</span><span class="data-value" id="g-cpf"></span></div>
+        </div>
+
+        <div class="section-title">Dados da Turma e Calendário de Aulas</div>
+        <div class="grade-grid">
+          <div class="grade-box"><span class="data-label">Curso</span><span class="data-value" id="g-curso"></span></div>
+          <div class="grade-box"><span class="data-label">Turma</span><span class="data-value" id="g-turma"></span></div>
+          <div class="grade-box"><span class="data-label">Turno</span><span class="data-value" id="g-turno"></span></div>
+          <div class="grade-box"><span class="data-label">Dias da Semana</span><span class="data-value" id="g-dias"></span></div>
+          <div class="grade-box"><span class="data-label">Horário das Aulas</span><span class="data-value" id="g-horario"></span></div>
+          <div class="grade-box"><span class="data-label">Instrutor(a)</span><span class="data-value" id="g-instrutor"></span></div>
+          <div class="grade-box"><span class="data-label">Data de Início</span><span class="data-value" id="g-inicio"></span></div>
+          <div class="grade-box"><span class="data-label">Previsão de Término</span><span class="data-value" id="g-termino"></span></div>
+        </div>
+
+        <p style="margin-top: 14px; font-size: 11px; line-height: 1.45;">
+          <strong>Importante:</strong> Guarde este cartão informativo para conferir os dias e horários das suas aulas.
+          Em caso de impossibilidade de comparecimento, comunique imediatamente à Secretaria do Centro de Capacitação Profissional (CCP).
+        </p>
+      </div>
+    </div>
+
+    <!-- E) MANUAL DE CONDUTA DO ALUNO + TERMO DE CIÊNCIA -->
+    <div id="kit-sec-manual" class="kit-print-section">
+      <div class="header-print">
+        <div class="header-content">
+          <img src="../assets/img/image_773d3e.png" alt="Cabeçalho Institucional" style="max-width: 100%; max-height: 100px; display: block; margin: 0 auto;">
+          <div class="header-text-default"><h2>MANUAL DE CONDUTA DO ALUNO — CCP</h2></div>
+        </div>
+      </div>
+
+      <div class="manual-body">
+        <!-- INSERIR TEXTO OFICIAL DO MANUAL DE CONDUTA AQUI -->
+        <p style="font-size: 11px; font-style: italic; margin-bottom: 10px;">
+          (Texto provisório de referência institucional — substituir pelo regulamento oficial homologado pela SDETR / CCP.)
+        </p>
+
+        <h3>1. Frequência, Pontualidade e Justificativas</h3>
+        <ul>
+          <li>A frequência mínima obrigatória para certificação é de 75% (setenta e cinco por cento) da carga horária total do curso.</li>
+          <li>O aluno deve comparecer pontualmente no horário definido para a sua turma, respeitando os intervalos estabelecidos pelo instrutor.</li>
+          <li>Ausências justificadas (atestados médicos ou declarações formais) devem ser apresentadas à Secretaria do CCP no prazo máximo de 48 horas.</li>
+        </ul>
+
+        <h3>2. Convivência, Respeito e Segurança</h3>
+        <ul>
+          <li>Manter postura respeitosa com instrutores, servidores da secretaria, colegas e visitantes nas dependências do CCP.</li>
+          <li>Zelar pela limpeza, organização e integridade dos equipamentos, ferramentas, insumos e mobiliário das salas e oficinas.</li>
+          <li>Utilizar obrigatoriamente os Equipamentos de Proteção Individual (EPIs) e vestimentas adequadas sempre que exigido pelas aulas práticas.</li>
+        </ul>
+
+        <h3>3. Uso de Celular, Identificação e Materiais</h3>
+        <ul>
+          <li>Portar a carteirinha estudantil do CCP para identificação e acesso às dependências da unidade.</li>
+          <li>Manter aparelhos celulares em modo silencioso durante as aulas, utilizando-os apenas quando autorizado para fins pedagógicos.</li>
+          <li>Não é permitido retirar equipamentos, apostilas ou insumos patrimoniados sem autorização expressa da coordenação.</li>
+        </ul>
+
+        <h3>4. Desligamento e Penalidades</h3>
+        <ul>
+          <li>O descumprimento reiterado das normas de convivência ou faltas consecutivas não justificadas poderá resultar em advertência ou cancelamento da matrícula, conforme regimento interno do CCP.</li>
+        </ul>
+        <!-- FIM DO TEXTO OFICIAL DO MANUAL DE CONDUTA -->
+      </div>
+
+      <div class="canhoto-destacavel">
+        <div class="canhoto-titulo">Termo de Ciência e Recebimento do Manual de Conduta (Via da Secretaria)</div>
+        <div class="data-row">
+          <div class="data-col" style="flex: 2;"><span class="data-label">Nome do Aluno</span><span class="data-value" id="m-nome"></span></div>
+          <div class="data-col"><span class="data-label">CPF</span><span class="data-value" id="m-cpf"></span></div>
+        </div>
+        <div class="data-row">
+          <div class="data-col" style="flex: 2;"><span class="data-label">Curso / Turma</span><span class="data-value" id="m-curso-turma"></span></div>
+          <div class="data-col"><span class="data-label">Data</span><span class="data-value" id="m-data"></span></div>
+        </div>
+        <p style="font-size: 10.5px; margin: 8px 0 0; line-height: 1.4;">
+          Declaro que recebi as orientações e tomei ciência das normas do Manual de Conduta do Aluno do Centro de Capacitação Profissional (CCP) de Iguaba Grande.
+        </p>
+        <div style="margin-top: 34px; display: flex; justify-content: center;">
+          <div style="width: 68%; border-top: 1px solid #000; padding-top: 4px; text-align: center; font-size: 11px;">
+            Assinatura do Aluno
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const supaSge = window.kitsuneSgeClient;
+      const supaSel = window.kitsuneSelecaoClient;
+
+      const BAIRROS_IGUABA = [
+        'Balneário dos Signos', 'Canellas City', 'Centro', 'Cidade Nova', 'Coqueiros',
+        'Estação', 'Igarapiapunha', 'Iguaba Pequena', 'Jardim Solares', 'Lagoinha',
+        'Laguna Azul', 'Nova Iguaba', 'Parque dos Desejos', 'Parque Tamariz', 'Pedreira',
+        'Sapeatiba Mirim', 'São Miguel', 'Ubás', 'União', 'Vila dos Coqueiros', 'Vila Nova'
+      ];
+
+      const ESCOLARIDADES = [
+        'Ensino Fundamental Incompleto',
+        'Ensino Fundamental Completo',
+        'Ensino Médio Incompleto',
+        'Ensino Médio Completo',
+        'Ensino Superior Incompleto',
+        'Ensino Superior Completo'
+      ];
+
+      const TIPOS_SANGUINEOS = ['Não Informado', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+
+      const CAMPOS_CONCILIACAO = [
+        { key: 'nome', label: 'Nome Completo', type: 'text', normType: 'text' },
+        { key: 'nascimento', label: 'Data de Nascimento', type: 'date', normType: 'date' },
+        { key: 'sexo', label: 'Sexo', type: 'select', options: ['', 'Masculino', 'Feminino', 'Outro'], normType: 'text' },
+        { key: 'telefone', label: 'Telefone / WhatsApp', type: 'tel', normType: 'digits' },
+        { key: 'email', label: 'E-mail', type: 'email', normType: 'text' },
+        { key: 'escolaridade', label: 'Escolaridade', type: 'select', options: [''].concat(ESCOLARIDADES), normType: 'text' },
+        { key: 'cep', label: 'CEP', type: 'cep', normType: 'digits' },
+        { key: 'cidade', label: 'Cidade', type: 'text', normType: 'text' },
+        { key: 'bairro', label: 'Bairro', type: 'select', options: [''].concat(BAIRROS_IGUABA), normType: 'text' },
+        { key: 'logradouro', label: 'Logradouro', type: 'text', normType: 'text' },
+        { key: 'referencia', label: 'Ponto de Referência', type: 'text', normType: 'text' },
+        { key: 'tipo_sanguineo', label: 'Tipo Sanguíneo', type: 'select', options: TIPOS_SANGUINEOS, normType: 'text' },
+        { key: 'cadunico', label: 'CadÚnico / NIS', type: 'text', normType: 'text' },
+        { key: 'alergia', label: 'Alergias', type: 'text', normType: 'text' },
+        { key: 'medicamento', label: 'Medicamentos', type: 'text', normType: 'text' }
+      ];
+
+      const state = {
+        user: null,
+        role: 'Operacional',
+        processos: [],
+        selCursos: [],
+        selTurmas: [],
+        selInscricoes: [],
+        sgeCursos: [],
+        sgeTurmas: [],
+        selectedEditalId: '',
+        filteredCandidatos: [],
+        selectedInsc: null,
+        selectedTurmaSel: null,
+        selectedTurmaSge: null,
+        alunoExistente: null,
+        currentFotoUrl: '',
+        reconcileValues: {},
+        reconcileSource: {},
+        divergentKeys: new Set(),
+        isSaving: false,
+        lastEnrolledAluno: null
+      };
+
+      const KA = window.KitsuneAcademico;
+
+      function escapeHtml(v) {
+        return KA.escapeHtml(v);
+      }
+
+      function norm(v) {
+        return KA.normalizarTexto(v);
+      }
+
+      function digits(v) {
+        return KA.onlyDigits(v);
+      }
+
+      function maskPhone(v) {
+        const d = digits(v).slice(0, 11);
+        if (d.length <= 2) return d;
+        if (d.length <= 6) return d.replace(/(\d{2})(\d+)/, '($1) $2');
+        if (d.length <= 10) return d.replace(/(\d{2})(\d{4})(\d+)/, '($1) $2-$3');
+        return d.replace(/(\d{2})(\d{5})(\d+)/, '($1) $2-$3');
+      }
+
+      function maskCEP(v) {
+        const d = digits(v).slice(0, 8);
+        if (d.length <= 2) return d;
+        if (d.length <= 5) return d.replace(/(\d{2})(\d+)/, '$1.$2');
+        return d.replace(/(\d{2})(\d{3})(\d+)/, '$1.$2-$3');
+      }
+
+      function toISODate(raw) {
+        const s = String(raw || '').trim();
+        if (!s) return '';
+        if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+        const br = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+        if (br) return br[3] + '-' + br[2] + '-' + br[1];
+        return '';
+      }
+
+      function toBRDate(raw) {
+        const s = String(raw || '').trim();
+        if (!s) return '';
+        const iso = toISODate(s);
+        if (iso) {
+          const p = iso.split('-');
+          return p[2] + '/' + p[1] + '/' + p[0];
+        }
+        return s;
+      }
+
+      function showGlobalAlert(msg, type) {
+        const el = document.getElementById('global-alert');
+        if (!el) return;
+        if (!msg) {
+          el.className = 'alert-banner';
+          el.innerHTML = '';
+          return;
+        }
+        el.className = 'alert-banner is-visible alert-banner--' + (type || 'warning');
+        el.innerHTML = '<span>' + escapeHtml(msg) + '</span>';
+      }
+
+      async function fetchAllPaginated(client, tableName, selectCols, orderCol) {
+        const PAGE = 1000;
+        let from = 0;
+        let all = [];
+        while (true) {
+          let q = client.from(tableName).select(selectCols).range(from, from + PAGE - 1);
+          if (orderCol) {
+            q = q.order(orderCol.col, { ascending: Boolean(orderCol.asc) });
+          }
+          const res = await q;
+          if (res.error) return { data: null, error: res.error };
+          const rows = Array.isArray(res.data) ? res.data : [];
+          all = all.concat(rows);
+          if (rows.length < PAGE) break;
+          from += PAGE;
+        }
+        return { data: all, error: null };
+      }
+
+      function isMatriculado(statusRaw) {
+        return norm(statusRaw).includes('matricul');
+      }
+
+      function isAprovadoOuClassificado(statusRaw) {
+        const st = norm(statusRaw);
+        if (!st) return false;
+        if (st.includes('indefer') || st.includes('cancel') || st.includes('reprov') || st.includes('desist') || st.includes('reserva') || st.includes('espera')) {
+          return false;
+        }
+        return st.includes('classific') || st.includes('aprov') || st.includes('confirm');
+      }
+
+      function isElegivelMatricula(insc) {
+        const st = insc ? insc.status : '';
+        return isMatriculado(st) || isAprovadoOuClassificado(st);
+      }
+
+      function formatTurmaIdentificadorParaSge(t) {
+        if (!t) return '';
+        const base = String(t.identificador || '').trim();
+        if (base) {
+          // Padroniza código de turma mantendo turno/horário/dia existentes
+          const idxPar = base.indexOf('(');
+          if (idxPar !== -1) {
+            const left = base.slice(0, idxPar).trim();
+            const right = base.slice(idxPar).trim();
+            const codFmt = KA.formatarIdentificadorTurmaExibicao(left);
+            return codFmt ? (codFmt + ' ' + right) : base;
+          }
+          return KA.formatarIdentificadorTurmaExibicao(base) || base;
+        }
+        const turno = String(t.turno || '').trim();
+        const dia = String(t.dia_semana || '').trim();
+        const horario = String(t.horario || '').trim();
+        if (horario) return 'TURMA 01 (' + turno + ' • ' + horario + ' - ' + dia + ')';
+        return 'TURMA 01 (' + turno + ' - ' + dia + ')';
+      }
+
+      function extractHorarioFromTurma(t) {
+        if (!t) return '';
+        if (t.horario && String(t.horario).trim()) return String(t.horario).trim();
+        const m = String(t.identificador || '').match(/(\d{1,2}:\d{2}\s*(?:às|as|a|-)\s*\d{1,2}:\d{2})/i);
+        return m && m[1] ? m[1].replace(/\s*(?:as|a|-)\s*/i, ' às ').replace(/\s+/g, ' ').trim() : '';
+      }
+
+      function findMatchingSgeTurma(turmaSel) {
+        if (!turmaSel) return null;
+        const cursoNome = String(turmaSel.curso_nome || '').trim();
+        const identFmt = formatTurmaIdentificadorParaSge(turmaSel);
+        const identNorm = KA.normalizarIdentificadorTurmaComparacao(identFmt);
+        const identRawNorm = KA.normalizarIdentificadorTurmaComparacao(turmaSel.identificador || '');
+
+        const exact = state.sgeTurmas.find(function (st) {
+          if (norm(st.curso_nome) !== norm(cursoNome)) return false;
+          const stNorm = KA.normalizarIdentificadorTurmaComparacao(st.identificador || '');
+          return stNorm === identNorm || stNorm === identRawNorm;
+        });
+        if (exact) return exact;
+
+        return KA.localizarTurma(cursoNome, turmaSel.identificador || identFmt, state.sgeTurmas, null);
+      }
+
+      function getInscField(insc, primary, fallback) {
+        if (!insc) return '';
+        if (insc[primary] !== undefined && insc[primary] !== null && String(insc[primary]).trim() !== '') {
+          return String(insc[primary]).trim();
+        }
+        if (fallback && insc[fallback] !== undefined && insc[fallback] !== null && String(insc[fallback]).trim() !== '') {
+          return String(insc[fallback]).trim();
+        }
+        return '';
+      }
+
+      function buildValorComparacao(key, rawVal, normType) {
+        if (normType === 'date') return toISODate(rawVal);
+        if (normType === 'digits') return digits(rawVal);
+        return norm(rawVal);
+      }
+
+      function extractRawValueFromSge(aluno, key) {
+        if (!aluno) return '';
+        if (key === 'nascimento') return toISODate(aluno.nascimento || '');
+        if (key === 'telefone') return maskPhone(aluno.telefone || '');
+        if (key === 'cep') return maskCEP(aluno.cep || '');
+        return aluno[key] != null ? String(aluno[key]).trim() : '';
+      }
+
+      function extractRawValueFromInsc(insc, key) {
+        if (!insc) return '';
+        if (key === 'nome') return getInscField(insc, 'nome', 'nome_completo');
+        if (key === 'nascimento') return toISODate(insc.data_nascimento || insc.nascimento || '');
+        if (key === 'telefone') return maskPhone(insc.telefone || '');
+        if (key === 'cep') return maskCEP(insc.cep || '');
+        if (key === 'referencia') return getInscField(insc, 'referencia', 'ponto_referencia');
+        if (key === 'cidade') return insc.cidade ? String(insc.cidade).trim() : 'Iguaba Grande';
+        if (key === 'tipo_sanguineo') return insc.tipo_sanguineo ? String(insc.tipo_sanguineo).trim() : 'Não Informado';
+        if (key === 'cadunico') return insc.cadunico ? String(insc.cadunico).trim() : 'Não';
+        if (key === 'alergia') return insc.alergia ? String(insc.alergia).trim() : 'Não';
+        if (key === 'medicamento') return insc.medicamento ? String(insc.medicamento).trim() : 'Não';
+        return insc[key] != null ? String(insc[key]).trim() : '';
+      }
+
+      async function registrarAuditoriaSge(acao, registroId, detalhesObj) {
+        if (!supaSge) return;
+        try {
+          const userId = state.user ? state.user.id : null;
+          const payload = {
+            usuario_id: userId,
+            tabela_afetada: acao === 'IMPORTACAO_EDITAL_SGE' ? 'turmas' : 'alunos_ccp',
+            acao: acao,
+            registro_id: registroId ? String(registroId) : null,
+            detalhes: JSON.stringify({
+              usuario_email: state.user ? state.user.email : null,
+              perfil: state.role,
+              ...(detalhesObj || {})
+            })
+          };
+          const res = await supaSge.from('logs_auditoria').insert(payload);
+          if (res && res.error) {
+            await supaSge.from('logs_auditoria').insert({
+              usuario_id: userId,
+              tabela_afetada: payload.tabela_afetada,
+              acao: acao,
+              registro_id: payload.registro_id
+            });
+          }
+        } catch (_) {}
+      }
+
+      // --- Inicialização ---
+      document.addEventListener('DOMContentLoaded', function () {
+        window.KitsuneShell.init({
+          activeModule: 'secretaria',
+          allowedRoles: ['Admin', 'Operacional'],
+          onReady: async function (ctx) {
+            state.user = ctx.user;
+            state.role = ctx.effectiveRole || 'Operacional';
+            await carregarTudo();
+          }
+        });
+      });
+
+      window.carregarTudo = async function () {
+        showGlobalAlert('', '');
+        if (!supaSge || !supaSel) {
+          showGlobalAlert('Clientes Supabase indisponíveis. Verifique sua conexão e recarregue a página.', 'error');
+          return;
+        }
+
+        try {
+          const selSessionRes = supaSel.auth ? await supaSel.auth.getSession().catch(function () { return null; }) : null;
+          const hasSelSession = Boolean(selSessionRes && selSessionRes.data && selSessionRes.data.session);
+
+          const [
+            procRes,
+            selCursosRes,
+            selTurmasRes,
+            selInscRes,
+            sgeCursosRes,
+            sgeTurmasRes
+          ] = await Promise.all([
+            supaSel.from('processos_seletivos').select('*').order('created_at', { ascending: false }),
+            supaSel.from('cursos').select('*').order('nome', { ascending: true }),
+            fetchAllPaginated(supaSel, 'turmas', '*', { col: 'id', asc: true }),
+            fetchAllPaginated(supaSel, 'inscricoes', '*', { col: 'created_at', asc: false }),
+            supaSge.from('cursos').select('*').order('nome', { ascending: true }),
+            fetchAllPaginated(supaSge, 'turmas', '*', { col: 'curso_nome', asc: true })
+          ]);
+
+          if (procRes.error || selTurmasRes.error || selInscRes.error) {
+            const errTxt = (procRes.error || selTurmasRes.error || selInscRes.error).message;
+            showGlobalAlert(
+              (hasSelSession ? '' : 'Sessão não sincronizada com o banco Processo Seletivo. Refaça o login pelo Painel Principal (../index.html). ') +
+              'Detalhe: ' + errTxt,
+              'warning'
+            );
+          }
+
+          if (sgeCursosRes.error || sgeTurmasRes.error) {
+            showGlobalAlert('Erro ao consultar cursos/turmas do SGE: ' + (sgeCursosRes.error || sgeTurmasRes.error).message, 'error');
+          }
+
+          state.processos = Array.isArray(procRes.data) ? procRes.data : [];
+          state.selCursos = Array.isArray(selCursosRes.data) ? selCursosRes.data : [];
+          state.selTurmas = Array.isArray(selTurmasRes.data) ? selTurmasRes.data : [];
+          state.selInscricoes = Array.isArray(selInscRes.data) ? selInscRes.data : [];
+          state.sgeCursos = Array.isArray(sgeCursosRes.data) ? sgeCursosRes.data : [];
+          state.sgeTurmas = Array.isArray(sgeTurmasRes.data) ? sgeTurmasRes.data : [];
+
+          if (!hasSelSession && state.processos.length === 0) {
+            showGlobalAlert(
+              'Nenhuma sessão ativa no banco do Processo Seletivo. Saia e entre novamente pelo Painel Principal (../index.html) para liberar a leitura de candidatos.',
+              'warning'
+            );
+          }
+
+          popularSelectEditais();
+          onEditalChange();
+        } catch (err) {
+          console.error('[Kitsune Matrícula] Falha ao carregar dados:', err);
+          showGlobalAlert('Falha inesperada ao carregar dados: ' + (err.message || err), 'error');
+        }
+      };
+
+      function sortProcessos(list) {
+        return list.slice().sort(function (a, b) {
+          const aAtivo = ['ativo', 'em andamento', 'aberto', 'vigente'].includes(norm(a.status)) ? 0 : 1;
+          const bAtivo = ['ativo', 'em andamento', 'aberto', 'vigente'].includes(norm(b.status)) ? 0 : 1;
+          if (aAtivo !== bAtivo) return aAtivo - bAtivo;
+          return (Date.parse(b.created_at || 0) || 0) - (Date.parse(a.created_at || 0) || 0);
+        });
+      }
+
+      function popularSelectEditais() {
+        const sel = document.getElementById('selectEdital');
+        const selImport = document.getElementById('importEditalSelect');
+        const sorted = sortProcessos(state.processos);
+
+        if (sorted.length === 0) {
+          sel.innerHTML = '<option value="">Nenhum processo seletivo encontrado</option>';
+          if (selImport) selImport.innerHTML = '<option value="">Nenhum edital disponível</option>';
+          state.selectedEditalId = '';
+          return;
+        }
+
+        const optionsHtml = sorted.map(function (p) {
+          const rotulo = (p.codigo ? p.codigo + ' — ' : '') + (p.titulo || 'Processo Seletivo') + (p.status ? ' (' + p.status + ')' : '');
+          return '<option value="' + escapeHtml(String(p.id)) + '">' + escapeHtml(rotulo) + '</option>';
+        }).join('');
+
+        const prev = state.selectedEditalId;
+        sel.innerHTML = optionsHtml;
+        if (prev && sorted.some(function (p) { return String(p.id) === String(prev); })) {
+          sel.value = prev;
+        } else {
+          sel.value = String(sorted[0].id);
+        }
+        state.selectedEditalId = sel.value;
+
+        if (selImport) {
+          selImport.innerHTML = optionsHtml;
+          selImport.value = state.selectedEditalId;
+        }
+      }
+
+      function getTurmasDoEdital(editalId) {
+        if (!editalId) return state.selTurmas;
+        return state.selTurmas.filter(function (t) {
+          return String(t.processo_seletivo_id || '') === String(editalId);
+        });
+      }
+
+      window.onEditalChange = function () {
+        const sel = document.getElementById('selectEdital');
+        state.selectedEditalId = sel ? sel.value : '';
+
+        const turmasEdital = getTurmasDoEdital(state.selectedEditalId);
+        const selTurma = document.getElementById('selectTurmaEdital');
+        if (selTurma) {
+          selTurma.innerHTML = '<option value="">Todas as turmas do edital</option>' +
+            turmasEdital.map(function (t) {
+              return '<option value="' + escapeHtml(String(t.id)) + '">' + escapeHtml((t.curso_nome || '') + ' — ' + (t.identificador || '')) + '</option>';
+            }).join('');
+        }
+
+        // Atualiza KPI de turmas sincronizadas no SGE
+        let sincCount = 0;
+        turmasEdital.forEach(function (t) {
+          if (findMatchingSgeTurma(t)) sincCount++;
+        });
+        const kpiTurmasEl = document.getElementById('kpi-turmas-sge');
+        if (kpiTurmasEl) {
+          kpiTurmasEl.textContent = sincCount + ' / ' + turmasEdital.length;
+        }
+
+        filtrarCandidatos();
+      };
+
+      window.filtrarCandidatos = function () {
+        const turmasEdital = getTurmasDoEdital(state.selectedEditalId);
+        const turmasMap = new Map(turmasEdital.map(function (t) { return [String(t.id), t]; }));
+
+        const elegiveisEdital = state.selInscricoes.filter(function (insc) {
+          if (state.selectedEditalId && !turmasMap.has(String(insc.turma_id))) return false;
+          return isElegivelMatricula(insc);
+        });
+
+        let aguardandoCount = 0;
+        let matriculadoCount = 0;
+        elegiveisEdital.forEach(function (i) {
+          if (isMatriculado(i.status)) matriculadoCount++;
+          else aguardandoCount++;
+        });
+
+        document.getElementById('kpi-aprovados').textContent = String(elegiveisEdital.length);
+        document.getElementById('kpi-aguardando').textContent = String(aguardandoCount);
+        document.getElementById('kpi-matriculados').textContent = String(matriculadoCount);
+
+        const turmaFiltro = document.getElementById('selectTurmaEdital').value;
+        const statusFiltro = document.getElementById('selectStatusFiltro').value;
+        const qRaw = document.getElementById('buscaCandidato').value.trim();
+        const qNorm = norm(qRaw);
+        const qDigits = digits(qRaw);
+
+        state.filteredCandidatos = elegiveisEdital.filter(function (insc) {
+          if (turmaFiltro && String(insc.turma_id) !== String(turmaFiltro)) return false;
+          const jaMat = isMatriculado(insc.status);
+          if (statusFiltro === 'aguardando' && jaMat) return false;
+          if (statusFiltro === 'matriculado' && !jaMat) return false;
+
+          if (qRaw) {
+            const nome = norm(getInscField(insc, 'nome', 'nome_completo'));
+            const cpfNorm = norm(insc.cpf);
+            const cpfDig = digits(insc.cpf);
+            const proto = norm(insc.protocolo);
+            const matchTxt = nome.includes(qNorm) || cpfNorm.includes(qNorm) || proto.includes(qNorm);
+            const matchDig = qDigits.length >= 3 && cpfDig.includes(qDigits);
+            if (!matchTxt && !matchDig) return false;
+          }
+          return true;
+        });
+
+        renderListaCandidatos(turmasMap);
+      };
+
+      function renderListaCandidatos(turmasMap) {
+        const container = document.getElementById('cand-list-body');
+        const countEl = document.getElementById('cand-count-label');
+        const list = state.filteredCandidatos;
+        if (countEl) countEl.textContent = list.length + (list.length === 1 ? ' candidato' : ' candidatos');
+
+        if (list.length === 0) {
+          container.innerHTML =
+            '<div class="atendimento-empty">' +
+            '<strong>Nenhum candidato aprovado encontrado.</strong>' +
+            '<p style="margin:0.35rem 0 0;font-size:0.82rem;">Verifique o edital selecionado, o status das inscrições (<code>Classificado</code>/<code>Aprovado</code>/<code>Matriculado</code>) ou o termo de busca.</p>' +
+            '</div>';
+          return;
+        }
+
+        container.innerHTML = list.map(function (insc) {
+          const turma = turmasMap.get(String(insc.turma_id)) || state.selTurmas.find(function (t) { return String(t.id) === String(insc.turma_id); });
+          const nome = getInscField(insc, 'nome', 'nome_completo') || 'Sem nome';
+          const cpfFmt = KA.maskCPF(insc.cpf || '') || (insc.cpf || '—');
+          const jaMat = isMatriculado(insc.status);
+          const isSel = state.selectedInsc && String(state.selectedInsc.id) === String(insc.id);
+          const pillCls = jaMat ? 'status-pill--matriculado' : 'status-pill--aguardando';
+          const pillLabel = jaMat ? 'Matriculado' : 'Aguardando Matrícula';
+
+          return '<button type="button" class="cand-item' + (isSel ? ' is-selected' : '') + '" onclick="selecionarCandidato(\'' + escapeHtml(String(insc.id)) + '\')">' +
+            '  <div class="cand-item__top">' +
+            '    <span class="cand-item__nome">' + escapeHtml(nome) + '</span>' +
+            '    <span class="status-pill ' + pillCls + '">' + escapeHtml(pillLabel) + '</span>' +
+            '  </div>' +
+            '  <div class="cand-item__meta">' +
+            '    <span>CPF: <strong>' + escapeHtml(cpfFmt) + '</strong></span>' +
+            '    <span>Proto: ' + escapeHtml(insc.protocolo || ('#' + insc.id)) + '</span>' +
+            '    <span>Status Seleção: ' + escapeHtml(insc.status || '—') + '</span>' +
+            '  </div>' +
+            '  <div class="cand-item__curso">' +
+            escapeHtml(turma ? ((turma.curso_nome || '') + ' — ' + (turma.identificador || '')) : ('Turma ID #' + (insc.turma_id || '—'))) +
+            '  </div>' +
+            '</button>';
+        }).join('');
+      }
+
+      // --- Modal de Importação de Cursos e Turmas (Exclusivo Admin) ---
+      window.abrirModalImportacao = function () {
+        const selImport = document.getElementById('importEditalSelect');
+        if (selImport && state.selectedEditalId) {
+          selImport.value = state.selectedEditalId;
+        }
+        const fb = document.getElementById('import-feedback');
+        if (fb) { fb.className = 'alert-banner'; fb.innerHTML = ''; }
+        renderPreviewImportacao();
+        document.getElementById('modal-importar-edital').classList.add('is-open');
+      };
+
+      window.fecharModalImportacao = function () {
+        document.getElementById('modal-importar-edital').classList.remove('is-open');
+      };
+
+      function getItensImportacaoEdital(editalId) {
+        const turmasEdital = getTurmasDoEdital(editalId);
+        const sgeCursosNormSet = new Set(state.sgeCursos.map(function (c) { return norm(c.nome); }));
+
+        const cursosNecessariosMap = new Map();
+        turmasEdital.forEach(function (t) {
+          const cNome = String(t.curso_nome || '').trim();
+          const cNorm = norm(cNome);
+          if (!cNorm || cursosNecessariosMap.has(cNorm)) return;
+          const selCurso = state.selCursos.find(function (sc) { return norm(sc.nome) === cNorm; }) || {};
+          cursosNecessariosMap.set(cNorm, {
+            nome: cNome.toUpperCase(),
+            carga_horaria: selCurso.carga_horaria != null ? String(selCurso.carga_horaria) : '',
+            conteudo_programatico: selCurso.conteudo_programatico || '',
+            jaExiste: sgeCursosNormSet.has(cNorm)
+          });
+        });
+
+        const turmasItens = turmasEdital.map(function (t) {
+          const matchSge = findMatchingSgeTurma(t);
+          return {
+            origem: t,
+            curso_nome: String(t.curso_nome || '').trim().toUpperCase(),
+            identificador: formatTurmaIdentificadorParaSge(t),
+            jaExiste: Boolean(matchSge)
+          };
+        });
+
+        return {
+          cursos: Array.from(cursosNecessariosMap.values()),
+          turmas: turmasItens
+        };
+      }
+
+      window.renderPreviewImportacao = function () {
+        const editalId = document.getElementById('importEditalSelect').value;
+        const container = document.getElementById('import-preview-container');
+        const btn = document.getElementById('btnConfirmarImportacao');
+
+        if (!editalId) {
+          container.innerHTML = '<p style="color:var(--text-muted);">Selecione um edital.</p>';
+          btn.disabled = true;
+          return;
+        }
+
+        const { cursos, turmas } = getItensImportacaoEdital(editalId);
+        const novosCursos = cursos.filter(function (c) { return !c.jaExiste; });
+        const novasTurmas = turmas.filter(function (t) { return !t.jaExiste; });
+
+        btn.disabled = novosCursos.length === 0 && novasTurmas.length === 0;
+
+        const cursosRows = cursos.map(function (c) {
+          return '<tr>' +
+            '<td><strong>' + escapeHtml(c.nome) + '</strong></td>' +
+            '<td>' + escapeHtml(c.carga_horaria ? (c.carga_horaria + 'h') : '—') + '</td>' +
+            '<td>' + (c.jaExiste
+              ? '<span class="status-pill status-pill--matriculado">Já existe no SGE</span>'
+              : '<span class="status-pill status-pill--aguardando">Novo — será importado</span>') + '</td>' +
+            '</tr>';
+        }).join('');
+
+        const turmasRows = turmas.map(function (t) {
+          return '<tr>' +
+            '<td><strong>' + escapeHtml(t.curso_nome) + '</strong></td>' +
+            '<td>' + escapeHtml(t.identificador) + '</td>' +
+            '<td>' + escapeHtml(String(t.origem.vagas_limite || '—')) + '</td>' +
+            '<td>' + (t.jaExiste
+              ? '<span class="status-pill status-pill--matriculado">Já existe no SGE</span>'
+              : '<span class="status-pill status-pill--aguardando">Nova — será importada</span>') + '</td>' +
+            '</tr>';
+        }).join('');
+
+        container.innerHTML =
+          '<div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.8rem;">' +
+          '  <span class="badge badge-primary">Cursos novos: ' + novosCursos.length + ' / ' + cursos.length + '</span>' +
+          '  <span class="badge badge-accent">Turmas novas: ' + novasTurmas.length + ' / ' + turmas.length + '</span>' +
+          '</div>' +
+          '<h4 style="margin:0 0 0.4rem;font-size:0.84rem;">Cursos do Edital</h4>' +
+          '<div class="diff-table-wrap" style="margin-bottom:0.9rem;"><table class="diff-table"><thead><tr><th>Curso</th><th>Carga</th><th>Situação SGE</th></tr></thead><tbody>' +
+          (cursosRows || '<tr><td colspan="3">Nenhum curso vinculado às turmas deste edital.</td></tr>') +
+          '</tbody></table></div>' +
+          '<h4 style="margin:0 0 0.4rem;font-size:0.84rem;">Turmas do Edital</h4>' +
+          '<div class="diff-table-wrap"><table class="diff-table"><thead><tr><th>Curso</th><th>Identificador</th><th>Vagas</th><th>Situação SGE</th></tr></thead><tbody>' +
+          (turmasRows || '<tr><td colspan="4">Nenhuma turma cadastrada neste edital.</td></tr>') +
+          '</tbody></table></div>';
+      };
+
+      window.executarImportacaoEdital = async function () {
+        if (state.role !== 'Admin') return;
+        const editalId = document.getElementById('importEditalSelect').value;
+        const fb = document.getElementById('import-feedback');
+        const btn = document.getElementById('btnConfirmarImportacao');
+        const { cursos, turmas } = getItensImportacaoEdital(editalId);
+
+        const cursosParaInserir = cursos.filter(function (c) { return !c.jaExiste; });
+        const turmasParaInserir = turmas.filter(function (t) { return !t.jaExiste; });
+
+        if (cursosParaInserir.length === 0 && turmasParaInserir.length === 0) {
+          fb.className = 'alert-banner is-visible alert-banner--info';
+          fb.textContent = 'Todos os cursos e turmas deste edital já constam no SGE.';
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Importando...';
+
+        try {
+          let cursosInseridos = 0;
+          for (const c of cursosParaInserir) {
+            const { error } = await supaSge.from('cursos').insert({
+              nome: c.nome,
+              carga_horaria: c.carga_horaria || '40',
+              conteudo_programatico: c.conteudo_programatico || '',
+              status: 'Ativo'
+            });
+            if (error) throw new Error('Erro ao inserir curso "' + c.nome + '": ' + error.message);
+            cursosInseridos++;
+          }
+
+          let turmasInseridas = 0;
+          for (const item of turmasParaInserir) {
+            const o = item.origem;
+            const horarioStr = extractHorarioFromTurma(o);
+            const basePayload = {
+              curso_nome: item.curso_nome,
+              identificador: item.identificador,
+              dia_semana: o.dia_semana || 'A definir',
+              turno: o.turno || 'MANHÃ',
+              instrutor: o.instrutor || 'A definir',
+              vagas_limite: Number(o.vagas_limite) || 20,
+              data_inicio: o.data_inicio || null,
+              data_fim: o.data_fim || null,
+              status: 'Ativo',
+              matriculas_bloqueadas: false
+            };
+            if (horarioStr) basePayload.horario = horarioStr;
+
+            let res = await supaSge.from('turmas').insert(basePayload);
+            if (res.error && /horario/i.test(String(res.error.message || ''))) {
+              delete basePayload.horario;
+              res = await supaSge.from('turmas').insert(basePayload);
+            }
+            if (res.error) throw new Error('Erro ao inserir turma "' + item.identificador + '": ' + res.error.message);
+            turmasInseridas++;
+          }
+
+          await registrarAuditoriaSge('IMPORTACAO_EDITAL_SGE', editalId, {
+            cursos_importados: cursosInseridos,
+            turmas_importadas: turmasInseridas
+          });
+
+          await carregarTudo();
+          renderPreviewImportacao();
+          fb.className = 'alert-banner is-visible alert-banner--success';
+          fb.textContent = 'Importação concluída! ' + cursosInseridos + ' curso(s) e ' + turmasInseridas + ' turma(s) adicionados ao SGE.';
+
+          if (state.selectedInsc) {
+            await selecionarCandidato(String(state.selectedInsc.id));
+          }
+        } catch (err) {
+          fb.className = 'alert-banner is-visible alert-banner--error';
+          fb.textContent = err && err.message ? err.message : 'Falha ao importar edital.';
+        } finally {
+          btn.textContent = 'Importar Novos Cursos e Turmas';
+        }
+      };
+
+      // --- Seleção e Cruzamento por CPF ---
+      window.selecionarCandidato = async function (inscId) {
+        const insc = state.selInscricoes.find(function (i) { return String(i.id) === String(inscId); });
+        if (!insc) return;
+
+        state.selectedInsc = insc;
+        state.selectedTurmaSel = state.selTurmas.find(function (t) { return String(t.id) === String(insc.turma_id); }) || null;
+        state.selectedTurmaSge = findMatchingSgeTurma(state.selectedTurmaSel);
+        state.alunoExistente = null;
+        state.currentFotoUrl = '';
+        state.reconcileValues = {};
+        state.reconcileSource = {};
+        state.divergentKeys = new Set();
+
+        const turmasEdital = getTurmasDoEdital(state.selectedEditalId);
+        renderListaCandidatos(new Map(turmasEdital.map(function (t) { return [String(t.id), t]; })));
+
+        const placeholder = document.getElementById('atendimento-placeholder');
+        const conteudo = document.getElementById('atendimento-conteudo');
+        placeholder.style.display = 'none';
+        conteudo.style.display = 'block';
+        conteudo.innerHTML = '<div class="atendimento-empty">Consultando CPF na base oficial do SGE (<code>alunos_ccp</code>)...</div>';
+
+        const cpfDig = digits(insc.cpf || '');
+        const cpfFmt = KA.maskCPF(cpfDig);
+
+        if (cpfDig) {
+          const { data: encontrados, error } = await supaSge
+            .from('alunos_ccp')
+            .select('*')
+            .in('cpf', [cpfFmt, cpfDig])
+            .limit(1);
+
+          if (!error && Array.isArray(encontrados) && encontrados.length > 0) {
+            state.alunoExistente = encontrados[0];
+          }
+        }
+
+        state.currentFotoUrl = state.alunoExistente && state.alunoExistente.foto_url ? String(state.alunoExistente.foto_url) : '';
+        prepararValoresConciliacao();
+        renderPainelAtendimento();
+      };
+
+      function prepararValoresConciliacao() {
+        const insc = state.selectedInsc;
+        const aluno = state.alunoExistente;
+
+        CAMPOS_CONCILIACAO.forEach(function (campo) {
+          const valSel = extractRawValueFromInsc(insc, campo.key);
+          if (!aluno) {
+            state.reconcileValues[campo.key] = valSel;
+            state.reconcileSource[campo.key] = 'selecao';
+            return;
+          }
+
+          const valSge = extractRawValueFromSge(aluno, campo.key);
+          const normSge = buildValorComparacao(campo.key, valSge, campo.normType);
+          const normSel = buildValorComparacao(campo.key, valSel, campo.normType);
+
+          if (normSge !== normSel) {
+            state.divergentKeys.add(campo.key);
+            // Padrão inicial: mantém SGE quando não vazio, senão usa Seleção
+            if (valSge) {
+              state.reconcileValues[campo.key] = valSge;
+              state.reconcileSource[campo.key] = 'sge';
+            } else {
+              state.reconcileValues[campo.key] = valSel;
+              state.reconcileSource[campo.key] = 'selecao';
+            }
+          } else {
+            state.reconcileValues[campo.key] = valSge || valSel;
+            state.reconcileSource[campo.key] = 'igual';
+          }
+        });
+      }
+
+      function renderInputCampo(campo, valor) {
+        const val = valor != null ? String(valor) : '';
+        if (campo.type === 'select') {
+          const opts = campo.options.slice();
+          if (val && !opts.some(function (o) { return norm(o) === norm(val); })) {
+            opts.push(val);
+          }
+          return '<select class="select-ctrl" id="rec-input-' + campo.key + '" onchange="onEditValorFinal(\'' + campo.key + '\', this.value)">' +
+            opts.map(function (o) {
+              const selected = (o === '' && val === '') || (o !== '' && norm(o) === norm(val));
+              return '<option value="' + escapeHtml(o) + '"' + (selected ? ' selected' : '') + '>' + escapeHtml(o || 'Selecione...') + '</option>';
+            }).join('') +
+            '</select>';
+        }
+        const extraAttr = campo.type === 'tel'
+          ? ' maxlength="15" oninput="this.value=window._maskPhoneMat(this.value);onEditValorFinal(\'' + campo.key + '\', this.value)"'
+          : (campo.type === 'cep'
+            ? ' maxlength="10" oninput="this.value=window._maskCepMat(this.value);onEditValorFinal(\'' + campo.key + '\', this.value)"'
+            : ' oninput="onEditValorFinal(\'' + campo.key + '\', this.value)"');
+        const inputType = campo.type === 'date' ? 'date' : (campo.type === 'email' ? 'email' : 'text');
+        return '<input type="' + inputType + '" class="input-ctrl" id="rec-input-' + campo.key + '" value="' + escapeHtml(val) + '"' + extraAttr + '>';
+      }
+
+      window._maskPhoneMat = maskPhone;
+      window._maskCepMat = maskCEP;
+
+      window.onEditValorFinal = function (key, val) {
+        state.reconcileValues[key] = val;
+        state.reconcileSource[key] = 'manual';
+      };
+
+      window.escolherValorCampo = function (key, origem) {
+        const val = origem === 'sge'
+          ? extractRawValueFromSge(state.alunoExistente, key)
+          : extractRawValueFromInsc(state.selectedInsc, key);
+        state.reconcileValues[key] = val;
+        state.reconcileSource[key] = origem;
+
+        const inputEl = document.getElementById('rec-input-' + key);
+        if (inputEl) {
+          if (inputEl.tagName === 'SELECT') {
+            const matchedOpt = Array.from(inputEl.options).find(function (o) {
+              return (val === '' && o.value === '') || (val !== '' && norm(o.value) === norm(val));
+            });
+            if (matchedOpt) {
+              inputEl.value = matchedOpt.value;
+              state.reconcileValues[key] = matchedOpt.value;
+            } else {
+              const extraOpt = document.createElement('option');
+              extraOpt.value = val;
+              extraOpt.textContent = val;
+              inputEl.appendChild(extraOpt);
+              inputEl.value = val;
+            }
+          } else {
+            inputEl.value = val;
+          }
+        }
+
+        const btnSge = document.getElementById('btn-pick-sge-' + key);
+        const btnSel = document.getElementById('btn-pick-sel-' + key);
+        if (btnSge) btnSge.classList.toggle('is-picked', origem === 'sge');
+        if (btnSel) btnSel.classList.toggle('is-picked', origem === 'selecao');
+      };
+
+      window.aplicarTodosLote = function (origem) {
+        state.divergentKeys.forEach(function (key) {
+          window.escolherValorCampo(key, origem);
+        });
+      };
+
+      window.recarregarFotoAluno = async function () {
+        if (!supaSge) return;
+        const cpfDig = digits(state.selectedInsc ? state.selectedInsc.cpf : '');
+        const cpfFmt = KA.maskCPF(cpfDig);
+        if (!cpfDig) return;
+
+        const btn = document.getElementById('btnRecarregarFoto');
+        if (btn) { btn.disabled = true; btn.textContent = 'Buscando...'; }
+
+        try {
+          const { data, error } = await supaSge
+            .from('alunos_ccp')
+            .select('foto_url')
+            .in('cpf', [cpfFmt, cpfDig])
+            .limit(1);
+
+          if (!error && Array.isArray(data) && data.length > 0 && data[0].foto_url) {
+            const baseUrl = String(data[0].foto_url).split('?')[0];
+            state.currentFotoUrl = baseUrl + '?t=' + Date.now();
+            if (state.alunoExistente) state.alunoExistente.foto_url = state.currentFotoUrl;
+            const box = document.getElementById('student-photo-box');
+            if (box) {
+              box.innerHTML = '<img src="' + escapeHtml(state.currentFotoUrl) + '" alt="Foto do aluno">';
+            }
+            if (state.lastEnrolledAluno) {
+              state.lastEnrolledAluno.foto_url = state.currentFotoUrl;
+              prepararDadosImpressaoKit(state.lastEnrolledAluno);
+            }
+          } else {
+            alert('Nenhuma foto encontrada ainda para este CPF no SGE. Tire a foto na Estação de Foto primeiro.');
+          }
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = 'Recarregar Foto'; }
+        }
+      };
+
+      function renderPainelAtendimento() {
+        const insc = state.selectedInsc;
+        const turmaSel = state.selectedTurmaSel;
+        const turmaSge = state.selectedTurmaSge;
+        const aluno = state.alunoExistente;
+        const jaMatriculado = isMatriculado(insc.status);
+        const nomeExib = getInscField(insc, 'nome', 'nome_completo') || 'Sem nome';
+        const cpfFmt = KA.maskCPF(insc.cpf || '') || (insc.cpf || '—');
+        const cpfDig = digits(insc.cpf || '');
+        const iniciais = nomeExib.trim().split(/\s+/).slice(0, 2).map(function (p) { return p[0] || ''; }).join('').toUpperCase() || 'AL';
+
+        const fotoHtml = state.currentFotoUrl
+          ? '<img src="' + escapeHtml(state.currentFotoUrl) + '" alt="Foto 3x4">'
+          : '<span>' + escapeHtml(iniciais) + '</span>';
+
+        const alertaTurmaHtml = !turmaSge
+          ? '<div class="alert-banner is-visible alert-banner--error" style="margin-bottom:0.9rem;">' +
+            '  <div><strong>Turma não importada no SGE:</strong> A turma <em>' + escapeHtml(turmaSel ? (turmaSel.curso_nome + ' — ' + turmaSel.identificador) : 'selecionada') + '</em> ainda não existe no banco SGE. Solicite ao Admin para clicar em "Importar Cursos e Turmas do Edital para o SGE".</div>' +
+            '  <button type="button" class="btn-pill-orange btn-xs admin-only" onclick="abrirModalImportacao()">Importar Agora</button>' +
+            '</div>'
+          : '';
+
+        let caseBannerHtml = '';
+        if (aluno) {
+          const histTokens = String(aluno.cursos || '').split('|').map(function (s) { return s.trim(); }).filter(Boolean);
+          const chipsHtml = histTokens.length > 0
+            ? histTokens.map(function (t) { return '<span class="history-chip">' + escapeHtml(t) + '</span>'; }).join('')
+            : '<span class="history-chip">Sem turmas anteriores</span>';
+          caseBannerHtml =
+            '<div class="alert-banner is-visible alert-banner--info" style="margin-bottom:0.9rem;flex-direction:column;">' +
+            '  <div><strong>Caso B — Aluno Já Cadastrado no SGE:</strong> O histórico anterior será preservado integralmente, adicionando a nova turma.</div>' +
+            '  <div class="history-chips">' + chipsHtml + '</div>' +
+            '</div>';
+        } else {
+          caseBannerHtml =
+            '<div class="alert-banner is-visible alert-banner--success" style="margin-bottom:0.9rem;">' +
+            '  <span><strong>Caso A — Aluno Novo no SGE:</strong> CPF ainda não cadastrado em <code>alunos_ccp</code>. Confira os dados abaixo para efetivar o cadastro e a matrícula.</span>' +
+            '</div>';
+        }
+
+        let bodyFormHtml = '';
+        if (!aluno) {
+          // Caso A: Formulário pré-preenchido
+          bodyFormHtml =
+            '<div class="section-divider">Dados Cadastrais da Inscrição (Conferência)</div>' +
+            '<div class="form-grid-2">' +
+            '  <div class="field"><label>Nome Completo *</label>' + renderInputCampo(CAMPOS_CONCILIACAO[0], state.reconcileValues.nome) + '</div>' +
+            '  <div class="field"><label>CPF (Chave Única)</label><input type="text" class="input-ctrl" id="rec-cpf-readonly" value="' + escapeHtml(cpfFmt) + '" readonly></div>' +
+            '</div>' +
+            '<div class="form-grid-3" style="margin-top:0.65rem;">' +
+            '  <div class="field"><label>Nascimento</label>' + renderInputCampo(CAMPOS_CONCILIACAO[1], state.reconcileValues.nascimento) + '</div>' +
+            '  <div class="field"><label>Sexo</label>' + renderInputCampo(CAMPOS_CONCILIACAO[2], state.reconcileValues.sexo) + '</div>' +
+            '  <div class="field"><label>Escolaridade</label>' + renderInputCampo(CAMPOS_CONCILIACAO[5], state.reconcileValues.escolaridade) + '</div>' +
+            '</div>' +
+            '<div class="form-grid-2" style="margin-top:0.65rem;">' +
+            '  <div class="field"><label>Telefone / WhatsApp</label>' + renderInputCampo(CAMPOS_CONCILIACAO[3], state.reconcileValues.telefone) + '</div>' +
+            '  <div class="field"><label>E-mail</label>' + renderInputCampo(CAMPOS_CONCILIACAO[4], state.reconcileValues.email) + '</div>' +
+            '</div>' +
+            '<div class="section-divider">Endereço Residencial</div>' +
+            '<div class="form-grid-3">' +
+            '  <div class="field"><label>CEP</label>' + renderInputCampo(CAMPOS_CONCILIACAO[6], state.reconcileValues.cep) + '</div>' +
+            '  <div class="field"><label>Cidade</label>' + renderInputCampo(CAMPOS_CONCILIACAO[7], state.reconcileValues.cidade) + '</div>' +
+            '  <div class="field"><label>Bairro</label>' + renderInputCampo(CAMPOS_CONCILIACAO[8], state.reconcileValues.bairro) + '</div>' +
+            '</div>' +
+            '<div class="form-grid-2" style="margin-top:0.65rem;">' +
+            '  <div class="field"><label>Logradouro</label>' + renderInputCampo(CAMPOS_CONCILIACAO[9], state.reconcileValues.logradouro) + '</div>' +
+            '  <div class="field"><label>Ponto de Referência</label>' + renderInputCampo(CAMPOS_CONCILIACAO[10], state.reconcileValues.referencia) + '</div>' +
+            '</div>' +
+            '<div class="section-divider">Saúde &amp; Social</div>' +
+            '<div class="form-grid-2">' +
+            '  <div class="field"><label>Tipo Sanguíneo</label>' + renderInputCampo(CAMPOS_CONCILIACAO[11], state.reconcileValues.tipo_sanguineo) + '</div>' +
+            '  <div class="field"><label>CadÚnico / NIS</label>' + renderInputCampo(CAMPOS_CONCILIACAO[12], state.reconcileValues.cadunico) + '</div>' +
+            '  <div class="field"><label>Alergias</label>' + renderInputCampo(CAMPOS_CONCILIACAO[13], state.reconcileValues.alergia) + '</div>' +
+            '  <div class="field"><label>Medicamentos</label>' + renderInputCampo(CAMPOS_CONCILIACAO[14], state.reconcileValues.medicamento) + '</div>' +
+            '</div>';
+        } else {
+          // Caso B: Lado a lado destacando apenas divergências
+          const divergentes = CAMPOS_CONCILIACAO.filter(function (c) { return state.divergentKeys.has(c.key); });
+          const identicos = CAMPOS_CONCILIACAO.filter(function (c) { return !state.divergentKeys.has(c.key); });
+
+          let diffRowsHtml = '';
+          if (divergentes.length === 0) {
+            diffRowsHtml =
+              '<div class="alert-banner is-visible alert-banner--success">' +
+              '  <span>Nenhuma divergência cadastral encontrada entre o SGE e o Processo Seletivo! Todos os 15 campos conferem.</span>' +
+              '</div>';
+          } else {
+            diffRowsHtml =
+              '<div class="diff-toolbar">' +
+              '  <strong style="font-size:0.86rem;">Campos com Divergência (' + divergentes.length + ')</strong>' +
+              '  <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">' +
+              '    <button type="button" class="btn-pill-secondary btn-xs" onclick="aplicarTodosLote(\'sge\')">Usar todos do SGE</button>' +
+              '    <button type="button" class="btn-pill-secondary btn-xs" onclick="aplicarTodosLote(\'selecao\')">Usar todos da Seleção</button>' +
+              '  </div>' +
+              '</div>' +
+              '<div class="diff-table-wrap"><table class="diff-table">' +
+              '<thead><tr><th style="width:18%;">Campo</th><th style="width:27%;">Cadastro Atual (SGE)</th><th style="width:27%;">Processo Seletivo</th><th style="width:28%;">Valor Final (Editável)</th></tr></thead><tbody>' +
+              divergentes.map(function (c) {
+                const vSge = extractRawValueFromSge(aluno, c.key);
+                const vSel = extractRawValueFromInsc(insc, c.key);
+                const vSgeExib = c.key === 'nascimento' ? (toBRDate(vSge) || '(vazio)') : (vSge || '(vazio)');
+                const vSelExib = c.key === 'nascimento' ? (toBRDate(vSel) || '(vazio)') : (vSel || '(vazio)');
+                const src = state.reconcileSource[c.key];
+                return '<tr class="diff-row--divergent">' +
+                  '<td><strong>' + escapeHtml(c.label) + '</strong></td>' +
+                  '<td><button type="button" id="btn-pick-sge-' + c.key + '" class="diff-choice-btn ' + (src === 'sge' ? 'is-picked' : '') + '" onclick="escolherValorCampo(\'' + c.key + '\', \'sge\')">' +
+                  '  <span class="diff-choice-tag">Manter SGE</span><span>' + escapeHtml(vSgeExib) + '</span></button></td>' +
+                  '<td><button type="button" id="btn-pick-sel-' + c.key + '" class="diff-choice-btn ' + (src === 'selecao' ? 'is-picked' : '') + '" onclick="escolherValorCampo(\'' + c.key + '\', \'selecao\')">' +
+                  '  <span class="diff-choice-tag">Usar Seleção</span><span>' + escapeHtml(vSelExib) + '</span></button></td>' +
+                  '<td>' + renderInputCampo(c, state.reconcileValues[c.key]) + '</td>' +
+                  '</tr>';
+              }).join('') +
+              '</tbody></table></div>';
+          }
+
+          const identicosHtml = identicos.length > 0
+            ? '<details class="identical-details"><summary>Ver campos sem divergência (' + identicos.length + ' campos idênticos)</summary>' +
+              '<div class="form-grid-3" style="margin-top:0.75rem;">' +
+              identicos.map(function (c) {
+                return '<div class="field"><label>' + escapeHtml(c.label) + '</label>' + renderInputCampo(c, state.reconcileValues[c.key]) + '</div>';
+              }).join('') +
+              '</div></details>'
+            : '';
+
+          bodyFormHtml = diffRowsHtml + identicosHtml;
+        }
+
+        const conteudo = document.getElementById('atendimento-conteudo');
+        conteudo.innerHTML =
+          '<div class="student-header-card">' +
+          '  <div class="student-photo-wrap">' +
+          '    <div class="student-photo-box" id="student-photo-box">' + fotoHtml + '</div>' +
+          '    <div>' +
+          '      <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">' +
+          '        <h2 style="margin:0;font-size:1.15rem;">' + escapeHtml(nomeExib) + '</h2>' +
+          '        <span class="status-pill ' + (jaMatriculado ? 'status-pill--matriculado' : 'status-pill--aguardando') + '">' + (jaMatriculado ? 'Matriculado' : 'Aguardando Matrícula') + '</span>' +
+          '      </div>' +
+          '      <div style="font-size:0.82rem;color:var(--text-muted);margin-top:0.2rem;">CPF: <strong>' + escapeHtml(cpfFmt) + '</strong> &bull; Protocolo: <strong>' + escapeHtml(insc.protocolo || ('#' + insc.id)) + '</strong></div>' +
+          '      <div style="font-size:0.82rem;color:var(--accent-color);font-weight:700;margin-top:0.2rem;">Turma Aprovada: ' + escapeHtml(turmaSel ? (turmaSel.curso_nome + ' — ' + turmaSel.identificador) : '—') + '</div>' +
+          '    </div>' +
+          '  </div>' +
+          '  <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">' +
+          '    <button type="button" id="btnRecarregarFoto" class="btn-pill-secondary btn-xs" onclick="recarregarFotoAluno()">Recarregar Foto</button>' +
+          '    <a href="estacao-foto.html?cpf=' + encodeURIComponent(cpfDig) + '" target="_blank" rel="noopener" class="btn-pill-secondary btn-xs">Abrir Estação de Foto</a>' +
+          '  </div>' +
+          '</div>' +
+          alertaTurmaHtml +
+          caseBannerHtml +
+          bodyFormHtml +
+          '<div class="field" style="margin-top:0.85rem;">' +
+          '  <label for="rec-observacoes">Observações Administrativas (Opcional)</label>' +
+          '  <textarea id="rec-observacoes" rows="2" class="textarea-ctrl" placeholder="Observações adicionais do atendimento presencial...">' + escapeHtml(aluno ? (aluno.observacoes || '') : '') + '</textarea>' +
+          '</div>' +
+          '<div id="atendimento-action-feedback" class="alert-banner" style="margin-top:0.85rem;"></div>' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;margin-top:1rem;padding-top:0.9rem;border-top:1px solid var(--border-color);">' +
+          '  <span style="font-size:0.78rem;color:var(--text-muted);">' +
+          (jaMatriculado ? 'Candidato já efetivado no Processo Seletivo. Utilize o kit abaixo para reimpressão.' : 'Ao confirmar, os dados serão salvos em <code>alunos_ccp</code> e o status no Seleção será atualizado para <code>Matriculado</code>.') +
+          '  </span>' +
+          '  <button type="button" id="btnEfetivarMatricula" class="btn-pill-emerald" onclick="efetivarMatricula()" ' + ((jaMatriculado || !turmaSge) ? 'disabled' : '') + '>' +
+          (jaMatriculado ? 'Matrícula Já Efetivada' : 'Confirmar e Efetivar Matrícula') +
+          '  </button>' +
+          '</div>' +
+          '<div id="kit-impressao-panel" class="kit-panel" style="display:' + (jaMatriculado ? 'block' : 'none') + ';">' +
+          '  <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;">' +
+          '    <div>' +
+          '      <strong style="font-size:0.95rem;">Kit de Impressão da Matrícula (A4)</strong>' +
+          '      <div style="font-size:0.78rem;color:var(--text-muted);">Selecione os documentos desejados ou imprima individualmente.</div>' +
+          '    </div>' +
+          '    <button type="button" class="btn-pill-orange" onclick="imprimirKitSelecionado()">Imprimir Kit Selecionado</button>' +
+          '  </div>' +
+          '  <div class="kit-checks">' +
+          '    <label class="kit-check-item"><input type="checkbox" id="chk-kit-carteirinha" checked> Carteirinha do Aluno (JsBarcode + Foto)</label>' +
+          '    <label class="kit-check-item"><input type="checkbox" id="chk-kit-ficha" checked> Ficha Cadastral do Aluno (1ª Via)</label>' +
+          '    <label class="kit-check-item"><input type="checkbox" id="chk-kit-historico" checked> Ficha / Histórico no CCP (2ª Via)</label>' +
+          '    <label class="kit-check-item"><input type="checkbox" id="chk-kit-grade" checked> Grade de Dias e Horários</label>' +
+          '    <label class="kit-check-item"><input type="checkbox" id="chk-kit-manual" checked> Manual de Conduta + Termo</label>' +
+          '  </div>' +
+          '  <div class="kit-quick-btns">' +
+          '    <button type="button" class="btn-pill-secondary btn-xs" onclick="imprimirUnico(\'carteirinha\')">Só Carteirinha</button>' +
+          '    <button type="button" class="btn-pill-secondary btn-xs" onclick="imprimirUnico(\'ficha\')">Só Ficha Cadastral</button>' +
+          '    <button type="button" class="btn-pill-secondary btn-xs" onclick="imprimirUnico(\'historico\')">Só Histórico CCP</button>' +
+          '    <button type="button" class="btn-pill-secondary btn-xs" onclick="imprimirUnico(\'grade\')">Só Grade de Horários</button>' +
+          '    <button type="button" class="btn-pill-secondary btn-xs" onclick="imprimirUnico(\'manual\')">Só Manual + Termo</button>' +
+          '  </div>' +
+          '</div>';
+
+        if (jaMatriculado) {
+          const snapshotAluno = construirPayloadPreview(aluno, cpfFmt);
+          state.lastEnrolledAluno = snapshotAluno;
+          prepararDadosImpressaoKit(snapshotAluno);
+        }
+      }
+
+      function lerValoresAtuaisFormulario() {
+        const res = {};
+        CAMPOS_CONCILIACAO.forEach(function (c) {
+          const el = document.getElementById('rec-input-' + c.key);
+          res[c.key] = el ? el.value.trim() : (state.reconcileValues[c.key] || '');
+        });
+        return res;
+      }
+
+      function construirPayloadPreview(alunoBase, cpfFmt) {
+        const vals = lerValoresAtuaisFormulario();
+        const obsEl = document.getElementById('rec-observacoes');
+        const turmaSge = state.selectedTurmaSge;
+        const stringTurma = turmaSge ? (turmaSge.curso_nome + ' [' + turmaSge.identificador + ']') : '';
+        return {
+          cpf: cpfFmt,
+          nome: vals.nome,
+          nascimento: toBRDate(vals.nascimento),
+          sexo: vals.sexo,
+          telefone: vals.telefone,
+          email: vals.email,
+          cep: vals.cep,
+          cidade: vals.cidade || 'Iguaba Grande',
+          logradouro: vals.logradouro,
+          bairro: vals.bairro,
+          referencia: vals.referencia,
+          escolaridade: vals.escolaridade,
+          tipo_sanguineo: vals.tipo_sanguineo || 'Não Informado',
+          cadunico: vals.cadunico || 'Não',
+          alergia: vals.alergia || 'Não',
+          medicamento: vals.medicamento || 'Não',
+          observacoes: obsEl ? obsEl.value : (alunoBase ? alunoBase.observacoes : ''),
+          cursos: (alunoBase && alunoBase.cursos) ? alunoBase.cursos : stringTurma,
+          data_cadastro: (alunoBase && alunoBase.data_cadastro) ? alunoBase.data_cadastro : toBRDate(new Date().toISOString().slice(0, 10)),
+          foto_url: state.currentFotoUrl || (alunoBase && alunoBase.foto_url) || ''
+        };
+      }
+
+      function montarStringCursosAtualizada(cursosAtuais, turmaSge) {
+        const novoVinculo = turmaSge.curso_nome + ' [' + turmaSge.identificador + ']';
+        const tokens = String(cursosAtuais || '').split('|').map(function (t) { return t.trim(); }).filter(Boolean);
+        if (tokens.length === 0) return novoVinculo;
+
+        const jaTemExato = tokens.some(function (t) {
+          return KA.vinculoCorrespondeTurma(t, turmaSge.curso_nome, turmaSge.identificador, { apenasAtivos: false });
+        });
+        if (jaTemExato) return tokens.join(' | ');
+
+        // Substitui eventual registro de Lista de Espera do mesmo curso
+        let substituiuEspera = false;
+        const atualizados = tokens.map(function (t) {
+          const p = KA.parseVinculosAluno(t)[0];
+          if (!substituiuEspera && p && p.espera && p.cursoNorm === norm(turmaSge.curso_nome)) {
+            substituiuEspera = true;
+            return novoVinculo;
+          }
+          return t;
+        });
+        if (!substituiuEspera) atualizados.push(novoVinculo);
+        return atualizados.join(' | ');
+      }
+
+      window.efetivarMatricula = async function () {
+        if (state.isSaving || !state.selectedInsc || !state.selectedTurmaSge) return;
+        const insc = state.selectedInsc;
+        const fb = document.getElementById('atendimento-action-feedback');
+        const btn = document.getElementById('btnEfetivarMatricula');
+
+        if (isMatriculado(insc.status)) {
+          fb.className = 'alert-banner is-visible alert-banner--warning';
+          fb.textContent = 'Este candidato já possui status Matriculado.';
+          return;
+        }
+
+        const vals = lerValoresAtuaisFormulario();
+        const cpfFmt = KA.maskCPF(insc.cpf || '');
+        if (!vals.nome || vals.nome.length < 3 || !vals.nome.includes(' ')) {
+          fb.className = 'alert-banner is-visible alert-banner--error';
+          fb.textContent = 'Informe o Nome Completo do aluno antes de efetivar a matrícula.';
+          return;
+        }
+        if (!KA.isValidCPF(cpfFmt)) {
+          fb.className = 'alert-banner is-visible alert-banner--error';
+          fb.textContent = 'O CPF do candidato é inválido. Verifique o cadastro antes de prosseguir.';
+          return;
+        }
+
+        state.isSaving = true;
+        btn.disabled = true;
+        btn.textContent = 'Efetivando Matrícula...';
+        fb.className = 'alert-banner';
+
+        try {
+          const turmaSge = state.selectedTurmaSge;
+          const alunoExistente = state.alunoExistente;
+          const isNovo = !alunoExistente;
+          const agora = new Date();
+          const editalObj = state.processos.find(function (p) { return String(p.id) === String(state.selectedEditalId); });
+          const editalCod = editalObj && editalObj.codigo ? editalObj.codigo : state.selectedEditalId;
+          const stamp = '[' + agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '] Matrícula Presencial (Edital ' + editalCod + '): ' + turmaSge.curso_nome + ' [' + turmaSge.identificador + ']';
+
+          const obsEl = document.getElementById('rec-observacoes');
+          const obsBase = obsEl ? obsEl.value.trim() : (alunoExistente ? String(alunoExistente.observacoes || '').trim() : '');
+          const novaObs = obsBase ? (obsBase + '\n' + stamp) : stamp;
+          const cursosFinal = montarStringCursosAtualizada(alunoExistente ? alunoExistente.cursos : '', turmaSge);
+
+          const payload = {
+            cpf: cpfFmt,
+            nome: vals.nome,
+            nascimento: toBRDate(vals.nascimento),
+            sexo: vals.sexo || '',
+            telefone: vals.telefone || '',
+            email: vals.email || '',
+            cep: vals.cep || '',
+            cidade: vals.cidade || 'Iguaba Grande',
+            logradouro: vals.logradouro || '',
+            bairro: vals.bairro || '',
+            referencia: vals.referencia || '',
+            escolaridade: vals.escolaridade || '',
+            cursos: cursosFinal,
+            tipo_sanguineo: vals.tipo_sanguineo || 'Não Informado',
+            cadunico: vals.cadunico || 'Não',
+            alergia: vals.alergia || 'Não',
+            medicamento: vals.medicamento || 'Não',
+            observacoes: novaObs,
+            data_cadastro: (alunoExistente && alunoExistente.data_cadastro) ? alunoExistente.data_cadastro : toBRDate(agora.toISOString().slice(0, 10))
+          };
+
+          if (isNovo) {
+            const { error: insErr } = await supaSge.from('alunos_ccp').insert(payload);
+            if (insErr) throw new Error('Erro ao gravar aluno no SGE: ' + insErr.message);
+          } else {
+            const updatePayload = Object.assign({}, payload);
+            delete updatePayload.cpf;
+            // Se alunoExistente tiver status 'Evadido' ou 'Lista de Espera', mantém ativo na nova matrícula
+            const { error: updErr } = await supaSge.from('alunos_ccp').update(updatePayload).eq('cpf', alunoExistente.cpf);
+            if (updErr) throw new Error('Erro ao atualizar aluno no SGE: ' + updErr.message);
+          }
+
+          // Atualiza inscrição no Seleção para 'Matriculado'
+          const selQuery = supaSel.from('inscricoes').update({ status: 'Matriculado' });
+          const selRes = (insc.id !== undefined && insc.id !== null)
+            ? await selQuery.eq('id', insc.id)
+            : await selQuery.eq('protocolo', insc.protocolo);
+          if (selRes.error) {
+            throw new Error('Aluno salvo no SGE, mas falhou ao atualizar status no Seleção: ' + selRes.error.message);
+          }
+
+          insc.status = 'Matriculado';
+
+          await registrarAuditoriaSge(
+            isNovo ? 'MATRICULA_PRESENCIAL_NOVO' : 'MATRICULA_PRESENCIAL_RECONCILIACAO',
+            cpfFmt,
+            {
+              nome: vals.nome,
+              edital_id: state.selectedEditalId,
+              turma_sge_id: turmaSge.id,
+              curso_turma: turmaSge.curso_nome + ' [' + turmaSge.identificador + ']',
+              campos_divergentes: Array.from(state.divergentKeys)
+            }
+          );
+
+          const savedRecord = Object.assign({}, payload, {
+            foto_url: state.currentFotoUrl || (alunoExistente && alunoExistente.foto_url) || ''
+          });
+          state.alunoExistente = savedRecord;
+          state.lastEnrolledAluno = savedRecord;
+
+          fb.className = 'alert-banner is-visible alert-banner--success';
+          fb.textContent = 'Matrícula efetivada com sucesso! Selecione os documentos do Kit de Impressão abaixo.';
+          btn.textContent = 'Matrícula Já Efetivada';
+          btn.disabled = true;
+
+          const kitPanel = document.getElementById('kit-impressao-panel');
+          if (kitPanel) kitPanel.style.display = 'block';
+
+          filtrarCandidatos();
+          await prepararDadosImpressaoKit(savedRecord);
+        } catch (err) {
+          fb.className = 'alert-banner is-visible alert-banner--error';
+          fb.textContent = err && err.message ? err.message : 'Erro ao efetivar matrícula.';
+          btn.disabled = false;
+          btn.textContent = 'Confirmar e Efetivar Matrícula';
+        } finally {
+          state.isSaving = false;
+        }
+      };
+
+      // --- Kit de Impressão da Matrícula ---
+      function formatarCursoCarteirinha(textoBruto) {
+        return String(textoBruto || '').replace(/\(.*?\)/g, '').replace(/[\[\]]/g, '').replace(/TURMA\s?/gi, '').replace(/\s+/g, ' ').trim();
+      }
+
+      function formatarNomeCurso(textoBruto) {
+        return String(textoBruto || '').replace(/[\[\]()]/g, '').replace(/TURMA\s?/gi, '').replace(/\s+/g, ' ').trim();
+      }
+
+      async function prepararDadosImpressaoKit(aluno) {
+        if (!aluno) return;
+        const turmaSge = state.selectedTurmaSge || state.selectedTurmaSel;
+
+        // Fotos
+        const fotoSrc = aluno.foto_url || '';
+        const imgFicha = document.getElementById('print-img-ficha');
+        const imgCart = document.getElementById('print-img-cart');
+        if (imgFicha) {
+          imgFicha.src = fotoSrc;
+          imgFicha.style.display = fotoSrc ? 'block' : 'none';
+        }
+        if (imgCart) {
+          imgCart.src = fotoSrc;
+          imgCart.style.display = fotoSrc ? 'block' : 'none';
+        }
+
+        // 1. Ficha Cadastral
+        const mapFicha = {
+          'p-cpf': aluno.cpf,
+          'p-dataCadastro': aluno.data_cadastro,
+          'p-nome': aluno.nome,
+          'p-nascimento': aluno.nascimento,
+          'p-sexo': aluno.sexo || '-',
+          'p-telefone': aluno.telefone || '-',
+          'p-email': aluno.email || '-',
+          'p-logradouro': aluno.logradouro || '-',
+          'p-bairro': aluno.bairro || '-',
+          'p-cep': aluno.cep || '-',
+          'p-cidade': aluno.cidade || 'Iguaba Grande',
+          'p-referencia': aluno.referencia || '-',
+          'p-escolaridade': aluno.escolaridade || '-',
+          'p-tipoSanguineo': aluno.tipo_sanguineo || 'Não Informado',
+          'p-cadunico': aluno.cadunico || 'Não',
+          'p-alergia': aluno.alergia || 'Não',
+          'p-medicamento': aluno.medicamento || 'Não',
+          'p-observacoes': aluno.observacoes || '-'
+        };
+        Object.keys(mapFicha).forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) el.textContent = mapFicha[id] || '';
+        });
+
+        // 2. Carteirinha + JsBarcode
+        document.getElementById('c-nome').textContent = aluno.nome || '';
+        document.getElementById('c-cpf').textContent = aluno.cpf || '';
+        document.getElementById('c-nascimento').textContent = aluno.nascimento || '';
+        document.getElementById('c-sangue-badge').textContent = aluno.tipo_sanguineo || 'Não Informado';
+        document.getElementById('c-alergia-cart').textContent = aluno.alergia || 'Não';
+        document.getElementById('c-medicamento-cart').textContent = aluno.medicamento || 'Não';
+        const anoAtual = new Date().getFullYear();
+        document.getElementById('c-validade').textContent = 'Validade: 31/12/' + anoAtual;
+
+        const cpfLimpo = digits(aluno.cpf || '');
+        if (cpfLimpo && typeof JsBarcode === 'function') {
+          JsBarcode('#barcode', cpfLimpo, {
+            format: 'CODE128',
+            width: 1.5,
+            height: 50,
+            displayValue: true,
+            fontSize: 13,
+            margin: 0,
+            background: '#ffffff',
+            lineColor: '#000000'
+          });
+        }
+
+        // 3. Histórico no CCP (2ª Via) + Cursos Ativos na Carteirinha
+        document.getElementById('h-nome').textContent = aluno.nome || '';
+        document.getElementById('h-cpf').textContent = aluno.cpf || '';
+        document.getElementById('h-telefone').textContent = aluno.telefone || '-';
+        document.getElementById('h-email').textContent = aluno.email || '-';
+
+        const vinculos = KA.parseVinculosAluno(aluno, state.sgeTurmas);
+        const cursosCarteirinha = [];
+        let htmlHist = '';
+
+        for (const v of vinculos) {
+          let freqTxt = '-';
+          let mediaTxt = '-';
+          let situacaoTxt = v.inativo ? 'Desistente' : (v.aprovadoAdmin ? 'Aprovado (Admin)' : (v.emAndamento ? 'Cursando' : (v.concluido ? 'Concluído' : 'Pendente')));
+          if (v.emAndamento) cursosCarteirinha.push(formatarCursoCarteirinha(v.raw));
+
+          try {
+            const { data: presTodas } = await supaSge.from('presencas').select('aluno_cpf, status, data_aula').in('turma_identificador', [v.raw]);
+            if (presTodas && presTodas.length > 0) {
+              const validas = presTodas.filter(function (p) { return p.status !== 'Cancelada'; });
+              const totalAulas = new Set(validas.map(function (p) { return p.data_aula; })).size;
+              const presAluno = validas.filter(function (p) { return p.aluno_cpf === aluno.cpf && ['P', 'A', 'SE', 'FJ'].includes(p.status); }).length;
+              if (totalAulas > 0) {
+                freqTxt = Math.round((presAluno / totalAulas) * 100) + '%';
+              }
+            }
+
+            const { data: avals } = await supaSge.from('avaliacoes').select('id').in('turma_identificador', [v.raw]);
+            if (avals && avals.length > 0) {
+              const avalIds = avals.map(function (a) { return a.id; });
+              const { data: notas } = await supaSge.from('notas_avaliacoes').select('avaliacao_id, nota, faltou').in('avaliacao_id', avalIds).eq('aluno_cpf', aluno.cpf);
+              if (notas && notas.length > 0) {
+                const avalsLancadas = new Set(notas.map(function (n) { return n.avaliacao_id; })).size;
+                let soma = 0;
+                notas.forEach(function (n) { soma += (n.faltou || !n.nota) ? 0 : parseFloat(n.nota); });
+                if (avalsLancadas > 0) {
+                  mediaTxt = (soma / avalsLancadas).toFixed(1);
+                }
+              }
+            }
+          } catch (_) {}
+
+          htmlHist += '<tr>' +
+            '<td style="font-weight:bold;">' + escapeHtml(formatarNomeCurso(v.raw)) + '</td>' +
+            '<td style="text-align:center;">' + escapeHtml(freqTxt) + '</td>' +
+            '<td style="text-align:center;">' + escapeHtml(mediaTxt) + '</td>' +
+            '<td style="text-align:center;font-weight:bold;text-transform:uppercase;">' + escapeHtml(situacaoTxt) + '</td>' +
+            '</tr>';
+        }
+
+        if (!htmlHist) {
+          htmlHist = '<tr><td colspan="4" style="text-align:center;height:35px;color:#555;">Nenhum curso matriculado.</td></tr>';
+        }
+        for (let i = 0; i < 3; i++) {
+          htmlHist += '<tr><td style="border:1px dashed #ccc;"></td><td style="border:1px dashed #ccc;"></td><td style="border:1px dashed #ccc;"></td><td style="border:1px dashed #ccc;"></td></tr>';
+        }
+        document.getElementById('h-cursos-tbody').innerHTML = htmlHist;
+        document.getElementById('c-cursos-lista').innerHTML = cursosCarteirinha.length > 0 ? cursosCarteirinha.map(escapeHtml).join('<br>') : 'Nenhum curso ativo';
+
+        // 4. Grade de Dias e Horários
+        document.getElementById('g-nome').textContent = aluno.nome || '';
+        document.getElementById('g-cpf').textContent = aluno.cpf || '';
+        document.getElementById('g-curso').textContent = turmaSge ? (turmaSge.curso_nome || '—') : '—';
+        document.getElementById('g-turma').textContent = turmaSge ? (turmaSge.identificador || '—') : '—';
+        document.getElementById('g-turno').textContent = turmaSge ? (turmaSge.turno || '—') : '—';
+        document.getElementById('g-dias').textContent = turmaSge ? (turmaSge.dia_semana || '—') : '—';
+        document.getElementById('g-horario').textContent = extractHorarioFromTurma(turmaSge) || 'Conforme turno informado';
+        document.getElementById('g-instrutor').textContent = turmaSge ? (turmaSge.instrutor || 'A definir') : '—';
+        document.getElementById('g-inicio').textContent = turmaSge && turmaSge.data_inicio ? toBRDate(turmaSge.data_inicio) : '—';
+        document.getElementById('g-termino').textContent = turmaSge && turmaSge.data_fim ? toBRDate(turmaSge.data_fim) : '—';
+
+        // 5. Manual de Conduta + Termo de Ciência
+        document.getElementById('m-nome').textContent = aluno.nome || '';
+        document.getElementById('m-cpf').textContent = aluno.cpf || '';
+        document.getElementById('m-curso-turma').textContent = turmaSge ? ((turmaSge.curso_nome || '') + ' — ' + (turmaSge.identificador || '')) : '—';
+        document.getElementById('m-data').textContent = new Date().toLocaleDateString('pt-BR');
+      }
+
+      function waitImagesLoaded(sectionIds) {
+        const imgs = [];
+        sectionIds.forEach(function (id) {
+          const sec = document.getElementById(id);
+          if (!sec) return;
+          sec.querySelectorAll('img').forEach(function (img) {
+            if (img.getAttribute('src')) imgs.push(img);
+          });
+        });
+        return Promise.all(imgs.map(function (img) {
+          if (img.complete) return Promise.resolve();
+          return new Promise(function (resolve) {
+            const done = function () { resolve(); };
+            img.addEventListener('load', done, { once: true });
+            img.addEventListener('error', done, { once: true });
+            setTimeout(done, 2500);
+          });
+        }));
+      }
+
+      async function executarImpressaoSecoes(secoes) {
+        if (!state.lastEnrolledAluno && state.selectedInsc) {
+          state.lastEnrolledAluno = construirPayloadPreview(state.alunoExistente, KA.maskCPF(state.selectedInsc.cpf || ''));
+        }
+        if (state.lastEnrolledAluno) {
+          await prepararDadosImpressaoKit(state.lastEnrolledAluno);
+        }
+
+        const todas = ['carteirinha', 'ficha', 'historico', 'grade', 'manual'];
+        const visiveisIds = [];
+        let firstAssigned = false;
+
+        todas.forEach(function (key) {
+          const secEl = document.getElementById('kit-sec-' + key);
+          if (!secEl) return;
+          secEl.classList.remove('is-visible', 'has-page-break');
+          if (secoes.includes(key)) {
+            secEl.classList.add('is-visible');
+            if (firstAssigned) {
+              secEl.classList.add('has-page-break');
+            }
+            firstAssigned = true;
+            visiveisIds.push('kit-sec-' + key);
+          }
+        });
+
+        if (visiveisIds.length === 0) {
+          alert('Selecione ao menos um documento do kit para imprimir.');
+          return;
+        }
+
+        await waitImagesLoaded(visiveisIds);
+        window.print();
+      }
+
+      window.imprimirKitSelecionado = function () {
+        const selecionados = [];
+        if (document.getElementById('chk-kit-carteirinha').checked) selecionados.push('carteirinha');
+        if (document.getElementById('chk-kit-ficha').checked) selecionados.push('ficha');
+        if (document.getElementById('chk-kit-historico').checked) selecionados.push('historico');
+        if (document.getElementById('chk-kit-grade').checked) selecionados.push('grade');
+        if (document.getElementById('chk-kit-manual').checked) selecionados.push('manual');
+        executarImpressaoSecoes(selecionados);
+      };
+
+      window.imprimirUnico = function (chave) {
+        executarImpressaoSecoes([chave]);
+      };
+    })();
+  </script>
+</body>
+</html>

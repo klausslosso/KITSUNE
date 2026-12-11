@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estação de Foto — Kitsune Acadêmico | Prefeitura de Iguaba Grande</title>
+  <link rel="stylesheet" href="../assets/css/kitsune-theme.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../assets/js/supabase-client.js"></script>
+  <script src="../assets/js/kitsune-academico.js"></script>
+  <script src="../assets/js/kitsune-shell.js"></script>
+  <style>
+    /* ========================================================================
+       Kitsune Acadêmico — Estação de Foto 3x4 (Leve e Responsiva)
+       ======================================================================== */
+    :root {
+      --bg-color: #F4F7FA;
+      --card-bg: rgba(255, 255, 255, 0.88);
+      --card-bg-strong: rgba(255, 255, 255, 0.98);
+      --bg-input: #FFFFFF;
+      --text-color: var(--kitsune-text, #0F2537);
+      --text-muted: var(--kitsune-text-muted, #475569);
+      --border-color: rgba(15, 37, 55, 0.12);
+      --glass-shadow: 0 8px 28px rgba(15, 37, 55, 0.08);
+      --table-head-bg: rgba(15, 37, 55, 0.045);
+      --row-hover: rgba(232, 99, 50, 0.07);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg-color: #091724;
+      --card-bg: rgba(17, 36, 54, 0.74);
+      --card-bg-strong: rgba(15, 33, 50, 0.96);
+      --bg-input: rgba(12, 28, 43, 0.94);
+      --text-color: #F1F5F9;
+      --text-muted: #94A3B8;
+      --border-color: rgba(255, 255, 255, 0.12);
+      --glass-shadow: 0 10px 32px rgba(0, 0, 0, 0.38);
+      --table-head-bg: rgba(9, 23, 36, 0.62);
+      --row-hover: rgba(232, 99, 50, 0.12);
+    }
+
+    body {
+      font-family: var(--font-body, 'Inter', sans-serif);
+      background-color: var(--bg-color);
+      background-image:
+        radial-gradient(ellipse 68% 48% at 88% 8%, rgba(232, 99, 50, 0.08), transparent 62%),
+        radial-gradient(ellipse 55% 45% at 12% 92%, rgba(15, 37, 55, 0.08), transparent 64%),
+        linear-gradient(160deg, #F8FAFC 0%, #EEF3F8 52%, #F4F7FB 100%);
+      background-attachment: fixed;
+      margin: 0;
+      color: var(--text-color);
+    }
+
+    [data-theme="dark"] body,
+    html[data-theme="dark"] body {
+      background-color: #091724;
+      background-image:
+        radial-gradient(ellipse 62% 45% at 84% 12%, rgba(232, 99, 50, 0.15), transparent 60%),
+        radial-gradient(ellipse 52% 44% at 14% 86%, rgba(242, 140, 82, 0.09), transparent 62%),
+        linear-gradient(168deg, #081521 0%, #0F2537 48%, #0B1B2B 100%);
+    }
+
+    .foto-workspace {
+      width: 100%;
+      max-width: 1280px;
+      margin: 1.15rem auto 2.25rem;
+      padding: 0 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .glass-panel {
+      border-radius: 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 1.1rem 1.25rem;
+    }
+
+    .foto-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      border-left: 4px solid var(--kitsune-accent);
+    }
+
+    .foto-hero__eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.3rem;
+    }
+
+    .foto-hero__title {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: clamp(1.25rem, 2vw, 1.55rem);
+      font-weight: 800;
+      color: var(--text-color);
+    }
+
+    .foto-hero__subtitle {
+      margin: 0.2rem 0 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .btn-pill-orange {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.62rem 1.2rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 232, 210, 0.3);
+      background: linear-gradient(135deg, #E86332 0%, #C84B1E 100%);
+      color: #FFFFFF;
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 4px 14px rgba(232, 99, 50, 0.32);
+      transition: transform 160ms ease, filter 160ms ease;
+      white-space: nowrap;
+    }
+
+    .btn-pill-orange:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+      color: #FFFFFF;
+    }
+
+    .btn-pill-orange:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-pill-emerald {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.64rem 1.3rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(167, 243, 208, 0.35);
+      background: linear-gradient(135deg, #16A34A 0%, #15803D 100%);
+      color: #FFFFFF;
+      font-family: var(--font-body);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(21, 128, 61, 0.32);
+      transition: transform 160ms ease, filter 160ms ease;
+      white-space: nowrap;
+    }
+
+    .btn-pill-emerald:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+
+    .btn-pill-emerald:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-pill-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.55rem 1rem;
+      border-radius: 9999px;
+      border: 1px solid var(--border-color);
+      background: var(--card-bg-strong);
+      color: var(--text-color);
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 160ms ease, color 160ms ease;
+      white-space: nowrap;
+    }
+
+    .btn-pill-secondary:hover:not(:disabled) {
+      border-color: var(--kitsune-accent);
+      color: var(--kitsune-accent);
+    }
+
+    .btn-pill-secondary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .status-banner {
+      display: none;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .status-banner.is-visible {
+      display: flex;
+    }
+
+    .status-banner--success {
+      background: var(--kitsune-success-bg);
+      color: var(--kitsune-success);
+      border-color: rgba(21, 128, 61, 0.35);
+    }
+
+    [data-theme="dark"] .status-banner--success {
+      color: #4ADE80;
+    }
+
+    .status-banner--error {
+      background: var(--kitsune-error-bg);
+      color: var(--kitsune-error);
+      border-color: rgba(185, 28, 28, 0.35);
+    }
+
+    [data-theme="dark"] .status-banner--error {
+      color: #FCA5A5;
+    }
+
+    .status-banner--warning {
+      background: var(--kitsune-warning-bg);
+      color: var(--kitsune-warning);
+      border-color: rgba(180, 83, 9, 0.35);
+    }
+
+    [data-theme="dark"] .status-banner--warning {
+      color: #FBBF24;
+    }
+
+    /* Grid 2 Colunas: Busca de Aluno + Câmera 3x4 */
+    .foto-split {
+      display: grid;
+      grid-template-columns: minmax(300px, 0.95fr) minmax(320px, 1.25fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 0.55rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .input-ctrl {
+      width: 100%;
+      padding: 0.62rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-color);
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+    }
+
+    .input-ctrl:focus {
+      outline: none;
+      border-color: var(--kitsune-accent);
+      box-shadow: 0 0 0 3px rgba(232, 99, 50, 0.18);
+    }
+
+    .alunos-scroll {
+      max-height: 520px;
+      overflow-y: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      background: var(--card-bg-strong);
+    }
+
+    .aluno-row {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.72rem 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      cursor: pointer;
+      color: inherit;
+      font-family: inherit;
+      transition: background-color 140ms ease;
+    }
+
+    .aluno-row:last-child {
+      border-bottom: none;
+    }
+
+    .aluno-row:hover {
+      background: var(--row-hover);
+    }
+
+    .aluno-row.is-selected {
+      background: rgba(232, 99, 50, 0.13);
+      box-shadow: inset 3px 0 0 var(--kitsune-accent);
+    }
+
+    .aluno-thumb {
+      width: 42px;
+      height: 56px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--table-head-bg);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-heading);
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .aluno-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .aluno-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .aluno-nome {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text-color);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .aluno-meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 0.1rem;
+    }
+
+    .aluno-turma {
+      font-size: 0.74rem;
+      color: var(--kitsune-accent);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 0.12rem;
+    }
+
+    /* Área da Câmera e Guia 3x4 */
+    .selected-student-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding: 0.75rem 0.95rem;
+      border-radius: 12px;
+      background: var(--table-head-bg);
+      border: 1px solid var(--border-color);
+      margin-bottom: 0.95rem;
+    }
+
+    .camera-stage {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      aspect-ratio: 3 / 4;
+      margin: 0 auto;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #081521;
+      border: 2px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #camera-video,
+    #captured-preview {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #captured-preview {
+      display: none;
+    }
+
+    /* Moldura guia 3x4 centralizada */
+    .guide-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .guide-frame {
+      position: relative;
+      width: 74%;
+      height: 82%;
+      border: 2px dashed rgba(255, 255, 255, 0.72);
+      border-radius: 10px;
+      box-shadow: 0 0 0 9999px rgba(8, 21, 33, 0.36);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .guide-corner {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-color: #E86332;
+      border-style: solid;
+    }
+    .guide-corner--tl { top: -2px; left: -2px; border-width: 3px 0 0 3px; border-top-left-radius: 8px; }
+    .guide-corner--tr { top: -2px; right: -2px; border-width: 3px 3px 0 0; border-top-right-radius: 8px; }
+    .guide-corner--bl { bottom: -2px; left: -2px; border-width: 0 0 3px 3px; border-bottom-left-radius: 8px; }
+    .guide-corner--br { bottom: -2px; right: -2px; border-width: 0 3px 3px 0; border-bottom-right-radius: 8px; }
+
+    .guide-oval {
+      width: 58%;
+      height: 58%;
+      border: 1.5px solid rgba(242, 140, 82, 0.65);
+      border-radius: 50% 50% 45% 45%;
+      margin-bottom: 12%;
+    }
+
+    .guide-label {
+      position: absolute;
+      bottom: 8px;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(15, 37, 55, 0.78);
+      color: #FFFFFF;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .camera-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+      color: #CBD5E1;
+      background: #0B1926;
+      z-index: 2;
+    }
+
+    .camera-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+
+    .capture-meta {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.55rem;
+    }
+
+    @media (max-width: 860px) {
+      .foto-split {
+        grid-template-columns: 1fr;
+      }
+      .alunos-scroll {
+        max-height: 290px;
+      }
+    }
+  </style>
+</head>
+<body class="kitsune-auth-pending">
+
+  <main class="foto-workspace">
+    <!-- Cabeçalho -->
+    <section class="glass-panel foto-hero" aria-label="Cabeçalho Estação de Foto">
+      <div>
+        <div class="foto-hero__eyebrow">
+          <span class="badge badge-accent">Estação de Foto 3&times;4</span>
+          <span class="badge badge-primary">Carteirinha Estudantil CCP</span>
+        </div>
+        <h1 class="foto-hero__title">Estação de Foto &amp; Upload Direto</h1>
+        <p class="foto-hero__subtitle">
+          Busque o aluno, enquadre o rosto na guia 3&times;4 e salve a foto otimizada diretamente no prontuário para impressão da carteirinha.
+        </p>
+      </div>
+
+      <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
+        <a href="matricula.html" class="btn-pill-secondary">Ir para Matrícula Presencial</a>
+        <button type="button" class="btn-pill-secondary" onclick="carregarAlunos()">Atualizar Lista</button>
+      </div>
+    </section>
+
+    <div id="status-banner" class="status-banner" role="status" aria-live="polite"></div>
+
+    <section class="foto-split">
+      <!-- Coluna 1: Busca Rápida de Aluno -->
+      <div class="glass-panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.65rem;">
+          <h2 style="margin:0;font-size:1rem;">1. Selecionar Aluno</h2>
+          <span id="alunos-count" style="font-size:0.76rem;font-weight:600;color:var(--text-muted);">Carregando...</span>
+        </div>
+
+        <div class="search-box">
+          <input type="text" id="buscaAluno" class="input-ctrl" placeholder="Buscar por Nome ou CPF (com ou sem pontos)..." oninput="filtrarAlunos()" autocomplete="off">
+        </div>
+
+        <div class="alunos-scroll" id="alunos-lista">
+          <div style="padding:2rem;text-align:center;color:var(--text-muted);">Carregando alunos do SGE...</div>
+        </div>
+      </div>
+
+      <!-- Coluna 2: Webcam / Câmera 3x4 -->
+      <div class="glass-panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+          <h2 style="margin:0;font-size:1rem;">2. Captura 3&times;4</h2>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button type="button" id="btnIniciarCamera" class="btn-pill-secondary" onclick="iniciarCamera()">Ativar Câmera</button>
+            <button type="button" id="btnAlternarCamera" class="btn-pill-secondary" onclick="alternarCamera()">Alternar Câmera</button>
+          </div>
+        </div>
+
+        <div class="selected-student-bar" id="selected-student-bar">
+          <div>
+            <strong id="sel-nome" style="font-size:0.92rem;">Nenhum aluno selecionado</strong>
+            <div id="sel-meta" style="font-size:0.78rem;color:var(--text-muted);">Clique em um aluno na lista ao lado para vincular a foto.</div>
+          </div>
+          <button type="button" id="btnLimparSelecao" class="btn-pill-secondary" style="display:none;padding:0.32rem 0.75rem;font-size:0.75rem;" onclick="limparSelecao()">Trocar Aluno</button>
+        </div>
+
+        <div class="camera-stage">
+          <div class="camera-placeholder" id="camera-placeholder">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:0.6rem;opacity:0.75;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <strong id="camera-placeholder-msg">Iniciando webcam / câmera...</strong>
+            <span style="font-size:0.78rem;opacity:0.8;margin-top:0.25rem;">Permita o acesso à câmera no navegador quando solicitado.</span>
+          </div>
+
+          <video id="camera-video" autoplay playsinline muted></video>
+          <img id="captured-preview" alt="Pré-visualização 3x4 capturada">
+
+          <div class="guide-overlay" id="guide-overlay">
+            <div class="guide-frame">
+              <span class="guide-corner guide-corner--tl"></span>
+              <span class="guide-corner guide-corner--tr"></span>
+              <span class="guide-corner guide-corner--bl"></span>
+              <span class="guide-corner guide-corner--br"></span>
+              <div class="guide-oval"></div>
+              <span class="guide-label">Guia 3&times;4 &bull; Centralize o rosto</span>
+            </div>
+          </div>
+        </div>
+
+        <canvas id="capture-canvas" width="400" height="533" style="display:none;"></canvas>
+
+        <div class="camera-controls">
+          <button type="button" id="btnCapturar" class="btn-pill-orange" onclick="capturarFoto()" disabled>
+            Capturar Foto
+          </button>
+          <button type="button" id="btnRefazer" class="btn-pill-secondary" onclick="refazerFoto()" disabled>
+            Refazer
+          </button>
+          <button type="button" id="btnSalvarFoto" class="btn-pill-emerald" onclick="salvarFotoAluno()" disabled>
+            Salvar no Cadastro do Aluno
+          </button>
+        </div>
+
+        <div class="capture-meta" id="capture-meta">
+          Recorte automático 3&times;4 (400&times;533 px, JPEG otimizado) &bull; Bucket <code>fotos_alunos</code>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const supa = window.kitsuneSgeClient;
+      const KA = window.KitsuneAcademico;
+      const BUCKET_NAME = 'fotos_alunos';
+
+      const state = {
+        user: null,
+        role: 'Operacional',
+        alunos: [],
+        filtrados: [],
+        alunoSelecionado: null,
+        stream: null,
+        facingMode: 'user',
+        videoDevices: [],
+        currentDeviceIndex: 0,
+        capturedBlob: null,
+        capturedObjectUrl: '',
+        isSaving: false
+      };
+
+      function escapeHtml(v) {
+        return KA.escapeHtml(v);
+      }
+
+      function showBanner(msg, type) {
+        const el = document.getElementById('status-banner');
+        if (!el) return;
+        if (!msg) {
+          el.className = 'status-banner';
+          el.innerHTML = '';
+          return;
+        }
+        el.className = 'status-banner is-visible status-banner--' + (type || 'success');
+        el.innerHTML = '<span>' + escapeHtml(msg) + '</span>';
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        window.KitsuneShell.init({
+          activeModule: 'secretaria',
+          allowedRoles: ['Admin', 'Operacional'],
+          onReady: async function (ctx) {
+            state.user = ctx.user;
+            state.role = ctx.effectiveRole || 'Operacional';
+            await carregarAlunos();
+            selecionarPorParametroUrl();
+            await iniciarCamera();
+          }
+        });
+      });
+
+      window.addEventListener('beforeunload', function () {
+        pararCamera();
+      });
+
+      window.carregarAlunos = async function () {
+        if (!supa) return;
+        try {
+          const PAGE = 1000;
+          let from = 0;
+          let all = [];
+          while (true) {
+            const { data, error } = await supa
+              .from('alunos_ccp')
+              .select('cpf, nome, cursos, foto_url')
+              .order('nome', { ascending: true })
+              .range(from, from + PAGE - 1);
+            if (error) throw new Error(error.message);
+            const rows = Array.isArray(data) ? data : [];
+            all = all.concat(rows);
+            if (rows.length < PAGE) break;
+            from += PAGE;
+          }
+          state.alunos = all;
+          filtrarAlunos();
+        } catch (err) {
+          showBanner('Erro ao carregar lista de alunos: ' + (err.message || err), 'error');
+        }
+      };
+
+      function selecionarPorParametroUrl() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const cpfParam = KA.onlyDigits(params.get('cpf') || '');
+          if (!cpfParam) return;
+          const match = state.alunos.find(function (a) {
+            return KA.onlyDigits(a.cpf || '') === cpfParam;
+          });
+          if (match) {
+            selecionarAluno(match.cpf);
+          }
+        } catch (_) {}
+      }
+
+      window.filtrarAlunos = function () {
+        const qRaw = (document.getElementById('buscaAluno').value || '').trim();
+        const qNorm = KA.normalizarTexto(qRaw);
+        const qDigits = KA.onlyDigits(qRaw);
+
+        state.filtrados = state.alunos.filter(function (a) {
+          if (!qRaw) return true;
+          const nomeMatch = KA.normalizarTexto(a.nome || '').includes(qNorm);
+          const cpfMatch = qDigits.length > 0 && KA.onlyDigits(a.cpf || '').includes(qDigits);
+          const cpfTxtMatch = KA.normalizarTexto(a.cpf || '').includes(qNorm);
+          return nomeMatch || cpfMatch || cpfTxtMatch;
+        });
+
+        renderListaAlunos();
+      };
+
+      function obterIniciais(nome) {
+        const partes = String(nome || '').trim().split(/\s+/).filter(Boolean);
+        if (partes.length === 0) return 'AL';
+        if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
+        return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
+      }
+
+      function renderListaAlunos() {
+        const container = document.getElementById('alunos-lista');
+        const countEl = document.getElementById('alunos-count');
+        const fatia = state.filtrados.slice(0, 80);
+
+        if (countEl) {
+          countEl.textContent = state.filtrados.length + ' de ' + state.alunos.length + ' aluno(s)';
+        }
+
+        if (fatia.length === 0) {
+          container.innerHTML = '<div style="padding:2rem;text-align:center;color:var(--text-muted);">Nenhum aluno encontrado para a busca informada.</div>';
+          return;
+        }
+
+        container.innerHTML = fatia.map(function (a) {
+          const isSel = state.alunoSelecionado && state.alunoSelecionado.cpf === a.cpf;
+          const thumbHtml = a.foto_url
+            ? '<img src="' + escapeHtml(a.foto_url) + '" alt="Foto">'
+            : '<span>' + escapeHtml(obterIniciais(a.nome)) + '</span>';
+          const cursosResumo = String(a.cursos || '').split('|').map(function (s) { return s.trim(); }).filter(Boolean)[0] || 'Sem curso vinculado';
+          const badgeHtml = a.foto_url
+            ? '<span class="badge badge-success" style="font-size:0.66rem;">Com foto</span>'
+            : '<span class="badge badge-warning" style="font-size:0.66rem;">Sem foto</span>';
+
+          return '<button type="button" class="aluno-row' + (isSel ? ' is-selected' : '') + '" onclick="selecionarAluno(\'' + escapeHtml(a.cpf) + '\')">' +
+            '  <div class="aluno-thumb">' + thumbHtml + '</div>' +
+            '  <div class="aluno-info">' +
+            '    <div class="aluno-nome">' + escapeHtml(a.nome || 'Sem nome') + '</div>' +
+            '    <div class="aluno-meta">CPF: ' + escapeHtml(a.cpf || '—') + '</div>' +
+            '    <div class="aluno-turma">' + escapeHtml(cursosResumo) + '</div>' +
+            '  </div>' +
+            '  ' + badgeHtml +
+            '</button>';
+        }).join('');
+      }
+
+      window.selecionarAluno = function (cpf) {
+        const aluno = state.alunos.find(function (a) { return a.cpf === cpf; });
+        if (!aluno) return;
+        state.alunoSelecionado = aluno;
+
+        document.getElementById('sel-nome').textContent = aluno.nome || 'Sem nome';
+        document.getElementById('sel-meta').textContent =
+          'CPF: ' + (aluno.cpf || '—') + (aluno.cursos ? ' • ' + aluno.cursos.split('|')[0].trim() : '');
+        document.getElementById('btnLimparSelecao').style.display = 'inline-flex';
+
+        atualizarEstadoBotoes();
+        renderListaAlunos();
+      };
+
+      window.limparSelecao = function () {
+        state.alunoSelecionado = null;
+        document.getElementById('sel-nome').textContent = 'Nenhum aluno selecionado';
+        document.getElementById('sel-meta').textContent = 'Clique em um aluno na lista ao lado para vincular a foto.';
+        document.getElementById('btnLimparSelecao').style.display = 'none';
+        refazerFoto();
+        atualizarEstadoBotoes();
+        renderListaAlunos();
+        const busca = document.getElementById('buscaAluno');
+        if (busca) busca.focus();
+      };
+
+      function pararCamera() {
+        if (state.stream) {
+          state.stream.getTracks().forEach(function (t) { t.stop(); });
+          state.stream = null;
+        }
+      }
+
+      window.iniciarCamera = async function (deviceIdOptional) {
+        const placeholder = document.getElementById('camera-placeholder');
+        const placeholderMsg = document.getElementById('camera-placeholder-msg');
+        const video = document.getElementById('camera-video');
+
+        if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+          if (placeholderMsg) placeholderMsg.textContent = 'Câmera indisponível neste navegador ou contexto sem HTTPS/localhost.';
+          return;
+        }
+
+        pararCamera();
+        if (placeholder) placeholder.style.display = 'flex';
+        if (placeholderMsg) placeholderMsg.textContent = 'Solicitando acesso à câmera...';
+
+        try {
+          const videoConstraints = deviceIdOptional
+            ? { deviceId: { exact: deviceIdOptional }, width: { ideal: 1280 }, height: { ideal: 960 } }
+            : { facingMode: { ideal: state.facingMode }, width: { ideal: 1280 }, height: { ideal: 960 } };
+
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: videoConstraints,
+            audio: false
+          });
+
+          state.stream = stream;
+          video.srcObject = stream;
+          await video.play();
+
+          if (placeholder) placeholder.style.display = 'none';
+
+          if (navigator.mediaDevices.enumerateDevices) {
+            const devs = await navigator.mediaDevices.enumerateDevices();
+            state.videoDevices = devs.filter(function (d) { return d.kind === 'videoinput'; });
+          }
+
+          atualizarEstadoBotoes();
+        } catch (err) {
+          console.error('[Estação de Foto] Erro ao abrir câmera:', err);
+          if (placeholderMsg) {
+            placeholderMsg.textContent = 'Não foi possível acessar a câmera: ' + (err.message || 'Permissão negada ou dispositivo não encontrado.');
+          }
+          atualizarEstadoBotoes();
+        }
+      };
+
+      window.alternarCamera = async function () {
+        if (state.videoDevices.length > 1) {
+          state.currentDeviceIndex = (state.currentDeviceIndex + 1) % state.videoDevices.length;
+          const dev = state.videoDevices[state.currentDeviceIndex];
+          await iniciarCamera(dev.deviceId);
+        } else {
+          state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
+          await iniciarCamera();
+        }
+      };
+
+      window.capturarFoto = function () {
+        const video = document.getElementById('camera-video');
+        const canvas = document.getElementById('capture-canvas');
+        const preview = document.getElementById('captured-preview');
+        const guide = document.getElementById('guide-overlay');
+
+        if (!state.stream || !video.videoWidth || !video.videoHeight) {
+          showBanner('Ative a câmera antes de capturar a foto.', 'warning');
+          return;
+        }
+
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
+        const targetRatio = 3 / 4; // 0.75
+        const currentRatio = vw / vh;
+
+        let sx = 0, sy = 0, sw = vw, sh = vh;
+        if (currentRatio > targetRatio) {
+          // Vídeo mais largo que 3:4 -> corta laterais
+          sw = Math.round(vh * targetRatio);
+          sx = Math.round((vw - sw) / 2);
+        } else if (currentRatio < targetRatio) {
+          // Vídeo mais alto que 3:4 -> corta topo/base
+          sh = Math.round(vw / targetRatio);
+          sy = Math.round((vh - sh) / 2);
+        }
+
+        canvas.width = 400;
+        canvas.height = 533;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(video, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+
+        canvas.toBlob(function (blob) {
+          if (!blob) {
+            showBanner('Falha ao gerar imagem JPEG a partir da câmera.', 'error');
+            return;
+          }
+          if (state.capturedObjectUrl) URL.revokeObjectURL(state.capturedObjectUrl);
+          state.capturedBlob = blob;
+          state.capturedObjectUrl = URL.createObjectURL(blob);
+
+          preview.src = state.capturedObjectUrl;
+          preview.style.display = 'block';
+          video.style.display = 'none';
+          if (guide) guide.style.display = 'none';
+
+          const kb = (blob.size / 1024).toFixed(1);
+          document.getElementById('capture-meta').textContent =
+            'Foto 3x4 capturada (400×533 px • ' + kb + ' KB). Confira e clique em "Salvar no Cadastro do Aluno".';
+
+          atualizarEstadoBotoes();
+        }, 'image/jpeg', 0.82);
+      };
+
+      window.refazerFoto = function () {
+        const video = document.getElementById('camera-video');
+        const preview = document.getElementById('captured-preview');
+        const guide = document.getElementById('guide-overlay');
+
+        if (state.capturedObjectUrl) {
+          URL.revokeObjectURL(state.capturedObjectUrl);
+          state.capturedObjectUrl = '';
+        }
+        state.capturedBlob = null;
+
+        preview.style.display = 'none';
+        preview.src = '';
+        video.style.display = 'block';
+        if (guide) guide.style.display = 'flex';
+        document.getElementById('capture-meta').textContent =
+          'Recorte automático 3×4 (400×533 px, JPEG otimizado) • Bucket fotos_alunos';
+
+        atualizarEstadoBotoes();
+      };
+
+      function atualizarEstadoBotoes() {
+        const hasCamera = Boolean(state.stream);
+        const hasCapture = Boolean(state.capturedBlob);
+        const hasAluno = Boolean(state.alunoSelecionado);
+
+        document.getElementById('btnCapturar').disabled = !hasCamera || hasCapture || state.isSaving;
+        document.getElementById('btnRefazer').disabled = !hasCapture || state.isSaving;
+        document.getElementById('btnSalvarFoto').disabled = !hasCapture || !hasAluno || state.isSaving;
+      }
+
+      window.salvarFotoAluno = async function () {
+        if (!supa || !state.alunoSelecionado || !state.capturedBlob || state.isSaving) return;
+
+        const aluno = state.alunoSelecionado;
+        const cpfDig = KA.onlyDigits(aluno.cpf || '');
+        const filePath = 'aluno_' + (cpfDig || 'semcpf') + '.jpg';
+
+        state.isSaving = true;
+        atualizarEstadoBotoes();
+        const btnSalvar = document.getElementById('btnSalvarFoto');
+        btnSalvar.textContent = 'Enviando foto...';
+        showBanner('', '');
+
+        try {
+          const uploadRes = await supa.storage
+            .from(BUCKET_NAME)
+            .upload(filePath, state.capturedBlob, {
+              upsert: true,
+              contentType: 'image/jpeg',
+              cacheControl: '60'
+            });
+
+          if (uploadRes.error) {
+            throw new Error('Erro no Supabase Storage (' + BUCKET_NAME + '): ' + uploadRes.error.message);
+          }
+
+          const pubRes = supa.storage.from(BUCKET_NAME).getPublicUrl(filePath);
+          const basePublicUrl = pubRes && pubRes.data ? pubRes.data.publicUrl : '';
+          if (!basePublicUrl) {
+            throw new Error('Não foi possível obter a URL pública da foto enviada.');
+          }
+
+          const finalUrl = basePublicUrl + '?t=' + Date.now();
+          const { error: updErr } = await supa
+            .from('alunos_ccp')
+            .update({ foto_url: finalUrl })
+            .eq('cpf', aluno.cpf);
+
+          if (updErr) {
+            throw new Error('Foto enviada ao Storage, mas falhou ao atualizar alunos_ccp: ' + updErr.message);
+          }
+
+          // Atualiza registro em memória
+          aluno.foto_url = finalUrl;
+
+          try {
+            await supa.from('logs_auditoria').insert({
+              usuario_id: state.user ? state.user.id : null,
+              tabela_afetada: 'alunos_ccp',
+              acao: 'ATUALIZACAO_FOTO_ALUNO',
+              registro_id: aluno.cpf,
+              detalhes: JSON.stringify({
+                usuario_email: state.user ? state.user.email : null,
+                perfil: state.role,
+                arquivo: filePath
+              })
+            });
+          } catch (_) {}
+
+          showBanner('Foto salva com sucesso para ' + (aluno.nome || aluno.cpf) + '! Pronto para o próximo aluno.', 'success');
+          limparSelecao();
+        } catch (err) {
+          showBanner(err && err.message ? err.message : 'Falha ao salvar foto.', 'error');
+        } finally {
+          state.isSaving = false;
+          btnSalvar.textContent = 'Salvar no Cadastro do Aluno';
+          atualizarEstadoBotoes();
+        }
+      };
+    })();
+  </script>
+</body>
+</html>
