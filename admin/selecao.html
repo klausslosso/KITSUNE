@@ -568,6 +568,37 @@
       background: var(--success-soft);
     }
 
+    .btn-neutral-alert {
+      background: var(--bg-surface-elevated);
+      color: var(--text-secondary);
+      border-color: var(--border-color);
+    }
+
+    .btn-neutral-alert:not(:disabled) {
+      background: var(--bg-subtle);
+      color: var(--warning);
+      border-color: var(--border-strong);
+    }
+
+    .btn-neutral-alert:hover:not(:disabled) {
+      background: var(--warning-soft);
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+
+    .btn-neutral-alert:focus-visible {
+      outline: 2px solid var(--warning);
+      outline-offset: 2px;
+    }
+
+    .btn-neutral-alert:disabled {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border-color: var(--border-color);
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
     .btn-sm {
       font-size: 0.79rem;
       min-height: 33px;
@@ -1775,7 +1806,8 @@
        ===================================================================== */
     body:not(.admin-mode) #adminView,
     body:not(.admin-mode) #openAdminModeBtn,
-    body:not(.admin-mode) #adminModalsRoot {
+    body:not(.admin-mode) #adminModalsRoot,
+    body:not(.admin-mode) .admin-only {
       display: none !important;
     }
 
@@ -2558,6 +2590,8 @@
           </div>
           <div class="processo-actions">
             <button type="button" id="toggleProcessoStatusBtn" class="btn btn-warning-outline btn-sm hidden">Encerrar Processo</button>
+            <button type="button" id="showClosedPublicBtn" class="btn btn-warning-outline btn-sm admin-only hidden" title="Exibir este processo na página pública como Processo Seletivo Encerrado (consulta de comprovante ativa)">Exibir como Encerrado</button>
+            <button type="button" id="deactivatePublicPageBtn" class="btn btn-neutral-alert btn-sm admin-only" disabled title="A página pública já está no modo Sem Processo Seletivo (inerte)">Desativar Página Pública</button>
             <button type="button" id="editProcessoBtn" class="btn btn-secondary btn-sm hidden">Editar Processo</button>
             <button type="button" id="deleteProcessoBtn" class="btn btn-danger-outline btn-sm hidden">Excluir</button>
             <button type="button" id="newProcessoBtn" class="btn btn-primary btn-sm">+ Novo Processo</button>
@@ -3253,7 +3287,8 @@
               <label for="processoStatusSelect">Situação na Página Pública <span class="req">*</span></label>
               <select id="processoStatusSelect" required>
                 <option value="Ativo">Ativo (Inscrições Abertas)</option>
-                <option value="Encerrado">Encerrado</option>
+                <option value="Encerrado">Encerrado (Aviso de Encerramento + Consulta de CPF)</option>
+                <option value="Inativo">Sem Processo na Página Pública (Oculto / Inerte)</option>
               </select>
             </div>
           </div>
@@ -3304,6 +3339,30 @@
         <button type="button" id="confirmClassifActionBtn" class="btn btn-primary">
           <span id="confirmClassifSpinner" class="spinner hidden" aria-hidden="true"></span>
           <span id="confirmClassifBtnText">Confirmar</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- =====================================================================
+       MODAL: CONFIRMAR DESATIVAÇÃO DA PÁGINA PÚBLICA (DEIXAR INERTE)
+       ===================================================================== -->
+  <div id="deactivatePublicModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deactivatePublicModalTitle">
+    <div class="modal-dialog modal-dialog-sm">
+      <div class="modal-header">
+        <h2 id="deactivatePublicModalTitle">Desativar Página Pública de Inscrições</h2>
+        <button type="button" id="closeDeactivatePublicX" class="modal-close" aria-label="Fechar confirmação">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="deactivatePublicAlert" class="alert alert-error hidden" role="alert"></div>
+        <p class="confirm-text" id="deactivatePublicLead"></p>
+        <div class="confirm-target" id="deactivatePublicTarget"></div>
+        <p class="confirm-warning" id="deactivatePublicWarning"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="cancelDeactivatePublicBtn" class="btn btn-secondary">Cancelar</button>
+        <button type="button" id="confirmDeactivatePublicBtn" class="btn btn-primary">
+          <span id="confirmDeactivatePublicSpinner" class="spinner hidden" aria-hidden="true"></span>
+          <span id="confirmDeactivatePublicBtnText">Confirmar Desativação</span>
         </button>
       </div>
     </div>
@@ -3458,6 +3517,8 @@
         processoSelect: document.getElementById('processoSelect'),
         processoStatusBadge: document.getElementById('processoStatusBadge'),
         toggleProcessoStatusBtn: document.getElementById('toggleProcessoStatusBtn'),
+        showClosedPublicBtn: document.getElementById('showClosedPublicBtn'),
+        deactivatePublicPageBtn: document.getElementById('deactivatePublicPageBtn'),
         editProcessoBtn: document.getElementById('editProcessoBtn'),
         deleteProcessoBtn: document.getElementById('deleteProcessoBtn'),
         newProcessoBtn: document.getElementById('newProcessoBtn'),
@@ -3641,6 +3702,16 @@
         editInscMedicamentoInput: document.getElementById('editInscMedicamentoInput'),
         saveEditInscricaoBtn: document.getElementById('saveEditInscricaoBtn'),
         saveEditInscricaoSpinner: document.getElementById('saveEditInscricaoSpinner'),
+
+        deactivatePublicModal: document.getElementById('deactivatePublicModal'),
+        closeDeactivatePublicX: document.getElementById('closeDeactivatePublicX'),
+        deactivatePublicAlert: document.getElementById('deactivatePublicAlert'),
+        deactivatePublicLead: document.getElementById('deactivatePublicLead'),
+        deactivatePublicTarget: document.getElementById('deactivatePublicTarget'),
+        deactivatePublicWarning: document.getElementById('deactivatePublicWarning'),
+        cancelDeactivatePublicBtn: document.getElementById('cancelDeactivatePublicBtn'),
+        confirmDeactivatePublicBtn: document.getElementById('confirmDeactivatePublicBtn'),
+        confirmDeactivatePublicSpinner: document.getElementById('confirmDeactivatePublicSpinner'),
 
         toastStack: document.getElementById('toastStack')
       };
@@ -4292,17 +4363,67 @@
       /* =====================================================================
          9B. GESTÃO E SELEÇÃO AUTOMÁTICA DE PROCESSOS SELETIVOS
          ===================================================================== */
+      const PUBLIC_INERTE_MARKER = '[[SEM_PROCESSO_ATIVO]]';
+      const NON_PUBLIC_STATUS_CANDIDATES = ['Inativo', 'Arquivado', 'Rascunho'];
+
+      function hasInerteMarker(msg) {
+        return typeof msg === 'string' && msg.trim().indexOf(PUBLIC_INERTE_MARKER) === 0;
+      }
+
+      function stripInerteMarker(msg) {
+        if (!msg) return '';
+        const text = String(msg);
+        if (text.trim().indexOf(PUBLIC_INERTE_MARKER) === 0) {
+          return text.trim().slice(PUBLIC_INERTE_MARKER.length).replace(/^\s+/, '');
+        }
+        return text;
+      }
+
+      function withInerteMarker(msg) {
+        const clean = stripInerteMarker(msg).trim();
+        return clean ? (PUBLIC_INERTE_MARKER + '\n' + clean) : PUBLIC_INERTE_MARKER;
+      }
+
+      function isConstraintStatusError(err) {
+        if (!err) return false;
+        const code = String(err.code || '');
+        const msg = String(err.message || '');
+        return code === '23514' || /check constraint|violates check|invalid input value for enum/i.test(msg);
+      }
+
       function isProcessoEmAndamento(proc) {
         if (!proc) return false;
         const st = normalizeText(proc.status);
         return st === 'ativo' || st === 'em andamento' || st === 'aberto' || st === 'abertos' || st === 'vigente';
       }
 
+      function isProcessoEncerradoPublico(proc) {
+        if (!proc || isProcessoEmAndamento(proc)) return false;
+        const st = normalizeText(proc.status);
+        return st === 'encerrado' && !hasInerteMarker(proc.mensagem_encerrado);
+      }
+
+      function isProcessoInerte(proc) {
+        if (!proc) return false;
+        return !isProcessoEmAndamento(proc) && !isProcessoEncerradoPublico(proc);
+      }
+
+      function getPublicPageState() {
+        if (!state.processosTableReady || !Array.isArray(state.processos)) {
+          return { mode: 'inerte', proc: null };
+        }
+        const activeProc = state.processos.find(isProcessoEmAndamento) || null;
+        if (activeProc) return { mode: 'ativo', proc: activeProc };
+        const closedProc = state.processos.find(isProcessoEncerradoPublico) || null;
+        if (closedProc) return { mode: 'encerrado', proc: closedProc };
+        return { mode: 'inerte', proc: null };
+      }
+
       function sortProcessosPrioritizingActive(list) {
         return (Array.isArray(list) ? list.slice() : []).sort(function (a, b) {
-          const aOpen = isProcessoEmAndamento(a) ? 0 : 1;
-          const bOpen = isProcessoEmAndamento(b) ? 0 : 1;
-          if (aOpen !== bOpen) return aOpen - bOpen;
+          const aRank = isProcessoEmAndamento(a) ? 0 : (isProcessoEncerradoPublico(a) ? 1 : 2);
+          const bRank = isProcessoEmAndamento(b) ? 0 : (isProcessoEncerradoPublico(b) ? 1 : 2);
+          if (aRank !== bRank) return aRank - bRank;
           const aTime = a && a.created_at ? Date.parse(a.created_at) : 0;
           const bTime = b && b.created_at ? Date.parse(b.created_at) : 0;
           return (Number.isFinite(bTime) ? bTime : 0) - (Number.isFinite(aTime) ? aTime : 0);
@@ -4334,11 +4455,13 @@
             els.newProcessoBtn.disabled = true;
             els.editProcessoBtn.classList.add('hidden');
             els.toggleProcessoStatusBtn.classList.add('hidden');
+            if (els.showClosedPublicBtn) els.showClosedPublicBtn.classList.add('hidden');
             els.deleteProcessoBtn.classList.add('hidden');
             els.processoStatusBadge.className = 'badge badge-blocked';
             els.processoStatusBadge.textContent = 'SQL pendente';
             els.processoPublicStatusText.textContent = '';
           }
+          syncDeactivatePublicPageBtn();
           state.selectedProcessoId = '';
           return;
         }
@@ -4357,6 +4480,7 @@
             emptyOpt.textContent = 'Nenhum processo cadastrado — clique em "+ Novo Processo"';
             els.processoSelect.appendChild(emptyOpt);
           }
+          syncDeactivatePublicPageBtn();
           state.selectedProcessoId = '';
           return;
         }
@@ -4373,7 +4497,8 @@
 
         state.processos.forEach(function (proc) {
           const isOpen = isProcessoEmAndamento(proc);
-          const tag = isOpen ? ' [EM ANDAMENTO]' : ' [ENCERRADO]';
+          const isClosedPublic = isProcessoEncerradoPublico(proc);
+          const tag = isOpen ? ' [EM ANDAMENTO]' : (isClosedPublic ? ' [ENCERRADO — NO AR]' : ' [OCULTO / SEM PROCESSO]');
           const label = String(proc.codigo) + ' — ' + String(proc.titulo || 'Processo Seletivo') + tag;
 
           if (els.ovProcessoSelect) {
@@ -4410,29 +4535,70 @@
         }
       }
 
+      function syncDeactivatePublicPageBtn() {
+        if (!state.isAdmin || !els.deactivatePublicPageBtn) return;
+        const pubState = getPublicPageState();
+        const hasPublicContent = state.processosTableReady && pubState.mode !== 'inerte';
+        els.deactivatePublicPageBtn.disabled = !hasPublicContent;
+        els.deactivatePublicPageBtn.setAttribute('aria-disabled', String(!hasPublicContent));
+
+        if (!state.processosTableReady) {
+          els.deactivatePublicPageBtn.title = 'Tabela processos_seletivos indisponível';
+        } else if (pubState.mode === 'ativo') {
+          els.deactivatePublicPageBtn.title = 'Remover "' + pubState.proc.codigo + '" da página pública e deixá-la no modo Sem Processo Seletivo (inerte)';
+        } else if (pubState.mode === 'encerrado') {
+          els.deactivatePublicPageBtn.title = 'Ocultar o aviso de encerramento de "' + pubState.proc.codigo + '" e deixar a página pública no modo Sem Processo Seletivo (inerte)';
+        } else {
+          els.deactivatePublicPageBtn.title = 'A página pública já está no modo Sem Processo Seletivo (inerte)';
+        }
+      }
+
       function applySelectedProcessoContext() {
         const selectedProc = getSelectedProcesso();
-        const activePublicProc = state.processos.find(isProcessoEmAndamento) || null;
+        const pubState = getPublicPageState();
         state.overviewCursoFilter = '';
 
         if (state.processosTableReady && selectedProc) {
           const isAtivo = isProcessoEmAndamento(selectedProc);
+          const isEncerradoPublico = isProcessoEncerradoPublico(selectedProc);
           if (state.isAdmin && els.processoStatusBadge) {
-            els.processoStatusBadge.className = 'badge ' + (isAtivo ? 'badge-active' : 'badge-inactive');
-            els.processoStatusBadge.textContent = isAtivo ? 'ATIVO (Aberto ao Público)' : 'ENCERRADO';
-
-            els.toggleProcessoStatusBtn.classList.remove('hidden');
-            els.toggleProcessoStatusBtn.className = isAtivo
-              ? 'btn btn-warning-outline btn-sm'
-              : 'btn btn-success-outline btn-sm';
-            els.toggleProcessoStatusBtn.textContent = isAtivo ? 'Encerrar Processo' : 'Ativar na Página Pública';
+            if (isAtivo) {
+              els.processoStatusBadge.className = 'badge badge-active';
+              els.processoStatusBadge.textContent = 'ATIVO (Inscrições Abertas)';
+              els.toggleProcessoStatusBtn.classList.remove('hidden');
+              els.toggleProcessoStatusBtn.className = 'btn btn-warning-outline btn-sm';
+              els.toggleProcessoStatusBtn.textContent = 'Encerrar Processo';
+              if (els.showClosedPublicBtn) els.showClosedPublicBtn.classList.add('hidden');
+            } else if (isEncerradoPublico) {
+              els.processoStatusBadge.className = 'badge badge-blocked';
+              els.processoStatusBadge.textContent = 'ENCERRADO (No Ar — Consulta CPF)';
+              els.toggleProcessoStatusBtn.classList.remove('hidden');
+              els.toggleProcessoStatusBtn.className = 'btn btn-success-outline btn-sm';
+              els.toggleProcessoStatusBtn.textContent = 'Ativar na Página Pública';
+              if (els.showClosedPublicBtn) els.showClosedPublicBtn.classList.add('hidden');
+            } else {
+              els.processoStatusBadge.className = 'badge badge-inactive';
+              els.processoStatusBadge.textContent = 'OCULTO (Sem Processo no Ar)';
+              els.toggleProcessoStatusBtn.classList.remove('hidden');
+              els.toggleProcessoStatusBtn.className = 'btn btn-success-outline btn-sm';
+              els.toggleProcessoStatusBtn.textContent = 'Ativar na Página Pública';
+              if (els.showClosedPublicBtn) els.showClosedPublicBtn.classList.remove('hidden');
+            }
 
             els.editProcessoBtn.classList.remove('hidden');
             els.deleteProcessoBtn.classList.remove('hidden');
 
-            els.processoPublicStatusText.textContent = activePublicProc
-              ? 'No ar agora: ' + activePublicProc.codigo + ' (' + activePublicProc.titulo + ')'
-              : 'No ar agora: Inscrições Encerradas (nenhum processo ativo)';
+            if (pubState.mode === 'ativo') {
+              els.processoPublicStatusText.textContent =
+                'No ar agora: ' + pubState.proc.codigo + ' (' + pubState.proc.titulo + ') — Inscrições Abertas';
+            } else if (pubState.mode === 'encerrado') {
+              els.processoPublicStatusText.textContent =
+                'No ar agora: ' + pubState.proc.codigo + ' — Processo Seletivo Encerrado (consulta de comprovante ativa)';
+            } else {
+              els.processoPublicStatusText.textContent =
+                'No ar agora: Sem Processo Seletivo (página pública inerte)';
+            }
+            syncDeactivatePublicPageBtn();
           }
 
           // Filtra turmas e inscrições pertencentes exclusivamente ao processo selecionado
@@ -4448,9 +4614,11 @@
             els.processoStatusBadge.className = 'badge badge-inactive';
             els.processoStatusBadge.textContent = 'Sem processo';
             els.toggleProcessoStatusBtn.classList.add('hidden');
+            if (els.showClosedPublicBtn) els.showClosedPublicBtn.classList.add('hidden');
             els.editProcessoBtn.classList.add('hidden');
             els.deleteProcessoBtn.classList.add('hidden');
-            els.processoPublicStatusText.textContent = 'No ar agora: Inscrições Encerradas';
+            els.processoPublicStatusText.textContent = 'No ar agora: Sem Processo Seletivo (página pública inerte)';
+            syncDeactivatePublicPageBtn();
           }
           state.turmas = state.allTurmas.slice();
           state.inscricoes = state.allInscricoes.slice();
@@ -4671,12 +4839,13 @@
         // Cabeçalho do processo selecionado
         if (state.processosTableReady && selectedProc) {
           const isOpen = isProcessoEmAndamento(selectedProc);
+          const isClosedPublic = isProcessoEncerradoPublico(selectedProc);
           const tituloProc = String(selectedProc.titulo || ('Processo Seletivo ' + selectedProc.codigo));
           els.ovProcessoTitulo.textContent = selectedProc.codigo && !tituloProc.includes(selectedProc.codigo)
             ? selectedProc.codigo + ' — ' + tituloProc
             : tituloProc;
-          els.ovProcessoStatusBadge.className = 'badge ' + (isOpen ? 'badge-active' : 'badge-inactive');
-          els.ovProcessoStatusBadge.textContent = isOpen ? 'Em andamento' : 'Encerrado';
+          els.ovProcessoStatusBadge.className = 'badge ' + (isOpen ? 'badge-active' : (isClosedPublic ? 'badge-blocked' : 'badge-inactive'));
+          els.ovProcessoStatusBadge.textContent = isOpen ? 'Em andamento' : (isClosedPublic ? 'Encerrado' : 'Oculto / Sem Processo');
         } else if (state.processosTableReady) {
           els.ovProcessoTitulo.textContent = 'Nenhum processo seletivo cadastrado';
           els.ovProcessoStatusBadge.className = 'badge badge-neutral';
@@ -4976,6 +5145,51 @@
         }
       }
 
+      async function persistProcessosAsInerte(client, targetProcs) {
+        const list = Array.isArray(targetProcs) ? targetProcs : [];
+        const targetIds = list
+          .map(function (p) { return p && p.id; })
+          .filter(function (id) { return id !== null && id !== undefined; });
+        if (targetIds.length === 0) return { strategy: 'noop', updated: [] };
+
+        for (let i = 0; i < NON_PUBLIC_STATUS_CANDIDATES.length; i += 1) {
+          const candidate = NON_PUBLIC_STATUS_CANDIDATES[i];
+          const attempt = await client
+            .from('processos_seletivos')
+            .update({ status: candidate })
+            .in('id', targetIds)
+            .select('id, codigo, titulo, status');
+          if (!attempt.error) {
+            return {
+              strategy: 'status:' + candidate,
+              updated: Array.isArray(attempt.data) ? attempt.data : []
+            };
+          }
+          if (!isConstraintStatusError(attempt.error)) {
+            throw new Error(attempt.error.message || 'Erro ao desativar a página pública.');
+          }
+        }
+
+        // Fallback seguro caso a tabela possua CHECK constraint estrita ('Ativo' / 'Encerrado')
+        const updatedRows = [];
+        for (let i = 0; i < list.length; i += 1) {
+          const proc = list[i];
+          const res = await client
+            .from('processos_seletivos')
+            .update({
+              status: 'Encerrado',
+              mensagem_encerrado: withInerteMarker(proc.mensagem_encerrado)
+            })
+            .eq('id', proc.id)
+            .select('id, codigo, titulo, status');
+          if (res.error) throw new Error(res.error.message || 'Erro ao desativar a página pública.');
+          if (Array.isArray(res.data)) {
+            res.data.forEach(function (row) { updatedRows.push(row); });
+          }
+        }
+        return { strategy: 'marker:encerrado', updated: updatedRows };
+      }
+
       function openProcessoModal(proc) {
         state.editingProcesso = proc || null;
         hideAlert(els.processoModalAlert);
@@ -4985,9 +5199,11 @@
           els.saveProcessoBtnText.textContent = 'Salvar Alterações';
           els.processoCodigoInput.value = String(proc.codigo || '');
           els.processoTituloInput.value = String(proc.titulo || '');
-          els.processoStatusSelect.value = proc.status === 'Ativo' ? 'Ativo' : 'Encerrado';
+          els.processoStatusSelect.value = isProcessoEmAndamento(proc)
+            ? 'Ativo'
+            : (isProcessoEncerradoPublico(proc) ? 'Encerrado' : 'Inativo');
           els.processoProximosPassosInput.value = String(proc.proximos_passos || '');
-          els.processoMsgEncerradoInput.value = String(proc.mensagem_encerrado || '');
+          els.processoMsgEncerradoInput.value = stripInerteMarker(proc.mensagem_encerrado || '');
         } else {
           els.processoModalTitle.textContent = 'Novo Processo Seletivo';
           els.saveProcessoBtnText.textContent = 'Criar Processo Seletivo';
@@ -5021,9 +5237,10 @@
 
         const codigo = els.processoCodigoInput.value.trim();
         const titulo = els.processoTituloInput.value.trim();
-        const status = els.processoStatusSelect.value === 'Ativo' ? 'Ativo' : 'Encerrado';
+        const rawStatus = els.processoStatusSelect.value;
+        const status = rawStatus === 'Ativo' ? 'Ativo' : (rawStatus === 'Inativo' ? 'Inativo' : 'Encerrado');
         const proximosPassos = els.processoProximosPassosInput.value.trim();
-        const msgEncerrado = els.processoMsgEncerradoInput.value.trim();
+        const msgEncerradoClean = stripInerteMarker(els.processoMsgEncerradoInput.value).trim();
 
         if (!codigo) {
           showAlert(els.processoModalAlert, 'Informe o código do processo (ex.: 1/2027, 2/2027).', 'error');
@@ -5055,28 +5272,39 @@
             if (deactRes.error) throw new Error(deactRes.error.message);
           }
 
+          async function saveRecord(recordPayload) {
+            if (state.editingProcesso) {
+              return client
+                .from('processos_seletivos')
+                .update(recordPayload)
+                .eq('id', state.editingProcesso.id)
+                .select('id')
+                .single();
+            }
+            return client
+              .from('processos_seletivos')
+              .insert(recordPayload)
+              .select('id')
+              .single();
+          }
+
           const record = {
             codigo: codigo,
             titulo: titulo,
             status: status,
             proximos_passos: proximosPassos || null,
-            mensagem_encerrado: msgEncerrado || null
+            mensagem_encerrado: msgEncerradoClean || null
           };
 
-          let res;
-          if (state.editingProcesso) {
-            res = await client
-              .from('processos_seletivos')
-              .update(record)
-              .eq('id', state.editingProcesso.id)
-              .select('id')
-              .single();
-          } else {
-            res = await client
-              .from('processos_seletivos')
-              .insert(record)
-              .select('id')
-              .single();
+          let res = await saveRecord(record);
+          if (res.error && status === 'Inativo' && isConstraintStatusError(res.error)) {
+            res = await saveRecord({
+              codigo: codigo,
+              titulo: titulo,
+              status: 'Encerrado',
+              proximos_passos: proximosPassos || null,
+              mensagem_encerrado: withInerteMarker(msgEncerradoClean)
+            });
           }
 
           if (res.error) throw new Error(res.error.message || 'Erro ao salvar processo seletivo.');
@@ -5104,7 +5332,8 @@
       async function handleToggleProcessoStatus() {
         const proc = getSelectedProcesso();
         if (!proc) return;
-        const novoStatus = proc.status === 'Ativo' ? 'Encerrado' : 'Ativo';
+        const novoStatus = isProcessoEmAndamento(proc) ? 'Encerrado' : 'Ativo';
+        const cleanMsg = stripInerteMarker(proc.mensagem_encerrado || '').trim();
         els.toggleProcessoStatusBtn.disabled = true;
 
         try {
@@ -5121,14 +5350,22 @@
 
           const res = await client
             .from('processos_seletivos')
-            .update({ status: novoStatus })
+            .update({
+              status: novoStatus,
+              mensagem_encerrado: cleanMsg || null
+            })
             .eq('id', proc.id);
           if (res.error) throw new Error(res.error.message);
+
+          await registrarLogAuditoriaSelecao(
+            novoStatus === 'Ativo' ? 'ATIVAR_PROCESSO_PUBLICO' : 'ENCERRAR_PROCESSO_PUBLICO',
+            { id: proc.id, codigo: proc.codigo, titulo: proc.titulo, novo_status: novoStatus }
+          );
 
           showToast(
             novoStatus === 'Ativo'
               ? 'Processo "' + proc.codigo + '" ativado na página pública de inscrições!'
-              : 'Processo "' + proc.codigo + '" encerrado. A página pública exibirá Inscrições Encerradas.',
+              : 'Processo "' + proc.codigo + '" encerrado. A página pública exibirá Processo Seletivo Encerrado (consulta de comprovante ativa).',
             'success'
           );
           await loadAllData();
@@ -5136,6 +5373,163 @@
           showToast('Erro ao alterar situação do processo: ' + (err && err.message ? err.message : 'erro'), 'error');
         } finally {
           els.toggleProcessoStatusBtn.disabled = false;
+        }
+      }
+
+      async function handleShowClosedPublic() {
+        if (!state.isAdmin) return;
+        const proc = getSelectedProcesso();
+        if (!proc) return;
+        const cleanMsg = stripInerteMarker(proc.mensagem_encerrado || '').trim();
+        if (els.showClosedPublicBtn) els.showClosedPublicBtn.disabled = true;
+
+        try {
+          const client = getSupabase();
+
+          // Encerra qualquer outro processo ativo para exibir este como Encerrado na página pública
+          const activeOthers = state.processos.filter(function (p) {
+            return String(p.id) !== String(proc.id) && isProcessoEmAndamento(p);
+          });
+          for (let i = 0; i < activeOthers.length; i += 1) {
+            const other = activeOthers[i];
+            const deact = await client
+              .from('processos_seletivos')
+              .update({
+                status: 'Encerrado',
+                mensagem_encerrado: stripInerteMarker(other.mensagem_encerrado || '').trim() || null
+              })
+              .eq('id', other.id);
+            if (deact.error) throw new Error(deact.error.message);
+          }
+
+          const res = await client
+            .from('processos_seletivos')
+            .update({
+              status: 'Encerrado',
+              mensagem_encerrado: cleanMsg || null
+            })
+            .eq('id', proc.id);
+          if (res.error) throw new Error(res.error.message);
+
+          await registrarLogAuditoriaSelecao('EXIBIR_PROCESSO_ENCERRADO', {
+            id: proc.id,
+            codigo: proc.codigo,
+            titulo: proc.titulo
+          });
+
+          showToast(
+            'Processo "' + proc.codigo + '" agora é exibido como Processo Seletivo Encerrado na página pública.',
+            'success'
+          );
+          await loadAllData();
+        } catch (err) {
+          showToast('Erro ao exibir processo como encerrado: ' + (err && err.message ? err.message : 'erro'), 'error');
+        } finally {
+          if (els.showClosedPublicBtn) els.showClosedPublicBtn.disabled = false;
+        }
+      }
+
+      async function registrarLogAuditoriaSelecao(acao, detalheObj) {
+        try {
+          const client = getSupabase();
+          const payload = {
+            acao: acao,
+            modulo: 'selecao-admin',
+            usuario_id: state.user ? state.user.id : null,
+            usuario_email: state.user ? state.user.email : null,
+            perfil: state.primaryRole || null,
+            detalhes: detalheObj || {},
+            created_at: new Date().toISOString()
+          };
+          const res = await client.from('logs_auditoria').insert(payload);
+          if (res && res.error) {
+            await client.from('logs_auditoria').insert({
+              acao: acao,
+              usuario_id: state.user ? state.user.id : null,
+              detalhes: JSON.stringify(detalheObj || {})
+            });
+          }
+        } catch (_err) {
+          // Log de auditoria nunca deve bloquear a operação administrativa
+        }
+      }
+
+      function openDeactivatePublicModal() {
+        if (!state.isAdmin || !state.processosTableReady) return;
+        const publicProcs = state.processos.filter(function (p) { return !isProcessoInerte(p); });
+        if (publicProcs.length === 0) {
+          syncDeactivatePublicPageBtn();
+          showToast('A página pública já está no modo Sem Processo Seletivo (inerte).', 'info');
+          return;
+        }
+
+        hideAlert(els.deactivatePublicAlert);
+        els.deactivatePublicLead.textContent =
+          'A página pública entrará no modo "Sem Processo Seletivo" (completamente inerte — sem formulário de inscrição, consulta de CPF ou próximos passos). Os seguintes processo(s) serão removidos da exibição pública:';
+        els.deactivatePublicTarget.textContent = publicProcs
+          .map(function (p) {
+            const estadoAtual = isProcessoEmAndamento(p) ? 'Ativo' : 'Encerrado no ar';
+            return String(p.codigo || '—') + ' — ' + String(p.titulo || 'Processo Seletivo') + ' [' + estadoAtual + ']';
+          })
+          .join('\n');
+        els.deactivatePublicWarning.textContent =
+          'Se desejar manter apenas o aviso de inscrições encerradas e a consulta de comprovante por CPF, use "Encerrar Processo" em vez desta opção. Todos os dados e inscrições continuam preservados e você poderá exibir novamente como Encerrado ou Ativo quando quiser.';
+
+        els.deactivatePublicModal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeDeactivatePublicModal() {
+        if (!els.deactivatePublicModal) return;
+        els.deactivatePublicModal.classList.add('hidden');
+        document.body.style.overflow = '';
+        hideAlert(els.deactivatePublicAlert);
+      }
+
+      async function handleConfirmDeactivatePublicPage() {
+        if (!state.isAdmin || !state.processosTableReady) return;
+        hideAlert(els.deactivatePublicAlert);
+        els.confirmDeactivatePublicBtn.disabled = true;
+        if (els.deactivatePublicPageBtn) els.deactivatePublicPageBtn.disabled = true;
+        els.confirmDeactivatePublicSpinner.classList.remove('hidden');
+
+        try {
+          const client = getSupabase();
+          const publicProcs = state.processos.filter(function (p) { return !isProcessoInerte(p); });
+
+          if (publicProcs.length === 0) {
+            closeDeactivatePublicModal();
+            await loadAllData();
+            return;
+          }
+
+          const result = await persistProcessosAsInerte(client, publicProcs);
+          if (!result || !Array.isArray(result.updated) || result.updated.length === 0) {
+            throw new Error('Nenhum processo foi atualizado. Verifique suas permissões de administrador.');
+          }
+
+          await registrarLogAuditoriaSelecao('DESATIVAR_PAGINA_PUBLICA', {
+            estrategia: result.strategy,
+            processos_ocultados: result.updated.map(function (p) {
+              return { id: p.id, codigo: p.codigo, titulo: p.titulo, status_final: p.status };
+            }),
+            total_ocultados: result.updated.length,
+            estado_pagina_publica: 'Sem Processo Seletivo (inerte)'
+          });
+
+          closeDeactivatePublicModal();
+          showToast('Página pública desativada! No ar agora: Sem Processo Seletivo (página pública inerte).', 'success');
+          await loadAllData();
+        } catch (err) {
+          showAlert(
+            els.deactivatePublicAlert,
+            err && err.message ? err.message : 'Não foi possível desativar a página pública.',
+            'error'
+          );
+        } finally {
+          els.confirmDeactivatePublicBtn.disabled = false;
+          els.confirmDeactivatePublicSpinner.classList.add('hidden');
+          syncDeactivatePublicPageBtn();
         }
       }
 
@@ -7369,6 +7763,9 @@
         els.openAdminModeBtn = null;
         els.coursesList = null;
         els.processoSelect = null;
+        els.showClosedPublicBtn = null;
+        els.deactivatePublicPageBtn = null;
+        els.deactivatePublicModal = null;
 
         try {
           const url = new URL(window.location.href);
@@ -7557,6 +7954,26 @@
           if (proc) openProcessoModal(proc);
         });
         els.toggleProcessoStatusBtn.addEventListener('click', handleToggleProcessoStatus);
+        if (els.showClosedPublicBtn) {
+          els.showClosedPublicBtn.addEventListener('click', handleShowClosedPublic);
+        }
+        if (els.deactivatePublicPageBtn) {
+          els.deactivatePublicPageBtn.addEventListener('click', openDeactivatePublicModal);
+        }
+        if (els.closeDeactivatePublicX) {
+          els.closeDeactivatePublicX.addEventListener('click', closeDeactivatePublicModal);
+        }
+        if (els.cancelDeactivatePublicBtn) {
+          els.cancelDeactivatePublicBtn.addEventListener('click', closeDeactivatePublicModal);
+        }
+        if (els.deactivatePublicModal) {
+          els.deactivatePublicModal.addEventListener('click', function (e) {
+            if (e.target === els.deactivatePublicModal) closeDeactivatePublicModal();
+          });
+        }
+        if (els.confirmDeactivatePublicBtn) {
+          els.confirmDeactivatePublicBtn.addEventListener('click', handleConfirmDeactivatePublicPage);
+        }
         els.deleteProcessoBtn.addEventListener('click', function () {
           const proc = getSelectedProcesso();
           if (proc) openDeleteModal('processo', proc);
@@ -7699,6 +8116,7 @@
         document.addEventListener('keydown', function (e) {
           if (e.key === 'Escape' && state.viewMode === 'admin') {
             if (els.classifConfirmModal && !els.classifConfirmModal.classList.contains('hidden')) closeClassifConfirmModal();
+            else if (els.deactivatePublicModal && !els.deactivatePublicModal.classList.contains('hidden')) closeDeactivatePublicModal();
             else if (els.deleteModal && !els.deleteModal.classList.contains('hidden')) closeDeleteModal();
             else if (els.processoModal && !els.processoModal.classList.contains('hidden')) closeProcessoModal();
             else if (els.editInscricaoModal && !els.editInscricaoModal.classList.contains('hidden')) closeEditInscricaoModal();
