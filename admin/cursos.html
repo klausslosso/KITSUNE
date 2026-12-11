@@ -212,6 +212,7 @@
         .admin-only, .operacional-only { display: none !important; }
         body.admin-mode .admin-only { display: inline-flex !important; }
         body.admin-mode .admin-only.block-role { display: block !important; }
+        body.admin-mode .admin-only.flex-role { display: flex !important; }
         body.admin-mode .operacional-only,
         body.operacional-mode .operacional-only { display: block !important; }
         body.admin-mode .operacional-only.inline-role,
@@ -309,6 +310,13 @@
         html:not(.dark) textarea::placeholder {
             color: #64748b !important;
         }
+        html:not(.dark) input[type="checkbox"] {
+            accent-color: #15803D;
+        }
+        html.dark input[type="checkbox"],
+        html[data-theme="dark"] input[type="checkbox"] {
+            accent-color: #4edea3;
+        }
         html:not(.dark) .border-white\/5,
         html:not(.dark) .border-white\/10 {
             border-color: #e2e8f0 !important;
@@ -342,6 +350,10 @@
         }
 
         @media print {
+            html, body {
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
             body::before,
             aside,
             header,
@@ -639,8 +651,8 @@
         </button>
     </div>
 
-    <!-- Barra de Ações Administrativas e Diário da Turma -->
-    <div class="px-space-md lg:px-space-lg py-2.5 bg-surface-container-low/80 border-b border-white/5 flex items-center gap-2 flex-wrap" id="detalhes-turma-acoes"></div>
+    <!-- Barra de Ações Administrativas da Turma (Admin) -->
+    <div class="admin-only flex-role px-space-md lg:px-space-lg py-2.5 bg-surface-container-low/80 border-b border-white/5 items-center gap-2 flex-wrap" id="detalhes-turma-acoes"></div>
 
     <!-- Conteúdo Scrollável da Gaveta -->
     <div class="flex-1 overflow-y-auto p-space-md lg:p-space-lg flex flex-col gap-space-lg">
@@ -675,31 +687,42 @@
             </div>
         </div>
 
-        <!-- Abas Internas: Alunos Vinculados vs Lista de Espera vs Desistentes -->
+        <!-- Abas Internas: Vinculados | Aprovados | Espera | Desistentes + Impressão Contextual -->
         <div class="flex flex-col gap-space-md">
-            <div class="flex items-center justify-between bg-surface-container-lowest p-1 rounded-lg flex-wrap gap-2">
-                <div class="flex items-center gap-1 flex-wrap">
-                    <button class="px-space-md py-1.5 rounded bg-surface-panel text-on-surface font-label-md text-label-md font-semibold flex items-center gap-1.5 transition-all cursor-pointer" id="tab-titulares" onclick="trocarAbaDrawer('titulares')" type="button">
-                        <span>Alunos Vinculados</span>
-                        <span class="px-1.5 py-0.2 rounded-full bg-primary-container text-on-primary-container text-[11px] font-mono" id="badge-total-titulares">0</span>
+            <div class="bg-surface-container-lowest p-1.5 rounded-xl flex flex-col gap-2">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1">
+                    <button class="px-2.5 py-1.5 rounded-lg bg-surface-panel text-on-surface font-label-md text-label-sm font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer min-w-0" id="tab-titulares" onclick="trocarAbaDrawer('titulares')" type="button">
+                        <span class="truncate">Vinculados</span>
+                        <span class="px-1.5 py-0.2 rounded-full bg-primary-container text-on-primary-container text-[11px] font-mono shrink-0" id="badge-total-titulares">0</span>
                     </button>
-                    <button class="px-space-md py-1.5 rounded text-on-surface-variant hover:text-on-surface font-label-md text-label-md flex items-center gap-1.5 transition-all cursor-pointer" id="tab-fila" onclick="trocarAbaDrawer('fila')" type="button">
-                        <span>Lista de Espera</span>
-                        <span class="px-1.5 py-0.2 rounded-full bg-status-warning/20 text-status-warning text-[11px] font-mono font-bold" id="badge-total-fila">0</span>
+                    <button class="px-2.5 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer min-w-0" id="tab-aprovados" onclick="trocarAbaDrawer('aprovados')" type="button">
+                        <span class="truncate">Aprovados</span>
+                        <span class="px-1.5 py-0.2 rounded-full bg-tertiary/20 text-tertiary text-[11px] font-mono font-bold shrink-0" id="badge-total-aprovados">0</span>
                     </button>
-                    <button class="px-space-md py-1.5 rounded text-on-surface-variant hover:text-on-surface font-label-md text-label-md flex items-center gap-1.5 transition-all cursor-pointer" id="tab-desistentes" onclick="trocarAbaDrawer('desistentes')" type="button">
-                        <span>Desistentes</span>
-                        <span class="px-1.5 py-0.2 rounded-full bg-status-danger/20 text-status-danger text-[11px] font-mono font-bold" id="badge-total-desistentes">0</span>
+                    <button class="px-2.5 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer min-w-0" id="tab-fila" onclick="trocarAbaDrawer('fila')" type="button">
+                        <span class="truncate">Espera</span>
+                        <span class="px-1.5 py-0.2 rounded-full bg-status-warning/20 text-status-warning text-[11px] font-mono font-bold shrink-0" id="badge-total-fila">0</span>
+                    </button>
+                    <button class="px-2.5 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer min-w-0" id="tab-desistentes" onclick="trocarAbaDrawer('desistentes')" type="button">
+                        <span class="truncate">Desistentes</span>
+                        <span class="px-1.5 py-0.2 rounded-full bg-status-danger/20 text-status-danger text-[11px] font-mono font-bold shrink-0" id="badge-total-desistentes">0</span>
                     </button>
                 </div>
-                <button id="btn-drawer-imprimir-aba" class="px-2 py-1 text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm flex items-center gap-1 cursor-pointer" type="button">
-                    <span class="material-symbols-outlined text-[16px]">print</span>
-                    <span>Imprimir Relação</span>
-                </button>
+                <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-surface-panel/70 flex-wrap">
+                    <span id="drawer-aba-contexto" class="text-xs text-on-surface-variant">Alunos vinculados à turma</span>
+                    <button id="btn-drawer-imprimir-aba" onclick="imprimirAbaAtivaDrawer()" class="px-2.5 py-1 rounded-lg bg-surface-elevated hover:bg-[#E86332] hover:text-white text-on-surface font-label-sm text-label-sm font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0" type="button">
+                        <span class="material-symbols-outlined text-[15px]">print</span>
+                        <span id="btn-drawer-imprimir-label">Imprimir Diário do Mês</span>
+                    </button>
+                </div>
             </div>
 
             <div class="flex flex-col gap-2" id="conteudo-titulares">
                 <div id="tbody-alunos-matriculados" class="flex flex-col gap-2"></div>
+            </div>
+
+            <div class="hidden flex-col gap-2" id="conteudo-aprovados">
+                <div id="tbody-lista-aprovados" class="flex flex-col gap-2"></div>
             </div>
 
             <div class="hidden flex-col gap-2" id="conteudo-fila">
@@ -1000,6 +1023,82 @@
     </div>
 </div>
 
+<!-- MODAL: APROVAÇÃO ADMINISTRATIVA DA TURMA INTEIRA (EXCLUSIVO ADMIN) -->
+<div class="no-print fixed inset-0 z-[1100] bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-space-md" id="modal-aprovar-turma-admin">
+    <div class="bg-surface-panel rounded-xl shadow-2xl max-w-2xl w-full overflow-hidden flex flex-col max-h-[88vh]">
+        <div class="p-space-md bg-surface-container-lowest flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-lg bg-tertiary/15 text-tertiary flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[21px]">verified</span>
+                </div>
+                <div class="flex flex-col min-w-0">
+                    <h3 class="font-title-sm text-title-sm text-on-surface font-bold m-0 truncate">Aprovação Administrativa da Turma (Admin)</h3>
+                    <span id="aprovar-lote-turma-subtitulo" class="text-xs text-on-surface-variant truncate">-</span>
+                </div>
+            </div>
+            <button id="btn-fechar-modal-aprovar-lote" class="w-8 h-8 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center justify-center cursor-pointer shrink-0" onclick="fecharModalAprovarTurmaAdmin()" type="button">
+                <span class="material-symbols-outlined text-[18px]">close</span>
+            </button>
+        </div>
+
+        <div class="p-space-md flex flex-col gap-space-md overflow-y-auto">
+            <!-- Contadores discretos de elegibilidade -->
+            <div id="aprovar-lote-contadores" class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-1 rounded-full bg-tertiary/15 text-tertiary text-xs font-semibold inline-flex items-center gap-1">
+                    <span>Elegíveis:</span>
+                    <strong id="aprovar-lote-qtd-elegiveis" class="font-mono">0</strong>
+                </span>
+                <span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant text-xs font-medium inline-flex items-center gap-1">
+                    <span>Já aprovados / concluídos:</span>
+                    <strong id="aprovar-lote-qtd-ja-aprovados" class="font-mono text-on-surface">0</strong>
+                </span>
+                <span id="aprovar-lote-pill-ignorados" class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant text-xs font-medium inline-flex items-center gap-1" title="Alunos inativos na turma ou em lista de espera não entram na aprovação">
+                    <span>Ignorados (inativos/espera):</span>
+                    <strong id="aprovar-lote-qtd-ignorados" class="font-mono text-on-surface">0</strong>
+                </span>
+            </div>
+
+            <!-- Barra de seleção rápida -->
+            <div id="aprovar-lote-toolbar" class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-surface-container-low border border-white/5">
+                <label class="flex items-center gap-2 text-body-sm font-semibold text-on-surface cursor-pointer select-none">
+                    <input type="checkbox" id="chk-aprovar-lote-todos" class="w-4 h-4 rounded cursor-pointer" onchange="alternarSelecionarTodosAprovacaoLote(this.checked)"/>
+                    <span>Marcar / Desmarcar todos</span>
+                </label>
+                <span id="aprovar-lote-selecionados-info" class="text-xs font-mono text-on-surface-variant">0 de 0 selecionado(s)</span>
+            </div>
+
+            <!-- Lista de alunos elegíveis -->
+            <div id="lista-aprovar-lote-alunos" class="max-h-[280px] overflow-y-auto flex flex-col gap-1.5 pr-1"></div>
+
+            <!-- Resumo exato antes da confirmação -->
+            <div id="aprovar-lote-resumo-box" class="p-3 rounded-xl bg-tertiary/10 border border-tertiary/25 flex flex-col gap-1">
+                <p id="aprovar-lote-resumo-texto" class="text-body-sm text-on-surface m-0">Você está prestes a aprovar administrativamente <strong>0 aluno(s)</strong> na turma <strong>-</strong>. Deseja confirmar?</p>
+                <span class="text-xs text-on-surface-variant m-0">A operação replica a aprovação administrativa direta (dispensa de lançamento de diário) usada em Gestão de Alunos, mantém compatibilidade com Certificados e registra auditoria em <code>logs_auditoria</code>.</span>
+            </div>
+
+            <!-- Feedback de progresso e resultado -->
+            <div id="aprovar-lote-progresso-box" class="hidden p-3 rounded-xl bg-surface-container-low border border-white/10 flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span id="aprovar-lote-progresso-texto" class="text-xs font-semibold text-on-surface">Processando aprovações...</span>
+                    <span id="aprovar-lote-progresso-pct" class="text-xs font-mono text-tertiary">0%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-surface-container-lowest overflow-hidden">
+                    <div id="aprovar-lote-progresso-barra" class="h-full bg-tertiary rounded-full transition-all" style="width: 0%;"></div>
+                </div>
+                <div id="aprovar-lote-resultado-detalhes" class="text-xs text-on-surface-variant"></div>
+            </div>
+        </div>
+
+        <div class="p-space-md bg-surface-container-lowest flex items-center justify-end gap-2">
+            <button id="btn-cancelar-aprovar-lote" class="px-space-md py-2 rounded-lg bg-surface-container hover:bg-surface-elevated text-on-surface font-label-md text-label-md cursor-pointer" onclick="fecharModalAprovarTurmaAdmin()" type="button">Cancelar</button>
+            <button id="btn-confirmar-aprovar-lote" class="px-space-md py-2 rounded-lg bg-tertiary hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed text-on-tertiary font-label-md text-label-md font-bold inline-flex items-center gap-1.5 cursor-pointer" onclick="executarAprovacaoLoteTurmaAdmin()" type="button">
+                <span class="material-symbols-outlined text-[17px]">check_circle</span>
+                <span>Confirmar Aprovação</span>
+            </button>
+        </div>
+    </div>
+</div>
+
 <!-- Clientes Supabase Centralizados + KitsuneShell -->
 <script src="../assets/js/supabase-client.js"></script>
 <script src="../assets/js/kitsune-academico.js"></script>
@@ -1031,6 +1130,10 @@
     let filtroDiaAtivo = 'TODOS';
     let filtroStatusAtivo = 'TODOS';
     let abaDrawerAtiva = 'titulares';
+
+    const MSG_APROVACAO_ADMIN = 'Aprovação administrativa direta pelo Admin (dispensa de lançamento de diário)';
+    let contextoAprovacaoLote = null;
+    let aprovacaoLoteEmAndamento = false;
 
     // --- Utilitários de Segurança e Tratamento de Dados ---
     function escapeHtml(str) {
@@ -1069,15 +1172,22 @@
         return new Date(0);
     }
 
-    // --- Atalho CTRL+K para busca e ESC para fechar drawer ---
+    // --- Atalho CTRL+K para busca e ESC para fechar modais/drawer ---
     document.addEventListener('keydown', (e) => {
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
             e.preventDefault();
             const input = document.getElementById('filtro-busca-geral');
             if (input) input.focus();
         }
-        if (e.key === 'Escape' && idTurmaAberta) {
-            voltarDashboard();
+        if (e.key === 'Escape') {
+            const modalLote = document.getElementById('modal-aprovar-turma-admin');
+            if (modalLote && !modalLote.classList.contains('hidden')) {
+                fecharModalAprovarTurmaAdmin();
+                return;
+            }
+            if (idTurmaAberta) {
+                voltarDashboard();
+            }
         }
     });
 
@@ -2458,38 +2568,72 @@
     }
 
     function trocarAbaDrawer(aba) {
-        abaDrawerAtiva = aba;
         const tabs = {
-            titulares: { btn: document.getElementById('tab-titulares'), box: document.getElementById('conteudo-titulares') },
-            fila: { btn: document.getElementById('tab-fila'), box: document.getElementById('conteudo-fila') },
-            desistentes: { btn: document.getElementById('tab-desistentes'), box: document.getElementById('conteudo-desistentes') }
+            titulares: {
+                btn: document.getElementById('tab-titulares'),
+                box: document.getElementById('conteudo-titulares'),
+                contexto: 'Alunos vinculados à turma',
+                printLabel: 'Imprimir Diário do Mês'
+            },
+            aprovados: {
+                btn: document.getElementById('tab-aprovados'),
+                box: document.getElementById('conteudo-aprovados'),
+                contexto: 'Aprovados / concluintes da turma',
+                printLabel: 'Imprimir Lista de Aprovados'
+            },
+            fila: {
+                btn: document.getElementById('tab-fila'),
+                box: document.getElementById('conteudo-fila'),
+                contexto: 'Fila de espera do curso',
+                printLabel: 'Imprimir Lista de Espera'
+            },
+            desistentes: {
+                btn: document.getElementById('tab-desistentes'),
+                box: document.getElementById('conteudo-desistentes'),
+                contexto: 'Desistentes / inativos do curso',
+                printLabel: 'Imprimir Desistentes'
+            }
         };
 
+        const alvo = tabs[aba] ? aba : 'titulares';
+        abaDrawerAtiva = alvo;
+
         Object.keys(tabs).forEach(k => {
-            if (k === aba) {
-                tabs[k].btn.className = 'px-space-md py-1.5 rounded bg-surface-panel text-on-surface font-label-md text-label-md font-semibold flex items-center gap-1.5 transition-all cursor-pointer';
-                tabs[k].box.classList.remove('hidden');
-                tabs[k].box.classList.add('flex');
+            const item = tabs[k];
+            if (!item.btn || !item.box) return;
+            if (k === alvo) {
+                item.btn.className = 'px-2.5 py-1.5 rounded-lg bg-surface-panel text-on-surface font-label-md text-label-sm font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer min-w-0';
+                item.box.classList.remove('hidden');
+                item.box.classList.add('flex');
             } else {
-                tabs[k].btn.className = 'px-space-md py-1.5 rounded text-on-surface-variant hover:text-on-surface font-label-md text-label-md flex items-center gap-1.5 transition-all cursor-pointer';
-                tabs[k].box.classList.add('hidden');
-                tabs[k].box.classList.remove('flex');
+                item.btn.className = 'px-2.5 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer min-w-0';
+                item.box.classList.add('hidden');
+                item.box.classList.remove('flex');
             }
         });
 
-        const btnImp = document.getElementById('btn-drawer-imprimir-aba');
-        if (btnImp) {
-            if (aba === 'fila') {
-                btnImp.onclick = () => imprimirListaEspera(currentGerenciamentoCurso);
-            } else if (aba === 'desistentes') {
-                btnImp.onclick = () => imprimirListaDesistentes(currentGerenciamentoCurso);
-            } else {
-                const turma = turmasMemoria.find(t => String(t.id) === String(idTurmaAberta)) ||
-                    turmasInativasModalCache.find(t => String(t.id) === String(idTurmaAberta));
-                if (turma) {
-                    btnImp.onclick = () => imprimirDiario(currentGerenciamentoCurso, turma.identificador, turma.instrutor, turma.turno, turma.dia_semana);
-                }
-            }
+        const ctxEl = document.getElementById('drawer-aba-contexto');
+        if (ctxEl) ctxEl.innerText = tabs[alvo].contexto;
+
+        const labelEl = document.getElementById('btn-drawer-imprimir-label');
+        if (labelEl) labelEl.innerText = tabs[alvo].printLabel;
+    }
+
+    function imprimirAbaAtivaDrawer() {
+        const turma = turmasMemoria.find(t => String(t.id) === String(idTurmaAberta)) ||
+            turmasInativasModalCache.find(t => String(t.id) === String(idTurmaAberta));
+        if (!turma) {
+            alert('Nenhuma turma selecionada para impressão.');
+            return;
+        }
+        if (abaDrawerAtiva === 'aprovados') {
+            imprimirListaAprovadosTurma(turma.id);
+        } else if (abaDrawerAtiva === 'fila') {
+            imprimirListaEspera(currentGerenciamentoCurso || turma.curso_nome);
+        } else if (abaDrawerAtiva === 'desistentes') {
+            imprimirListaDesistentes(currentGerenciamentoCurso || turma.curso_nome);
+        } else {
+            imprimirDiario(currentGerenciamentoCurso || turma.curso_nome, turma.identificador, turma.instrutor, turma.turno, turma.dia_semana);
         }
     }
 
@@ -2563,13 +2707,13 @@
             </button>`;
 
         containerAcoes.innerHTML = `
+            <button onclick="abrirModalAprovarTurmaAdmin('${escapeJsParam(turma.id)}')" class="admin-only inline-role px-2.5 py-1.5 rounded-lg bg-tertiary/20 hover:bg-tertiary text-tertiary hover:text-on-tertiary text-label-sm font-label-sm font-semibold items-center gap-1 transition-colors cursor-pointer" type="button" title="Aprovar administrativamente todos os alunos elegíveis desta turma">
+                <span class="material-symbols-outlined text-[15px]">verified</span>
+                <span>Aprovar Turma (Admin)</span>
+            </button>
             <button onclick="alternarMatriculasTurmaDetalhe('${escapeJsParam(turma.id)}', ${isBloqueada})" class="admin-only inline-role px-2.5 py-1.5 rounded-lg ${!isBloqueada ? 'bg-surface-elevated hover:bg-surface-bright text-on-surface' : 'bg-tertiary/20 hover:bg-tertiary text-tertiary hover:text-on-tertiary'} text-label-sm font-label-sm font-semibold items-center gap-1 transition-colors cursor-pointer" type="button">
                 <span class="material-symbols-outlined text-[15px]">${!isBloqueada ? 'lock' : 'lock_open'}</span>
                 <span>${!isBloqueada ? 'Bloquear Matrículas' : 'Liberar Matrículas'}</span>
-            </button>
-            <button onclick="imprimirDiario('${escapeJsParam(curso.nome)}', '${escapeJsParam(turma.identificador)}', '${escapeJsParam(turma.instrutor)}', '${escapeJsParam(turma.turno)}', '${escapeJsParam(turma.dia_semana)}')" class="px-2.5 py-1.5 rounded-lg bg-surface-elevated hover:bg-surface-bright text-on-surface text-label-sm font-label-sm font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer" type="button">
-                <span class="material-symbols-outlined text-[15px]">print</span>
-                <span>Imprimir Diário</span>
             </button>
             <button onclick="prepararEdicaoTurma('${escapeJsParam(turma.id)}', '${escapeJsParam(curso.nome)}', '${escapeJsParam(turma.identificador)}', '${escapeJsParam(turma.dia_semana)}', '${escapeJsParam(turma.turno)}', '${escapeJsParam(turma.instrutor)}', ${turma.vagas_limite}, '${escapeJsParam(turma.data_inicio || '')}', '${escapeJsParam(turma.data_fim || '')}')" class="admin-only inline-role px-2.5 py-1.5 rounded-lg bg-status-warning/20 hover:bg-status-warning text-status-warning hover:text-surface-container-lowest text-label-sm font-label-sm font-semibold items-center gap-1 transition-colors cursor-pointer" type="button">
                 <span class="material-symbols-outlined text-[15px]">edit</span>
@@ -2579,6 +2723,7 @@
         `;
 
         gerenciarAlunosTurmaMemoria(curso.nome, turma.identificador);
+        gerenciarListaAprovadosMemoria(turma);
         gerenciarListaEsperaMemoria(curso.nome);
         gerenciarListaDesistentesMemoria(curso.nome);
         trocarAbaDrawer(abaDrawerAtiva);
@@ -2606,14 +2751,24 @@
         }
 
         const temPermissaoMutacao = (nivelAcessoUsuario === 'Admin' || nivelAcessoUsuario === 'Operacional' || nivelAcessoUsuario === 'Diretora');
+        const turmaAtual = turmasMemoria.find(t => String(t.id) === String(idTurmaAberta)) ||
+            turmasInativasModalCache.find(t => String(t.id) === String(idTurmaAberta)) || null;
+        const turmasList = obterListaTurmasCompletaCursos(turmaAtual);
 
         alunosDaTurma.forEach((aluno, idx) => {
             const cursosArray = aluno.cursos ? aluno.cursos.split('|').map(c => c.trim()).filter(Boolean) : [];
             const entradaMatch = cursosArray.find(c => vinculoCorrespondeTurmaCursos(c, cursoNome, identificadorTurma, false)) || '';
-            const isInativo = /\(INATIVO\)|DESISTENTE|EVADIDO|CANCELADO/i.test(entradaMatch);
+            const vinculoParsed = turmaAtual ? encontrarVinculoAlunoNaTurma(aluno, turmaAtual, turmasList) : null;
+            const isInativo = /\(INATIVO\)|DESISTENTE|EVADIDO|CANCELADO/i.test(entradaMatch) || Boolean(vinculoParsed && vinculoParsed.inativo) || alunoInativoGlobalCursos(aluno);
+            const isAprovadoAdmin = !isInativo && Boolean(vinculoParsed && vinculoParsed.aprovadoAdmin);
+            const isConcluidoTurma = !isInativo && !isAprovadoAdmin && Boolean(vinculoParsed && (vinculoParsed.concluido || statusEquivaleAprovadoConcluido(vinculoParsed.status)));
             const badgeInativo = isInativo
                 ? '<span class="px-2 py-0.5 rounded text-[10px] font-label-sm bg-status-danger/20 text-status-danger font-semibold uppercase">Desistente</span>'
-                : '<span class="px-2 py-0.5 rounded text-[10px] font-label-sm bg-tertiary/15 text-tertiary font-semibold uppercase">Ativo</span>';
+                : (isAprovadoAdmin
+                    ? '<span class="px-2 py-0.5 rounded text-[10px] font-label-sm bg-tertiary/20 text-tertiary font-semibold uppercase">Aprovado (Admin)</span>'
+                    : (isConcluidoTurma
+                        ? '<span class="px-2 py-0.5 rounded text-[10px] font-label-sm badge-turma-concluida font-semibold uppercase">Concluído</span>'
+                        : '<span class="px-2 py-0.5 rounded text-[10px] font-label-sm bg-tertiary/15 text-tertiary font-semibold uppercase">Ativo</span>'));
 
             const iniciais = (aluno.nome || 'AL').trim().split(/\s+/).slice(0, 2).map(p => p[0] || '').join('').toUpperCase();
 
@@ -2638,6 +2793,45 @@
                 </div>
             </div>`;
         });
+    }
+
+    function gerenciarListaAprovadosMemoria(turma) {
+        const tbody = document.getElementById('tbody-lista-aprovados');
+        const badge = document.getElementById('badge-total-aprovados');
+        if (!tbody) return;
+
+        const classificacao = classificarAlunosTurmaParaAprovacao(turma);
+        const aprovados = classificacao.jaAprovados || [];
+
+        if (badge) badge.innerText = aprovados.length;
+
+        if (aprovados.length === 0) {
+            tbody.innerHTML = '<div class="p-6 text-center text-on-surface-variant bg-surface-container-low rounded-lg">Nenhum aluno aprovado ou concluinte registrado nesta turma até o momento.</div>';
+            return;
+        }
+
+        tbody.innerHTML = aprovados.map((item, idx) => {
+            const a = item.aluno;
+            const v = item.vinculo;
+            const iniciais = (a.nome || 'AL').trim().split(/\s+/).slice(0, 2).map(p => p[0] || '').join('').toUpperCase();
+            const cpfFmt = formatarCpfExibicaoCursos(a.cpf);
+            const situacaoBadge = v && v.aprovadoAdmin
+                ? '<span class="px-2 py-0.5 rounded text-[10px] font-label-sm bg-tertiary/20 text-tertiary font-semibold uppercase shrink-0">Aprovado (Admin)</span>'
+                : '<span class="px-2 py-0.5 rounded text-[10px] font-label-sm badge-turma-concluida font-semibold uppercase shrink-0">Aprovado / Concluído</span>';
+
+            return `
+            <div class="p-space-sm bg-surface-container-low rounded-lg flex items-center justify-between gap-space-sm hover:bg-surface-container transition-colors">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-6 text-center font-mono text-label-sm text-tertiary font-bold">${String(idx + 1).padStart(2, '0')}</span>
+                    <div class="w-8 h-8 rounded-full bg-surface-panel flex items-center justify-center text-tertiary font-bold text-xs shrink-0">${escapeHtml(iniciais)}</div>
+                    <div class="flex flex-col min-w-0">
+                        <span class="font-body-md text-body-md text-on-surface font-medium truncate">${escapeHtml(a.nome || '-')}</span>
+                        <span class="font-mono text-xs text-on-surface-variant">CPF: ${escapeHtml(cpfFmt)}</span>
+                    </div>
+                </div>
+                ${situacaoBadge}
+            </div>`;
+        }).join('');
     }
 
     function gerenciarListaEsperaMemoria(cursoNome) {
@@ -3153,6 +3347,638 @@
             <script>window.onload = function() { setTimeout(() => { window.print(); }, 500); }<\/script>
         </body>
         </html>`;
+        printWindow.document.open();
+        printWindow.document.write(htmlContent);
+        printWindow.document.close();
+    }
+
+    // --- HELPERS E APROVAÇÃO ADMINISTRATIVA EM LOTE + LISTA DE APROVADOS ---
+    function obterListaTurmasCompletaCursos(turmaExtra) {
+        const mapa = new Map();
+        (turmasMemoria || []).forEach(t => {
+            if (t && t.id != null) mapa.set(String(t.id), t);
+        });
+        (turmasInativasModalCache || []).forEach(t => {
+            if (t && t.id != null && !mapa.has(String(t.id))) mapa.set(String(t.id), t);
+        });
+        if (turmaExtra && turmaExtra.id != null && !mapa.has(String(turmaExtra.id))) {
+            mapa.set(String(turmaExtra.id), turmaExtra);
+        }
+        return Array.from(mapa.values());
+    }
+
+    function statusEquivaleAprovadoConcluido(rawStatus) {
+        const st = window.KitsuneAcademico.normalizarTexto(rawStatus || '');
+        if (!st) return false;
+        if (
+            st === 'aprovado' ||
+            st === 'aprovada' ||
+            st === 'concluido' ||
+            st === 'concluida' ||
+            st === 'formado' ||
+            st === 'formada' ||
+            st === 'certificado' ||
+            st === 'certificada'
+        ) {
+            return true;
+        }
+        return st.includes('aprovad') || st.includes('conclu') || st.includes('formad');
+    }
+
+    function alunoInativoGlobalCursos(aluno) {
+        const KA = window.KitsuneAcademico;
+        if (!aluno) return true;
+        if (aluno.ativo === false) return true;
+        if (KA.isTokenInativo(aluno.status || '')) return true;
+        if (KA.isTokenInativo(aluno.situacao || '')) return true;
+        return false;
+    }
+
+    function formatarCpfExibicaoCursos(cpf) {
+        const KA = window.KitsuneAcademico;
+        const digits = KA.onlyDigits(cpf || '');
+        if (digits.length === 11) return KA.maskCPF(digits);
+        return cpf || '-';
+    }
+
+    function encontrarVinculoAlunoNaTurma(aluno, turma, turmasList) {
+        const KA = window.KitsuneAcademico;
+        if (!aluno || !turma) return null;
+        const listaTurmas = Array.isArray(turmasList) ? turmasList : obterListaTurmasCompletaCursos(turma);
+        const vinculos = KA.parseVinculosAluno(aluno, listaTurmas);
+        if (!vinculos || vinculos.length === 0) return null;
+
+        const porId = vinculos.find(v => !v.espera && v.turmaId && turma.id != null && String(v.turmaId) === String(turma.id));
+        if (porId) return porId;
+
+        const porChave = vinculos.find(v =>
+            !v.espera && KA.vinculoCorrespondeTurma(v, turma.curso_nome, turma.identificador, { apenasAtivos: false })
+        );
+        return porChave || null;
+    }
+
+    function classificarAlunosTurmaParaAprovacao(turma) {
+        const KA = window.KitsuneAcademico;
+        const elegiveis = [];
+        const jaAprovados = [];
+        const inativosNaTurma = [];
+        const esperaCurso = [];
+
+        if (!turma) {
+            return { elegiveis, jaAprovados, inativosNaTurma, esperaCurso };
+        }
+
+        const turmasList = obterListaTurmasCompletaCursos(turma);
+        const cursoNormAlvo = KA.normalizarTexto(turma.curso_nome || '');
+
+        (alunosMemoria || []).forEach(aluno => {
+            const v = encontrarVinculoAlunoNaTurma(aluno, turma, turmasList);
+            if (v) {
+                if (v.inativo || alunoInativoGlobalCursos(aluno)) {
+                    inativosNaTurma.push({ aluno, vinculo: v });
+                } else if (v.espera) {
+                    esperaCurso.push({ aluno, vinculo: v });
+                } else if (v.aprovadoAdmin || v.concluido || statusEquivaleAprovadoConcluido(v.status)) {
+                    jaAprovados.push({ aluno, vinculo: v });
+                } else if (v.emAndamento || KA.normalizarTexto(v.status) === 'ativo') {
+                    elegiveis.push({ aluno, vinculo: v });
+                }
+                return;
+            }
+
+            if (aluno && aluno.cursos) {
+                const vincs = KA.parseVinculosAluno(aluno, turmasList);
+                const vEspera = vincs.find(x => x.espera && x.cursoNorm === cursoNormAlvo);
+                if (vEspera) {
+                    esperaCurso.push({ aluno, vinculo: vEspera });
+                }
+            }
+        });
+
+        const ordenarNome = (a, b) => String(a.aluno.nome || '').localeCompare(String(b.aluno.nome || ''), 'pt-BR', { sensitivity: 'base' });
+        elegiveis.sort(ordenarNome);
+        jaAprovados.sort(ordenarNome);
+
+        return { elegiveis, jaAprovados, inativosNaTurma, esperaCurso };
+    }
+
+    function abrirModalAprovarTurmaAdmin(idTurma) {
+        if (!verificarPermissaoAdmin()) return;
+        const turma = turmasMemoria.find(t => String(t.id) === String(idTurma)) ||
+            turmasInativasModalCache.find(t => String(t.id) === String(idTurma));
+        if (!turma) {
+            alert('Turma não localizada.');
+            return;
+        }
+
+        const cursoNome = turma.curso_nome || currentGerenciamentoCurso || '';
+        const turmaExibicao = formatarIdentificadorTurmaExibicao(turma.identificador) || turma.identificador || '';
+        const classificacao = classificarAlunosTurmaParaAprovacao(turma);
+
+        contextoAprovacaoLote = {
+            turma,
+            cursoNome,
+            turmaExibicao,
+            elegiveis: classificacao.elegiveis,
+            jaAprovados: classificacao.jaAprovados,
+            inativosNaTurma: classificacao.inativosNaTurma,
+            esperaCurso: classificacao.esperaCurso,
+        };
+
+        const subEl = document.getElementById('aprovar-lote-turma-subtitulo');
+        if (subEl) subEl.innerText = `${cursoNome} — ${turmaExibicao}`;
+
+        const qtdIgnorados = classificacao.inativosNaTurma.length + classificacao.esperaCurso.length;
+        document.getElementById('aprovar-lote-qtd-elegiveis').innerText = classificacao.elegiveis.length;
+        document.getElementById('aprovar-lote-qtd-ja-aprovados').innerText = classificacao.jaAprovados.length;
+        document.getElementById('aprovar-lote-qtd-ignorados').innerText = qtdIgnorados;
+
+        const pillIgnorados = document.getElementById('aprovar-lote-pill-ignorados');
+        if (pillIgnorados) {
+            pillIgnorados.title = `${classificacao.inativosNaTurma.length} inativo(s)/desistente(s) na turma e ${classificacao.esperaCurso.length} na lista de espera do curso`;
+        }
+
+        const progressoBox = document.getElementById('aprovar-lote-progresso-box');
+        if (progressoBox) progressoBox.classList.add('hidden');
+        const barra = document.getElementById('aprovar-lote-progresso-barra');
+        if (barra) barra.style.width = '0%';
+        const resDetalhes = document.getElementById('aprovar-lote-resultado-detalhes');
+        if (resDetalhes) resDetalhes.innerHTML = '';
+
+        const toolbar = document.getElementById('aprovar-lote-toolbar');
+        const listaEl = document.getElementById('lista-aprovar-lote-alunos');
+        const chkTodos = document.getElementById('chk-aprovar-lote-todos');
+
+        if (classificacao.elegiveis.length === 0) {
+            if (toolbar) toolbar.classList.add('hidden');
+            listaEl.innerHTML = `<div class="p-5 text-center rounded-xl bg-surface-container-low text-on-surface-variant text-body-sm">
+                Nenhum aluno ativo/elegível pendente de aprovação nesta turma.
+                ${classificacao.jaAprovados.length > 0 ? `<br><span class="text-xs text-tertiary font-semibold">${classificacao.jaAprovados.length} aluno(s) já constam como aprovados/concluídos.</span>` : ''}
+            </div>`;
+        } else {
+            if (toolbar) toolbar.classList.remove('hidden');
+            listaEl.innerHTML = classificacao.elegiveis.map((item, idx) => {
+                const a = item.aluno;
+                const cpfRaw = a.cpf || '';
+                const cpfFmt = formatarCpfExibicaoCursos(cpfRaw);
+                return `
+                <label class="p-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container flex items-center justify-between gap-3 cursor-pointer transition-colors">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <input type="checkbox" class="chk-aprovar-aluno-item w-4 h-4 rounded cursor-pointer shrink-0" value="${escapeHtml(cpfRaw)}" checked onchange="atualizarResumoModalAprovarLote()"/>
+                        <span class="w-6 text-center font-mono text-xs text-outline shrink-0">${String(idx + 1).padStart(2, '0')}</span>
+                        <div class="flex flex-col min-w-0">
+                            <span class="text-body-sm font-semibold text-on-surface truncate">${escapeHtml(a.nome || 'Sem nome')}</span>
+                            <span class="text-xs font-mono text-on-surface-variant">CPF: ${escapeHtml(cpfFmt)}</span>
+                        </div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-label-sm bg-tertiary/15 text-tertiary font-semibold uppercase shrink-0">Elegível</span>
+                </label>`;
+            }).join('');
+            if (chkTodos) {
+                chkTodos.checked = true;
+                chkTodos.indeterminate = false;
+                chkTodos.disabled = false;
+            }
+        }
+
+        const btnCancelar = document.getElementById('btn-cancelar-aprovar-lote');
+        const btnFechar = document.getElementById('btn-fechar-modal-aprovar-lote');
+        if (btnCancelar) btnCancelar.disabled = false;
+        if (btnFechar) btnFechar.disabled = false;
+
+        atualizarResumoModalAprovarLote();
+
+        const modal = document.getElementById('modal-aprovar-turma-admin');
+        if (modal) {
+            modal.classList.remove('hidden');
+            modal.style.display = 'flex';
+        }
+    }
+
+    function fecharModalAprovarTurmaAdmin() {
+        if (aprovacaoLoteEmAndamento) return;
+        fecharModal('modal-aprovar-turma-admin');
+        contextoAprovacaoLote = null;
+    }
+
+    function alternarSelecionarTodosAprovacaoLote(checked) {
+        if (aprovacaoLoteEmAndamento) return;
+        document.querySelectorAll('#lista-aprovar-lote-alunos .chk-aprovar-aluno-item').forEach(chk => {
+            chk.checked = Boolean(checked);
+        });
+        atualizarResumoModalAprovarLote();
+    }
+
+    function atualizarResumoModalAprovarLote() {
+        if (!contextoAprovacaoLote) return;
+        const itens = Array.from(document.querySelectorAll('#lista-aprovar-lote-alunos .chk-aprovar-aluno-item'));
+        const selecionados = itens.filter(chk => chk.checked);
+        const total = itens.length;
+        const qtdSel = selecionados.length;
+
+        const chkTodos = document.getElementById('chk-aprovar-lote-todos');
+        if (chkTodos) {
+            chkTodos.checked = total > 0 && qtdSel === total;
+            chkTodos.indeterminate = qtdSel > 0 && qtdSel < total;
+        }
+
+        const infoSel = document.getElementById('aprovar-lote-selecionados-info');
+        if (infoSel) {
+            infoSel.innerText = `${qtdSel} de ${total} selecionado(s)`;
+        }
+
+        const resumoTexto = document.getElementById('aprovar-lote-resumo-texto');
+        if (resumoTexto) {
+            resumoTexto.innerHTML = `Você está prestes a aprovar administrativamente <strong>${qtdSel} aluno(s)</strong> na turma <strong>${escapeHtml(contextoAprovacaoLote.cursoNome)} - ${escapeHtml(contextoAprovacaoLote.turmaExibicao)}</strong>. Deseja confirmar?`;
+        }
+
+        const btnConfirmar = document.getElementById('btn-confirmar-aprovar-lote');
+        if (btnConfirmar) {
+            btnConfirmar.disabled = aprovacaoLoteEmAndamento || qtdSel === 0;
+        }
+    }
+
+    async function registrarAuditoriaCursos(acao, registroId, detalhesObj, tabelaAfetada = 'alunos_ccp') {
+        if (!supa) return;
+        try {
+            const userId = utilizadorAtual ? utilizadorAtual.id : null;
+            const userEmail = utilizadorAtual ? utilizadorAtual.email : null;
+            const payload = {
+                usuario_id: userId,
+                tabela_afetada: tabelaAfetada,
+                acao: acao,
+                registro_id: registroId ? String(registroId) : null,
+                detalhes: JSON.stringify({
+                    usuario_email: userEmail || null,
+                    perfil: nivelAcessoUsuario || null,
+                    origem: 'Módulo Cursos e Turmas',
+                    ...(detalhesObj || {})
+                })
+            };
+            const res = await supa.from('logs_auditoria').insert(payload);
+            if (res && res.error) {
+                await supa.from('logs_auditoria').insert({
+                    usuario_id: userId,
+                    tabela_afetada: tabelaAfetada,
+                    acao: acao,
+                    registro_id: registroId ? String(registroId) : null
+                });
+            }
+        } catch (_) {
+            // Auditoria não bloqueia o fluxo operacional caso a tabela/trigger restrinja insert direto
+        }
+    }
+
+    async function aprovarAlunoAdminNoBancoCursos(aluno, turmaAlvo, turmasList) {
+        const KA = window.KitsuneAcademico;
+        if (nivelAcessoUsuario !== 'Admin' || !aluno || !aluno.cpf || !turmaAlvo) {
+            return { ok: false, error: 'Permissão ou turma alvo inválida.' };
+        }
+
+        const agora = new Date();
+        const rotuloTurma = turmaAlvo.rotulo || `${turmaAlvo.curso || ''} [${turmaAlvo.turmaLabel || ''}]`.trim();
+        const sufixoId = turmaAlvo.turmaId ? ` (ID: ${turmaAlvo.turmaId})` : '';
+        const carimbo = `[${agora.toLocaleDateString('pt-BR')} ${agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}] ${MSG_APROVACAO_ADMIN} | Turma: ${rotuloTurma}${sufixoId}`;
+
+        const obsAtual = String(aluno.observacoes || '').trim();
+        const chaveBuscaObs = KA.normalizarTexto(rotuloTurma);
+        const jaRegistrado = obsAtual.split(/\r?\n/).some(l => {
+            const ln = KA.normalizarTexto(l);
+            return ln.includes('aprovacao administrativa direta pelo admin') &&
+                (ln.includes(chaveBuscaObs) || (turmaAlvo.turmaId && ln.includes(`(id: ${String(turmaAlvo.turmaId).toLowerCase()})`)));
+        });
+        const novaObs = jaRegistrado ? obsAtual : (obsAtual ? obsAtual + '\n' + carimbo : carimbo);
+
+        const vinculosAluno = KA.parseVinculosAluno(aluno, turmasList);
+        const chaveAlvo = KA.normalizarTexto(`${turmaAlvo.curso || ''} [${turmaAlvo.turmaLabel || ''}]`);
+        const outrosAtivos = vinculosAluno.some(v => {
+            if (!v.emAndamento || !v.turmaId) return false;
+            const mesmoId = turmaAlvo.turmaId && String(v.turmaId) === String(turmaAlvo.turmaId);
+            const mesmaChave = KA.normalizarTexto(`${v.curso || ''} [${v.turma || ''}]`) === chaveAlvo;
+            return !mesmoId && !mesmaChave;
+        });
+
+        let res = null;
+        if (!outrosAtivos) {
+            res = await supa.from('alunos_ccp').update({ status: 'Concluído', observacoes: novaObs }).eq('cpf', aluno.cpf);
+            if (res && res.error) {
+                // Fallback automático caso a coluna 'status' não exista no schema de alunos_ccp
+                res = await supa.from('alunos_ccp').update({ observacoes: novaObs }).eq('cpf', aluno.cpf);
+            }
+        } else {
+            // Mantém o aluno ativo em outros cursos enquanto conclui especificamente a turma alvo
+            res = await supa.from('alunos_ccp').update({ observacoes: novaObs }).eq('cpf', aluno.cpf);
+        }
+
+        if (res && res.error) {
+            return { ok: false, error: res.error.message };
+        }
+
+        await registrarAuditoriaCursos('APROVACAO_ADMINISTRATIVA_TURMA', aluno.cpf, {
+            nome: aluno.nome || null,
+            curso: turmaAlvo.curso || null,
+            turma_identificador: turmaAlvo.turmaLabel || null,
+            turma_id: turmaAlvo.turmaId || null,
+            motivo: MSG_APROVACAO_ADMIN
+        }, 'alunos_ccp');
+
+        return { ok: true, observacoes: novaObs };
+    }
+
+    async function executarAprovacaoLoteTurmaAdmin() {
+        if (!verificarPermissaoAdmin()) return;
+        if (aprovacaoLoteEmAndamento || !contextoAprovacaoLote) return;
+
+        const checkboxes = Array.from(document.querySelectorAll('#lista-aprovar-lote-alunos .chk-aprovar-aluno-item'));
+        const cpfsSelecionados = checkboxes.filter(c => c.checked).map(c => c.value).filter(Boolean);
+        if (cpfsSelecionados.length === 0) {
+            alert('Selecione ao menos um aluno elegível para confirmar a aprovação administrativa.');
+            return;
+        }
+
+        aprovacaoLoteEmAndamento = true;
+        const btnConfirmar = document.getElementById('btn-confirmar-aprovar-lote');
+        const btnCancelar = document.getElementById('btn-cancelar-aprovar-lote');
+        const btnFechar = document.getElementById('btn-fechar-modal-aprovar-lote');
+        const chkTodos = document.getElementById('chk-aprovar-lote-todos');
+        const progressoBox = document.getElementById('aprovar-lote-progresso-box');
+        const progressoTexto = document.getElementById('aprovar-lote-progresso-texto');
+        const progressoPct = document.getElementById('aprovar-lote-progresso-pct');
+        const progressoBarra = document.getElementById('aprovar-lote-progresso-barra');
+        const resultadoDetalhes = document.getElementById('aprovar-lote-resultado-detalhes');
+
+        if (btnConfirmar) btnConfirmar.disabled = true;
+        if (btnCancelar) btnCancelar.disabled = true;
+        if (btnFechar) btnFechar.disabled = true;
+        if (chkTodos) chkTodos.disabled = true;
+        checkboxes.forEach(c => { c.disabled = true; });
+        if (progressoBox) progressoBox.classList.remove('hidden');
+        if (resultadoDetalhes) resultadoDetalhes.innerHTML = '';
+
+        const { turma, cursoNome, turmaExibicao } = contextoAprovacaoLote;
+        const turmasList = obterListaTurmasCompletaCursos(turma);
+        const turmaAlvo = {
+            curso: cursoNome,
+            turmaLabel: turma.identificador || '',
+            turmaId: turma.id || null,
+            rotulo: `${cursoNome} [${turma.identificador || ''}]`
+        };
+
+        const aprovadosOk = [];
+        const falhas = [];
+
+        try {
+            if (progressoTexto) progressoTexto.innerText = 'Consultando registros atualizados no banco...';
+
+            let mapaFrescos = new Map();
+            try {
+                let resFetch = await supa
+                    .from('alunos_ccp')
+                    .select('cpf, nome, cursos, observacoes, status, turma_id')
+                    .in('cpf', cpfsSelecionados);
+                if (resFetch && resFetch.error) {
+                    resFetch = await supa
+                        .from('alunos_ccp')
+                        .select('cpf, nome, cursos, observacoes, turma_id')
+                        .in('cpf', cpfsSelecionados);
+                }
+                if (resFetch && Array.isArray(resFetch.data)) {
+                    resFetch.data.forEach(r => mapaFrescos.set(r.cpf, r));
+                }
+            } catch (_) {
+                // Fallback automático para alunosMemoria abaixo
+            }
+
+            const total = cpfsSelecionados.length;
+            for (let i = 0; i < total; i++) {
+                const cpf = cpfsSelecionados[i];
+                const alunoMem = alunosMemoria.find(a => a.cpf === cpf) || { cpf, nome: cpf };
+                const alunoAtual = mapaFrescos.get(cpf) || alunoMem;
+
+                if (progressoTexto) {
+                    progressoTexto.innerText = `Aprovando ${i + 1} de ${total}: ${alunoAtual.nome || cpf}...`;
+                }
+
+                const resApr = await aprovarAlunoAdminNoBancoCursos(alunoAtual, turmaAlvo, turmasList);
+                if (resApr && resApr.ok) {
+                    aprovadosOk.push(alunoAtual);
+                } else {
+                    falhas.push({
+                        cpf,
+                        nome: alunoAtual.nome || cpf,
+                        erro: (resApr && resApr.error) ? resApr.error : 'Falha ao atualizar registro.'
+                    });
+                }
+
+                const pct = Math.round(((i + 1) / total) * 100);
+                if (progressoPct) progressoPct.innerText = `${pct}%`;
+                if (progressoBarra) progressoBarra.style.width = `${pct}%`;
+            }
+
+            await registrarAuditoriaCursos('APROVACAO_ADMINISTRATIVA_LOTE_TURMA', String(turma.id), {
+                curso: cursoNome,
+                turma_identificador: turma.identificador || null,
+                turma_id: turma.id || null,
+                quantidade_aprovados: aprovadosOk.length,
+                quantidade_falhas: falhas.length,
+                total_selecionados: total,
+                motivo: MSG_APROVACAO_ADMIN
+            }, 'turmas');
+
+            if (progressoTexto) {
+                progressoTexto.innerText = 'Sincronizando turma, alunos e KPIs...';
+            }
+
+            await carregarDashboard();
+
+            if (falhas.length === 0) {
+                aprovacaoLoteEmAndamento = false;
+                fecharModalAprovarTurmaAdmin();
+                alert(`Aprovação administrativa em lote concluída com sucesso!\n\n• Turma: ${cursoNome} - ${turmaExibicao}\n• Alunos aprovados: ${aprovadosOk.length}`);
+            } else {
+                if (progressoTexto) {
+                    progressoTexto.innerText = `Concluído com ${aprovadosOk.length} aprovação(ões) e ${falhas.length} falha(s).`;
+                }
+                if (resultadoDetalhes) {
+                    resultadoDetalhes.innerHTML = `<div class="mt-1 p-2 rounded bg-status-danger/15 text-status-danger">
+                        <strong>Falhas parciais (${falhas.length}):</strong>
+                        <ul class="list-disc pl-4 mt-1 mb-0">${falhas.map(f => `<li>${escapeHtml(f.nome)} (${escapeHtml(f.cpf)}): ${escapeHtml(f.erro)}</li>`).join('')}</ul>
+                    </div>`;
+                }
+                alert(`Aprovação concluída parcialmente para ${cursoNome} - ${turmaExibicao}:\n• Aprovados com sucesso: ${aprovadosOk.length}\n• Falhas: ${falhas.length}\n\nVerifique os detalhes exibidos no modal.`);
+            }
+        } finally {
+            aprovacaoLoteEmAndamento = false;
+            if (btnCancelar) btnCancelar.disabled = false;
+            if (btnFechar) btnFechar.disabled = false;
+            if (chkTodos) chkTodos.disabled = false;
+            checkboxes.forEach(c => { c.disabled = false; });
+            if (contextoAprovacaoLote) {
+                atualizarResumoModalAprovarLote();
+            }
+        }
+    }
+
+    function imprimirListaAprovadosTurma(idTurma) {
+        const KA = window.KitsuneAcademico;
+        const turma = turmasMemoria.find(t => String(t.id) === String(idTurma)) ||
+            turmasInativasModalCache.find(t => String(t.id) === String(idTurma));
+        if (!turma) {
+            alert('Turma não localizada para impressão.');
+            return;
+        }
+
+        const listaCursosBusca = cursosTodosMemoria.length > 0 ? cursosTodosMemoria : cursosMemoria;
+        const curso = listaCursosBusca.find(c => KA.normalizarTexto(c.nome) === KA.normalizarTexto(turma.curso_nome)) || {
+            nome: turma.curso_nome || currentGerenciamentoCurso || '-',
+            carga_horaria: ''
+        };
+
+        const turmasList = obterListaTurmasCompletaCursos(turma);
+        const aprovados = [];
+
+        (alunosMemoria || []).forEach(aluno => {
+            const v = encontrarVinculoAlunoNaTurma(aluno, turma, turmasList);
+            if (!v || v.inativo || v.espera || alunoInativoGlobalCursos(aluno)) return;
+            if (v.aprovadoAdmin || v.concluido || statusEquivaleAprovadoConcluido(v.status)) {
+                aprovados.push({ aluno, vinculo: v });
+            }
+        });
+
+        aprovados.sort((a, b) => String(a.aluno.nome || '').localeCompare(String(b.aluno.nome || ''), 'pt-BR', { sensitivity: 'base' }));
+
+        if (aprovados.length === 0) {
+            alert(`Não há alunos aprovados / concluintes registrados na turma "${curso.nome} - ${formatarIdentificadorTurmaExibicao(turma.identificador) || turma.identificador}".`);
+            return;
+        }
+
+        const printWindow = window.open('', '_blank');
+        if (!printWindow) {
+            alert('O bloqueador de pop-ups impediu a abertura da impressão. Por favor, autorize pop-ups para esta página.');
+            return;
+        }
+
+        const urlLogo = new URL('../assets/img/image_773d3e.png', window.location.href).href;
+        const turmaLabel = formatarIdentificadorTurmaExibicao(turma.identificador) || turma.identificador || '-';
+        const turnoDia = `${turma.turno || '-'}${turma.dia_semana ? ' (' + turma.dia_semana + ')' : ''}`;
+        const cargaHoraria = curso.carga_horaria ? `${curso.carga_horaria} horas` : 'Não informada';
+        const periodo = (turma.data_inicio && turma.data_fim)
+            ? `${turma.data_inicio.split('-').reverse().join('/')} a ${turma.data_fim.split('-').reverse().join('/')}`
+            : (turma.data_inicio ? `Início: ${turma.data_inicio.split('-').reverse().join('/')}` : (turma.data_fim ? `Término: ${turma.data_fim.split('-').reverse().join('/')}` : 'Não informado'));
+        const agora = new Date();
+        const dataEmissao = `${agora.toLocaleDateString('pt-BR')} às ${agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+
+        const linhasHtml = aprovados.map((item, idx) => {
+            const a = item.aluno;
+            const situacao = item.vinculo && item.vinculo.aprovadoAdmin ? 'Aprovado (Admin)' : 'Aprovado / Concluído';
+            const cpfExibicao = formatarCpfExibicaoCursos(a.cpf);
+            return `
+            <tr>
+                <td class="col-num">${idx + 1}</td>
+                <td class="col-nome">${escapeHtml(a.nome || '-')}</td>
+                <td class="col-cpf">${escapeHtml(cpfExibicao)}</td>
+                <td class="col-situacao">${escapeHtml(situacao)}</td>
+                <td class="col-obs"></td>
+            </tr>`;
+        }).join('');
+
+        const htmlContent = `
+        <!DOCTYPE html>
+        <html lang="pt-BR">
+        <head>
+            <meta charset="UTF-8">
+            <title>Relação de Alunos Aprovados / Concluintes - ${escapeHtml(curso.nome)} - ${escapeHtml(turmaLabel)}</title>
+            <style>
+                * { box-sizing: border-box; }
+                html, body { margin: 0; padding: 0; background: #ffffff; color: #000000; font-family: 'Inter', 'Segoe UI', Arial, sans-serif; font-size: 10pt; line-height: 1.35; }
+                .print-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; background: #f8fafc; border-bottom: 1px solid #cbd5e1; }
+                .print-actions button { padding: 7px 14px; border-radius: 6px; border: 1px solid #cbd5e1; background: #ffffff; color: #0F2537; font-weight: 600; font-size: 9.5pt; cursor: pointer; }
+                .print-actions button.primary { background: #0F2537; color: #ffffff; border-color: #0F2537; }
+                .sheet { padding: 18px 24px 24px; max-width: 1050px; margin: 0 auto; }
+                .doc-header { text-align: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid #0F2537; }
+                .doc-header img { max-height: 78px; max-width: 100%; height: auto; margin: 0 auto 8px; display: block; }
+                .doc-title { margin: 0; font-size: 13.5pt; font-weight: 800; letter-spacing: 0.02em; color: #0F2537; text-transform: uppercase; }
+                .doc-subtitle { margin: 3px 0 0; font-size: 9pt; color: #334155; font-weight: 500; }
+                .meta-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 12px; padding: 10px 12px; border: 1px solid #334155; border-radius: 4px; background: #f8fafc; margin-bottom: 14px; font-size: 9.2pt; }
+                .meta-item strong { color: #0F2537; text-transform: uppercase; font-size: 8pt; display: block; letter-spacing: 0.03em; }
+                table { width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 9.4pt; }
+                thead { display: table-header-group; }
+                tr { page-break-inside: avoid; }
+                th, td { border: 1px solid #334155; padding: 6px 8px; text-align: left; color: #000000; }
+                th { background: #e2e8f0; color: #0F2537; font-weight: 700; text-transform: uppercase; font-size: 8.3pt; letter-spacing: 0.03em; }
+                .col-num { width: 38px; text-align: center; font-weight: 600; }
+                .col-nome { font-weight: 600; }
+                .col-cpf { width: 122px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+                .col-situacao { width: 142px; text-align: center; font-weight: 600; }
+                .col-obs { width: 210px; height: 28px; }
+                .doc-footer { margin-top: 26px; padding-top: 10px; border-top: 1px solid #cbd5e1; display: flex; flex-direction: column; gap: 18px; }
+                .footer-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+                .sig-box { width: 320px; text-align: center; margin-left: auto; }
+                .sig-line { border-top: 1px solid #000000; padding-top: 4px; font-size: 9pt; font-weight: 600; color: #000000; }
+                .emission-info { font-size: 8.5pt; color: #334155; }
+                .brand-footer { text-align: center; font-size: 7.8pt; color: #475569; border-top: 1px dashed #cbd5e1; padding-top: 6px; }
+                @media print {
+                    @page { size: A4 portrait; margin: 12mm 14mm; }
+                    html, body { background: #ffffff !important; color: #000000 !important; }
+                    .no-print, .kitsune-topbar, header.kitsune-topbar, footer.footer-kitsune { display: none !important; }
+                    .sheet { padding: 0; max-width: none; }
+                    .meta-grid { background: #ffffff !important; }
+                    th { background: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                }
+            </style>
+        </head>
+        <body>
+            <div class="print-actions no-print">
+                <button type="button" onclick="window.close()">Fechar</button>
+                <button type="button" class="primary" onclick="window.print()">Imprimir / Salvar PDF</button>
+            </div>
+            <main class="sheet">
+                <div class="doc-header">
+                    <img src="${urlLogo}" alt="Prefeitura Municipal de Iguaba Grande - CCP">
+                    <h1 class="doc-title">RELAÇÃO DE ALUNOS APROVADOS / CONCLUINTES</h1>
+                    <p class="doc-subtitle">Centro de Capacitação Profissionalizante (CCP) &bull; SDETR &bull; Prefeitura Municipal de Iguaba Grande</p>
+                </div>
+
+                <section class="meta-grid">
+                    <div class="meta-item"><strong>Curso</strong><span>${escapeHtml(curso.nome)}</span></div>
+                    <div class="meta-item"><strong>Turma</strong><span>${escapeHtml(turmaLabel)}</span></div>
+                    <div class="meta-item"><strong>Turno / Dia</strong><span>${escapeHtml(turnoDia)}</span></div>
+                    <div class="meta-item"><strong>Instrutor</strong><span>${escapeHtml(turma.instrutor || 'Não informado')}</span></div>
+                    <div class="meta-item"><strong>Carga Horária</strong><span>${escapeHtml(cargaHoraria)}</span></div>
+                    <div class="meta-item"><strong>Período (Início / Término)</strong><span>${escapeHtml(periodo)}</span></div>
+                    <div class="meta-item"><strong>Total de Concluintes</strong><span>${aprovados.length} aluno(s)</span></div>
+                </section>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="col-num">#</th>
+                            <th>Nome Completo</th>
+                            <th class="col-cpf">CPF</th>
+                            <th class="col-situacao">Situação</th>
+                            <th class="col-obs">Assinatura / Observações</th>
+                        </tr>
+                    </thead>
+                    <tbody>${linhasHtml}</tbody>
+                </table>
+
+                <footer class="doc-footer">
+                    <div class="footer-row">
+                        <div class="emission-info">
+                            Emitido em <strong>${escapeHtml(dataEmissao)}</strong><br>
+                            Documento gerado pelo módulo Cursos e Turmas — Plataforma Kitsune
+                        </div>
+                        <div class="sig-box">
+                            <div class="sig-line">Coordenação / Secretaria do CCP</div>
+                        </div>
+                    </div>
+                    <div class="brand-footer">Kitsune &bull; Tecnologia &amp; Gestão Integrada | Desenvolvido por Klauss Losso</div>
+                </footer>
+            </main>
+            <script>window.onload = function() { setTimeout(() => { window.print(); }, 450); }<\/script>
+        </body>
+        </html>`;
+
         printWindow.document.open();
         printWindow.document.write(htmlContent);
         printWindow.document.close();
