@@ -554,14 +554,14 @@
                 <i data-lucide="users" class="w-3 h-3 text-amber-700"></i>
                 Origem dos Alunos (Admin):
               </div>
-              <div class="flex items-center gap-3">
+              <div class="flex flex-wrap items-center gap-3">
                 <label class="flex items-center gap-1.5 text-xs text-slate-700 font-medium cursor-pointer">
                   <input type="radio" name="adminStudentScope" value="turma" checked onchange="onAdminStudentScopeChange()" class="text-[#E86332] focus:ring-[#E86332]">
                   <span>Alunos do Curso</span>
                 </label>
-                <label class="flex items-center gap-1.5 text-xs text-slate-700 font-medium cursor-pointer">
+                <label class="flex items-center gap-1.5 text-xs text-slate-700 font-medium cursor-pointer" title="Exibe todos os alunos da base, incluindo inativos">
                   <input type="radio" name="adminStudentScope" value="todos" onchange="onAdminStudentScopeChange()" class="text-[#E86332] focus:ring-[#E86332]">
-                  <span>Qualquer Aluno da Base</span>
+                  <span>Todos os Alunos (incl. inativos)</span>
                 </label>
               </div>
             </div>
@@ -987,6 +987,9 @@
         document.getElementById('adminCurriculumWrapper').classList.add('hidden');
         document.getElementById('adminHintNome').classList.add('hidden');
         document.getElementById('adminHintEmissao').classList.add('hidden');
+
+        const scopeTurmaRadio = document.querySelector('input[name="adminStudentScope"][value="turma"]');
+        if (scopeTurmaRadio) scopeTurmaRadio.checked = true;
 
         inputsDesbloqueaveis.forEach(id => {
           const el = document.getElementById(id);
@@ -1466,6 +1469,14 @@
     }
 
     // --- CARREGAMENTO DE DADOS DO SUPABASE ---
+    async function buscarAlunosCcp() {
+      let res = await supa.from('alunos_ccp').select('*').range(0, 4999);
+      if (res && res.error) {
+        res = await supa.from('alunos_ccp').select('cpf, nome, telefone, email, cursos, data_cadastro').range(0, 4999);
+      }
+      return res;
+    }
+
     async function carregarDadosSupabase(isManualSync = false) {
       atualizarStatusBadge('loading', 'Carregando dados do SDETR...');
 
@@ -1473,7 +1484,7 @@
         const [resCursos, resTurmas, resAlunos, resInstrutores] = await Promise.all([
           supa.from('cursos').select('*').order('nome'),
           supa.from('turmas').select('*').order('curso_nome'),
-          supa.from('alunos_ccp').select('cpf, nome, telefone, email, cursos, data_cadastro').range(0, 4999),
+          buscarAlunosCcp(),
           supa.from('instrutores').select('id, nome').order('nome')
         ]);
 
@@ -1703,6 +1714,21 @@
     }
 
     // --- FILTRAGEM E SELEÇÃO DE ALUNOS ---
+    function alunoEstaInativoGlobalmente(aluno) {
+      if (!aluno) return true;
+      if (aluno.ativo === false) return true;
+      if (window.KitsuneAcademico.isTokenInativo(aluno.status || '')) return true;
+      if (window.KitsuneAcademico.isTokenInativo(aluno.situacao || '')) return true;
+      return false;
+    }
+
+    function alunoEhInativoNaBase(aluno) {
+      if (alunoEstaInativoGlobalmente(aluno)) return true;
+      if (!aluno.cursos) return false;
+      const vincs = window.KitsuneAcademico.parseVinculosAluno(aluno, todasTurmasBase);
+      return vincs.length > 0 && vincs.every(v => v.inativo);
+    }
+
     function onAdminStudentScopeChange() {
       filtrarEPopularAlunos();
     }
@@ -1710,41 +1736,25 @@
     function filtrarEPopularAlunos() {
       const adminScopeEl = document.querySelector('input[name="adminStudentScope"]:checked');
       const scopeTodos = isAdmin && adminScopeEl && adminScopeEl.value === 'todos';
-      const chkInativos = document.getElementById('chkTodosCursosAdmin');
-      const incluirInativos = isAdmin && chkInativos && chkInativos.checked;
 
       if (scopeTodos) {
-        if (!incluirInativos) {
-          alunosFiltrados = alunosMemoria.filter(aluno => {
-            if (!aluno.cursos) return true;
-            const vincs = window.KitsuneAcademico.parseVinculosAluno(aluno, turmasMemoria);
-            const todosInativos = vincs.length > 0 && vincs.every(v => v.inativo);
-            return !todosInativos;
-          });
-        } else {
-          alunosFiltrados = [...alunosMemoria];
-        }
+        alunosFiltrados = [...alunosMemoria];
       } else {
         if (!selectedCourse) return;
-        const apenasAtivos = !incluirInativos;
         const cursoNome = selectedCourse.nome;
         const cursoNormAlvo = window.KitsuneAcademico.normalizarTexto(cursoNome);
 
         if (selectedTurma) {
           alunosFiltrados = alunosMemoria.filter(aluno => {
-            if (!aluno.cursos) return false;
+            if (alunoEstaInativoGlobalmente(aluno) || !aluno.cursos) return false;
             const vincs = window.KitsuneAcademico.parseVinculosAluno(aluno, turmasMemoria);
-            return vincs.some(v => window.KitsuneAcademico.vinculoCorrespondeTurma(v, cursoNome, selectedTurma.identificador, { apenasAtivos: apenasAtivos }));
+            return vincs.some(v => window.KitsuneAcademico.vinculoCorrespondeTurma(v, cursoNome, selectedTurma.identificador, { apenasAtivos: true }));
           });
         } else {
           alunosFiltrados = alunosMemoria.filter(aluno => {
-            if (!aluno.cursos) return false;
+            if (alunoEstaInativoGlobalmente(aluno) || !aluno.cursos) return false;
             const vincs = window.KitsuneAcademico.parseVinculosAluno(aluno, turmasMemoria);
-            return vincs.some(v => {
-              if (v.cursoNorm !== cursoNormAlvo || v.espera) return false;
-              if (apenasAtivos && v.inativo) return false;
-              return true;
-            });
+            return vincs.some(v => v.cursoNorm === cursoNormAlvo && !v.espera && !v.inativo);
           });
         }
       }
@@ -1762,6 +1772,8 @@
     function popularSelectAlunos(listaAlunos) {
       const select = document.getElementById('studentSelect');
       const termoBusca = (document.getElementById('studentSearchInput').value || '').trim().toLowerCase();
+      const adminScopeEl = document.querySelector('input[name="adminStudentScope"]:checked');
+      const scopeTodos = isAdmin && adminScopeEl && adminScopeEl.value === 'todos';
       select.innerHTML = '';
 
       let listaVisivel = listaAlunos;
@@ -1786,7 +1798,8 @@
         const opt = document.createElement('option');
         opt.value = idx;
         const cpfInfo = aluno.cpf ? ` (CPF: ${aluno.cpf.slice(0, 3)}...${aluno.cpf.slice(-2)})` : '';
-        opt.textContent = `${idx + 1}. ${aluno.nome}${cpfInfo}`;
+        const inativoTag = (scopeTodos && alunoEhInativoNaBase(aluno)) ? ' [INATIVO]' : '';
+        opt.textContent = `${idx + 1}. ${aluno.nome}${cpfInfo}${inativoTag}`;
         select.appendChild(opt);
       });
 
