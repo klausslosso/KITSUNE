@@ -2461,7 +2461,7 @@
 
       <div class="ov-banner-actions">
         <a href="triagem.html" class="btn btn-kitsune-accent btn-sm">Triagem &amp; Entrevistas &rarr;</a>
-        <a href="../inscricao.html" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Abrir Página de Inscrição &#8599;</a>
+        <a href="http://inscricao.iguaba.rj.gov.br/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Abrir Página de Inscrição &#8599;</a>
         <button type="button" id="ovCopyInscricaoLinkBtn" class="btn btn-secondary btn-sm" title="Copiar endereço público da página de inscrição">Copiar Link de Inscrição</button>
         <button type="button" id="ovRefreshBtn" class="btn btn-secondary btn-sm">Atualizar Dados</button>
         <button type="button" id="openAdminModeBtn" class="btn ov-btn-admin btn-sm hidden" title="Abrir gestão completa de editais, cursos, turmas e classificação">Administrar Processo Seletivo</button>
@@ -2573,7 +2573,7 @@
         <div class="selecao-hub-actions">
           <button type="button" id="backToOverviewBtn" class="btn btn-secondary btn-sm">&larr; Indicadores e Atalhos</button>
           <a href="triagem.html" class="btn btn-kitsune-accent btn-sm">Triagem &amp; Entrevistas &rarr;</a>
-          <a href="../inscricao.html" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Abrir Página de Inscrição &#8599;</a>
+          <a href="http://inscricao.iguaba.rj.gov.br/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Abrir Página de Inscrição &#8599;</a>
           <button type="button" id="copyInscricaoLinkBtn" class="btn btn-secondary btn-sm" title="Copiar endereço público da página de inscrição">Copiar Link de Inscrição</button>
           <button type="button" id="refreshBtn" class="btn btn-secondary btn-sm">Atualizar Dados</button>
         </div>
@@ -7807,7 +7807,7 @@
 
       async function handleCopyInscricaoLink(buttonEl) {
         if (!buttonEl) return;
-        const publicUrl = new URL('../inscricao.html', window.location.href).href;
+        const publicUrl = 'http://inscricao.iguaba.rj.gov.br/';
         const originalText = buttonEl.textContent;
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
