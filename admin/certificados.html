@@ -855,6 +855,10 @@
     let selectedTurma = null;
     let alunosFiltrados = [];
     let selectedStudentIndex = 0;
+    let selectedStudent = null;
+    let certificadoPersistidoAtual = null;
+    let consultaCertificadoSeq = 0;
+    let debounceConsultaCertTimer = null;
     let currentViewMode = 'both';
 
     // --- INICIALIZAÇÃO VIA KITSUNESHELL ---
@@ -1027,33 +1031,300 @@
     }
 
     // --- SINCRONIZAÇÃO, PREVENÇÃO DE DUPLICIDADE E PERSISTÊNCIA NO BANCO DE CERTIFICADOS ---
-    async function verificarDuplicidadeCertificado(codigo, nomeAluno, curso, periodo) {
-      if (!supaCertificados) {
-        return { conflitoCodigo: null, conflitoAlunoCurso: null, indisponivel: true };
+    function normalizarTextoComparacaoCert(texto) {
+      return String(texto || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    }
+
+    function normalizarPeriodoComparacao(periodo) {
+      return String(periodo || '')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .replace(/\s*(?:-|–|—|\bat[eé]\b)\s*/gi, ' a ')
+        .replace(/\s+/g, ' ')
+        .toLowerCase();
+    }
+
+    async function validarCodigoPersistidoNoBanco(codigo) {
+      const codigoLimpo = String(codigo || '').trim();
+      if (!supaCertificados || !codigoLimpo) {
+        return { encontrado: false, ativo: false, registro: null, indisponivel: !supaCertificados };
       }
 
       try {
+        const { data, error } = await supaCertificados.rpc('validar_certificado_por_codigo', {
+          p_busca: codigoLimpo
+        });
+
+        if (error) {
+          console.warn('RPC validar_certificado_por_codigo retornou erro:', error.message);
+          return { encontrado: false, ativo: false, registro: null, indisponivel: true, erro: error.message };
+        }
+
+        const reg = Array.isArray(data) ? data[0] : data;
+        if (!reg || !reg.codigo) {
+          return { encontrado: false, ativo: false, registro: null, indisponivel: false };
+        }
+
+        const statusNorm = normalizarTextoComparacaoCert(reg.status || 'ativo');
+        const ativo = statusNorm !== 'revogado' && statusNorm !== 'cancelado' && statusNorm !== 'inativo';
+        return { encontrado: true, ativo, registro: reg, indisponivel: false };
+      } catch (e) {
+        console.warn('Falha ao consultar validar_certificado_por_codigo:', e);
+        return { encontrado: false, ativo: false, registro: null, indisponivel: true, erro: e.message };
+      }
+    }
+
+    async function verificarDuplicidadeCertificado(codigo, nomeAluno, curso, periodo) {
+      if (!supaCertificados) {
+        return {
+          conflitoCodigo: null,
+          conflitoAlunoCurso: null,
+          conflitoAlunoCursoMesmoPeriodo: null,
+          conflitosAlunoCurso: [],
+          indisponivel: true
+        };
+      }
+
+      const codigoLimpo = String(codigo || '').trim();
+      const nomeLimpo = String(nomeAluno || '').trim();
+      const cursoLimpo = String(curso || '').trim();
+      const periodoLimpo = periodo ? String(periodo).trim() : null;
+      const periodoNorm = normalizarPeriodoComparacao(periodoLimpo);
+
+      try {
         const { data, error } = await supaCertificados.rpc('verificar_duplicidade_certificado', {
-          p_codigo: codigo,
-          p_nome_aluno: nomeAluno,
-          p_curso: curso,
-          p_periodo: periodo || null
+          p_codigo: codigoLimpo,
+          p_nome_aluno: nomeLimpo,
+          p_curso: cursoLimpo,
+          p_periodo: periodoLimpo
         });
 
         if (error) {
           console.warn('RPC verificar_duplicidade_certificado indisponível ou retornou erro:', error.message);
-          return { conflitoCodigo: null, conflitoAlunoCurso: null, indisponivel: true };
+          return {
+            conflitoCodigo: null,
+            conflitoAlunoCurso: null,
+            conflitoAlunoCursoMesmoPeriodo: null,
+            conflitosAlunoCurso: [],
+            indisponivel: true
+          };
         }
 
-        const lista = Array.isArray(data) ? data : (data ? [data] : []);
-        const conflitoCodigo = lista.find(item => item && item.motivo === 'codigo') || null;
-        const conflitoAlunoCurso = lista.find(item => item && item.motivo === 'aluno_curso') || null;
+        let lista = Array.isArray(data) ? data : (data ? [data] : []);
+        let conflitoCodigo = lista.find(item => item && item.motivo === 'codigo') || null;
+        let conflitosAlunoCurso = lista.filter(item => item && item.motivo === 'aluno_curso');
 
-        return { conflitoCodigo, conflitoAlunoCurso, indisponivel: false };
+        // Fallback sem filtro de período quando não houver retorno para aluno+curso com o período informado
+        if (conflitosAlunoCurso.length === 0 && periodoLimpo && nomeLimpo && cursoLimpo) {
+          const { data: dataSemPeriodo, error: errSemPeriodo } = await supaCertificados.rpc('verificar_duplicidade_certificado', {
+            p_codigo: codigoLimpo,
+            p_nome_aluno: nomeLimpo,
+            p_curso: cursoLimpo,
+            p_periodo: null
+          });
+
+          if (!errSemPeriodo && dataSemPeriodo) {
+            const listaSemPeriodo = Array.isArray(dataSemPeriodo) ? dataSemPeriodo : [dataSemPeriodo];
+            if (!conflitoCodigo) {
+              conflitoCodigo = listaSemPeriodo.find(item => item && item.motivo === 'codigo') || null;
+            }
+            conflitosAlunoCurso = listaSemPeriodo.filter(item => item && item.motivo === 'aluno_curso');
+          }
+        }
+
+        const conflitoAlunoCursoMesmoPeriodo = periodoNorm
+          ? conflitosAlunoCurso.find(item => normalizarPeriodoComparacao(item.periodo) === periodoNorm) || null
+          : (conflitosAlunoCurso[0] || null);
+
+        const conflitoAlunoCurso = conflitoAlunoCursoMesmoPeriodo || conflitosAlunoCurso[0] || null;
+
+        return {
+          conflitoCodigo,
+          conflitoAlunoCurso,
+          conflitoAlunoCursoMesmoPeriodo,
+          conflitosAlunoCurso,
+          indisponivel: false
+        };
       } catch (e) {
         console.warn('Falha ao consultar duplicidade via RPC:', e);
-        return { conflitoCodigo: null, conflitoAlunoCurso: null, indisponivel: true };
+        return {
+          conflitoCodigo: null,
+          conflitoAlunoCurso: null,
+          conflitoAlunoCursoMesmoPeriodo: null,
+          conflitosAlunoCurso: [],
+          indisponivel: true
+        };
       }
+    }
+
+    async function buscarCertificadoExistenteNoBanco(nomeAluno, curso, periodo, codigoAtual = '') {
+      const check = await verificarDuplicidadeCertificado(codigoAtual, nomeAluno, curso, periodo);
+      if (check.indisponivel) {
+        return {
+          encontrado: false,
+          mesmoPeriodo: false,
+          ativo: false,
+          codigo: null,
+          registro: null,
+          indisponivel: true
+        };
+      }
+
+      if (check.conflitoAlunoCursoMesmoPeriodo && check.conflitoAlunoCursoMesmoPeriodo.codigo) {
+        const reg = check.conflitoAlunoCursoMesmoPeriodo;
+        const validacao = await validarCodigoPersistidoNoBanco(reg.codigo);
+        return {
+          encontrado: validacao.encontrado || Boolean(reg.codigo),
+          mesmoPeriodo: true,
+          ativo: validacao.encontrado ? validacao.ativo : true,
+          codigo: (validacao.registro && validacao.registro.codigo) || reg.codigo,
+          registro: validacao.registro || reg,
+          indisponivel: false
+        };
+      }
+
+      if (check.conflitoAlunoCurso && check.conflitoAlunoCurso.codigo) {
+        const reg = check.conflitoAlunoCurso;
+        const validacao = await validarCodigoPersistidoNoBanco(reg.codigo);
+        return {
+          encontrado: validacao.encontrado || Boolean(reg.codigo),
+          mesmoPeriodo: false,
+          ativo: validacao.encontrado ? validacao.ativo : true,
+          codigo: (validacao.registro && validacao.registro.codigo) || reg.codigo,
+          registro: validacao.registro || reg,
+          indisponivel: false
+        };
+      }
+
+      return {
+        encontrado: false,
+        mesmoPeriodo: false,
+        ativo: false,
+        codigo: null,
+        registro: null,
+        indisponivel: false
+      };
+    }
+
+    function certificadoTemDadosAlterados(registroBanco, dadosTela) {
+      if (!registroBanco) return false;
+      const camposTexto = [
+        [registroBanco.nome_aluno, dadosTela.nome_aluno],
+        [registroBanco.curso, dadosTela.curso],
+        [registroBanco.carga_horaria, dadosTela.carga_horaria],
+        [registroBanco.horas_extenso, dadosTela.horas_extenso],
+        [registroBanco.data_conclusao, dadosTela.data_conclusao],
+        [registroBanco.instrutor, dadosTela.instrutor]
+      ];
+
+      for (const [valorBanco, valorTela] of camposTexto) {
+        if (valorBanco === undefined || valorBanco === null) continue;
+        if (normalizarTextoComparacaoCert(valorBanco) !== normalizarTextoComparacaoCert(valorTela)) {
+          return true;
+        }
+      }
+
+      if (registroBanco.periodo !== undefined && registroBanco.periodo !== null) {
+        if (normalizarPeriodoComparacao(registroBanco.periodo) !== normalizarPeriodoComparacao(dadosTela.periodo)) {
+          return true;
+        }
+      }
+
+      return false;
+    }
+
+    function atualizarStatusMsgCertificado(tipo, mensagem) {
+      const statusEl = document.getElementById('msgStatusSalvar');
+      if (!statusEl) return;
+      statusEl.classList.remove('hidden', 'text-red-600', 'text-emerald-700', 'text-amber-700', 'text-slate-500');
+      if (!mensagem) {
+        statusEl.classList.add('hidden');
+        statusEl.textContent = '';
+        return;
+      }
+      if (tipo === 'success') statusEl.classList.add('text-emerald-700');
+      else if (tipo === 'warning') statusEl.classList.add('text-amber-700');
+      else if (tipo === 'error') statusEl.classList.add('text-red-600');
+      else statusEl.classList.add('text-slate-500');
+      statusEl.textContent = mensagem;
+    }
+
+    function agendarSincronizacaoCodigoPreview() {
+      if (debounceConsultaCertTimer) {
+        clearTimeout(debounceConsultaCertTimer);
+      }
+      debounceConsultaCertTimer = setTimeout(() => {
+        debounceConsultaCertTimer = null;
+        sincronizarCodigoCertificadoPreview();
+      }, 450);
+    }
+
+    async function sincronizarCodigoCertificadoPreview() {
+      const seq = ++consultaCertificadoSeq;
+      const codeInput = document.getElementById('certCodeInput');
+      const studentName = (document.getElementById('studentNameInput')?.value || '').trim();
+      const courseName = getSelectedOrCustomCourseName();
+      const start = (document.getElementById('courseStartInput')?.value || '16/03/2026').trim();
+      const end = (document.getElementById('courseEndInput')?.value || '25/07/2026').trim();
+      const periodo = `${start} a ${end}`;
+      const anoAtual = new Date().getFullYear();
+
+      if (!studentName || studentName.toUpperCase() === 'NOME DO ALUNO') {
+        certificadoPersistidoAtual = null;
+        if (codeInput) codeInput.value = '';
+        atualizarQrCodePreview('');
+        atualizarStatusMsgCertificado(null, '');
+        return;
+      }
+
+      if (!supaCertificados) {
+        certificadoPersistidoAtual = null;
+        atualizarStatusMsgCertificado('warning', 'Base de Certificados (SDETR) indisponível para consultar código original.');
+        return;
+      }
+
+      atualizarStatusMsgCertificado('info', 'Consultando registro existente na base de certificados...');
+      const busca = await buscarCertificadoExistenteNoBanco(studentName, courseName, periodo, '');
+      if (seq !== consultaCertificadoSeq) return;
+
+      if (busca.indisponivel) {
+        certificadoPersistidoAtual = null;
+        if (codeInput && !codeInput.value.trim()) {
+          codeInput.value = gerarCodigoCertificadoUnico(anoAtual);
+        }
+        atualizarQrCodePreview(codeInput ? codeInput.value.trim() : '');
+        atualizarStatusMsgCertificado('warning', 'Não foi possível consultar certificados anteriores no momento.');
+        return;
+      }
+
+      if (busca.encontrado && busca.mesmoPeriodo && busca.ativo && busca.codigo) {
+        certificadoPersistidoAtual = busca.registro || { codigo: busca.codigo };
+        if (codeInput) codeInput.value = busca.codigo;
+        atualizarQrCodePreview(busca.codigo);
+        atualizarStatusMsgCertificado('success', `✓ Reimpressão localizada no SDETR: código original "${busca.codigo}" reutilizado no QR Code.`);
+        return;
+      }
+
+      if (busca.encontrado && !busca.mesmoPeriodo && busca.codigo) {
+        certificadoPersistidoAtual = null;
+        const codigoAtual = codeInput ? codeInput.value.trim() : '';
+        const codigoCandidato = codigoAtual || gerarCodigoCertificadoUnico(anoAtual);
+        if (codeInput && !codigoAtual) codeInput.value = codigoCandidato;
+        atualizarQrCodePreview(codigoCandidato);
+        const periodoAnterior = (busca.registro && busca.registro.periodo) || 'outro período';
+        atualizarStatusMsgCertificado(
+          'warning',
+          `⚠️ Aluno possui certificado "${busca.codigo}" em outro período (${periodoAnterior}). Ao imprimir, você poderá reutilizar o código original ou emitir um novo.`
+        );
+        return;
+      }
+
+      certificadoPersistidoAtual = null;
+      const codigoAtual = codeInput ? codeInput.value.trim() : '';
+      const novoCodigo = codigoAtual || gerarCodigoCertificadoUnico(anoAtual);
+      if (codeInput) codeInput.value = novoCodigo;
+      atualizarQrCodePreview(novoCodigo);
+      atualizarStatusMsgCertificado('info', 'Nova emissão: este código será gravado automaticamente no SDETR ao salvar ou imprimir.');
     }
 
     async function salvarCertificadoNoSupabase(dadosCert, allowOverwrite = false) {
@@ -1091,7 +1362,7 @@
           });
           error = resRpc.error;
         } else {
-          const alunoSelecionado = (Array.isArray(alunosFiltrados) && alunosFiltrados[selectedStudentIndex]) || null;
+          const alunoSelecionado = selectedStudent || (Array.isArray(alunosFiltrados) && alunosFiltrados[selectedStudentIndex]) || null;
           const nomeAlvoNorm = String(payload.nome_aluno || '').trim().toLowerCase();
           let cpfAluno = dadosCert.cpf || '';
           if (!cpfAluno && alunoSelecionado && alunoSelecionado.cpf && (!nomeAlvoNorm || String(alunoSelecionado.nome || '').trim().toLowerCase() === nomeAlvoNorm)) {
@@ -1139,69 +1410,222 @@
       }
     }
 
-    async function confirmarDuplicidadeComOperador(certCode, studentName, courseName, periodo, statusEl) {
-      const check = await verificarDuplicidadeCertificado(certCode, studentName, courseName, periodo);
+    async function resolverCodigoParaEmissaoOuReimpressao(dadosTela, statusEl, { modo = 'imprimir' } = {}) {
+      if (!supaCertificados) {
+        return {
+          cancelar: true,
+          allowOverwrite: false,
+          reutilizarSemGravar: false,
+          erro: 'Base de Certificados (kitsuneCertificadosClient) indisponível. Não é possível emitir ou reimprimir com QR Code válido.'
+        };
+      }
 
-      if (check.conflitoCodigo) {
-        const reg = check.conflitoCodigo;
-        const mesmoAluno = (reg.nome_aluno || '').trim().toLowerCase() === studentName.trim().toLowerCase();
-        const mesmoCurso = (reg.curso || '').trim().toLowerCase() === courseName.trim().toLowerCase();
+      const check = await verificarDuplicidadeCertificado(
+        dadosTela.codigo,
+        dadosTela.nome_aluno,
+        dadosTela.curso,
+        dadosTela.periodo
+      );
 
-        if (!mesmoAluno || !mesmoCurso) {
-          const confirmar = confirm(
-            `⚠️ ATENÇÃO: O código de registro "${certCode}" JÁ EXISTE na base de certificados!\n\n` +
-            `• Aluno Atualmente Registrado: ${reg.nome_aluno}\n` +
-            `• Curso Atualmente Registrado: ${reg.curso}\n\n` +
-            `Novo Aluno que receberá o código: ${studentName}\n` +
-            `Novo Curso: ${courseName}\n\n` +
-            `Se continuar, o sistema irá SOBRESCREVER o certificado existente com estes novos dados.\n\n` +
-            `Deseja realmente SOBRESCREVER o certificado anterior?`
+      if (check.indisponivel) {
+        return {
+          cancelar: true,
+          allowOverwrite: false,
+          reutilizarSemGravar: false,
+          erro: 'Não foi possível consultar a base de certificados no SDETR para validar o código do QR Code.'
+        };
+      }
+
+      const nomeTelaNorm = normalizarTextoComparacaoCert(dadosTela.nome_aluno);
+      const cursoTelaNorm = normalizarTextoComparacaoCert(dadosTela.curso);
+      const periodoTelaNorm = normalizarPeriodoComparacao(dadosTela.periodo);
+
+      const conflitoCodigoMesmoRegistro =
+        check.conflitoCodigo &&
+        normalizarTextoComparacaoCert(check.conflitoCodigo.nome_aluno) === nomeTelaNorm &&
+        normalizarTextoComparacaoCert(check.conflitoCodigo.curso) === cursoTelaNorm &&
+        (!check.conflitoCodigo.periodo || normalizarPeriodoComparacao(check.conflitoCodigo.periodo) === periodoTelaNorm)
+          ? check.conflitoCodigo
+          : null;
+
+      const regMesmoPeriodo = check.conflitoAlunoCursoMesmoPeriodo || conflitoCodigoMesmoRegistro;
+
+      if (regMesmoPeriodo && regMesmoPeriodo.codigo) {
+        const codigoOriginal = String(regMesmoPeriodo.codigo).trim();
+        const codeInputEl = document.getElementById('certCodeInput');
+        if (codeInputEl) codeInputEl.value = codigoOriginal;
+        atualizarQrCodePreview(codigoOriginal);
+
+        const validacao = await validarCodigoPersistidoNoBanco(codigoOriginal);
+        const regPersistido = validacao.registro || regMesmoPeriodo;
+        certificadoPersistidoAtual = regPersistido;
+
+        if (validacao.encontrado && !validacao.ativo) {
+          const reativar = confirm(
+            `⚠️ O certificado "${codigoOriginal}" consta como REVOGADO/INATIVO na base do SDETR.\n\n` +
+            `Deseja reativar e atualizar este certificado mantendo o código original "${codigoOriginal}"?`
           );
-
-          if (!confirmar) {
+          if (!reativar) {
             if (statusEl) {
               statusEl.classList.remove('text-slate-500');
               statusEl.classList.add('text-amber-700');
-              statusEl.textContent = `Operação cancelada: O código "${certCode}" não foi sobrescrito.`;
+              statusEl.textContent = `Operação cancelada: certificado "${codigoOriginal}" permanece revogado no SDETR.`;
             }
-            return { cancelar: true, allowOverwrite: false };
+            return { cancelar: true, allowOverwrite: false, reutilizarSemGravar: false };
           }
+          return {
+            cancelar: false,
+            allowOverwrite: true,
+            reutilizarSemGravar: false,
+            codigoAtualizado: codigoOriginal,
+            registroPersistido: regPersistido
+          };
         }
-        return { cancelar: false, allowOverwrite: true };
-      }
 
-      if (check.conflitoAlunoCurso) {
-        const reg = check.conflitoAlunoCurso;
-        const mesmoPeriodo = (reg.periodo || '').trim().toLowerCase() === (periodo || '').trim().toLowerCase();
-        const confirmarDup = confirm(
-          `⚠️ CERTIFICADO JÁ EMITIDO PARA ESTE ALUNO E CURSO!\n\n` +
-          `• Aluno: ${reg.nome_aluno}\n` +
-          `• Curso: ${reg.curso}\n` +
-          `• Período anterior: ${reg.periodo || 'Não informado'}\n` +
-          `• Código já registrado: ${reg.codigo}\n\n` +
-          (mesmoPeriodo
-            ? `Este aluno já possui um certificado ativo exatamente neste mesmo curso e período.\nClique em "Cancelar" para evitar emissão duplicada (ou "OK" para atualizar o código existente "${reg.codigo}").`
-            : `Deseja emitir um novo certificado para este aluno neste curso em outro período?`)
+        const houveAlteracao = validacao.encontrado && certificadoTemDadosAlterados(regPersistido, dadosTela);
+
+        if (modo === 'imprimir' && validacao.encontrado && !houveAlteracao) {
+          return {
+            cancelar: false,
+            allowOverwrite: false,
+            reutilizarSemGravar: true,
+            codigoAtualizado: codigoOriginal,
+            registroPersistido: regPersistido
+          };
+        }
+
+        const confirmarAtualizacao = confirm(
+          `⚠️ CERTIFICADO JÁ REGISTRADO NO SDETR!\n\n` +
+          `• Aluno: ${regPersistido.nome_aluno || dadosTela.nome_aluno}\n` +
+          `• Curso: ${regPersistido.curso || dadosTela.curso}\n` +
+          `• Período: ${regPersistido.periodo || dadosTela.periodo}\n` +
+          `• Código original gravado: ${codigoOriginal}\n\n` +
+          (houveAlteracao
+            ? `Os dados atuais da tela diferem do registro salvo. Deseja ATUALIZAR o certificado existente mantendo o código original "${codigoOriginal}" no QR Code?`
+            : `Deseja atualizar o registro existente mantendo o código original "${codigoOriginal}"?`)
         );
 
-        if (!confirmarDup) {
+        if (!confirmarAtualizacao) {
           if (statusEl) {
             statusEl.classList.remove('text-slate-500');
             statusEl.classList.add('text-amber-700');
-            statusEl.textContent = `Operação cancelada: "${studentName}" já possui certificado (${reg.codigo}) em ${courseName}.`;
+            statusEl.textContent = `Operação cancelada: o certificado "${codigoOriginal}" não foi alterado.`;
           }
-          return { cancelar: true, allowOverwrite: false };
+          return { cancelar: true, allowOverwrite: false, reutilizarSemGravar: false };
         }
 
-        if (mesmoPeriodo && reg.codigo) {
-          // Reutiliza o código existente para não violar a constraint UNIQUE de aluno+curso+período
-          document.getElementById('certCodeInput').value = reg.codigo;
-          atualizarQrCodePreview(reg.codigo);
-          return { cancelar: false, allowOverwrite: true, codigoAtualizado: reg.codigo };
+        return {
+          cancelar: false,
+          allowOverwrite: true,
+          reutilizarSemGravar: false,
+          codigoAtualizado: codigoOriginal,
+          registroPersistido: regPersistido
+        };
+      }
+
+      if (check.conflitoCodigo) {
+        const reg = check.conflitoCodigo;
+        const confirmar = confirm(
+          `⚠️ ATENÇÃO: O código de registro "${dadosTela.codigo}" JÁ EXISTE na base de certificados!\n\n` +
+          `• Aluno Atualmente Registrado: ${reg.nome_aluno}\n` +
+          `• Curso Atualmente Registrado: ${reg.curso}\n\n` +
+          `Novo Aluno que receberá o código: ${dadosTela.nome_aluno}\n` +
+          `Novo Curso: ${dadosTela.curso}\n\n` +
+          `Se continuar, o sistema irá SOBRESCREVER o certificado existente com estes novos dados.\n\n` +
+          `Deseja realmente SOBRESCREVER o certificado anterior?`
+        );
+
+        if (!confirmar) {
+          if (statusEl) {
+            statusEl.classList.remove('text-slate-500');
+            statusEl.classList.add('text-amber-700');
+            statusEl.textContent = `Operação cancelada: O código "${dadosTela.codigo}" não foi sobrescrito.`;
+          }
+          return { cancelar: true, allowOverwrite: false, reutilizarSemGravar: false };
+        }
+
+        return {
+          cancelar: false,
+          allowOverwrite: true,
+          reutilizarSemGravar: false,
+          codigoAtualizado: dadosTela.codigo
+        };
+      }
+
+      if (check.conflitoAlunoCurso && check.conflitoAlunoCurso.codigo) {
+        const reg = check.conflitoAlunoCurso;
+        const codigoOriginal = String(reg.codigo).trim();
+        const reutilizarOriginal = confirm(
+          `⚠️ CERTIFICADO JÁ EMITIDO PARA ESTE ALUNO E CURSO!\n\n` +
+          `• Aluno: ${reg.nome_aluno}\n` +
+          `• Curso: ${reg.curso}\n` +
+          `• Período gravado na base: ${reg.periodo || 'Não informado'}\n` +
+          `• Código original gravado: ${codigoOriginal}\n\n` +
+          `Clique em "OK" para REIMPRIMIR reutilizando o código original "${codigoOriginal}" no QR Code (recomendado).\n` +
+          `Clique em "Cancelar" para escolher emitir um novo certificado para o período "${dadosTela.periodo}" ou abortar.`
+        );
+
+        if (reutilizarOriginal) {
+          const validacaoOrig = await validarCodigoPersistidoNoBanco(codigoOriginal);
+          if (!validacaoOrig.encontrado || !validacaoOrig.ativo) {
+            if (statusEl) {
+              statusEl.classList.remove('text-slate-500');
+              statusEl.classList.add('text-red-600');
+              statusEl.textContent = `✗ O código original "${codigoOriginal}" não está ativo na base de validação.`;
+            }
+            return { cancelar: true, allowOverwrite: false, reutilizarSemGravar: false };
+          }
+
+          const codeInputEl = document.getElementById('certCodeInput');
+          if (codeInputEl) codeInputEl.value = codigoOriginal;
+          atualizarQrCodePreview(codigoOriginal);
+          certificadoPersistidoAtual = validacaoOrig.registro || reg;
+
+          return {
+            cancelar: false,
+            allowOverwrite: false,
+            reutilizarSemGravar: true,
+            codigoAtualizado: codigoOriginal,
+            registroPersistido: validacaoOrig.registro || reg
+          };
+        }
+
+        const emitirNovoPeriodo = confirm(
+          `Deseja emitir um NOVO certificado independente para "${dadosTela.nome_aluno}" no período "${dadosTela.periodo}"?`
+        );
+        if (!emitirNovoPeriodo) {
+          if (statusEl) {
+            statusEl.classList.remove('text-slate-500');
+            statusEl.classList.add('text-amber-700');
+            statusEl.textContent = `Operação cancelada: "${dadosTela.nome_aluno}" já possui certificado (${codigoOriginal}) em ${dadosTela.curso}.`;
+          }
+          return { cancelar: true, allowOverwrite: false, reutilizarSemGravar: false };
         }
       }
 
-      return { cancelar: false, allowOverwrite: false };
+      let codigoFinal = String(dadosTela.codigo || '').trim();
+      if (!codigoFinal) {
+        codigoFinal = gerarCodigoCertificadoUnico(new Date().getFullYear());
+        const codeInputEl = document.getElementById('certCodeInput');
+        if (codeInputEl) codeInputEl.value = codigoFinal;
+        atualizarQrCodePreview(codigoFinal);
+      }
+
+      return {
+        cancelar: false,
+        allowOverwrite: false,
+        reutilizarSemGravar: false,
+        codigoAtualizado: codigoFinal
+      };
+    }
+
+    async function confirmarDuplicidadeComOperador(certCode, studentName, courseName, periodo, statusEl) {
+      return resolverCodigoParaEmissaoOuReimpressao({
+        codigo: certCode,
+        nome_aluno: studentName,
+        curso: courseName,
+        periodo: periodo
+      }, statusEl, { modo: 'salvar' });
     }
 
     async function salvarCertificadoAtualManual() {
@@ -1213,7 +1637,12 @@
       const end = document.getElementById('courseEndInput').value.trim() || "25/07/2026";
       const issueDate = document.getElementById('certIssueDateInput').value.trim() || end;
       const instructor = document.getElementById('instructorNameInput').value.trim() || "Josiane Rodrigues Santos Pereira";
-      let certCode = document.getElementById('certCodeInput').value.trim() || "CCP-2026-0001";
+      let certCode = document.getElementById('certCodeInput').value.trim();
+      if (!certCode) {
+        certCode = gerarCodigoCertificadoUnico(new Date().getFullYear());
+        document.getElementById('certCodeInput').value = certCode;
+        atualizarQrCodePreview(certCode);
+      }
       const periodo = `${start} a ${end}`;
 
       const statusEl = document.getElementById('msgStatusSalvar');
@@ -1221,14 +1650,40 @@
       statusEl.classList.add('text-slate-500');
       statusEl.textContent = "Verificando duplicidade na base de certificados...";
 
-      const decisao = await confirmarDuplicidadeComOperador(certCode, studentName, courseName, periodo, statusEl);
-      if (decisao.cancelar) return;
+      const decisao = await resolverCodigoParaEmissaoOuReimpressao({
+        codigo: certCode,
+        nome_aluno: studentName,
+        curso: courseName,
+        carga_horaria: hours,
+        horas_extenso: hoursExt,
+        periodo: periodo,
+        data_conclusao: end,
+        data_emissao: issueDate,
+        instrutor: instructor
+      }, statusEl, { modo: 'salvar' });
+
+      if (decisao.cancelar) {
+        if (decisao.erro) {
+          statusEl.classList.remove('text-slate-500');
+          statusEl.classList.add('text-red-600');
+          statusEl.textContent = `✗ ${decisao.erro}`;
+        }
+        return;
+      }
       if (decisao.codigoAtualizado) certCode = decisao.codigoAtualizado;
+
+      if (decisao.reutilizarSemGravar) {
+        atualizarQrCodePreview(certCode);
+        statusEl.classList.remove('text-slate-500');
+        statusEl.classList.add('text-emerald-700');
+        statusEl.textContent = `✓ Reimpressão pronta: código original "${certCode}" confirmado no SDETR!`;
+        return;
+      }
 
       statusEl.textContent = "Gravando na base de certificados...";
 
-      const alunoAtualManual = (Array.isArray(alunosFiltrados) && alunosFiltrados[selectedStudentIndex]) || null;
-      const res = await salvarCertificadoNoSupabase({
+      const alunoAtualManual = selectedStudent || (Array.isArray(alunosFiltrados) && alunosFiltrados[selectedStudentIndex]) || null;
+      const payloadSalvar = {
         codigo: certCode,
         nome_aluno: studentName,
         cpf: (alunoAtualManual && alunoAtualManual.cpf) || '',
@@ -1239,12 +1694,34 @@
         data_conclusao: end,
         data_emissao: issueDate,
         instrutor: instructor
-      }, decisao.allowOverwrite);
+      };
+
+      let res = await salvarCertificadoNoSupabase(payloadSalvar, decisao.allowOverwrite);
+
+      // Recupera automaticamente o código original caso o banco acuse 23505 (emissão concorrente ou período já existente)
+      if (!res.sucesso && res.duplicado) {
+        const buscaExistente = await buscarCertificadoExistenteNoBanco(studentName, courseName, periodo, '');
+        if (buscaExistente.encontrado && buscaExistente.ativo && buscaExistente.codigo) {
+          certCode = buscaExistente.codigo;
+          document.getElementById('certCodeInput').value = certCode;
+          atualizarQrCodePreview(certCode);
+          certificadoPersistidoAtual = buscaExistente.registro;
+          res = { sucesso: true };
+        }
+      }
 
       if (res.sucesso) {
-        statusEl.classList.remove('text-slate-500');
-        statusEl.classList.add('text-emerald-700');
-        statusEl.textContent = `✓ Certificado "${certCode}" salvo e ativo no SDETR!`;
+        const validacaoFinal = await validarCodigoPersistidoNoBanco(certCode);
+        if (validacaoFinal.encontrado && validacaoFinal.ativo) {
+          certificadoPersistidoAtual = validacaoFinal.registro;
+          statusEl.classList.remove('text-slate-500');
+          statusEl.classList.add('text-emerald-700');
+          statusEl.textContent = `✓ Certificado "${certCode}" salvo e validado no SDETR!`;
+        } else {
+          statusEl.classList.remove('text-slate-500');
+          statusEl.classList.add('text-red-600');
+          statusEl.textContent = `✗ Certificado gravado, mas não confirmado na consulta pública ("${certCode}").`;
+        }
       } else {
         statusEl.classList.remove('text-slate-500');
         statusEl.classList.add('text-red-600');
@@ -1323,29 +1800,24 @@
       const end = document.getElementById('courseEndInput').value.trim() || "25/07/2026";
       const issueDate = document.getElementById('certIssueDateInput').value.trim() || end;
       const instructor = document.getElementById('instructorNameInput').value.trim() || "Josiane Rodrigues Santos Pereira";
-      let certCode = document.getElementById('certCodeInput').value.trim() || "CCP-2026-0001";
+      let certCode = document.getElementById('certCodeInput').value.trim();
+      if (!certCode) {
+        certCode = gerarCodigoCertificadoUnico(new Date().getFullYear());
+        document.getElementById('certCodeInput').value = certCode;
+        atualizarQrCodePreview(certCode);
+      }
       const periodo = `${start} a ${end}`;
 
       const statusEl = document.getElementById('msgStatusSalvar');
       if (statusEl) {
         statusEl.classList.remove('hidden', 'text-red-600', 'text-emerald-700', 'text-amber-700');
         statusEl.classList.add('text-slate-500');
-        statusEl.textContent = "Verificando duplicidade na base de certificados...";
+        statusEl.textContent = "Verificando código oficial na base de certificados...";
       }
 
-      const decisao = await confirmarDuplicidadeComOperador(certCode, studentName, courseName, periodo, statusEl);
-      if (decisao.cancelar) return;
-      if (decisao.codigoAtualizado) certCode = decisao.codigoAtualizado;
-
-      if (statusEl) {
-        statusEl.textContent = "Gravando registro no SDETR...";
-      }
-
-      const alunoAtualManual = (Array.isArray(alunosFiltrados) && alunosFiltrados[selectedStudentIndex]) || null;
-      const res = await salvarCertificadoNoSupabase({
+      const dadosTela = {
         codigo: certCode,
         nome_aluno: studentName,
-        cpf: (alunoAtualManual && alunoAtualManual.cpf) || '',
         curso: courseName,
         carga_horaria: hours,
         horas_extenso: hoursExt,
@@ -1353,19 +1825,93 @@
         data_conclusao: end,
         data_emissao: issueDate,
         instrutor: instructor
-      }, decisao.allowOverwrite);
+      };
 
-      if (statusEl) {
-        if (res.sucesso) {
-          statusEl.classList.remove('text-slate-500');
-          statusEl.classList.add('text-emerald-700');
-          statusEl.textContent = `✓ Certificado "${certCode}" salvo e ativo no SDETR!`;
-        } else {
-          statusEl.classList.remove('text-slate-500');
-          statusEl.classList.add('text-red-600');
-          statusEl.textContent = `✗ Erro ao salvar no SDETR: ${res.erro}`;
+      const decisao = await resolverCodigoParaEmissaoOuReimpressao(dadosTela, statusEl, { modo: 'imprimir' });
+      if (decisao.cancelar) {
+        if (decisao.erro) {
+          if (statusEl) {
+            statusEl.classList.remove('text-slate-500');
+            statusEl.classList.add('text-red-600');
+            statusEl.textContent = `✗ ${decisao.erro}`;
+          }
+          alert(decisao.erro);
+        }
+        return;
+      }
+
+      if (decisao.codigoAtualizado) certCode = decisao.codigoAtualizado;
+
+      if (!decisao.reutilizarSemGravar) {
+        if (statusEl) {
+          statusEl.textContent = "Gravando registro no SDETR...";
+        }
+
+        const alunoAtualManual = selectedStudent || (Array.isArray(alunosFiltrados) && alunosFiltrados[selectedStudentIndex]) || null;
+        let res = await salvarCertificadoNoSupabase({
+          codigo: certCode,
+          nome_aluno: studentName,
+          cpf: (alunoAtualManual && alunoAtualManual.cpf) || '',
+          curso: courseName,
+          carga_horaria: hours,
+          horas_extenso: hoursExt,
+          periodo: periodo,
+          data_conclusao: end,
+          data_emissao: issueDate,
+          instrutor: instructor
+        }, decisao.allowOverwrite);
+
+        if (!res.sucesso && res.duplicado) {
+          const buscaExistente = await buscarCertificadoExistenteNoBanco(studentName, courseName, periodo, '');
+          if (buscaExistente.encontrado && buscaExistente.ativo && buscaExistente.codigo) {
+            certCode = buscaExistente.codigo;
+            document.getElementById('certCodeInput').value = certCode;
+            atualizarQrCodePreview(certCode);
+            certificadoPersistidoAtual = buscaExistente.registro;
+            res = { sucesso: true };
+          }
+        }
+
+        if (!res.sucesso) {
+          if (statusEl) {
+            statusEl.classList.remove('text-slate-500');
+            statusEl.classList.add('text-red-600');
+            statusEl.textContent = `✗ Impressão bloqueada: erro ao salvar no SDETR (${res.erro}).`;
+          }
+          alert(`Não foi possível registrar o certificado na base oficial do SDETR:\n${res.erro}\n\nA impressão foi bloqueada para evitar QR Code inválido.`);
+          return;
         }
       }
+
+      // Garante que o código impresso no QR Code existe e está ativo na tabela certificados
+      const validacaoFinal = await validarCodigoPersistidoNoBanco(certCode);
+      if (!validacaoFinal.encontrado || !validacaoFinal.ativo) {
+        const msgBloqueio = validacaoFinal.encontrado
+          ? `O certificado "${certCode}" não está ativo na base oficial de validação.`
+          : `O código "${certCode}" não foi confirmado na base oficial do SDETR.`;
+        if (statusEl) {
+          statusEl.classList.remove('text-slate-500');
+          statusEl.classList.add('text-red-600');
+          statusEl.textContent = `✗ Impressão bloqueada: ${msgBloqueio}`;
+        }
+        alert(`${msgBloqueio}\n\nA impressão foi bloqueada para evitar QR Code inexistente.`);
+        return;
+      }
+
+      certificadoPersistidoAtual = validacaoFinal.registro;
+      document.getElementById('certCodeInput').value = certCode;
+      atualizarQrCodePreview(certCode);
+
+      if (statusEl) {
+        statusEl.classList.remove('text-slate-500', 'text-red-600', 'text-amber-700');
+        statusEl.classList.add('text-emerald-700');
+        statusEl.textContent = decisao.reutilizarSemGravar
+          ? `✓ Reimpressão confirmada: código original "${certCode}" ativo no SDETR!`
+          : `✓ Certificado "${certCode}" salvo e validado no SDETR!`;
+      }
+
+      await aguardarImagensCarregadas(document.getElementById('certificateBack'));
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
       const restaurarTitulo = aplicarTituloTemporarioParaImpressao(
         montarTituloPdfIndividual(studentName, courseName)
@@ -1787,10 +2333,14 @@
 
       if (listaVisivel.length === 0) {
         select.innerHTML = '<option value="">Nenhum aluno encontrado</option>';
+        selectedStudent = null;
+        certificadoPersistidoAtual = null;
         if (!isAdmin) {
           document.getElementById('studentNameInput').value = "";
         }
+        document.getElementById('certCodeInput').value = "";
         updateCurrentData();
+        sincronizarCodigoCertificadoPreview();
         return;
       }
 
@@ -1804,13 +2354,14 @@
       });
 
       selectedStudentIndex = 0;
+      selectedStudent = listaVisivel[0];
+      certificadoPersistidoAtual = null;
       select.value = 0;
       document.getElementById('studentNameInput').value = listaVisivel[0].nome;
-
-      const anoAtual = new Date().getFullYear();
-      document.getElementById('certCodeInput').value = gerarCodigoCertificadoUnico(anoAtual);
+      document.getElementById('certCodeInput').value = '';
 
       updateCurrentData();
+      sincronizarCodigoCertificadoPreview();
     }
 
     function onStudentSearchInput() {
@@ -1832,10 +2383,12 @@
       const idx = parseInt(select.value, 10);
       if (!isNaN(idx) && listaVisivel[idx]) {
         selectedStudentIndex = idx;
+        selectedStudent = listaVisivel[idx];
+        certificadoPersistidoAtual = null;
         document.getElementById('studentNameInput').value = listaVisivel[idx].nome;
-        const anoAtual = new Date().getFullYear();
-        document.getElementById('certCodeInput').value = gerarCodigoCertificadoUnico(anoAtual);
+        document.getElementById('certCodeInput').value = '';
         updateCurrentData();
+        sincronizarCodigoCertificadoPreview();
       }
     }
 
@@ -1867,12 +2420,20 @@
     }
 
     function atualizarQrCodePreview(certCode) {
-      const urlValidar = `${URL_VALIDACAO_BASE}?codigo=${encodeURIComponent(certCode)}`;
+      const codigoLimpo = String(certCode || '').trim();
       const qrWrapper = document.getElementById('qrCodeWrapper');
       const certDisplay = document.getElementById('certCodeDisplay');
-      if (certDisplay) certDisplay.textContent = certCode;
-
       const btnTestar = document.getElementById('btnTestarValidacao');
+
+      if (!codigoLimpo) {
+        if (certDisplay) certDisplay.textContent = 'Consultando...';
+        if (btnTestar) btnTestar.href = URL_VALIDACAO_BASE;
+        if (qrWrapper) qrWrapper.innerHTML = '';
+        return;
+      }
+
+      const urlValidar = `${URL_VALIDACAO_BASE}?codigo=${encodeURIComponent(codigoLimpo)}`;
+      if (certDisplay) certDisplay.textContent = codigoLimpo;
       if (btnTestar) btnTestar.href = urlValidar;
 
       if (!qrWrapper) return;
@@ -1888,12 +2449,10 @@
             colorLight: "#ffffff",
             correctLevel: QRCode.CorrectLevel.M
           });
-          const imgOuCanvas = qrWrapper.querySelector('img, canvas');
-          if (imgOuCanvas) {
-            imgOuCanvas.style.width = '24mm';
-            imgOuCanvas.style.height = '24mm';
-            imgOuCanvas.style.display = 'block';
-          }
+          qrWrapper.querySelectorAll('img, canvas').forEach(el => {
+            el.style.width = '24mm';
+            el.style.height = '24mm';
+          });
         } catch (e) {
           console.error("Erro ao gerar QRCode local:", e);
         }
@@ -1923,6 +2482,9 @@
     function onStudentNameDirectInput() {
       const name = document.getElementById('studentNameInput').value || "NOME DO ALUNO";
       aplicarNomeNoCertificado(document.getElementById('certStudentName'), name);
+      if (document.getElementById('certCodeInput')) document.getElementById('certCodeInput').value = '';
+      certificadoPersistidoAtual = null;
+      agendarSincronizacaoCodigoPreview();
     }
 
     function onCourseCustomInput() {
@@ -1933,7 +2495,10 @@
       } else if (selectedCourse) {
         renderCurriculum(selectedCourse);
       }
+      if (document.getElementById('certCodeInput')) document.getElementById('certCodeInput').value = '';
+      certificadoPersistidoAtual = null;
       updateCurrentData();
+      agendarSincronizacaoCodigoPreview();
     }
 
     function onHoursDirectInput() {
@@ -1952,6 +2517,9 @@
       const start = document.getElementById('courseStartInput').value;
       const end = document.getElementById('courseEndInput').value;
       document.getElementById('certPeriod').textContent = `${start} a ${end}`;
+      if (document.getElementById('certCodeInput')) document.getElementById('certCodeInput').value = '';
+      certificadoPersistidoAtual = null;
+      agendarSincronizacaoCodigoPreview();
     }
 
     function onIssueDateDirectInput() {
@@ -2156,7 +2724,7 @@
       const end = document.getElementById('courseEndInput').value || "25/07/2026";
       const issueDate = document.getElementById('certIssueDateInput').value || end;
       const instructor = document.getElementById('instructorNameInput').value || "Josiane Rodrigues Santos Pereira";
-      const certCode = document.getElementById('certCodeInput').value || "CCP-2026-0001";
+      const certCode = (document.getElementById('certCodeInput').value || '').trim();
 
       aplicarNomeNoCertificado(document.getElementById('certStudentName'), studentName);
       document.getElementById('certCourseTitle').textContent = courseName.toUpperCase();
@@ -2231,11 +2799,16 @@
         return;
       }
 
+      if (!supaCertificados) {
+        alert("Base de Certificados (kitsuneCertificadosClient) indisponível. Não é possível gerar certificados com QR Code válido.");
+        return;
+      }
+
       const btnBatch = document.getElementById('btnSubmitBatchPrint');
       const textoOriginalBtn = btnBatch ? btnBatch.innerHTML : '';
       if (btnBatch) {
         btnBatch.disabled = true;
-        btnBatch.innerHTML = '<span class="inline-block animate-spin mr-1">⟳</span> Gerando certificados...';
+        btnBatch.innerHTML = '<span class="inline-block animate-spin mr-1">⟳</span> Consultando base SDETR...';
       }
 
       const curriculumContainer = document.getElementById('backCurriculumContainer');
@@ -2256,25 +2829,127 @@
       const prefixoInstrutor = obterPrefixoInstrutor(instructor);
       const anoAtual = new Date().getFullYear();
 
-      const loteCertificados = [];
+      const certificadosConfirmados = [];
+      const falhas = [];
+      let gravados = 0;
+      let reutilizados = 0;
 
-      alunosFiltrados.forEach((aluno, index) => {
-        const studentName = aluno.nome;
-        const certCode = gerarCodigoCertificadoUnico(anoAtual);
-        const isUltimoAluno = index === alunosFiltrados.length - 1;
+      try {
+        // Fase 1: Resolver código existente (reimpressão) ou persistir novo antes de montar qualquer QR Code
+        for (let index = 0; index < alunosFiltrados.length; index++) {
+          const aluno = alunosFiltrados[index];
+          const studentName = String(aluno.nome || '').trim();
+          if (!studentName) continue;
 
-        loteCertificados.push({
-          codigo: certCode,
-          nome_aluno: studentName,
-          cpf: aluno.cpf || '',
-          curso: courseName,
-          carga_horaria: String(hours),
-          horas_extenso: hoursExt,
-          periodo: period,
-          data_conclusao: end || issueDate,
-          instrutor: instructor,
-          status: 'ativo'
-        });
+          if (btnBatch) {
+            btnBatch.innerHTML = `<span class="inline-block animate-spin mr-1">⟳</span> Sincronizando ${index + 1}/${alunosFiltrados.length}...`;
+          }
+
+          let codigoConfirmado = null;
+          const busca = await buscarCertificadoExistenteNoBanco(studentName, courseName, period, '');
+
+          if (busca.indisponivel) {
+            falhas.push({ nome: studentName, motivo: 'Falha ao consultar base de certificados.' });
+            continue;
+          }
+
+          if (busca.encontrado && busca.mesmoPeriodo && busca.ativo && busca.codigo) {
+            codigoConfirmado = busca.codigo;
+            reutilizados++;
+          } else {
+            const novoCodigo = gerarCodigoCertificadoUnico(anoAtual);
+            const { error: itemErr } = await supaCertificados.rpc('inserir_certificado_seguro', {
+              p_codigo: novoCodigo,
+              p_nome_aluno: studentName,
+              p_curso: courseName,
+              p_carga_horaria: String(hours || ''),
+              p_horas_extenso: hoursExt || '',
+              p_periodo: period || '',
+              p_data_conclusao: end || issueDate || '',
+              p_instrutor: instructor || '',
+              p_status: 'ativo'
+            });
+
+            if (!itemErr) {
+              const validacaoNovo = await validarCodigoPersistidoNoBanco(novoCodigo);
+              if (validacaoNovo.encontrado && validacaoNovo.ativo) {
+                codigoConfirmado = (validacaoNovo.registro && validacaoNovo.registro.codigo) || novoCodigo;
+                gravados++;
+              } else {
+                falhas.push({ nome: studentName, motivo: 'Código recém-gravado não confirmado pela validação.' });
+                continue;
+              }
+            } else if (itemErr.code === '23505' || /duplicate key/i.test(String(itemErr.message || ''))) {
+              const buscaDup = await buscarCertificadoExistenteNoBanco(studentName, courseName, period, '');
+              if (buscaDup.encontrado && buscaDup.ativo && buscaDup.codigo) {
+                const validacaoDup = await validarCodigoPersistidoNoBanco(buscaDup.codigo);
+                if (validacaoDup.encontrado && validacaoDup.ativo) {
+                  codigoConfirmado = (validacaoDup.registro && validacaoDup.registro.codigo) || buscaDup.codigo;
+                  reutilizados++;
+                } else {
+                  falhas.push({ nome: studentName, motivo: `Certificado existente (${buscaDup.codigo}) não está ativo.` });
+                  continue;
+                }
+              } else {
+                falhas.push({ nome: studentName, motivo: 'Registro duplicado não localizado para reimpressão.' });
+                continue;
+              }
+            } else {
+              falhas.push({ nome: studentName, motivo: itemErr.message || 'Erro ao gravar certificado.' });
+              continue;
+            }
+          }
+
+          certificadosConfirmados.push({
+            codigo: codigoConfirmado,
+            nome_aluno: studentName
+          });
+        }
+      } catch (e) {
+        console.error("Falha ao sincronizar lote:", e);
+        if (btnBatch) {
+          btnBatch.disabled = false;
+          btnBatch.innerHTML = textoOriginalBtn;
+        }
+        alert(`Erro ao sincronizar lote com o SDETR: ${e.message || 'Falha de rede'}.\nA impressão foi cancelada para evitar QR Codes inválidos.`);
+        return;
+      }
+
+      if (btnBatch) {
+        btnBatch.disabled = false;
+        btnBatch.innerHTML = textoOriginalBtn;
+      }
+
+      // Fase 2: Validar resultado antes de imprimir
+      if (certificadosConfirmados.length === 0) {
+        const detalhes = falhas.slice(0, 5).map(f => `• ${f.nome}: ${f.motivo}`).join('\n');
+        alert(`Nenhum certificado pôde ser confirmado na base oficial do SDETR.\n\n${detalhes || 'Verifique a conexão com a base de certificados.'}\n\nA impressão foi bloqueada para evitar QR Codes inválidos.`);
+        return;
+      }
+
+      if (falhas.length > 0) {
+        const continuar = confirm(
+          `Atenção: ${falhas.length} aluno(s) falharam na sincronização com o SDETR e foram removidos deste lote para não gerar QR Codes inválidos:\n` +
+          `${falhas.slice(0, 8).map(f => `• ${f.nome}: ${f.motivo}`).join('\n')}${falhas.length > 8 ? '\n...' : ''}\n\n` +
+          `Confirmados para impressão: ${certificadosConfirmados.length} (${gravados} novos, ${reutilizados} reimpressões com código original).\n` +
+          `Deseja imprimir apenas os ${certificadosConfirmados.length} certificados confirmados?`
+        );
+        if (!continuar) {
+          return;
+        }
+      } else if (reutilizados > 0) {
+        alert(
+          `Sincronização do lote concluída:\n` +
+          `• ${gravados} novo(s) certificado(s) registrado(s).\n` +
+          `• ${reutilizados} reimpressão(ões) utilizando o código/QR Code original já gravado na base SDETR.`
+        );
+      }
+
+      // Fase 3: Renderizar frente e verso exclusivamente com códigos confirmados
+      certificadosConfirmados.forEach((item, index) => {
+        const studentName = item.nome_aluno;
+        const certCode = item.codigo;
+        const isUltimoAluno = index === certificadosConfirmados.length - 1;
 
         if (mode === 'front' || mode === 'both') {
           const frontDiv = document.createElement('div');
@@ -2327,12 +3002,10 @@
                 colorLight: "#ffffff",
                 correctLevel: QRCode.CorrectLevel.M
               });
-              const item = qrInner.querySelector('img, canvas');
-              if (item) {
-                item.style.width = '24mm';
-                item.style.height = '24mm';
-                item.style.display = 'block';
-              }
+              qrInner.querySelectorAll('img, canvas').forEach(el => {
+                el.style.width = '24mm';
+                el.style.height = '24mm';
+              });
             } catch (e) {
               console.error("Erro ao gerar QRCode local no lote:", e);
             }
@@ -2363,56 +3036,6 @@
 
       toggleBatchModal(false);
 
-      if (btnBatch) {
-        btnBatch.disabled = false;
-        btnBatch.innerHTML = textoOriginalBtn;
-      }
-
-      try {
-        if (!supaCertificados) {
-          throw new Error('Cliente Kitsune Certifica (kitsuneCertificadosClient) indisponível.');
-        }
-        let gravados = 0;
-        const duplicados = [];
-        let ultimoErro = null;
-
-        for (const item of loteCertificados) {
-          const { error: itemErr } = await supaCertificados.rpc('inserir_certificado_seguro', {
-            p_codigo: item.codigo,
-            p_nome_aluno: item.nome_aluno,
-            p_curso: item.curso,
-            p_carga_horaria: String(item.carga_horaria || ''),
-            p_horas_extenso: item.horas_extenso || '',
-            p_periodo: item.periodo || '',
-            p_data_conclusao: item.data_conclusao || '',
-            p_instrutor: item.instrutor || '',
-            p_status: item.status || 'ativo'
-          });
-          if (!itemErr) {
-            gravados++;
-          } else if (itemErr.code === '23505' || /duplicate key/i.test(String(itemErr.message || ''))) {
-            duplicados.push(item.nome_aluno);
-          } else {
-            ultimoErro = itemErr;
-          }
-        }
-
-        if (duplicados.length > 0) {
-          alert(
-            `Aviso de duplicidade no lote:\n` +
-            `• ${gravados} novo(s) certificado(s) gravado(s) com sucesso.\n` +
-            `• ${duplicados.length} aluno(s) já possuíam certificado ativo neste curso/período e foram mantidos sem duplicação:\n${duplicados.slice(0, 10).join(', ')}${duplicados.length > 10 ? '...' : ''}`
-          );
-        } else if (ultimoErro) {
-          console.error("Erro ao registrar lote no banco de certificados:", ultimoErro);
-          alert(`Aviso: Ocorreu um erro ao salvar parte do lote na base de certificados: ${ultimoErro.message}\nA impressão continuará.`);
-        } else {
-          console.log(`Lote de ${gravados} certificados registrado com sucesso na base de certificados!`);
-        }
-      } catch (e) {
-        console.error("Falha ao sincronizar lote:", e);
-      }
-
       let restaurarTituloLote = null;
 
       const limparModoLote = () => {
@@ -2432,6 +3055,8 @@
 
       await aguardarImagensCarregadas(batchPrintContainer);
       await new Promise(r => setTimeout(r, 400));
+
+      sincronizarCodigoCertificadoPreview();
 
       setTimeout(() => {
         restaurarTituloLote = aplicarTituloTemporarioParaImpressao(
