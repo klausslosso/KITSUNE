@@ -1,0 +1,799 @@
+/* ==========================================================================
+   Kitsune Acadêmico — Carteira de Identificação Estudantil (Padrão CR80)
+   85,6 mm × 54 mm (Frente e Verso lado a lado com guia de recorte e dobra)
+   Compartilhado por admin/alunos.html, admin/secretaria.html e admin/matricula.html
+   ========================================================================== */
+
+.cr80-preview-stage {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 10px;
+  background-color: #F8FAFC;
+  border-radius: 12px;
+  border: 1px solid #E2E8F0;
+  overflow-x: auto;
+  box-sizing: border-box;
+}
+
+.cr80-sheet {
+  width: 180mm;
+  max-width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: #0F2537 !important;
+  background-color: transparent;
+  box-sizing: border-box;
+  page-break-inside: avoid !important;
+  break-inside: avoid !important;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+.cr80-sheet,
+.cr80-sheet * {
+  box-sizing: border-box;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+  box-shadow: none;
+}
+
+.cr80-cut-legend {
+  width: 100%;
+  text-align: center;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 6.3pt;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #1E293B !important;
+  margin: 0 0 2.2mm 0;
+  line-height: 1.25;
+}
+
+.cr80-face-headers {
+  width: 180mm;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.8mm;
+  margin-bottom: 0.8mm;
+}
+
+.cr80-face-label {
+  width: 85.6mm;
+  flex: 0 0 85.6mm;
+  text-align: center;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-size: 7.4pt;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #0F2537 !important;
+  line-height: 1.1;
+}
+
+.cr80-scissors-slot {
+  width: 5.2mm;
+  flex: 0 0 5.2mm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748B !important;
+}
+
+.cr80-scissors-svg {
+  width: 3.6mm;
+  height: 3.6mm;
+  display: block;
+  stroke: #64748B !important;
+  fill: none;
+}
+
+.cr80-bottom-scissors {
+  width: 180mm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.8mm;
+}
+
+.cr80-bottom-scissors .cr80-scissors-svg {
+  transform: rotate(180deg);
+}
+
+/* Moldura externa tracejada de recorte + divisória central */
+.cr80-cut-frame {
+  width: 180mm;
+  padding: 1.8mm;
+  border: 0.3mm dashed #94A3B8 !important;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  background-color: #FFFFFF !important;
+  margin: 0 auto;
+  flex-shrink: 0;
+}
+
+.cr80-fold-divider {
+  width: 5.2mm;
+  flex: 0 0 5.2mm;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #FFFFFF !important;
+}
+
+.cr80-fold-divider::before {
+  content: '';
+  position: absolute;
+  top: -1.8mm;
+  bottom: -1.8mm;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 0.3mm dashed #94A3B8 !important;
+  z-index: 0;
+}
+
+.cr80-fold-text {
+  position: relative;
+  z-index: 1;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: 'Inter', sans-serif;
+  font-size: 4.1pt;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #64748B !important;
+  background-color: #FFFFFF !important;
+  padding: 1.4mm 0.3mm;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+/* Cartão Individual CR80 (85,6mm × 54mm) */
+.cr80-card {
+  width: 85.6mm;
+  height: 54mm;
+  flex: 0 0 85.6mm;
+  border-radius: 3mm;
+  border: 0.25mm solid #CBD5E1 !important;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background-color: #FFFFFF !important;
+  color: #0F2537 !important;
+}
+
+/* Fundo geométrico / guilhoche sutil no corpo da frente e verso */
+.cr80-card--front {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='214' viewBox='0 0 340 214'%3E%3Cg fill='none' stroke='%230E7490' stroke-opacity='0.065' stroke-width='0.7'%3E%3Cpath d='M-20 198 Q 60 154 140 184 T 360 165'/%3E%3Cpath d='M-20 204 Q 60 160 140 190 T 360 171'/%3E%3Cpath d='M-20 210 Q 60 166 140 196 T 360 177'/%3E%3Cpath d='M-20 186 Q 75 142 155 174 T 360 152'/%3E%3Ccircle cx='38' cy='192' r='44'/%3E%3Ccircle cx='38' cy='192' r='54'/%3E%3Ccircle cx='38' cy='192' r='64'/%3E%3C/g%3E%3C/svg%3E") no-repeat center center / cover,
+    linear-gradient(150deg, #F7FCFE 0%, #FFFFFF 52%, #F3F8FB 100%) !important;
+}
+
+.cr80-card--back {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='214' viewBox='0 0 340 214'%3E%3Cg fill='none' stroke='%230E7490' stroke-opacity='0.065' stroke-width='0.7'%3E%3Cpath d='M-15 178 Q 75 128 165 168 T 355 142'/%3E%3Cpath d='M-15 184 Q 75 134 165 174 T 355 148'/%3E%3Cpath d='M-15 190 Q 75 140 165 180 T 355 154'/%3E%3Ccircle cx='306' cy='112' r='48'/%3E%3Ccircle cx='306' cy='112' r='58'/%3E%3Ccircle cx='306' cy='112' r='68'/%3E%3C/g%3E%3C/svg%3E") no-repeat center center / cover,
+    linear-gradient(160deg, #FFFFFF 0%, #F7FAFC 100%) !important;
+}
+
+/* Cabeçalho Institucional da FRENTE */
+.cr80-front-header {
+  position: relative;
+  z-index: 2;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='72' viewBox='0 0 340 72'%3E%3Cg fill='none' stroke='%2338BDF8' stroke-opacity='0.14' stroke-width='0.8'%3E%3Cpath d='M180 -10 Q 250 38 355 14'/%3E%3Cpath d='M190 -10 Q 260 44 355 22'/%3E%3Cpath d='M200 -10 Q 270 50 355 30'/%3E%3Cpath d='M210 -10 Q 280 56 355 38'/%3E%3Ccircle cx='305' cy='26' r='34'/%3E%3Ccircle cx='305' cy='26' r='42'/%3E%3C/g%3E%3C/svg%3E") no-repeat right top / cover,
+    linear-gradient(135deg, #091B2B 0%, #0F2537 58%, #153552 100%) !important;
+  border-bottom: 1.05mm solid #E86332 !important;
+  padding: 1.8mm 2.8mm 3.3mm 2.8mm;
+  display: flex;
+  align-items: center;
+  gap: 2.2mm;
+  flex-shrink: 0;
+}
+
+/* Recorte limpo do Brasão a partir de assets/img/image_773d3e.png (1575x283, brasão nos 270px iniciais) */
+.cr80-brasao-clip {
+  width: 10.6mm;
+  height: 11.2mm;
+  flex: 0 0 10.6mm;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  filter: drop-shadow(0 0.25mm 0.4mm rgba(0, 0, 0, 0.35));
+}
+
+.cr80-brasao-img {
+  height: 11.2mm;
+  width: auto !important;
+  max-width: none !important;
+  display: block;
+}
+
+.cr80-header-texts {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.3mm;
+}
+
+.cr80-org-title {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-size: 7.3pt;
+  font-weight: 800;
+  color: #FFFFFF !important;
+  text-transform: uppercase;
+  letter-spacing: 0.015em;
+  line-height: 1.08;
+  white-space: nowrap;
+}
+
+.cr80-org-state {
+  font-family: 'Inter', sans-serif;
+  font-size: 4.9pt;
+  font-weight: 600;
+  color: #7DD3FC !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.cr80-org-dept {
+  font-family: 'Inter', sans-serif;
+  font-size: 4.45pt;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+}
+
+/* Faixa sobreposta: CARTEIRA DE IDENTIFICAÇÃO ESTUDANTIL + CCP / SDETR */
+.cr80-title-ribbon-wrap {
+  position: relative;
+  z-index: 4;
+  margin-top: -2.6mm;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.cr80-title-pill {
+  background: linear-gradient(90deg, #0B1F31 0%, #10324B 50%, #0B1F31 100%) !important;
+  border: 0.35mm solid #0EA5A4 !important;
+  border-radius: 1.5mm;
+  padding: 0.75mm 3.4mm 0.85mm 3.4mm;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-size: 5.7pt;
+  font-weight: 800;
+  color: #FFFFFF !important;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.cr80-sub-badge {
+  margin-top: -0.55mm;
+  background-color: #E86332 !important;
+  border-radius: 1mm;
+  padding: 0.35mm 2.8mm;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-size: 4.9pt;
+  font-weight: 800;
+  color: #FFFFFF !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+/* Marca d'água discreta do brasão no canto inferior direito */
+.cr80-watermark {
+  position: absolute;
+  right: 2.2mm;
+  bottom: 1.1mm;
+  width: 13.8mm;
+  height: 14.5mm;
+  overflow: hidden;
+  opacity: 0.11;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cr80-watermark img {
+  height: 14.5mm;
+  width: auto !important;
+  max-width: none !important;
+  filter: grayscale(100%) contrast(1.1);
+  display: block;
+}
+
+/* Corpo da FRENTE */
+.cr80-front-body {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 2.6mm;
+  padding: 1.2mm 2.8mm 2.1mm 2.8mm;
+}
+
+/* Moldura da Foto 3x4 + Badge ESTUDANTE */
+.cr80-photo-col {
+  position: relative;
+  width: 22.8mm;
+  flex: 0 0 22.8mm;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.cr80-photo-outer {
+  width: 22.8mm;
+  height: 28.2mm;
+  padding: 0.6mm;
+  border-radius: 2.2mm;
+  background: linear-gradient(135deg, #0F2537 0%, #0EA5A4 48%, #E86332 84%, #0F2537 100%) !important;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+}
+
+.cr80-photo-frame {
+  width: 100%;
+  height: 100%;
+  border-radius: 1.7mm;
+  border: 0.45mm solid #FFFFFF !important;
+  background-color: #F8FAFC !important;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.cr80-photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.cr80-photo-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1mm;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  color: #64748B !important;
+  padding: 1.4mm;
+  background-color: #F8FAFC !important;
+}
+
+.cr80-photo-placeholder svg {
+  width: 7mm;
+  height: 7mm;
+  stroke: #94A3B8 !important;
+}
+
+.cr80-photo-placeholder span {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-size: 5.6pt;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #64748B !important;
+  text-transform: uppercase;
+}
+
+.cr80-role-badge {
+  margin-top: -1.6mm;
+  position: relative;
+  z-index: 3;
+  background-color: #0F2537 !important;
+  border: 0.3mm solid #0EA5A4 !important;
+  border-radius: 1mm;
+  padding: 0.4mm 2.3mm;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-size: 4.7pt;
+  font-weight: 800;
+  color: #FFFFFF !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+/* Dados do Aluno na FRENTE */
+.cr80-data-col {
+  flex: 1;
+  min-width: 0;
+  height: 29.2mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.cr80-student-name {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-size: 7.9pt;
+  font-weight: 800;
+  color: #0F2537 !important;
+  text-transform: uppercase;
+  line-height: 1.14;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  padding-bottom: 0.9mm;
+  border-bottom: 0.25mm solid rgba(15, 37, 55, 0.14) !important;
+  word-break: break-word;
+}
+
+.cr80-fields-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 0.95mm 1.6mm;
+  align-items: start;
+}
+
+.cr80-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cr80-field--full {
+  grid-column: 1 / -1;
+}
+
+.cr80-field-label {
+  font-size: 4.4pt;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #64748B !important;
+  line-height: 1.08;
+}
+
+.cr80-field-value {
+  font-size: 6.45pt;
+  font-weight: 700;
+  color: #0F2537 !important;
+  line-height: 1.16;
+  margin-top: 0.15mm;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cr80-blood-badge {
+  display: inline-block;
+  align-self: flex-start;
+  margin-top: 0.2mm;
+  padding: 0.25mm 1.4mm;
+  border-radius: 0.9mm;
+  background-color: #FECDD3 !important;
+  border: 0.2mm solid #FDA4AF !important;
+  color: #BE123C !important;
+  font-size: 6.1pt;
+  font-weight: 800;
+  line-height: 1.12;
+}
+
+/* ==========================================================================
+   VERSO (85,6mm × 54mm) — SEM QR CODE, APENAS CÓDIGO DE BARRAS CENTRALIZADO
+   ========================================================================== */
+.cr80-back-header {
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(135deg, #091B2B 0%, #0F2537 65%, #153552 100%) !important;
+  border-bottom: 1.05mm solid #E86332 !important;
+  padding: 1.45mm 3mm;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.cr80-back-header-title {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-size: 5.9pt;
+  font-weight: 800;
+  color: #FFFFFF !important;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+}
+
+.cr80-back-header-tag {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-size: 5.4pt;
+  font-weight: 800;
+  color: #E86332 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+}
+
+.cr80-back-body {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.9mm 3mm 1.3mm 3mm;
+}
+
+.cr80-courses-box {
+  background-color: rgba(240, 249, 250, 0.8) !important;
+  border: 0.35mm solid #14B8A6 !important;
+  border-left: 1.1mm solid #0D9488 !important;
+  border-radius: 1.8mm;
+  padding: 1.2mm 2mm;
+  min-height: 12mm;
+  max-height: 14.2mm;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.cr80-courses-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45mm;
+}
+
+.cr80-course-item {
+  font-size: 5.75pt;
+  font-weight: 600;
+  color: #0F2537 !important;
+  line-height: 1.16;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cr80-course-more {
+  font-size: 5.05pt;
+  font-weight: 700;
+  color: #E86332 !important;
+  line-height: 1.1;
+}
+
+.cr80-course-empty {
+  font-size: 6pt;
+  font-weight: 500;
+  color: #475569 !important;
+  font-style: italic;
+  text-align: center;
+}
+
+.cr80-barcode-box {
+  height: 12.6mm;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: transparent !important;
+}
+
+.cr80-barcode-box svg {
+  max-height: 12.2mm;
+  max-width: 68mm;
+  width: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.cr80-signature-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  position: relative;
+  padding-top: 4.8mm;
+}
+
+.cr80-signature-img {
+  position: absolute;
+  bottom: 2.3mm;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 7.4mm;
+  max-width: 34mm;
+  width: auto;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.cr80-signature-line {
+  width: 54mm;
+  border-top: 0.25mm solid #475569 !important;
+  margin-bottom: 0.45mm;
+}
+
+.cr80-signature-label {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-size: 5.2pt;
+  font-weight: 700;
+  color: #0F2537 !important;
+  text-align: center;
+  line-height: 1.1;
+}
+
+.cr80-micro-footer {
+  font-size: 4.7pt;
+  font-style: normal;
+  color: #475569 !important;
+  text-align: center;
+  line-height: 1.15;
+  border-top: 0.2mm solid #CBD5E1 !important;
+  padding-top: 0.65mm;
+}
+
+/* ==========================================================================
+   PROTEÇÃO CONTRA DARK MODE NA PRÉVIA E IMPRESSÃO
+   ========================================================================== */
+html[data-theme="dark"] .cr80-preview-stage,
+html.dark .cr80-preview-stage {
+  background-color: #0B1926 !important;
+  border-color: var(--kitsune-border, #233E58) !important;
+}
+
+html[data-theme="dark"] .cr80-preview-stage .cr80-cut-legend,
+html[data-theme="dark"] .cr80-preview-stage .cr80-face-label,
+html.dark .cr80-preview-stage .cr80-cut-legend,
+html.dark .cr80-preview-stage .cr80-face-label {
+  color: #E2E8F0 !important;
+}
+
+html[data-theme="dark"] #print-area .cr80-cut-legend,
+html[data-theme="dark"] #print-area .cr80-face-label,
+html[data-theme="dark"] #printArea .cr80-cut-legend,
+html[data-theme="dark"] #printArea .cr80-face-label {
+  color: #0F2537 !important;
+}
+
+html[data-theme="dark"] .cr80-sheet .cr80-cut-frame,
+html[data-theme="dark"] .cr80-sheet .cr80-fold-divider,
+html[data-theme="dark"] .cr80-sheet .cr80-fold-text,
+html[data-theme="dark"] .cr80-sheet .cr80-card,
+html[data-theme="dark"] .cr80-sheet .cr80-photo-frame,
+html[data-theme="dark"] .cr80-sheet .cr80-photo-placeholder,
+html.dark .cr80-sheet .cr80-cut-frame,
+html.dark .cr80-sheet .cr80-fold-divider,
+html.dark .cr80-sheet .cr80-fold-text,
+html.dark .cr80-sheet .cr80-card,
+html.dark .cr80-sheet .cr80-photo-frame,
+html.dark .cr80-sheet .cr80-photo-placeholder {
+  background-color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] .cr80-sheet .cr80-courses-box,
+html.dark .cr80-sheet .cr80-courses-box {
+  background-color: rgba(240, 249, 250, 0.85) !important;
+}
+
+html[data-theme="dark"] .cr80-sheet .cr80-front-header,
+html[data-theme="dark"] .cr80-sheet .cr80-back-header,
+html[data-theme="dark"] .cr80-sheet .cr80-title-pill,
+html[data-theme="dark"] .cr80-sheet .cr80-role-badge,
+html.dark .cr80-sheet .cr80-front-header,
+html.dark .cr80-sheet .cr80-back-header,
+html.dark .cr80-sheet .cr80-title-pill,
+html.dark .cr80-sheet .cr80-role-badge {
+  background-color: #0F2537 !important;
+  color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] .cr80-sheet .cr80-sub-badge,
+html.dark .cr80-sheet .cr80-sub-badge {
+  background-color: #E86332 !important;
+  color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] .cr80-sheet .cr80-org-title,
+html[data-theme="dark"] .cr80-sheet .cr80-org-dept,
+html[data-theme="dark"] .cr80-sheet .cr80-back-header-title,
+html.dark .cr80-sheet .cr80-org-title,
+html.dark .cr80-sheet .cr80-org-dept,
+html.dark .cr80-sheet .cr80-back-header-title {
+  color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] .cr80-sheet .cr80-org-state,
+html.dark .cr80-sheet .cr80-org-state {
+  color: #7DD3FC !important;
+}
+
+html[data-theme="dark"] .cr80-sheet .cr80-back-header-tag,
+html[data-theme="dark"] .cr80-sheet .cr80-course-more,
+html.dark .cr80-sheet .cr80-back-header-tag,
+html.dark .cr80-sheet .cr80-course-more {
+  color: #E86332 !important;
+}
+
+html[data-theme="dark"] .cr80-sheet .cr80-student-name,
+html[data-theme="dark"] .cr80-sheet .cr80-field-value,
+html[data-theme="dark"] .cr80-sheet .cr80-course-item,
+html[data-theme="dark"] .cr80-sheet .cr80-signature-label,
+html.dark .cr80-sheet .cr80-student-name,
+html.dark .cr80-sheet .cr80-field-value,
+html.dark .cr80-sheet .cr80-course-item,
+html.dark .cr80-sheet .cr80-signature-label {
+  color: #0F2537 !important;
+}
+
+html[data-theme="dark"] .cr80-sheet .cr80-field-label,
+html[data-theme="dark"] .cr80-sheet .cr80-fold-text,
+html[data-theme="dark"] .cr80-sheet .cr80-photo-placeholder span,
+html.dark .cr80-sheet .cr80-field-label,
+html.dark .cr80-sheet .cr80-fold-text,
+html.dark .cr80-sheet .cr80-photo-placeholder span {
+  color: #64748B !important;
+}
+
+html[data-theme="dark"] .cr80-sheet .cr80-course-empty,
+html[data-theme="dark"] .cr80-sheet .cr80-micro-footer,
+html.dark .cr80-sheet .cr80-course-empty,
+html.dark .cr80-sheet .cr80-micro-footer {
+  color: #475569 !important;
+}
+
+html[data-theme="dark"] .cr80-sheet .cr80-blood-badge,
+html.dark .cr80-sheet .cr80-blood-badge {
+  background-color: #FECDD3 !important;
+  color: #BE123C !important;
+}
+
+html[data-theme="dark"] .cr80-sheet .cr80-barcode-box,
+html[data-theme="dark"] .cr80-sheet .cr80-barcode-box svg,
+html[data-theme="dark"] .cr80-sheet .cr80-barcode-box svg *,
+html.dark .cr80-sheet .cr80-barcode-box,
+html.dark .cr80-sheet .cr80-barcode-box svg,
+html.dark .cr80-sheet .cr80-barcode-box svg * {
+  background-color: transparent !important;
+}
+
+@media print {
+  .cr80-preview-stage {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 auto !important;
+    overflow: visible !important;
+  }
+
+  .cr80-sheet,
+  .cr80-cut-frame,
+  .cr80-card {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+}

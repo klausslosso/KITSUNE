@@ -638,6 +638,12 @@
       color: var(--primary);
     }
 
+    .alert-success {
+      background: var(--success-soft);
+      border-color: rgba(34, 197, 94, 0.35);
+      color: var(--success);
+    }
+
     .badge {
       display: inline-flex;
       align-items: center;
@@ -1559,6 +1565,18 @@
       color: var(--accent);
     }
 
+    .criterio-tag--pref-unico {
+      background: var(--warning-soft);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: var(--warning);
+    }
+
+    .criterio-tag--pref-todos {
+      background: var(--success-soft);
+      border-color: rgba(34, 197, 94, 0.35);
+      color: var(--success);
+    }
+
     .classif-criteria-legend {
       background: var(--bg-subtle);
       border: 1px solid var(--border-color);
@@ -1599,6 +1617,51 @@
       background: rgba(148, 163, 184, 0.16);
       color: var(--text-secondary);
       border: 1px solid var(--border-strong);
+    }
+
+    .classif-edital-summary {
+      margin-bottom: 1.25rem;
+    }
+
+    .classif-edital-summary__header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.95rem 1.15rem;
+      background: var(--bg-surface-elevated);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .classif-edital-summary__title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .classif-edital-summary__sub {
+      margin-top: 0.2rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .classif-edital-summary__totals {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .classif-edital-summary .num-col {
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+
+    .classif-edital-summary tr.is-selected-turma td {
+      background: var(--primary-soft);
     }
 
     .classif-print-header {
@@ -2833,6 +2896,9 @@
               </button>
               <button type="button" id="btnConsolidarMatriculas" class="btn btn-accent" disabled>Consolidar Matrículas</button>
               <button type="button" id="btnDesfazerConsolidacao" class="btn btn-warning-outline" disabled>Desfazer Consolidação</button>
+              <button type="button" id="btnConsolidarEditalCompleto" class="btn btn-primary admin-only no-print" disabled>
+                Consolidar Todas as Turmas do Edital
+              </button>
             </div>
           </div>
 
@@ -2853,6 +2919,9 @@
 
           <div id="classifAlert" class="alert alert-error hidden" role="alert" style="margin-bottom: 0;"></div>
         </section>
+
+        <!-- Painel de Resumo Consolidado do Edital (oculto na impressão LGPD via .no-print) -->
+        <section id="classifEditalSummaryContainer" class="classif-edital-summary no-print hidden" aria-label="Resumo consolidado das turmas do edital"></section>
 
         <!-- 4 Cards de Resumo da Turma Calculada -->
         <section id="classifSummaryGrid" class="classif-summary-grid hidden" aria-label="Resumo da classificação da turma">
@@ -3494,7 +3563,8 @@
           rows: [],
           calculatedAt: null,
           isLoading: false,
-          pendingAction: null // 'consolidar' | 'desfazer'
+          pendingAction: null, // 'consolidar' | 'desfazer' | 'consolidar_edital'
+          consolidacaoEdital: null // { processoId, processoLabel, consolidatedAt, rows }
         },
         inactivityDeadline: 0,
         inactivityTimerId: null,
@@ -3617,9 +3687,11 @@
         classifCalcBtnText: document.getElementById('classifCalcBtnText'),
         btnConsolidarMatriculas: document.getElementById('btnConsolidarMatriculas'),
         btnDesfazerConsolidacao: document.getElementById('btnDesfazerConsolidacao'),
+        btnConsolidarEditalCompleto: document.getElementById('btnConsolidarEditalCompleto'),
         btnExportarClassifCsv: document.getElementById('btnExportarClassifCsv'),
         btnImprimirClassif: document.getElementById('btnImprimirClassif'),
         classifAlert: document.getElementById('classifAlert'),
+        classifEditalSummaryContainer: document.getElementById('classifEditalSummaryContainer'),
         classifSummaryGrid: document.getElementById('classifSummaryGrid'),
         classifKpiVagas: document.getElementById('classifKpiVagas'),
         classifKpiAptos: document.getElementById('classifKpiAptos'),
@@ -4027,7 +4099,12 @@
 
       function showAlert(el, message, type) {
         el.textContent = String(message || '');
-        el.className = 'alert ' + (type === 'warning' ? 'alert-warning' : type === 'info' ? 'alert-info' : 'alert-error');
+        const alertClass = type === 'success'
+          ? 'alert-success'
+          : (type === 'warning'
+            ? 'alert-warning'
+            : (type === 'info' ? 'alert-info' : 'alert-error'));
+        el.className = 'alert ' + alertClass;
         el.classList.remove('hidden');
       }
 
@@ -4617,6 +4694,13 @@
         const selectedProc = getSelectedProcesso();
         const pubState = getPublicPageState();
         state.overviewCursoFilter = '';
+        const selectedProcIdStr = selectedProc ? String(selectedProc.id) : '';
+        if (
+          state.classificacao.consolidacaoEdital &&
+          String(state.classificacao.consolidacaoEdital.processoId || '') !== selectedProcIdStr
+        ) {
+          state.classificacao.consolidacaoEdital = null;
+        }
 
         if (state.processosTableReady && selectedProc) {
           const isAtivo = isProcessoEmAndamento(selectedProc);
@@ -4703,6 +4787,7 @@
           populateFilterCursoSelect();
           populateInscFilterSelects();
           populateClassifTurmaSelect();
+          renderConsolidacaoEditalSummary();
           updateKPIs();
           renderCoursesAndTurmas();
           renderInscricoes();
@@ -7224,6 +7309,20 @@
         return Number.isFinite(num) ? num : null;
       }
 
+      function parseEntrevistaDetalhesSelecao(raw) {
+        if (!raw) return null;
+        if (typeof raw === 'object') return raw;
+        if (typeof raw === 'string') {
+          try {
+            const parsed = JSON.parse(raw);
+            return parsed && typeof parsed === 'object' ? parsed : null;
+          } catch (_err) {
+            return null;
+          }
+        }
+        return null;
+      }
+
       function findMatchingInscricao(row, turmaId) {
         const pool = (Array.isArray(state.inscricoes) && state.inscricoes.length > 0)
           ? state.inscricoes
@@ -7402,11 +7501,15 @@
       function updateClassifActionButtons() {
         const hasTurma = Boolean(els.classifTurmaSelect.value);
         const hasRows = state.classificacao.rows.length > 0 && String(state.classificacao.turmaId) === String(els.classifTurmaSelect.value);
+        const hasProcesso = Boolean(getSelectedProcesso());
         const busy = state.classificacao.isLoading;
 
         els.btnCalcularClassif.disabled = !hasTurma || busy;
         els.btnConsolidarMatriculas.disabled = !hasTurma || busy;
         els.btnDesfazerConsolidacao.disabled = !hasTurma || busy;
+        if (els.btnConsolidarEditalCompleto) {
+          els.btnConsolidarEditalCompleto.disabled = !state.isAdmin || !hasProcesso || busy;
+        }
         els.btnExportarClassifCsv.disabled = !hasRows || busy;
         els.btnImprimirClassif.disabled = !hasRows || busy;
       }
@@ -7489,6 +7592,9 @@
               }
               if (!item.protocolo && matchedInsc.protocolo) {
                 item.protocolo = matchedInsc.protocolo;
+              }
+              if (!item.entrevista_detalhes && matchedInsc.entrevista_detalhes) {
+                item.entrevista_detalhes = matchedInsc.entrevista_detalhes;
               }
             }
 
@@ -7748,6 +7854,33 @@
           rendaTag.textContent = 'Renda p/c: ' + formatCurrencyBRL(row.renda_per_capita);
           critWrap.appendChild(rendaTag);
 
+          // Preferência de matrícula (múltiplas inscrições no processo — oculto na impressão LGPD)
+          const matchedInscPref = findMatchingInscricao(row, turma ? turma.id : selectedId);
+          const entDetalhesPref = parseEntrevistaDetalhesSelecao(
+            (matchedInscPref && matchedInscPref.entrevista_detalhes) || row.entrevista_detalhes
+          );
+          const prefCursos = entDetalhesPref &&
+            entDetalhesPref.preferencia_cursos &&
+            typeof entDetalhesPref.preferencia_cursos === 'object'
+            ? entDetalhesPref.preferencia_cursos
+            : null;
+          if (prefCursos && (prefCursos.intencao === 'APENAS_UM' || prefCursos.intencao === 'CURSAR_TODOS')) {
+            const prioNum = Number(prefCursos.prioridade_desta_inscricao);
+            const prioPrefix = (Number.isInteger(prioNum) && prioNum >= 1) ? (prioNum + 'ª Opção') : 'Opção';
+            const totalInscProc = Number(prefCursos.total_inscricoes_processo);
+            const prefTag = document.createElement('span');
+            if (prefCursos.intencao === 'APENAS_UM') {
+              prefTag.className = 'criterio-tag criterio-tag--pref-unico no-print';
+              prefTag.textContent = prioPrefix + ' • Quer só 1';
+              prefTag.title = prioPrefix + (Number.isInteger(totalInscProc) && totalInscProc > 1 ? ' de ' + totalInscProc : '') + ' — Candidato deseja cursar apenas 1 curso (seguir ordem de prioridade).';
+            } else {
+              prefTag.className = 'criterio-tag criterio-tag--pref-todos no-print';
+              prefTag.textContent = prioPrefix + ' • Quer todos';
+              prefTag.title = prioPrefix + (Number.isInteger(totalInscProc) && totalInscProc > 1 ? ' de ' + totalInscProc : '') + ' — Candidato pretende cursar todos os cursos em que for aprovado.';
+            }
+            critWrap.appendChild(prefTag);
+          }
+
           tdCrit.appendChild(critWrap);
           tr.appendChild(tdCrit);
 
@@ -7767,7 +7900,252 @@
         updateClassifActionButtons();
       }
 
+      function getSortedConsolidacaoEditalRows(rawRows) {
+        const list = Array.isArray(rawRows) ? rawRows : [];
+        return list.map(function (row) {
+          const turmaIdStr = String(row && row.turma_id !== undefined && row.turma_id !== null ? row.turma_id : '');
+          const turma = getTurmaById(turmaIdStr) ||
+            state.allTurmas.find(function (t) { return String(t.id) === turmaIdStr; }) ||
+            null;
+          const cursoRef = turma
+            ? state.cursos.find(function (c) { return normalizeText(c.nome) === normalizeText(turma.curso_nome); })
+            : null;
+          const cursoNome = turma
+            ? String((cursoRef && cursoRef.nome) || turma.curso_nome || 'Curso não identificado')
+            : 'Curso não identificado';
+          const ident = turma
+            ? String(turma.identificador || ('Turma #' + turma.id))
+            : ('Turma #' + turmaIdStr);
+          const turnoTxt = turma && turma.turno && !normalizeText(ident).includes(normalizeText(turma.turno))
+            ? (' [' + turma.turno + ']')
+            : '';
+          const horario = turma ? extractHorarioFromTurma(turma) : '';
+          const horarioDiaParts = [];
+          if (horario) horarioDiaParts.push(horario);
+          if (turma && turma.dia_semana) horarioDiaParts.push(turma.dia_semana);
+
+          const vagasRaw = Number(row && row.vagas_limite !== undefined ? row.vagas_limite : (turma ? turma.vagas_limite : 0));
+          const matriculadosRaw = Number(row && row.total_matriculados !== undefined ? row.total_matriculados : 0);
+          const restantesRaw = Number(
+            row && row.vagas_restantes !== undefined
+              ? row.vagas_restantes
+              : Math.max((Number.isFinite(vagasRaw) ? vagasRaw : 0) - (Number.isFinite(matriculadosRaw) ? matriculadosRaw : 0), 0)
+          );
+
+          return {
+            turma_id: turmaIdStr,
+            turmaExists: Boolean(turma && getTurmaById(turmaIdStr)),
+            cursoNome: cursoNome,
+            turmaIdentificador: ident,
+            turmaTurnoLabel: ident + turnoTxt,
+            horarioDiaSub: horarioDiaParts.join(' • '),
+            vagas_limite: Number.isFinite(vagasRaw) && vagasRaw >= 0 ? vagasRaw : 0,
+            total_matriculados: Number.isFinite(matriculadosRaw) && matriculadosRaw >= 0 ? matriculadosRaw : 0,
+            vagas_restantes: Number.isFinite(restantesRaw) && restantesRaw >= 0 ? restantesRaw : 0
+          };
+        }).sort(function (a, b) {
+          const cmpCurso = a.cursoNome.localeCompare(b.cursoNome, 'pt-BR');
+          if (cmpCurso !== 0) return cmpCurso;
+          return a.turmaIdentificador.localeCompare(b.turmaIdentificador, 'pt-BR');
+        });
+      }
+
+      function renderConsolidacaoEditalSummary() {
+        const container = els.classifEditalSummaryContainer;
+        if (!container) return;
+
+        const summary = state.classificacao.consolidacaoEdital;
+        if (!summary || !Array.isArray(summary.rows) || summary.rows.length === 0) {
+          container.classList.add('hidden');
+          container.replaceChildren();
+          return;
+        }
+
+        const sortedRows = getSortedConsolidacaoEditalRows(summary.rows);
+        const currentTurmaId = String((els.classifTurmaSelect && els.classifTurmaSelect.value) || state.classificacao.turmaId || '');
+
+        let totalVagas = 0;
+        let totalMatriculados = 0;
+        let totalRestantes = 0;
+        sortedRows.forEach(function (item) {
+          totalVagas += item.vagas_limite;
+          totalMatriculados += item.total_matriculados;
+          totalRestantes += item.vagas_restantes;
+        });
+
+        container.classList.add('no-print');
+        container.classList.remove('hidden');
+        container.replaceChildren();
+
+        const card = document.createElement('div');
+        card.className = 'inscricoes-card';
+
+        const header = document.createElement('div');
+        header.className = 'classif-edital-summary__header';
+
+        const titleWrap = document.createElement('div');
+        const titleEl = document.createElement('h3');
+        titleEl.className = 'classif-edital-summary__title';
+        titleEl.textContent = 'Resumo Consolidado das Turmas do Edital';
+        titleWrap.appendChild(titleEl);
+
+        const subEl = document.createElement('div');
+        subEl.className = 'classif-edital-summary__sub';
+        subEl.textContent = (summary.processoLabel || 'Processo Seletivo') +
+          (summary.consolidatedAt ? (' • Consolidado em ' + formatDateTimeBR(summary.consolidatedAt)) : '');
+        titleWrap.appendChild(subEl);
+        header.appendChild(titleWrap);
+
+        const totalsWrap = document.createElement('div');
+        totalsWrap.className = 'classif-edital-summary__totals';
+        totalsWrap.appendChild(createBadge(sortedRows.length + ' turma(s)', 'badge-neutral'));
+        totalsWrap.appendChild(createBadge(totalVagas + ' vagas', 'badge-open'));
+        totalsWrap.appendChild(createBadge(totalMatriculados + ' matriculado(s)', 'badge-active'));
+        totalsWrap.appendChild(createBadge(totalRestantes + ' vaga(s) restante(s)', totalRestantes > 0 ? 'badge-blocked' : 'badge-neutral'));
+        header.appendChild(totalsWrap);
+
+        card.appendChild(header);
+
+        const wrap = document.createElement('div');
+        wrap.className = 'inscricoes-table-wrap';
+
+        const table = document.createElement('table');
+        table.className = 'inscricoes-table';
+
+        const thead = document.createElement('thead');
+        const headTr = document.createElement('tr');
+        [
+          { label: 'Curso', cls: '' },
+          { label: 'Turma / Turno', cls: '' },
+          { label: 'Vagas', cls: 'num-col' },
+          { label: 'Matriculados', cls: 'num-col' },
+          { label: 'Vagas Restantes', cls: 'num-col' },
+          { label: 'Ação', cls: 'num-col' }
+        ].forEach(function (col) {
+          const th = document.createElement('th');
+          th.scope = 'col';
+          th.textContent = col.label;
+          if (col.cls) th.className = col.cls;
+          headTr.appendChild(th);
+        });
+        thead.appendChild(headTr);
+        table.appendChild(thead);
+
+        const tbody = document.createElement('tbody');
+        sortedRows.forEach(function (item) {
+          const tr = document.createElement('tr');
+          if (currentTurmaId && currentTurmaId === item.turma_id) {
+            tr.className = 'is-selected-turma';
+          }
+
+          const tdCurso = document.createElement('td');
+          const cursoEl = document.createElement('div');
+          cursoEl.className = 'cell-main';
+          cursoEl.textContent = item.cursoNome;
+          tdCurso.appendChild(cursoEl);
+          tr.appendChild(tdCurso);
+
+          const tdTurma = document.createElement('td');
+          const turmaMain = document.createElement('div');
+          turmaMain.className = 'cell-main';
+          turmaMain.textContent = item.turmaTurnoLabel;
+          tdTurma.appendChild(turmaMain);
+          if (item.horarioDiaSub) {
+            const turmaSub = document.createElement('div');
+            turmaSub.className = 'cell-sub';
+            turmaSub.textContent = item.horarioDiaSub;
+            tdTurma.appendChild(turmaSub);
+          }
+          tr.appendChild(tdTurma);
+
+          const tdVagas = document.createElement('td');
+          tdVagas.className = 'num-col';
+          tdVagas.textContent = String(item.vagas_limite);
+          tr.appendChild(tdVagas);
+
+          const tdMatric = document.createElement('td');
+          tdMatric.className = 'num-col';
+          tdMatric.appendChild(createBadge(String(item.total_matriculados), item.total_matriculados > 0 ? 'badge-active' : 'badge-neutral'));
+          tr.appendChild(tdMatric);
+
+          const tdRest = document.createElement('td');
+          tdRest.className = 'num-col';
+          tdRest.appendChild(createBadge(String(item.vagas_restantes), item.vagas_restantes > 0 ? 'badge-blocked' : 'badge-neutral'));
+          tr.appendChild(tdRest);
+
+          const tdAction = document.createElement('td');
+          tdAction.className = 'num-col';
+          const btnVer = document.createElement('button');
+          btnVer.type = 'button';
+          btnVer.className = (currentTurmaId && currentTurmaId === item.turma_id) ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+          btnVer.textContent = 'Ver Lista';
+          btnVer.disabled = !item.turmaExists || state.classificacao.isLoading;
+          btnVer.addEventListener('click', function () {
+            handleVerListaTurmaConsolidada(item.turma_id);
+          });
+          tdAction.appendChild(btnVer);
+          tr.appendChild(tdAction);
+
+          tbody.appendChild(tr);
+        });
+
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+        card.appendChild(wrap);
+        container.appendChild(card);
+      }
+
+      async function handleVerListaTurmaConsolidada(turmaId) {
+        const turma = getTurmaById(turmaId);
+        if (!turma) {
+          showToast('Turma não encontrada no processo seletivo atual.', 'warning');
+          return;
+        }
+
+        els.classifTurmaSelect.value = String(turma.id);
+        state.classificacao.turmaId = String(turma.id);
+        state.classificacao.turma = turma;
+        renderConsolidacaoEditalSummary();
+
+        await handleCalcularClassificacao({ silent: false });
+        renderConsolidacaoEditalSummary();
+
+        const targetEl = !els.classifSummaryGrid.classList.contains('hidden')
+          ? els.classifSummaryGrid
+          : els.classifTableContainer;
+        if (targetEl && typeof targetEl.scrollIntoView === 'function') {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
       function openClassifConfirmModal(action) {
+        if (action === 'consolidar_edital') {
+          if (!state.isAdmin) return;
+          const proc = getSelectedProcesso();
+          if (!proc) {
+            showToast('Selecione um Processo Seletivo antes de consolidar o edital.', 'warning');
+            return;
+          }
+
+          state.classificacao.pendingAction = action;
+          hideAlert(els.classifConfirmAlert);
+          els.confirmClassifActionBtn.disabled = false;
+          els.confirmClassifSpinner.classList.add('hidden');
+
+          const procTitle = (proc.codigo ? proc.codigo + ' — ' : '') + String(proc.titulo || ('Processo #' + proc.id));
+          els.classifConfirmTarget.textContent = procTitle + ' (' + state.turmas.length + ' turma(s))';
+          els.classifConfirmModalTitle.textContent = 'Consolidar Todas as Turmas do Edital';
+          els.classifConfirmLead.textContent = 'Confirma o recálculo e a consolidação simultânea de todas as turmas do Processo Seletivo abaixo?';
+          els.classifConfirmWarning.textContent = 'O algoritmo recalculará e consolidará todas as turmas do Edital simultaneamente, respeitando as notas da entrevista presencial, os critérios de desempate (alíneas a) a f)) e a ordem de prioridade / intenção ("Quer só 1" vs. "Quer todos") definida na triagem.';
+          els.confirmClassifActionBtn.className = 'btn btn-primary';
+          els.confirmClassifBtnText.textContent = 'Confirmar Consolidação do Edital';
+
+          els.classifConfirmModal.classList.remove('hidden');
+          document.body.style.overflow = 'hidden';
+          els.cancelClassifConfirmBtn.focus();
+          return;
+        }
+
         const selectedId = els.classifTurmaSelect.value;
         const turma = getTurmaById(selectedId);
         if (!turma) {
@@ -7810,9 +8188,158 @@
 
       async function handleConfirmClassifAction() {
         const action = state.classificacao.pendingAction;
+        if (!action) return;
+
+        if (action === 'consolidar_edital') {
+          if (!state.isAdmin) return;
+          const proc = getSelectedProcesso();
+          const p_processo_id = String(
+            (proc && proc.id) ||
+            state.selectedProcessoId ||
+            (els.processoSelect && els.processoSelect.value) ||
+            ''
+          ).trim();
+          const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+          if (!p_processo_id || !uuidRegex.test(p_processo_id)) {
+            const msgUuid = 'Nenhum Processo Seletivo válido selecionado (UUID de p_processo_id ausente ou inválido).';
+            showAlert(els.classifConfirmAlert, msgUuid, 'error');
+            showAlert(els.classifAlert, msgUuid, 'error');
+            showToast(msgUuid, 'error');
+            return;
+          }
+
+          const previouslySelectedTurmaId = String((els.classifTurmaSelect && els.classifTurmaSelect.value) || '').trim();
+
+          hideAlert(els.classifConfirmAlert);
+          hideAlert(els.classifAlert);
+          els.confirmClassifActionBtn.disabled = true;
+          els.confirmClassifSpinner.classList.remove('hidden');
+
+          try {
+            const selecaoClient = window.kitsuneSelecaoClient;
+            if (!selecaoClient || typeof selecaoClient.rpc !== 'function') {
+              throw new Error('Cliente Supabase (window.kitsuneSelecaoClient) indisponível.');
+            }
+
+            const { data, error } = await selecaoClient.rpc('consolidar_edital_completo', {
+              p_processo_id: p_processo_id
+            });
+            if (error) {
+              const errParts = [error.message || 'Erro ao executar consolidar_edital_completo.'];
+              if (error.details) errParts.push('Detalhes: ' + error.details);
+              if (error.hint) errParts.push('Dica: ' + error.hint);
+              if (error.code) errParts.push('(Código: ' + error.code + ')');
+              throw new Error(errParts.join(' '));
+            }
+
+            if (!data || !Array.isArray(data) || data.length === 0) {
+              state.classificacao.consolidacaoEdital = null;
+              renderConsolidacaoEditalSummary();
+              closeClassifConfirmModal();
+              const emptyMsg =
+                'A consolidação foi executada, mas a RPC consolidar_edital_completo retornou resultado vazio (0 turmas) para o processo selecionado (' +
+                p_processo_id +
+                '). Verifique se existem turmas vinculadas a este edital.';
+              showAlert(els.classifAlert, emptyMsg, 'warning');
+              showToast(emptyMsg, 'warning');
+              return;
+            }
+
+            const normalizedRows = data.map(function (item) {
+              const vagas = Number(item && item.vagas_limite !== undefined ? item.vagas_limite : 0);
+              const matriculados = Number(item && item.total_matriculados !== undefined ? item.total_matriculados : 0);
+              const restantes = Number(item && item.vagas_restantes !== undefined ? item.vagas_restantes : 0);
+              return {
+                turma_id: String(item && item.turma_id !== undefined && item.turma_id !== null ? item.turma_id : ''),
+                vagas_limite: Number.isFinite(vagas) ? vagas : 0,
+                total_matriculados: Number.isFinite(matriculados) ? matriculados : 0,
+                vagas_restantes: Number.isFinite(restantes) ? restantes : 0
+              };
+            });
+
+            let matriculasResumo = 0;
+            let vagasResumo = 0;
+            let restantesResumo = 0;
+            normalizedRows.forEach(function (item) {
+              vagasResumo += item.vagas_limite;
+              matriculasResumo += item.total_matriculados;
+              restantesResumo += item.vagas_restantes;
+            });
+
+            const turmasResumo = normalizedRows.length;
+            const procLabel = proc
+              ? ((proc.codigo ? String(proc.codigo) + ' — ' : '') + String(proc.titulo || ('Processo #' + proc.id)))
+              : ('Processo ' + p_processo_id);
+
+            state.classificacao.consolidacaoEdital = {
+              processoId: p_processo_id,
+              processoLabel: procLabel,
+              consolidatedAt: new Date().toISOString(),
+              rows: normalizedRows
+            };
+
+            const feedbackMsg =
+              'Edital consolidado com sucesso! ' +
+              turmasResumo + ' turma(s) processada(s), ' +
+              matriculasResumo + ' matrícula(s) efetivada(s) e ' +
+              restantesResumo + ' vaga(s) restante(s) (de ' + vagasResumo + ' vagas).';
+
+            await registrarLogAuditoriaSelecao('CONSOLIDACAO_EDITAL_COMPLETO', {
+              processo_seletivo_id: p_processo_id,
+              processo_codigo: proc ? (proc.codigo || null) : null,
+              turmas_processadas: turmasResumo,
+              matriculas_efetivadas: matriculasResumo
+            });
+
+            closeClassifConfirmModal();
+            await loadAllData();
+
+            const sortedSummaryRows = getSortedConsolidacaoEditalRows(normalizedRows);
+            let targetTurmaId = '';
+
+            if (previouslySelectedTurmaId && getTurmaById(previouslySelectedTurmaId)) {
+              targetTurmaId = previouslySelectedTurmaId;
+            } else {
+              const firstWithMatriculados = sortedSummaryRows.find(function (item) {
+                return item.total_matriculados > 0 && Boolean(getTurmaById(item.turma_id));
+              });
+              if (firstWithMatriculados) {
+                targetTurmaId = String(firstWithMatriculados.turma_id);
+              }
+            }
+
+            if (targetTurmaId) {
+              els.classifTurmaSelect.value = targetTurmaId;
+              state.classificacao.turmaId = targetTurmaId;
+              state.classificacao.turma = getTurmaById(targetTurmaId);
+            }
+
+            renderConsolidacaoEditalSummary();
+
+            if (targetTurmaId) {
+              await handleCalcularClassificacao({ silent: true });
+              renderConsolidacaoEditalSummary();
+            }
+
+            showToast(feedbackMsg, 'success');
+            if (els.classifAlert.classList.contains('hidden')) {
+              showAlert(els.classifAlert, feedbackMsg, 'success');
+            }
+          } catch (err) {
+            const errMsg = err && err.message ? err.message : 'Não foi possível concluir a consolidação do edital.';
+            showAlert(els.classifConfirmAlert, errMsg, 'error');
+            showAlert(els.classifAlert, errMsg, 'error');
+            showToast(errMsg, 'error');
+          } finally {
+            els.confirmClassifActionBtn.disabled = false;
+            els.confirmClassifSpinner.classList.add('hidden');
+          }
+          return;
+        }
+
         const selectedId = els.classifTurmaSelect.value;
         const turma = getTurmaById(selectedId);
-        if (!action || !turma) return;
+        if (!turma) return;
 
         hideAlert(els.classifConfirmAlert);
         els.confirmClassifActionBtn.disabled = true;
@@ -8270,6 +8797,7 @@
             els.tabClassificacaoCount.textContent = '—';
           }
           renderClassificacao();
+          renderConsolidacaoEditalSummary();
         });
         els.btnCalcularClassif.addEventListener('click', function () {
           handleCalcularClassificacao({ silent: false });
@@ -8280,6 +8808,11 @@
         els.btnDesfazerConsolidacao.addEventListener('click', function () {
           openClassifConfirmModal('desfazer');
         });
+        if (els.btnConsolidarEditalCompleto) {
+          els.btnConsolidarEditalCompleto.addEventListener('click', function () {
+            openClassifConfirmModal('consolidar_edital');
+          });
+        }
         els.btnExportarClassifCsv.addEventListener('click', exportClassificacaoCSV);
         els.btnImprimirClassif.addEventListener('click', handlePrintClassificacao);
 

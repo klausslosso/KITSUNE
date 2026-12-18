@@ -2219,6 +2219,155 @@
     }
 
     /* =====================================================================
+       CONFIRMAÇÃO DE INTERESSE — MÚLTIPLAS INSCRIÇÕES (ADMIN + GUIADO)
+       ===================================================================== */
+    .multi-insc-section {
+      border-left: 4px solid var(--accent);
+      background: var(--bg-card);
+    }
+
+    .multi-insc-intro {
+      padding: 0.65rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--info-border);
+      background: var(--info-bg);
+      color: var(--info-text);
+      font-size: 0.82rem;
+      font-weight: 500;
+      line-height: 1.45;
+      margin-bottom: 0.95rem;
+    }
+
+    .multi-insc-intent-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .multi-insc-intent-group .radio-option.is-selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text-primary);
+    }
+
+    .multi-insc-error {
+      margin-top: 0.35rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--danger-text);
+    }
+
+    .multi-insc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .multi-insc-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .multi-insc-row.is-current {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .multi-insc-row-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .multi-insc-course-head {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .multi-insc-course-name {
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .multi-insc-schedule-pills {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .multi-insc-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.16rem 0.5rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .multi-insc-prio-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.22rem;
+      flex-shrink: 0;
+    }
+
+    .multi-insc-prio-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+
+    .multi-insc-prio-select {
+      width: 132px;
+      min-height: 38px !important;
+      padding: 0.4rem 0.6rem !important;
+      font-size: 0.86rem !important;
+      font-weight: 700;
+    }
+
+    @media (max-width: 640px) {
+      .multi-insc-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .multi-insc-prio-wrap {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 0.45rem;
+        border-top: 1px solid var(--border);
+      }
+
+      .multi-insc-prio-select {
+        width: 148px;
+      }
+    }
+
+    /* =====================================================================
        FOLHA DE IMPRESSÃO A4 (OCULTA NA TELA, VISÍVEL EM @media print)
        ===================================================================== */
     .print-sheet {
@@ -3133,6 +3282,44 @@
                   </div>
                 </div>
 
+                <!-- SEÇÃO MÚLTIPLAS INSCRIÇÕES: CONFIRMAÇÃO DE INTERESSE E PRIORIDADE -->
+                <div id="adminMultiInscSection" class="ficha-section multi-insc-section no-print hidden">
+                  <div class="ficha-section-title">
+                    <span>Confirmação de Interesse — Múltiplas Inscrições</span>
+                    <span id="adminMultiInscCountBadge" class="badge badge-info tabular">0 cursos</span>
+                  </div>
+
+                  <div id="adminMultiInscIntro" class="multi-insc-intro">
+                    Candidato possui múltiplas inscrições ativas neste Processo Seletivo. Confirme a intenção de matrícula e a ordem de prioridade dos cursos.
+                  </div>
+
+                  <div class="form-group">
+                    <span class="form-label">
+                      <span>Intenção de Matrícula <span style="color:var(--danger-text);">*</span></span>
+                      <span class="form-label-hint">obrigatório para múltiplas inscrições</span>
+                    </span>
+                    <div class="multi-insc-intent-group" role="radiogroup" aria-label="Intenção de Matrícula">
+                      <label class="radio-option" id="adminIntencaoTodosLabel" for="adminIntencaoTodos">
+                        <input id="adminIntencaoTodos" type="radio" name="adminMultiIntencao" value="CURSAR_TODOS" disabled>
+                        <span>Pretende cursar todos os cursos em que for aprovado</span>
+                      </label>
+                      <label class="radio-option" id="adminIntencaoUmLabel" for="adminIntencaoUm">
+                        <input id="adminIntencaoUm" type="radio" name="adminMultiIntencao" value="APENAS_UM" disabled>
+                        <span>Deseja cursar apenas 1 curso (seguir ordem de prioridade)</span>
+                      </label>
+                    </div>
+                    <div id="adminMultiInscErr" class="multi-insc-error hidden" role="alert"></div>
+                  </div>
+
+                  <div class="form-group" style="margin-bottom:0;">
+                    <span class="form-label">
+                      <span>Ordem de Prioridade dos Cursos</span>
+                      <span class="form-label-hint">Defina 1ª, 2ª, 3ª opção... (sem duplicidade). Confira turno e dias para compatibilidade de horários.</span>
+                    </span>
+                    <div id="adminMultiInscList" class="multi-insc-list"></div>
+                  </div>
+                </div>
+
                 <!-- SEÇÃO 3: OBSERVAÇÕES -->
                 <div class="ficha-section" style="margin-bottom:0;">
                   <div class="ficha-section-title">
@@ -3676,6 +3863,44 @@
               <div class="gw-q-review-row is-total"><span>TOTAL GERAL (0 a 100)</span><span id="gwEntTotalDisplay">0,0</span></div>
             </div>
 
+            <!-- BLOCO MÚLTIPLAS INSCRIÇÕES NO FLUXO GUIADO -->
+            <div id="gwMultiInscSection" class="gw-sub-panel multi-insc-section no-print hidden" style="margin-bottom:1.1rem;">
+              <div class="gw-sub-panel-head">
+                <span class="gw-sub-panel-title">Confirmação de Interesse — Múltiplas Inscrições</span>
+                <span id="gwMultiInscCountBadge" class="badge badge-info tabular">0 cursos</span>
+              </div>
+
+              <div id="gwMultiInscIntro" class="multi-insc-intro">
+                Candidato possui múltiplas inscrições ativas neste Processo Seletivo. Confirme a intenção de matrícula e a ordem de prioridade dos cursos.
+              </div>
+
+              <div class="form-group">
+                <span class="form-label">
+                  <span>Intenção de Matrícula <span style="color:var(--danger-text);">*</span></span>
+                  <span class="form-label-hint">obrigatório</span>
+                </span>
+                <div class="multi-insc-intent-group" role="radiogroup" aria-label="Intenção de Matrícula">
+                  <label class="radio-option" id="gwIntencaoTodosLabel" for="gwIntencaoTodos">
+                    <input id="gwIntencaoTodos" type="radio" name="gwMultiIntencao" value="CURSAR_TODOS">
+                    <span>Pretende cursar todos os cursos em que for aprovado</span>
+                  </label>
+                  <label class="radio-option" id="gwIntencaoUmLabel" for="gwIntencaoUm">
+                    <input id="gwIntencaoUm" type="radio" name="gwMultiIntencao" value="APENAS_UM">
+                    <span>Deseja cursar apenas 1 curso (seguir ordem de prioridade)</span>
+                  </label>
+                </div>
+                <div id="gwMultiInscErr" class="multi-insc-error hidden" role="alert"></div>
+              </div>
+
+              <div class="form-group" style="margin-bottom:0;">
+                <span class="form-label">
+                  <span>Ordem de Prioridade dos Cursos</span>
+                  <span class="form-label-hint">Defina 1ª, 2ª, 3ª opção... (sem duplicidade). Confira turno e dias para compatibilidade de horários.</span>
+                </span>
+                <div id="gwMultiInscList" class="multi-insc-list"></div>
+              </div>
+            </div>
+
             <div class="form-group" style="margin-bottom:0;">
               <label for="gwEntObservacoes" class="form-label">Parecer do Recrutador (Opcional)</label>
               <textarea id="gwEntObservacoes" class="form-control" rows="3" placeholder="Registre observações relevantes sobre o perfil, disponibilidade ou encaminhamento do candidato..."></textarea>
@@ -4062,6 +4287,16 @@
         selectedRecord: null,
         activeRecords: [],
         historyRequestSeq: 0,
+        multiInscRequestSeq: 0,
+        multiInscPromise: null,
+        multiInscState: {
+          scope: '',
+          cpfDigits: '',
+          processoId: '',
+          records: [],
+          intencao: '',
+          priorities: new Map()
+        },
         entrevistaLoadedFromSaved: false,
         lastHistorySummary: null,
         histTurmasCache: null,
@@ -4179,6 +4414,16 @@
         imprimirFichaBtn: document.getElementById('imprimirFichaBtn'),
         salvarEntrevistaBtn: document.getElementById('salvarEntrevistaBtn'),
         salvarEntrevistaSpinner: document.getElementById('salvarEntrevistaSpinner'),
+
+        adminMultiInscSection: document.getElementById('adminMultiInscSection'),
+        adminMultiInscCountBadge: document.getElementById('adminMultiInscCountBadge'),
+        adminMultiInscIntro: document.getElementById('adminMultiInscIntro'),
+        adminIntencaoTodos: document.getElementById('adminIntencaoTodos'),
+        adminIntencaoUm: document.getElementById('adminIntencaoUm'),
+        adminIntencaoTodosLabel: document.getElementById('adminIntencaoTodosLabel'),
+        adminIntencaoUmLabel: document.getElementById('adminIntencaoUmLabel'),
+        adminMultiInscErr: document.getElementById('adminMultiInscErr'),
+        adminMultiInscList: document.getElementById('adminMultiInscList'),
 
         // Visão Guiada Passo a Passo (3 Etapas — Espelho TRIAGEM)
         gwProgressBadge: document.getElementById('gwProgressBadge'),
@@ -4301,6 +4546,15 @@
         gwRevCrit5: document.getElementById('gwRevCrit5'),
         gwEntTotalDisplay: document.getElementById('gwEntTotalDisplay'),
         gwEntObservacoes: document.getElementById('gwEntObservacoes'),
+        gwMultiInscSection: document.getElementById('gwMultiInscSection'),
+        gwMultiInscCountBadge: document.getElementById('gwMultiInscCountBadge'),
+        gwMultiInscIntro: document.getElementById('gwMultiInscIntro'),
+        gwIntencaoTodos: document.getElementById('gwIntencaoTodos'),
+        gwIntencaoUm: document.getElementById('gwIntencaoUm'),
+        gwIntencaoTodosLabel: document.getElementById('gwIntencaoTodosLabel'),
+        gwIntencaoUmLabel: document.getElementById('gwIntencaoUmLabel'),
+        gwMultiInscErr: document.getElementById('gwMultiInscErr'),
+        gwMultiInscList: document.getElementById('gwMultiInscList'),
         gwQPrevBtn: document.getElementById('gwQPrevBtn'),
         gwQNextBtn: document.getElementById('gwQNextBtn'),
         gwSaveEntrevistaBtn: document.getElementById('gwSaveEntrevistaBtn'),
@@ -4597,6 +4851,69 @@
         return null;
       }
 
+      function hasSavedEntrevistaDetalhes(detalhes) {
+        if (!detalhes || typeof detalhes !== 'object') return false;
+        if (detalhes.historico_ccp && typeof detalhes.historico_ccp === 'object') return true;
+        return CRITERIOS_CONFIG.some(function (cfg) {
+          return detalhes[cfg.key] !== undefined && detalhes[cfg.key] !== null && detalhes[cfg.key] !== '';
+        });
+      }
+
+      function getRecordProcessoId(record) {
+        if (!record) return '';
+        if (record.processo_seletivo_id !== undefined && record.processo_seletivo_id !== null && String(record.processo_seletivo_id) !== '') {
+          return String(record.processo_seletivo_id);
+        }
+        const turma = getTurmaInfo(record);
+        if (turma && turma.processo_seletivo_id !== undefined && turma.processo_seletivo_id !== null && String(turma.processo_seletivo_id) !== '') {
+          return String(turma.processo_seletivo_id);
+        }
+        if (record.turma_id !== undefined && record.turma_id !== null && state.turmasMap.has(String(record.turma_id))) {
+          const cachedTurma = state.turmasMap.get(String(record.turma_id));
+          if (cachedTurma && cachedTurma.processo_seletivo_id !== undefined && cachedTurma.processo_seletivo_id !== null) {
+            return String(cachedTurma.processo_seletivo_id);
+          }
+        }
+        return '';
+      }
+
+      function isInscricaoAtivaNoProcesso(rec) {
+        if (!rec) return false;
+        const st = normalizeText(rec.status || '');
+        if (!st) return true;
+        if (st.includes('cancel') || st.includes('desist') || st.includes('inativ') || st.includes('excluid')) {
+          return false;
+        }
+        return true;
+      }
+
+      function extractTurmaHorarioLabel(turma) {
+        if (!turma) return '';
+        if (turma.horario && String(turma.horario).trim()) {
+          return String(turma.horario).trim();
+        }
+        const rawIdent = String(turma.identificador || '');
+        const match = rawIdent.match(/\d{1,2}:\d{2}\s*(?:às|as|-|a)\s*\d{1,2}:\d{2}/i);
+        return match ? match[0].replace(/\s+/g, ' ').trim() : '';
+      }
+
+      async function fetchTurmasWithFallback(client, ordered) {
+        const selects = [
+          'id, curso_nome, identificador, turno, dia_semana, horario, processo_seletivo_id',
+          'id, curso_nome, identificador, turno, dia_semana, processo_seletivo_id',
+          'id, curso_nome, identificador, turno, dia_semana'
+        ];
+        let lastRes = { data: null, error: null };
+        for (let i = 0; i < selects.length; i += 1) {
+          let q = client.from('turmas').select(selects[i]);
+          if (ordered) q = q.order('curso_nome', { ascending: true });
+          const res = await q;
+          lastRes = res;
+          if (!res.error) return res;
+        }
+        return lastRes;
+      }
+
       /* =====================================================================
          5. CLIENTES SUPABASE (EXCLUSIVAMENTE VIA assets/js/supabase-client.js)
          ===================================================================== */
@@ -4648,6 +4965,15 @@
         els.switchToAdminBtn = null;
         els.histConnPill = null;
         els.histConnPillText = null;
+        els.adminMultiInscSection = null;
+        els.adminMultiInscCountBadge = null;
+        els.adminMultiInscIntro = null;
+        els.adminIntencaoTodos = null;
+        els.adminIntencaoUm = null;
+        els.adminIntencaoTodosLabel = null;
+        els.adminIntencaoUmLabel = null;
+        els.adminMultiInscErr = null;
+        els.adminMultiInscList = null;
       }
 
       function setViewMode(mode) {
@@ -4729,10 +5055,7 @@
             }
           } catch (_perfisErr) {}
 
-          const turmasRes = await client
-            .from('turmas')
-            .select('id, curso_nome, identificador, turno, dia_semana')
-            .order('curso_nome', { ascending: true });
+          const turmasRes = await fetchTurmasWithFallback(client, true);
 
           if (!turmasRes.error && Array.isArray(turmasRes.data)) {
             state.turmas = turmasRes.data;
@@ -4745,8 +5068,15 @@
 
           let inscRes = await client
             .from('inscricoes')
-            .select('*, turmas(id, curso_nome, identificador, turno, dia_semana)')
+            .select('*, turmas(id, curso_nome, identificador, turno, dia_semana, horario, processo_seletivo_id)')
             .order('created_at', { ascending: false });
+
+          if (inscRes.error) {
+            inscRes = await client
+              .from('inscricoes')
+              .select('*, turmas(id, curso_nome, identificador, turno, dia_semana)')
+              .order('created_at', { ascending: false });
+          }
 
           if (inscRes.error) {
             inscRes = await client
@@ -4978,11 +5308,419 @@
         if (shouldLoadHistory) {
           state.lastHistorySummary = null;
         }
+        resetMultiInscBlock('admin');
         updateInterviewBlockUI(record);
+        loadCandidateMultiInscricoes(record, 'admin');
 
         if (shouldLoadHistory) {
           loadCandidateHistory(record, 'admin');
         }
+      }
+
+      /* =====================================================================
+         8B. MÚLTIPLAS INSCRIÇÕES NO PROCESSO — INTENÇÃO E PRIORIDADE
+         ===================================================================== */
+      function createEmptyMultiInscState() {
+        return {
+          scope: '',
+          cpfDigits: '',
+          processoId: '',
+          records: [],
+          intencao: '',
+          priorities: new Map()
+        };
+      }
+
+      function getMultiInscTargets(scope) {
+        if (scope === 'guided') {
+          return {
+            section: els.gwMultiInscSection,
+            countBadge: els.gwMultiInscCountBadge,
+            intro: els.gwMultiInscIntro,
+            radioTodos: els.gwIntencaoTodos,
+            radioUm: els.gwIntencaoUm,
+            labelTodos: els.gwIntencaoTodosLabel,
+            labelUm: els.gwIntencaoUmLabel,
+            errEl: els.gwMultiInscErr,
+            listEl: els.gwMultiInscList
+          };
+        }
+        return {
+          section: els.adminMultiInscSection,
+          countBadge: els.adminMultiInscCountBadge,
+          intro: els.adminMultiInscIntro,
+          radioTodos: els.adminIntencaoTodos,
+          radioUm: els.adminIntencaoUm,
+          labelTodos: els.adminIntencaoTodosLabel,
+          labelUm: els.adminIntencaoUmLabel,
+          errEl: els.adminMultiInscErr,
+          listEl: els.adminMultiInscList
+        };
+      }
+
+      function syncMultiInscIntencaoUI(scope) {
+        const t = getMultiInscTargets(scope);
+        if (!t.section) return;
+        const val = state.multiInscState ? state.multiInscState.intencao : '';
+        if (t.radioTodos) t.radioTodos.checked = val === 'CURSAR_TODOS';
+        if (t.radioUm) t.radioUm.checked = val === 'APENAS_UM';
+        if (t.labelTodos) t.labelTodos.classList.toggle('is-selected', val === 'CURSAR_TODOS');
+        if (t.labelUm) t.labelUm.classList.toggle('is-selected', val === 'APENAS_UM');
+        if (t.errEl && (val === 'CURSAR_TODOS' || val === 'APENAS_UM')) {
+          t.errEl.textContent = '';
+          t.errEl.classList.add('hidden');
+        }
+      }
+
+      function resetMultiInscBlock(scope) {
+        const t = getMultiInscTargets(scope);
+        if (t.section) t.section.classList.add('hidden');
+        if (t.listEl) t.listEl.replaceChildren();
+        if (t.errEl) {
+          t.errEl.textContent = '';
+          t.errEl.classList.add('hidden');
+        }
+        if (t.radioTodos) t.radioTodos.checked = false;
+        if (t.radioUm) t.radioUm.checked = false;
+        if (t.labelTodos) t.labelTodos.classList.remove('is-selected');
+        if (t.labelUm) t.labelUm.classList.remove('is-selected');
+      }
+
+      function handleMultiPriorityChange(scope, changedKey, newPriority) {
+        const ms = state.multiInscState;
+        if (!ms || !Array.isArray(ms.records) || ms.records.length < 2) return;
+        const total = ms.records.length;
+        const targetPrio = Number(newPriority);
+        if (!Number.isInteger(targetPrio) || targetPrio < 1 || targetPrio > total) return;
+
+        const oldPrio = ms.priorities.get(changedKey);
+        if (oldPrio === targetPrio) return;
+
+        let swapKey = '';
+        ms.priorities.forEach(function (val, k) {
+          if (k !== changedKey && val === targetPrio && !swapKey) {
+            swapKey = k;
+          }
+        });
+
+        ms.priorities.set(changedKey, targetPrio);
+        if (swapKey && Number.isInteger(oldPrio)) {
+          ms.priorities.set(swapKey, oldPrio);
+        }
+
+        const t = getMultiInscTargets(scope);
+        if (t.listEl) {
+          t.listEl.querySelectorAll('select.multi-insc-prio-select').forEach(function (sel) {
+            const k = sel.getAttribute('data-insc-key');
+            if (k && ms.priorities.has(k)) {
+              sel.value = String(ms.priorities.get(k));
+            }
+          });
+        }
+        if (t.errEl) {
+          t.errEl.textContent = '';
+          t.errEl.classList.add('hidden');
+        }
+      }
+
+      function renderMultiInscBlock(scope) {
+        const t = getMultiInscTargets(scope);
+        if (!t.section || !t.listEl) return;
+
+        const ms = state.multiInscState;
+        const records = ms && Array.isArray(ms.records) ? ms.records : [];
+        if (records.length < 2) {
+          resetMultiInscBlock(scope);
+          return;
+        }
+
+        t.section.classList.remove('hidden');
+        if (t.countBadge) {
+          t.countBadge.textContent = records.length + ' cursos no processo';
+        }
+        if (t.intro) {
+          t.intro.textContent = 'Este CPF possui ' + records.length + ' inscrições ativas neste Processo Seletivo. Confirme abaixo se o candidato pretende cursar todos ou apenas 1 curso e defina a ordem de prioridade (sem duplicidade).';
+        }
+
+        syncMultiInscIntencaoUI(scope);
+        if (t.errEl) {
+          t.errEl.textContent = '';
+          t.errEl.classList.add('hidden');
+        }
+
+        const isAdminLocked = scope === 'admin' && state.selectedRecord && getStatusDocumental(state.selectedRecord) !== 'APROVADO';
+        if (t.radioTodos) t.radioTodos.disabled = Boolean(isAdminLocked);
+        if (t.radioUm) t.radioUm.disabled = Boolean(isAdminLocked);
+        if (t.labelTodos) t.labelTodos.classList.toggle('is-disabled', Boolean(isAdminLocked));
+        if (t.labelUm) t.labelUm.classList.toggle('is-disabled', Boolean(isAdminLocked));
+
+        t.listEl.replaceChildren();
+        const frag = document.createDocumentFragment();
+        const total = records.length;
+
+        records.forEach(function (rec, idx) {
+          const key = getCandidateKey(rec);
+          const turma = getTurmaInfo(rec);
+          const isCurrent = scope === 'admin' && state.selectedId && key === state.selectedId;
+          const prio = ms.priorities.has(key) ? ms.priorities.get(key) : (idx + 1);
+
+          const row = createEl('div', 'multi-insc-row' + (isCurrent ? ' is-current' : ''));
+
+          const info = createEl('div', 'multi-insc-row-info');
+          const head = createEl('div', 'multi-insc-course-head');
+          const courseName = (turma && turma.curso_nome) ? turma.curso_nome : (rec.curso_nome || 'Curso não informado');
+          head.appendChild(createEl('span', 'multi-insc-course-name', courseName));
+          if (isCurrent) {
+            head.appendChild(createEl('span', 'badge badge-info', 'Inscrição aberta'));
+          }
+          info.appendChild(head);
+
+          const pills = createEl('div', 'multi-insc-schedule-pills');
+          const identTxt = turma && turma.identificador
+            ? (formatarIdentificadorTurmaTriagem(turma.identificador) || turma.identificador)
+            : '';
+          if (identTxt) {
+            pills.appendChild(createEl('span', 'multi-insc-pill', 'Turma: ' + identTxt));
+          }
+          if (turma && turma.turno) {
+            pills.appendChild(createEl('span', 'multi-insc-pill', 'Turno: ' + turma.turno));
+          }
+          if (turma && turma.dia_semana) {
+            pills.appendChild(createEl('span', 'multi-insc-pill', 'Dias: ' + turma.dia_semana));
+          }
+          const horarioTxt = extractTurmaHorarioLabel(turma);
+          if (horarioTxt) {
+            pills.appendChild(createEl('span', 'multi-insc-pill tabular', 'Horário: ' + horarioTxt));
+          }
+          if (rec.protocolo) {
+            pills.appendChild(createEl('span', 'multi-insc-pill tabular', 'Prot.: ' + rec.protocolo));
+          }
+          info.appendChild(pills);
+          row.appendChild(info);
+
+          const prioWrap = createEl('div', 'multi-insc-prio-wrap');
+          const selectId = scope + 'MultiPrio_' + idx;
+          const prioLabel = createEl('label', 'multi-insc-prio-label', 'Prioridade');
+          prioLabel.setAttribute('for', selectId);
+          prioWrap.appendChild(prioLabel);
+
+          const select = createEl('select', 'form-control multi-insc-prio-select tabular');
+          select.id = selectId;
+          select.setAttribute('data-insc-key', key);
+          select.setAttribute('aria-label', 'Ordem de prioridade para ' + courseName);
+          select.disabled = Boolean(isAdminLocked);
+
+          for (let n = 1; n <= total; n += 1) {
+            const opt = document.createElement('option');
+            opt.value = String(n);
+            opt.textContent = n + 'ª opção';
+            select.appendChild(opt);
+          }
+          select.value = String(prio);
+
+          select.addEventListener('change', function () {
+            handleMultiPriorityChange(scope, key, Number(select.value));
+          });
+
+          prioWrap.appendChild(select);
+          row.appendChild(prioWrap);
+          frag.appendChild(row);
+        });
+
+        t.listEl.appendChild(frag);
+      }
+
+      async function loadCandidateMultiInscricoes(record, scope) {
+        if (!record) {
+          state.multiInscState = createEmptyMultiInscState();
+          resetMultiInscBlock(scope);
+          return state.multiInscState;
+        }
+
+        const cpfDigits = onlyDigits(record.cpf);
+        if (cpfDigits.length !== 11) {
+          state.multiInscState = createEmptyMultiInscState();
+          resetMultiInscBlock(scope);
+          return state.multiInscState;
+        }
+
+        const reqSeq = ++state.multiInscRequestSeq;
+
+        const runPromise = (async function () {
+          try {
+            if (state.turmasMap.size === 0) {
+              await loadGuidedCatalogs();
+            }
+
+            const client = getSupaSeletivo();
+            const cpfFormatted = formatCPF(cpfDigits);
+            let fetched = [];
+
+            const selectAttempts = [
+              '*, turmas(id, curso_nome, identificador, turno, dia_semana, horario, processo_seletivo_id)',
+              '*, turmas(id, curso_nome, identificador, turno, dia_semana)',
+              '*'
+            ];
+
+            for (let i = 0; i < selectAttempts.length; i += 1) {
+              const res = await client
+                .from('inscricoes')
+                .select(selectAttempts[i])
+                .in('cpf', [cpfFormatted, cpfDigits])
+                .order('created_at', { ascending: true });
+              if (!res.error && Array.isArray(res.data)) {
+                fetched = res.data;
+                break;
+              }
+            }
+
+            if (fetched.length === 0) {
+              const pattern = '%' + cpfDigits.slice(0, 3) + '%' + cpfDigits.slice(3, 6) + '%' + cpfDigits.slice(6, 9) + '%' + cpfDigits.slice(9) + '%';
+              const likeRes = await client
+                .from('inscricoes')
+                .select('*, turmas(id, curso_nome, identificador, turno, dia_semana)')
+                .ilike('cpf', pattern);
+              if (!likeRes.error && Array.isArray(likeRes.data)) {
+                fetched = likeRes.data.filter(function (r) { return onlyDigits(r && r.cpf) === cpfDigits; });
+              }
+            }
+
+            if (reqSeq !== state.multiInscRequestSeq) return state.multiInscState;
+
+            // Cache turmas retornadas pelo join se ainda não estiverem no mapa
+            fetched.forEach(function (row) {
+              if (row && row.turmas && typeof row.turmas === 'object' && row.turma_id !== undefined && row.turma_id !== null) {
+                const tid = String(row.turma_id);
+                if (!state.turmasMap.has(tid) || (!state.turmasMap.get(tid).processo_seletivo_id && row.turmas.processo_seletivo_id)) {
+                  state.turmasMap.set(tid, row.turmas);
+                }
+              }
+            });
+
+            const fallbackPools = []
+              .concat(Array.isArray(state.inscricoes) ? state.inscricoes : [])
+              .concat(Array.isArray(state.guidedMatches) ? state.guidedMatches : [])
+              .concat(Array.isArray(state.activeRecords) ? state.activeRecords : [])
+              .concat([record]);
+
+            const dedupMap = new Map();
+            const addIfMatchesCpf = function (row) {
+              if (!row) return;
+              if (onlyDigits(row.cpf) !== cpfDigits) return;
+              const k = getCandidateKey(row);
+              if (!k) return;
+              if (!dedupMap.has(k)) {
+                dedupMap.set(k, row);
+              }
+            };
+
+            fetched.forEach(addIfMatchesCpf);
+            if (fetched.length === 0) {
+              fallbackPools.forEach(addIfMatchesCpf);
+            } else {
+              addIfMatchesCpf(record);
+            }
+
+            const targetProcId = getRecordProcessoId(record);
+            const activeRecordsInProcess = Array.from(dedupMap.values()).filter(function (row) {
+              if (!isInscricaoAtivaNoProcesso(row)) return false;
+              return getRecordProcessoId(row) === targetProcId;
+            });
+
+            if (activeRecordsInProcess.length < 2) {
+              state.multiInscState = {
+                scope: scope,
+                cpfDigits: cpfDigits,
+                processoId: targetProcId,
+                records: activeRecordsInProcess,
+                intencao: '',
+                priorities: new Map()
+              };
+              resetMultiInscBlock(scope);
+              return state.multiInscState;
+            }
+
+            // Ordenação determinística base por criação
+            activeRecordsInProcess.sort(function (a, b) {
+              const ta = a.created_at ? new Date(a.created_at).getTime() : 0;
+              const tb = b.created_at ? new Date(b.created_at).getTime() : 0;
+              if (ta !== tb) return ta - tb;
+              return getCandidateKey(a).localeCompare(getCandidateKey(b), 'pt-BR', { numeric: true });
+            });
+
+            // Recupera intenção e prioridades já persistidas (priorizando registro com atualizado_em mais recente)
+            let savedIntencao = '';
+            let latestUpdatedMs = -1;
+            const total = activeRecordsInProcess.length;
+            const usedPriorities = new Set();
+            const priorityMap = new Map();
+
+            activeRecordsInProcess.forEach(function (row) {
+              const det = parseEntrevistaDetalhes(row.entrevista_detalhes);
+              const pref = det && det.preferencia_cursos && typeof det.preferencia_cursos === 'object'
+                ? det.preferencia_cursos
+                : null;
+              if (!pref) return;
+
+              const updMs = pref.atualizado_em ? new Date(pref.atualizado_em).getTime() : 0;
+              const validIntencao = (pref.intencao === 'CURSAR_TODOS' || pref.intencao === 'APENAS_UM') ? pref.intencao : '';
+              if (validIntencao && (!savedIntencao || (Number.isFinite(updMs) && updMs >= latestUpdatedMs))) {
+                savedIntencao = validIntencao;
+                latestUpdatedMs = Number.isFinite(updMs) ? updMs : 0;
+              }
+
+              const prioNum = Number(pref.prioridade_desta_inscricao);
+              const k = getCandidateKey(row);
+              if (Number.isInteger(prioNum) && prioNum >= 1 && prioNum <= total && !usedPriorities.has(prioNum)) {
+                usedPriorities.add(prioNum);
+                priorityMap.set(k, prioNum);
+              }
+            });
+
+            let nextPrio = 1;
+            activeRecordsInProcess.forEach(function (row) {
+              const k = getCandidateKey(row);
+              if (priorityMap.has(k)) return;
+              while (usedPriorities.has(nextPrio) && nextPrio <= total) {
+                nextPrio += 1;
+              }
+              usedPriorities.add(nextPrio);
+              priorityMap.set(k, nextPrio);
+              nextPrio += 1;
+            });
+
+            // Exibe ordenado pela prioridade atribuída
+            activeRecordsInProcess.sort(function (a, b) {
+              const pa = priorityMap.get(getCandidateKey(a)) || 999;
+              const pb = priorityMap.get(getCandidateKey(b)) || 999;
+              return pa - pb;
+            });
+
+            state.multiInscState = {
+              scope: scope,
+              cpfDigits: cpfDigits,
+              processoId: targetProcId,
+              records: activeRecordsInProcess,
+              intencao: savedIntencao,
+              priorities: priorityMap
+            };
+
+            renderMultiInscBlock(scope);
+            return state.multiInscState;
+          } catch (_err) {
+            if (reqSeq !== state.multiInscRequestSeq) return state.multiInscState;
+            state.multiInscState = createEmptyMultiInscState();
+            resetMultiInscBlock(scope);
+            return state.multiInscState;
+          } finally {
+            if (reqSeq === state.multiInscRequestSeq) {
+              state.multiInscPromise = null;
+            }
+          }
+        })();
+
+        state.multiInscPromise = runPromise;
+        return runPromise;
       }
 
       function toggleMotivoAbandonoVisibility(scope) {
@@ -5039,19 +5777,29 @@
           els.entHistAbandonoSim, els.entHistAbandonoJust, els.entHistAbandonoNao, els.entHistMotivo,
           els.setAllMinBtn, els.setAllMaxBtn,
           els.crit1, els.crit2, els.crit3, els.crit4, els.crit5,
-          els.entrevistaObservacoes, els.salvarEntrevistaBtn, els.imprimirFichaBtn
+          els.entrevistaObservacoes, els.salvarEntrevistaBtn, els.imprimirFichaBtn,
+          els.adminIntencaoTodos, els.adminIntencaoUm
         ];
-        inputs.forEach(function (el) { el.disabled = !isUnlocked; });
+        inputs.forEach(function (el) {
+          if (el) el.disabled = !isUnlocked;
+        });
 
         document.querySelectorAll('[data-score-target]').forEach(function (btn) {
           btn.disabled = !isUnlocked;
         });
 
+        if (els.adminMultiInscList) {
+          els.adminMultiInscList.querySelectorAll('select.multi-insc-prio-select').forEach(function (sel) {
+            sel.disabled = !isUnlocked;
+          });
+        }
+
         [
           els.entHistNuncaLabel, els.entHistConcluiuLabel,
-          els.entHistAbandonoSimLabel, els.entHistAbandonoJustLabel, els.entHistAbandonoNaoLabel
+          els.entHistAbandonoSimLabel, els.entHistAbandonoJustLabel, els.entHistAbandonoNaoLabel,
+          els.adminIntencaoTodosLabel, els.adminIntencaoUmLabel
         ].forEach(function (lbl) {
-          lbl.classList.toggle('is-disabled', !isUnlocked);
+          if (lbl) lbl.classList.toggle('is-disabled', !isUnlocked);
         });
       }
 
@@ -5125,9 +5873,10 @@
         const totalEl = isGuided ? els.gwEntTotalDisplay : els.entrevistaTotalDisplay;
 
         const detalhes = parseEntrevistaDetalhes(record.entrevista_detalhes);
+        const hasDetalhesSalvos = hasSavedEntrevistaDetalhes(detalhes);
         const hasNota = hasEntrevistaFinalizada(record);
 
-        if (detalhes) {
+        if (hasDetalhesSalvos) {
           state.entrevistaLoadedFromSaved = true;
           autoBadge.textContent = 'Carregado da ficha salva';
 
@@ -5176,7 +5925,7 @@
         obsEl.value = record.observacoes_entrevista || '';
 
         const calc = recalculateInterviewTotal(scope);
-        if (!detalhes && hasNota && !calc.anyFilled) {
+        if (!hasDetalhesSalvos && hasNota && !calc.anyFilled) {
           const legacyNum = Number(record.nota_entrevista);
           if (Number.isFinite(legacyNum)) {
             totalEl.textContent = legacyNum.toFixed(1).replace('.', ',');
@@ -5897,6 +6646,12 @@
           return false;
         }
 
+        if (state.multiInscPromise) {
+          try {
+            await state.multiInscPromise;
+          } catch (_waitErr) {}
+        }
+
         const notas = {};
         let firstInvalidEl = null;
 
@@ -5939,6 +6694,73 @@
           return false;
         }
 
+        // Validação obrigatória de intenção e ordem de prioridade quando houver 2+ inscrições no processo
+        const ms = state.multiInscState;
+        const selectedCpfDigits = onlyDigits(state.selectedRecord.cpf);
+        const allProcessRecords = (ms && Array.isArray(ms.records) && ms.records.length >= 2 && ms.cpfDigits === selectedCpfDigits)
+          ? ms.records
+          : [];
+        const hasMultiple = allProcessRecords.length >= 2;
+        let selectedIntencao = '';
+
+        if (hasMultiple) {
+          const multiTargets = getMultiInscTargets(scope);
+          if (multiTargets.errEl) {
+            multiTargets.errEl.textContent = '';
+            multiTargets.errEl.classList.add('hidden');
+          }
+
+          if (multiTargets.radioTodos && multiTargets.radioTodos.checked) {
+            selectedIntencao = 'CURSAR_TODOS';
+          } else if (multiTargets.radioUm && multiTargets.radioUm.checked) {
+            selectedIntencao = 'APENAS_UM';
+          }
+
+          if (selectedIntencao !== 'CURSAR_TODOS' && selectedIntencao !== 'APENAS_UM') {
+            const msg = 'Selecione a Intenção de Matrícula (múltiplas inscrições no processo) antes de salvar.';
+            if (multiTargets.errEl) {
+              multiTargets.errEl.textContent = msg;
+              multiTargets.errEl.classList.remove('hidden');
+            }
+            showAlert(alertEl, msg, 'error');
+            if (multiTargets.section) {
+              multiTargets.section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            return false;
+          }
+
+          const seenPrios = new Set();
+          let priosValid = true;
+          const totalMulti = allProcessRecords.length;
+
+          if (multiTargets.listEl) {
+            multiTargets.listEl.querySelectorAll('select.multi-insc-prio-select').forEach(function (sel) {
+              const k = sel.getAttribute('data-insc-key');
+              const pVal = Number(sel.value);
+              if (!k || !Number.isInteger(pVal) || pVal < 1 || pVal > totalMulti || seenPrios.has(pVal)) {
+                priosValid = false;
+              } else {
+                seenPrios.add(pVal);
+                ms.priorities.set(k, pVal);
+              }
+            });
+          }
+
+          if (!priosValid || seenPrios.size !== totalMulti) {
+            const msgPrio = 'Defina uma ordem de prioridade única (1ª a ' + totalMulti + 'ª opção), sem números duplicados.';
+            if (multiTargets.errEl) {
+              multiTargets.errEl.textContent = msgPrio;
+              multiTargets.errEl.classList.remove('hidden');
+            }
+            showAlert(alertEl, msgPrio, 'error');
+            if (multiTargets.section) {
+              multiTargets.section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            return false;
+          }
+          ms.intencao = selectedIntencao;
+        }
+
         const totalGeral = Math.round(
           (notas.criterio_1 + notas.criterio_2 + notas.criterio_3 + notas.criterio_4 + notas.criterio_5) * 10
         ) / 10;
@@ -5950,7 +6772,8 @@
           : (abSimEl.checked ? 'SIM' : 'NAO');
         const hasAbandono = abandonoTipo === 'SIM' || abandonoTipo === 'SIM_JUSTIFICADA';
 
-        const entrevistaDetalhes = {
+        const nowIso = new Date().toISOString();
+        const entrevistaDetalhesBase = {
           criterio_1: notas.criterio_1,
           criterio_2: notas.criterio_2,
           criterio_3: notas.criterio_3,
@@ -5967,12 +6790,62 @@
           }
         };
 
-        const payload = {
+        const buildPreferenciaObj = function (recKey) {
+          const prio = ms && ms.priorities ? Number(ms.priorities.get(recKey)) : 1;
+          return {
+            intencao: selectedIntencao,
+            prioridade_desta_inscricao: Number.isInteger(prio) && prio >= 1 ? prio : 1,
+            total_inscricoes_processo: allProcessRecords.length,
+            atualizado_em: nowIso
+          };
+        };
+
+        const syncLocalPools = function (updatedRec, patchObj) {
+          const key = getCandidateKey(updatedRec);
+          if (state.adminDataLoaded && Array.isArray(state.inscricoes)) {
+            const found = state.inscricoes.find(function (row) { return getCandidateKey(row) === key; });
+            if (found && found !== updatedRec) Object.assign(found, patchObj);
+          }
+          if (Array.isArray(state.guidedMatches)) {
+            const foundMatch = state.guidedMatches.find(function (row) { return getCandidateKey(row) === key; });
+            if (foundMatch && foundMatch !== updatedRec) Object.assign(foundMatch, patchObj);
+          }
+          if (Array.isArray(state.activeRecords)) {
+            const foundActive = state.activeRecords.find(function (row) { return getCandidateKey(row) === key; });
+            if (foundActive && foundActive !== updatedRec) Object.assign(foundActive, patchObj);
+          }
+          if (state.multiInscState && Array.isArray(state.multiInscState.records)) {
+            const foundMulti = state.multiInscState.records.find(function (row) { return getCandidateKey(row) === key; });
+            if (foundMulti && foundMulti !== updatedRec) Object.assign(foundMulti, patchObj);
+          }
+          if (state.selectedRecord && getCandidateKey(state.selectedRecord) === key && state.selectedRecord !== updatedRec) {
+            Object.assign(state.selectedRecord, patchObj);
+          }
+        };
+
+        const updateSingleInscricao = async function (targetRec, patchPayload) {
+          const client = getSupaSeletivo();
+          let q = client.from('inscricoes').update(patchPayload);
+          q = (targetRec.id !== undefined && targetRec.id !== null)
+            ? q.eq('id', targetRec.id)
+            : q.eq('protocolo', targetRec.protocolo);
+          const res = await q.select('id');
+          if (res.error) {
+            throw new Error(
+              isRlsOrAuthError(res.error)
+                ? 'Sem permissão (RLS) para gravar a entrevista na tabela inscricoes. Contate o Administrador.'
+                : (res.error.message || 'Erro ao salvar entrevista presencial.')
+            );
+          }
+          Object.assign(targetRec, patchPayload);
+          syncLocalPools(targetRec, patchPayload);
+        };
+
+        const payloadBase = {
           nota_entrevista: totalGeral,
           observacoes_entrevista: obsEl.value.trim() || null,
-          entrevista_detalhes: entrevistaDetalhes,
           entrevistado_por: state.user.id,
-          entrevistado_em: new Date().toISOString()
+          entrevistado_em: nowIso
         };
 
         saveBtn.disabled = true;
@@ -5981,16 +6854,33 @@
         try {
           if (isGuided) {
             const records = getActiveRecords();
-            await updateRecordsInSupabase(records, payload);
+            const activeKeySet = new Set();
 
-            records.forEach(function (r) {
-              Object.assign(r, payload);
-              if (state.adminDataLoaded) {
-                const key = getCandidateKey(r);
-                const found = state.inscricoes.find(function (row) { return getCandidateKey(row) === key; });
-                if (found && found !== r) Object.assign(found, payload);
+            for (let i = 0; i < records.length; i += 1) {
+              const r = records[i];
+              const k = getCandidateKey(r);
+              activeKeySet.add(k);
+              const existingDet = parseEntrevistaDetalhes(r.entrevista_detalhes) || {};
+              const mergedDet = Object.assign({}, existingDet, entrevistaDetalhesBase);
+              if (hasMultiple) {
+                mergedDet.preferencia_cursos = buildPreferenciaObj(k);
               }
-            });
+              const recPayload = Object.assign({}, payloadBase, { entrevista_detalhes: mergedDet });
+              await updateSingleInscricao(r, recPayload);
+            }
+
+            if (hasMultiple) {
+              for (let j = 0; j < allProcessRecords.length; j += 1) {
+                const sib = allProcessRecords[j];
+                const sibKey = getCandidateKey(sib);
+                if (activeKeySet.has(sibKey)) continue;
+                const sibExisting = parseEntrevistaDetalhes(sib.entrevista_detalhes) || {};
+                const sibMerged = Object.assign({}, sibExisting, {
+                  preferencia_cursos: buildPreferenciaObj(sibKey)
+                });
+                await updateSingleInscricao(sib, { entrevista_detalhes: sibMerged });
+              }
+            }
 
             if (state.adminDataLoaded) {
               updateSummaryCounters();
@@ -6002,35 +6892,51 @@
               criterios: notas,
               status_documentos: getStatusDocumental(state.selectedRecord),
               qtd_inscricoes: records.length,
-              protocolos: records.map(function (r) { return r.protocolo || r.id; })
+              protocolos: records.map(function (r) { return r.protocolo || r.id; }),
+              preferencia_cursos: hasMultiple
+                ? {
+                    intencao: selectedIntencao,
+                    total_inscricoes_processo: allProcessRecords.length,
+                    prioridades: allProcessRecords.map(function (r) {
+                      const rk = getCandidateKey(r);
+                      return {
+                        protocolo: r.protocolo || r.id,
+                        prioridade: ms.priorities.get(rk) || null
+                      };
+                    })
+                  }
+                : null
             });
 
             const multiSuffix = records.length > 1 ? (' (' + records.length + ' inscrições atualizadas)') : '';
             showToast('Triagem completa salva com sucesso' + multiSuffix + '! (' + totalGeral.toFixed(1).replace('.', ',') + ' pts)', 'success');
             showGuidedStep3Done();
           } else {
-            const client = getSupaSeletivo();
             const orig = state.selectedRecord;
-            let query = client.from('inscricoes').update(payload);
-            query = (orig.id !== undefined && orig.id !== null)
-              ? query.eq('id', orig.id)
-              : query.eq('protocolo', orig.protocolo);
+            const origKey = getCandidateKey(orig);
+            const origExisting = parseEntrevistaDetalhes(orig.entrevista_detalhes) || {};
+            const origMerged = Object.assign({}, origExisting, entrevistaDetalhesBase);
+            if (hasMultiple) {
+              origMerged.preferencia_cursos = buildPreferenciaObj(origKey);
+            }
+            const origPayload = Object.assign({}, payloadBase, { entrevista_detalhes: origMerged });
+            await updateSingleInscricao(orig, origPayload);
 
-            const res = await query.select('id');
-            if (res.error) {
-              throw new Error(
-                isRlsOrAuthError(res.error)
-                  ? 'Sem permissão (RLS) para gravar a entrevista na tabela inscricoes. Contate o Administrador.'
-                  : (res.error.message || 'Erro ao salvar entrevista presencial.')
-              );
+            if (hasMultiple) {
+              for (let j = 0; j < allProcessRecords.length; j += 1) {
+                const sib = allProcessRecords[j];
+                const sibKey = getCandidateKey(sib);
+                if (sibKey === origKey) continue;
+                const sibExisting = parseEntrevistaDetalhes(sib.entrevista_detalhes) || {};
+                const sibMerged = Object.assign({}, sibExisting, {
+                  preferencia_cursos: buildPreferenciaObj(sibKey)
+                });
+                await updateSingleInscricao(sib, { entrevista_detalhes: sibMerged });
+              }
+              renderMultiInscBlock('admin');
             }
 
-            Object.assign(state.selectedRecord, payload);
-
             if (state.adminDataLoaded) {
-              const key = getCandidateKey(state.selectedRecord);
-              const found = state.inscricoes.find(function (r) { return getCandidateKey(r) === key; });
-              if (found && found !== state.selectedRecord) Object.assign(found, payload);
               updateSummaryCounters();
               applyFiltersAndRender();
             }
@@ -6090,7 +6996,7 @@
         try {
           const client = getSupaSeletivo();
           const [turmasRes, procRes] = await Promise.all([
-            client.from('turmas').select('id, curso_nome, identificador, turno, dia_semana'),
+            fetchTurmasWithFallback(client, false),
             client.from('processos_seletivos').select('*')
           ]);
           if (!turmasRes.error && Array.isArray(turmasRes.data)) {
@@ -6658,6 +7564,9 @@
         state.guidedParecer = (allDocsApproved || requiredOkInit) ? 'SIM' : 'NAO';
         state.guidedInterviewQ = 1;
 
+        resetMultiInscBlock('guided');
+        loadCandidateMultiInscricoes(baseRec, 'guided');
+
         goToGuidedStep(2);
       }
 
@@ -6938,6 +7847,12 @@
         els.gwS3Curso.textContent = formatActiveCoursesLabel(records, false);
 
         populateInterviewFieldsFromRecord(rec, 'guided');
+        const recCpfDigits = onlyDigits(rec.cpf);
+        if (!state.multiInscState || state.multiInscState.scope !== 'guided' || state.multiInscState.cpfDigits !== recCpfDigits) {
+          loadCandidateMultiInscricoes(rec, 'guided');
+        } else {
+          renderMultiInscBlock('guided');
+        }
         els.gwHistPanelBody.classList.add('hidden');
         els.gwToggleHistPanelBtn.textContent = 'Ver Histórico CCP ▾';
         els.gwToggleHistPanelBtn.setAttribute('aria-expanded', 'false');
@@ -6983,6 +7898,10 @@
         state.guidedDocs = { rg: false, cpf: false, residencia: false, escolaridade: false, renda: false };
         state.guidedParecer = '';
         state.guidedInterviewQ = 1;
+        state.multiInscRequestSeq += 1;
+        state.multiInscPromise = null;
+        state.multiInscState = createEmptyMultiInscState();
+        resetMultiInscBlock('guided');
 
         els.gwStep1Heading.textContent = '1. Localizar Candidato no Balcão';
         els.gwStep1Subtitle.classList.remove('hidden');
@@ -7060,7 +7979,7 @@
         let motivo = '';
         let c1, c2, c3, c4, c5, totalVal, obsText;
 
-        if (isGuided && detalhes) {
+        if (isGuided && hasSavedEntrevistaDetalhes(detalhes)) {
           const h = detalhes.historico_ccp || {};
           nunca = Boolean(h.nunca_realizou);
           concluiu = Boolean(h.ja_concluiu);
@@ -7302,6 +8221,16 @@
         els.entHistAbandonoJust.addEventListener('change', function () { toggleMotivoAbandonoVisibility('admin'); });
         els.entHistAbandonoNao.addEventListener('change', function () { toggleMotivoAbandonoVisibility('admin'); });
 
+        [els.adminIntencaoTodos, els.adminIntencaoUm].forEach(function (radio) {
+          if (!radio) return;
+          radio.addEventListener('change', function () {
+            if (state.multiInscState) {
+              state.multiInscState.intencao = radio.value;
+            }
+            syncMultiInscIntencaoUI('admin');
+          });
+        });
+
         CRITERIOS_CONFIG.forEach(function (cfg) {
           els[cfg.inputKey].addEventListener('input', function () { recalculateInterviewTotal('admin'); });
           els[cfg.gwInputKey].addEventListener('input', function () { recalculateInterviewTotal('guided'); });
@@ -7376,6 +8305,16 @@
         els.gwEntHistAbandonoSim.addEventListener('change', function () { toggleMotivoAbandonoVisibility('guided'); });
         els.gwEntHistAbandonoJust.addEventListener('change', function () { toggleMotivoAbandonoVisibility('guided'); });
         els.gwEntHistAbandonoNao.addEventListener('change', function () { toggleMotivoAbandonoVisibility('guided'); });
+
+        [els.gwIntencaoTodos, els.gwIntencaoUm].forEach(function (radio) {
+          if (!radio) return;
+          radio.addEventListener('change', function () {
+            if (state.multiInscState) {
+              state.multiInscState.intencao = radio.value;
+            }
+            syncMultiInscIntencaoUI('guided');
+          });
+        });
 
         CRITERIOS_CONFIG.forEach(function (cfg) {
           els[cfg.gwInputKey].addEventListener('input', syncScorePillsUI);

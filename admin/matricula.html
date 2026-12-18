@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Matrícula Presencial — Kitsune Acadêmico | Prefeitura de Iguaba Grande</title>
   <link rel="stylesheet" href="../assets/css/kitsune-theme.css">
+  <link rel="stylesheet" href="../assets/css/kitsune-carteirinha.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
   <script src="../assets/js/supabase-client.js"></script>
@@ -905,8 +906,8 @@
       [data-theme="dark"] #print-area li,
       [data-theme="dark"] #print-area td,
       [data-theme="dark"] #print-area th,
-      [data-theme="dark"] #print-area span,
-      [data-theme="dark"] #print-area div {
+      [data-theme="dark"] #print-area span:not(.cr80-sheet *),
+      [data-theme="dark"] #print-area div:not(.cr80-sheet):not(.cr80-sheet *) {
         color: #000000 !important;
       }
 
@@ -1055,283 +1056,7 @@
         background-color: #fff !important;
       }
 
-      /* Carteirinha Estudantil (Reaproveitada de alunos.html) */
-      .carteirinha-container {
-        width: 17cm;
-        height: 6.5cm;
-        border: 2px solid #333;
-        border-radius: 6px;
-        margin: 0 auto;
-        display: flex;
-        box-sizing: border-box;
-        background-color: #fff !important;
-        overflow: hidden;
-      }
-
-      .carteirinha-lado {
-        width: 50%;
-        height: 100%;
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
-        position: relative;
-        background-color: #fff !important;
-      }
-
-      .carteirinha-frente {
-        border-right: 1px dashed #999;
-      }
-
-      .c-cabecalho {
-        background-color: #004494 !important;
-        color: #ffffff !important;
-        text-align: center;
-        padding: 6px 0;
-      }
-
-      .c-cabecalho h3,
-      [data-theme="dark"] #print-area .c-cabecalho h3 {
-        margin: 0;
-        font-size: 11px;
-        font-weight: bold;
-        text-transform: uppercase;
-        color: #ffffff !important;
-      }
-
-      .c-cabecalho h4,
-      [data-theme="dark"] #print-area .c-cabecalho h4 {
-        margin: 1px 0 0 0;
-        font-size: 9px;
-        font-weight: normal;
-        color: #eaf4fc !important;
-      }
-
-      .c-body-frente {
-        display: flex;
-        padding: 8px;
-        height: calc(100% - 30px);
-        box-sizing: border-box;
-        gap: 10px;
-      }
-
-      .c-coluna-foto {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        width: 3cm;
-        flex-shrink: 0;
-      }
-
-      .c-foto-mini {
-        width: 3cm;
-        height: 4cm;
-        border: 1px solid #999;
-        background-color: #f9f9f9;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-      }
-
-      .c-foto-mini img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-      }
-
-      .c-validade {
-        font-size: 8px;
-        font-weight: bold;
-        color: #444 !important;
-        margin-top: 4px;
-        text-align: center;
-      }
-
-      .c-coluna-dados {
-        flex-grow: 1;
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-start;
-        overflow: hidden;
-      }
-
-      .c-nome {
-        font-size: 13px;
-        font-weight: 900;
-        color: #000 !important;
-        text-transform: uppercase;
-        line-height: 1.1;
-        margin-bottom: 6px;
-      }
-
-      .c-docs {
-        display: flex;
-        justify-content: space-between;
-        margin-bottom: 6px;
-        border-bottom: 1px dotted #ccc;
-        padding-bottom: 4px;
-      }
-
-      .c-doc-item {
-        display: flex;
-        flex-direction: column;
-      }
-
-      .c-lbl {
-        font-size: 8px;
-        color: #666 !important;
-        font-weight: bold;
-        text-transform: uppercase;
-      }
-
-      .c-val {
-        font-size: 11px;
-        font-weight: bold;
-        color: #222 !important;
-      }
-
-      .c-cursos-box {
-        margin-bottom: 6px;
-        flex-grow: 1;
-      }
-
-      .c-cursos-txt {
-        font-size: 10px;
-        font-weight: bold;
-        color: #004494 !important;
-        line-height: 1.2;
-        display: -webkit-box;
-        -webkit-line-clamp: 3;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-      }
-
-      .c-alerta-box {
-        background-color: #fff0f0 !important;
-        border: 1px solid #ffcccc;
-        border-radius: 4px;
-        padding: 6px;
-        margin-top: auto;
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-      }
-
-      .c-alerta-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 2px;
-        border-bottom: 1px solid #ffcccc;
-        padding-bottom: 2px;
-      }
-
-      .c-alerta-titulo {
-        font-size: 9px;
-        font-weight: bold;
-        color: #cc0000 !important;
-      }
-
-      .c-badge-sangue {
-        background-color: #cc0000 !important;
-        color: #ffffff !important;
-        padding: 2px 5px;
-        border-radius: 3px;
-        font-size: 9px;
-        font-weight: bold;
-      }
-
-      .c-alerta-linha {
-        font-size: 9px;
-        color: #333 !important;
-        line-height: 1.1;
-        display: flex;
-      }
-
-      .c-alerta-lbl {
-        font-weight: bold;
-        width: 55px;
-        flex-shrink: 0;
-      }
-
-      .c-alerta-val {
-        font-weight: normal;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-
-      .c-body-verso {
-        padding: 10px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        height: calc(100% - 30px);
-        box-sizing: border-box;
-      }
-
-      .c-assinaturas {
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        margin-top: auto;
-        margin-bottom: 15px;
-      }
-
-      .c-ass-bloco {
-        width: 90%;
-        text-align: center;
-        position: relative;
-      }
-
-      .c-ass-linha-container {
-        height: 1.5cm;
-        display: flex;
-        align-items: flex-end;
-        justify-content: center;
-        position: relative;
-        margin-bottom: 3px;
-      }
-
-      .c-ass-linha {
-        border-bottom: 1px solid #000;
-        width: 100%;
-        position: absolute;
-        bottom: 0;
-        z-index: 0;
-      }
-
-      .c-ass-img {
-        max-height: 100%;
-        max-width: 100%;
-        z-index: 1;
-        position: relative;
-      }
-
-      .c-ass-texto {
-        font-size: 10px;
-        color: #111 !important;
-        font-weight: bold;
-        line-height: 1.2;
-      }
-
-      .c-ass-subtexto {
-        font-size: 9px;
-        color: #444 !important;
-      }
-
-      .c-barcode-container {
-        text-align: center;
-        margin-top: auto;
-        width: 100%;
-      }
-
-      .c-barcode-container svg {
-        max-height: 55px;
-        width: 95%;
-      }
+      /* Carteirinha Estudantil: estilos centralizados em ../assets/css/kitsune-carteirinha.css */
 
       /* Grade de Horários */
       .grade-card {
@@ -1544,46 +1269,126 @@
        ÁREA DE IMPRESSÃO ISOLADA (@media print) — KIT COMPLETO DE MATRÍCULA
        ====================================================================== -->
   <div id="print-area">
-    <!-- A) CARTEIRINHA DO ALUNO (3ª VIA / FRENTE + VERSO + JsBarcode) -->
+    <!-- A) CARTEIRINHA DO ALUNO (PADRÃO CR80 85,6mm × 54mm — FRENTE + VERSO + JsBarcode) -->
     <div id="kit-sec-carteirinha" class="kit-print-section">
-      <div class="instrucao-corte">Recorte na linha pontilhada e dobre ao meio para formar a carteirinha.</div>
-      <div class="carteirinha-container">
-        <div class="carteirinha-lado carteirinha-frente">
-          <div class="c-cabecalho"><h3>Prefeitura de Iguaba Grande</h3><h4>Centro de Capacitação Profissional</h4></div>
-          <div class="c-body-frente">
-            <div class="c-coluna-foto">
-              <div class="c-foto-mini"><img id="print-img-cart" src="" alt="Foto"></div>
-              <div class="c-validade" id="c-validade">Validade: 31/12/2026</div>
+      <div class="cr80-sheet">
+        <div class="cr80-cut-legend">RECORTE NA BORDA EXTERNA E DOBRE NA LINHA TRACEJADA CENTRAL PARA PLASTIFICAÇÃO (CARTÃO CR80 — 85,6 mm &times; 54 mm)</div>
+
+        <div class="cr80-face-headers">
+          <div class="cr80-face-label">FRENTE</div>
+          <div class="cr80-scissors-slot" aria-hidden="true">
+            <svg class="cr80-scissors-svg" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="6" cy="6" r="3"></circle>
+              <circle cx="6" cy="18" r="3"></circle>
+              <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+              <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+              <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+            </svg>
+          </div>
+          <div class="cr80-face-label">VERSO</div>
+        </div>
+
+        <div class="cr80-cut-frame">
+          <div class="cr80-card cr80-card--front">
+            <div class="cr80-front-header">
+              <div class="cr80-brasao-clip">
+                <img id="cr80-header-logo" class="cr80-brasao-img" src="../assets/img/image_773d3e.png" alt="Brasão Prefeitura de Iguaba Grande">
+              </div>
+              <div class="cr80-header-texts">
+                <div class="cr80-org-title">PREFEITURA DE IGUABA GRANDE</div>
+                <div class="cr80-org-state">ESTADO DO RIO DE JANEIRO</div>
+                <div class="cr80-org-dept">SECRETARIA DE DESENVOLVIMENTO ECONÔMICO, TRABALHO E RENDA</div>
+              </div>
             </div>
-            <div class="c-coluna-dados">
-              <div class="c-nome" id="c-nome"></div>
-              <div class="c-docs">
-                <div class="c-doc-item"><span class="c-lbl">CPF</span><span class="c-val" id="c-cpf"></span></div>
-                <div class="c-doc-item" style="text-align: right;"><span class="c-lbl">Nasc.</span><span class="c-val" id="c-nascimento"></span></div>
+
+            <div class="cr80-title-ribbon-wrap">
+              <div class="cr80-title-pill">CARTEIRA DE IDENTIFICAÇÃO ESTUDANTIL</div>
+              <div class="cr80-sub-badge">CCP / SDETR</div>
+            </div>
+
+            <div class="cr80-watermark" aria-hidden="true">
+              <img src="../assets/img/image_773d3e.png" alt="">
+            </div>
+
+            <div class="cr80-front-body">
+              <div class="cr80-photo-col">
+                <div class="cr80-photo-outer">
+                  <div class="cr80-photo-frame">
+                    <img id="print-img-cart" class="cr80-photo-img" src="" alt="Foto 3x4 do Aluno" style="display: none;">
+                    <div id="c-foto-placeholder" class="cr80-photo-placeholder">
+                      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                      </svg>
+                      <span>FOTO 3&times;4</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="cr80-role-badge">ESTUDANTE</div>
               </div>
-              <div class="c-cursos-box"><span class="c-lbl">CURSOS / TURMAS ATIVOS</span><div class="c-cursos-txt" id="c-cursos-lista"></div></div>
-              <div class="c-alerta-box">
-                <div class="c-alerta-header"><span class="c-alerta-titulo">⚠ INFORMAÇÕES MÉDICAS</span><span class="c-badge-sangue" id="c-sangue-badge"></span></div>
-                <div class="c-alerta-linha"><span class="c-alerta-lbl">Alergias:</span><span class="c-alerta-val" id="c-alergia-cart"></span></div>
-                <div class="c-alerta-linha"><span class="c-alerta-lbl">Uso Med.:</span><span class="c-alerta-val" id="c-medicamento-cart"></span></div>
+
+              <div class="cr80-data-col">
+                <div class="cr80-student-name" id="c-nome"></div>
+                <div class="cr80-fields-grid">
+                  <div class="cr80-field">
+                    <span class="cr80-field-label">CPF:</span>
+                    <span class="cr80-field-value" id="c-cpf"></span>
+                  </div>
+                  <div class="cr80-field">
+                    <span class="cr80-field-label">NASCIMENTO:</span>
+                    <span class="cr80-field-value" id="c-nascimento"></span>
+                  </div>
+                  <div class="cr80-field" id="c-validade-field">
+                    <span class="cr80-field-label">VALIDADE:</span>
+                    <span class="cr80-field-value" id="c-validade"></span>
+                  </div>
+                  <div class="cr80-field" id="c-sangue-field">
+                    <span class="cr80-field-label">TIPO SANGUÍNEO:</span>
+                    <span class="cr80-blood-badge" id="c-sangue-badge"></span>
+                  </div>
+                  <div class="cr80-field" id="c-matricula-field">
+                    <span class="cr80-field-label">MATRÍCULA:</span>
+                    <span class="cr80-field-value" id="c-matricula"></span>
+                  </div>
+                </div>
               </div>
+            </div>
+          </div>
+
+          <div class="cr80-fold-divider" aria-hidden="true">
+            <span class="cr80-fold-text">&#9650; DOBRE NA LINHA TRACEJADA &bull; LINHA DE DOBRA &#9650;</span>
+          </div>
+
+          <div class="cr80-card cr80-card--back">
+            <div class="cr80-back-header">
+              <span class="cr80-back-header-title">CURSOS / TURMAS ATIVAS</span>
+              <span class="cr80-back-header-tag">CCP &bull; SDETR</span>
+            </div>
+            <div class="cr80-back-body">
+              <div class="cr80-courses-box">
+                <div class="cr80-courses-list" id="c-cursos-lista"></div>
+              </div>
+              <div class="cr80-barcode-box">
+                <svg id="barcode"></svg>
+              </div>
+              <div class="cr80-signature-box">
+                <img id="print-ass-img" class="cr80-signature-img" src="../assets/img/asseliz.png" alt="Assinatura da Coordenação do CCP">
+                <div class="cr80-signature-line"></div>
+                <div class="cr80-signature-label">Coordenação do CCP — SDETR Iguaba Grande</div>
+              </div>
+              <div class="cr80-micro-footer">Documento de uso pessoal e intransferível nas dependências do CCP.</div>
             </div>
           </div>
         </div>
-        <div class="carteirinha-lado carteirinha-verso">
-          <div class="c-cabecalho"><h3>Identificação Estudantil</h3><h4>Válido para o semestre vigente</h4></div>
-          <div class="c-body-verso">
-            <div class="c-barcode-container"><svg id="barcode"></svg></div>
-            <div class="c-assinaturas">
-              <div class="c-ass-bloco">
-                <div class="c-ass-linha-container">
-                  <img id="print-ass-img" class="c-ass-img" src="../assets/img/asseliz.png" alt="Assinatura">
-                  <div class="c-ass-linha"></div>
-                </div>
-                <div class="c-ass-texto">Elizetth dos Santos Peixoto</div><div class="c-ass-subtexto">Coordenadora do CCP</div>
-              </div>
-            </div>
-          </div>
+
+        <div class="cr80-bottom-scissors" aria-hidden="true">
+          <svg class="cr80-scissors-svg" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="6" r="3"></circle>
+            <circle cx="6" cy="18" r="3"></circle>
+            <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+            <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+            <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+          </svg>
         </div>
       </div>
     </div>
@@ -1815,6 +1620,7 @@
         selInscricoes: [],
         sgeCursos: [],
         sgeTurmas: [],
+        sgeAlunosCursosMap: new Map(),
         selectedEditalId: '',
         filteredCandidatos: [],
         selectedInsc: null,
@@ -1909,22 +1715,50 @@
         return { data: all, error: null };
       }
 
-      function isMatriculado(statusRaw) {
-        return norm(statusRaw).includes('matricul');
+      function isStatusMatriculaMatriculado(statusRaw) {
+        return norm(statusRaw) === 'matriculado';
       }
 
-      function isAprovadoOuClassificado(statusRaw) {
-        const st = norm(statusRaw);
-        if (!st) return false;
-        if (st.includes('indefer') || st.includes('cancel') || st.includes('reprov') || st.includes('desist') || st.includes('reserva') || st.includes('espera')) {
-          return false;
-        }
-        return st.includes('classific') || st.includes('aprov') || st.includes('confirm');
+      function isStatusExcluido(insc) {
+        if (!insc) return false;
+        const stMat = norm(insc.status_matricula);
+        const stDoc = norm(insc.status_documentos);
+        return stMat === 'desistente' || stDoc === 'reprovado' || stDoc === 'indeferido';
+      }
+
+      function isConsolidadoAprovado(insc) {
+        if (!insc) return false;
+        if (isStatusExcluido(insc)) return false;
+        return isStatusMatriculaMatriculado(insc.status_matricula) && norm(insc.status_documentos) === 'aprovado';
       }
 
       function isElegivelMatricula(insc) {
-        const st = insc ? insc.status : '';
-        return isMatriculado(st) || isAprovadoOuClassificado(st);
+        if (!insc || isStatusExcluido(insc)) return false;
+        return isConsolidadoAprovado(insc) || isStatusMatriculaMatriculado(insc.status_matricula);
+      }
+
+      function isMatriculaEfetivadaSecretaria(insc, turmasMap) {
+        if (!insc || !isStatusMatriculaMatriculado(insc.status_matricula)) return false;
+        if (insc._efetivadoSge === true) return true;
+
+        const cpfDig = digits(insc.cpf || '');
+        const isSelected = state.selectedInsc && String(state.selectedInsc.id) === String(insc.id);
+        const cursosSge = (isSelected && state.alunoExistente && state.alunoExistente.cursos != null)
+          ? String(state.alunoExistente.cursos)
+          : (cpfDig ? (state.sgeAlunosCursosMap.get(cpfDig) || '') : '');
+
+        if (!cursosSge) return false;
+
+        const turmaSel = (turmasMap && turmasMap.get(String(insc.turma_id))) ||
+          state.selTurmas.find(function (t) { return String(t.id) === String(insc.turma_id); }) ||
+          null;
+        const turmaSge = findMatchingSgeTurma(turmaSel);
+        if (!turmaSge) return false;
+
+        const tokens = String(cursosSge).split('|').map(function (t) { return t.trim(); }).filter(Boolean);
+        return tokens.some(function (t) {
+          return KA.vinculoCorrespondeTurma(t, turmaSge.curso_nome, turmaSge.identificador, { apenasAtivos: false });
+        });
       }
 
       function formatTurmaIdentificadorParaSge(t) {
@@ -2069,14 +1903,16 @@
             selTurmasRes,
             selInscRes,
             sgeCursosRes,
-            sgeTurmasRes
+            sgeTurmasRes,
+            sgeAlunosRes
           ] = await Promise.all([
             supaSel.from('processos_seletivos').select('*').order('created_at', { ascending: false }),
             supaSel.from('cursos').select('*').order('nome', { ascending: true }),
             fetchAllPaginated(supaSel, 'turmas', '*', { col: 'id', asc: true }),
-            fetchAllPaginated(supaSel, 'inscricoes', '*', { col: 'created_at', asc: false }),
+            fetchAllPaginated(supaSel, 'inscricoes', '*', { col: 'criado_em', asc: false }),
             supaSge.from('cursos').select('*').order('nome', { ascending: true }),
-            fetchAllPaginated(supaSge, 'turmas', '*', { col: 'curso_nome', asc: true })
+            fetchAllPaginated(supaSge, 'turmas', '*', { col: 'curso_nome', asc: true }),
+            fetchAllPaginated(supaSge, 'alunos_ccp', 'cpf, cursos', null)
           ]);
 
           if (procRes.error || selTurmasRes.error || selInscRes.error) {
@@ -2098,6 +1934,15 @@
           state.selInscricoes = Array.isArray(selInscRes.data) ? selInscRes.data : [];
           state.sgeCursos = Array.isArray(sgeCursosRes.data) ? sgeCursosRes.data : [];
           state.sgeTurmas = Array.isArray(sgeTurmasRes.data) ? sgeTurmasRes.data : [];
+
+          const sgeAlunosMap = new Map();
+          if (sgeAlunosRes && !sgeAlunosRes.error && Array.isArray(sgeAlunosRes.data)) {
+            sgeAlunosRes.data.forEach(function (a) {
+              const k = digits(a && a.cpf ? a.cpf : '');
+              if (k) sgeAlunosMap.set(k, String(a.cursos || ''));
+            });
+          }
+          state.sgeAlunosCursosMap = sgeAlunosMap;
 
           if (!hasSelSession && state.processos.length === 0) {
             showGlobalAlert(
@@ -2200,7 +2045,7 @@
         let aguardandoCount = 0;
         let matriculadoCount = 0;
         elegiveisEdital.forEach(function (i) {
-          if (isMatriculado(i.status)) matriculadoCount++;
+          if (isMatriculaEfetivadaSecretaria(i, turmasMap)) matriculadoCount++;
           else aguardandoCount++;
         });
 
@@ -2216,7 +2061,7 @@
 
         state.filteredCandidatos = elegiveisEdital.filter(function (insc) {
           if (turmaFiltro && String(insc.turma_id) !== String(turmaFiltro)) return false;
-          const jaMat = isMatriculado(insc.status);
+          const jaMat = isMatriculaEfetivadaSecretaria(insc, turmasMap);
           if (statusFiltro === 'aguardando' && jaMat) return false;
           if (statusFiltro === 'matriculado' && !jaMat) return false;
 
@@ -2245,7 +2090,7 @@
           container.innerHTML =
             '<div class="atendimento-empty">' +
             '<strong>Nenhum candidato aprovado encontrado.</strong>' +
-            '<p style="margin:0.35rem 0 0;font-size:0.82rem;">Verifique o edital selecionado, o status das inscrições (<code>Classificado</code>/<code>Aprovado</code>/<code>Matriculado</code>) ou o termo de busca.</p>' +
+            '<p style="margin:0.35rem 0 0;font-size:0.82rem;">Verifique o edital selecionado, o status das inscrições (<code>status_matricula = MATRICULADO</code> e <code>status_documentos = APROVADO</code>) ou o termo de busca.</p>' +
             '</div>';
           return;
         }
@@ -2254,10 +2099,13 @@
           const turma = turmasMap.get(String(insc.turma_id)) || state.selTurmas.find(function (t) { return String(t.id) === String(insc.turma_id); });
           const nome = getInscField(insc, 'nome', 'nome_completo') || 'Sem nome';
           const cpfFmt = KA.maskCPF(insc.cpf || '') || (insc.cpf || '—');
-          const jaMat = isMatriculado(insc.status);
+          const jaMat = isMatriculaEfetivadaSecretaria(insc, turmasMap);
           const isSel = state.selectedInsc && String(state.selectedInsc.id) === String(insc.id);
           const pillCls = jaMat ? 'status-pill--matriculado' : 'status-pill--aguardando';
           const pillLabel = jaMat ? 'Matriculado' : 'Aguardando Matrícula';
+          const statusSelecaoExib = (!jaMat && isConsolidadoAprovado(insc))
+            ? 'Consolidado • Docs Aprovados'
+            : (insc.status_matricula || 'NAO_MATRICULADO');
 
           return '<button type="button" class="cand-item' + (isSel ? ' is-selected' : '') + '" onclick="selecionarCandidato(\'' + escapeHtml(String(insc.id)) + '\')">' +
             '  <div class="cand-item__top">' +
@@ -2267,7 +2115,7 @@
             '  <div class="cand-item__meta">' +
             '    <span>CPF: <strong>' + escapeHtml(cpfFmt) + '</strong></span>' +
             '    <span>Proto: ' + escapeHtml(insc.protocolo || ('#' + insc.id)) + '</span>' +
-            '    <span>Status Seleção: ' + escapeHtml(insc.status || '—') + '</span>' +
+            '    <span>Status Seleção: ' + escapeHtml(statusSelecaoExib) + '</span>' +
             '  </div>' +
             '  <div class="cand-item__curso">' +
             escapeHtml(turma ? ((turma.curso_nome || '') + ' — ' + (turma.identificador || '')) : ('Turma ID #' + (insc.turma_id || '—'))) +
@@ -2647,7 +2495,7 @@
         const turmaSel = state.selectedTurmaSel;
         const turmaSge = state.selectedTurmaSge;
         const aluno = state.alunoExistente;
-        const jaMatriculado = isMatriculado(insc.status);
+        const jaMatriculado = isMatriculaEfetivadaSecretaria(insc);
         const nomeExib = getInscField(insc, 'nome', 'nome_completo') || 'Sem nome';
         const cpfFmt = KA.maskCPF(insc.cpf || '') || (insc.cpf || '—');
         const cpfDig = digits(insc.cpf || '');
@@ -2777,7 +2625,7 @@
           '    <div>' +
           '      <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">' +
           '        <h2 style="margin:0;font-size:1.15rem;">' + escapeHtml(nomeExib) + '</h2>' +
-          '        <span class="status-pill ' + (jaMatriculado ? 'status-pill--matriculado' : 'status-pill--aguardando') + '">' + (jaMatriculado ? 'Matriculado' : 'Aguardando Matrícula') + '</span>' +
+          '        <span id="atendimento-status-pill" class="status-pill ' + (jaMatriculado ? 'status-pill--matriculado' : 'status-pill--aguardando') + '">' + (jaMatriculado ? 'Matriculado' : 'Aguardando Matrícula') + '</span>' +
           '      </div>' +
           '      <div style="font-size:0.82rem;color:var(--text-muted);margin-top:0.2rem;">CPF: <strong>' + escapeHtml(cpfFmt) + '</strong> &bull; Protocolo: <strong>' + escapeHtml(insc.protocolo || ('#' + insc.id)) + '</strong></div>' +
           '      <div style="font-size:0.82rem;color:var(--accent-color);font-weight:700;margin-top:0.2rem;">Turma Aprovada: ' + escapeHtml(turmaSel ? (turmaSel.curso_nome + ' — ' + turmaSel.identificador) : '—') + '</div>' +
@@ -2798,7 +2646,7 @@
           '<div id="atendimento-action-feedback" class="alert-banner" style="margin-top:0.85rem;"></div>' +
           '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;margin-top:1rem;padding-top:0.9rem;border-top:1px solid var(--border-color);">' +
           '  <span style="font-size:0.78rem;color:var(--text-muted);">' +
-          (jaMatriculado ? 'Candidato já efetivado no Processo Seletivo. Utilize o kit abaixo para reimpressão.' : 'Ao confirmar, os dados serão salvos em <code>alunos_ccp</code> e o status no Seleção será atualizado para <code>Matriculado</code>.') +
+          (jaMatriculado ? 'Candidato já efetivado no Processo Seletivo. Utilize o kit abaixo para reimpressão.' : 'Ao confirmar, os dados serão salvos em <code>alunos_ccp</code> e <code>status_matricula</code> no Seleção será atualizado para <code>MATRICULADO</code>.') +
           '  </span>' +
           '  <button type="button" id="btnEfetivarMatricula" class="btn-pill-emerald" onclick="efetivarMatricula()" ' + ((jaMatriculado || !turmaSge) ? 'disabled' : '') + '>' +
           (jaMatriculado ? 'Matrícula Já Efetivada' : 'Confirmar e Efetivar Matrícula') +
@@ -2903,9 +2751,9 @@
         const fb = document.getElementById('atendimento-action-feedback');
         const btn = document.getElementById('btnEfetivarMatricula');
 
-        if (isMatriculado(insc.status)) {
+        if (isMatriculaEfetivadaSecretaria(insc)) {
           fb.className = 'alert-banner is-visible alert-banner--warning';
-          fb.textContent = 'Este candidato já possui status Matriculado.';
+          fb.textContent = 'Este candidato já possui matrícula efetivada nesta turma.';
           return;
         }
 
@@ -2974,16 +2822,18 @@
             if (updErr) throw new Error('Erro ao atualizar aluno no SGE: ' + updErr.message);
           }
 
-          // Atualiza inscrição no Seleção para 'Matriculado'
-          const selQuery = supaSel.from('inscricoes').update({ status: 'Matriculado' });
+          // Atualiza inscrição no Seleção para 'MATRICULADO' (coluna oficial status_matricula)
+          const selQuery = supaSel.from('inscricoes').update({ status_matricula: 'MATRICULADO' });
           const selRes = (insc.id !== undefined && insc.id !== null)
             ? await selQuery.eq('id', insc.id)
             : await selQuery.eq('protocolo', insc.protocolo);
           if (selRes.error) {
-            throw new Error('Aluno salvo no SGE, mas falhou ao atualizar status no Seleção: ' + selRes.error.message);
+            throw new Error('Aluno salvo no SGE, mas falhou ao atualizar status_matricula no Seleção: ' + selRes.error.message);
           }
 
-          insc.status = 'Matriculado';
+          insc.status_matricula = 'MATRICULADO';
+          insc._efetivadoSge = true;
+          state.sgeAlunosCursosMap.set(digits(cpfFmt), cursosFinal);
 
           await registrarAuditoriaSge(
             isNovo ? 'MATRICULA_PRESENCIAL_NOVO' : 'MATRICULA_PRESENCIAL_RECONCILIACAO',
@@ -3002,6 +2852,12 @@
           });
           state.alunoExistente = savedRecord;
           state.lastEnrolledAluno = savedRecord;
+
+          const statusPillEl = document.getElementById('atendimento-status-pill');
+          if (statusPillEl) {
+            statusPillEl.className = 'status-pill status-pill--matriculado';
+            statusPillEl.textContent = 'Matriculado';
+          }
 
           fb.className = 'alert-banner is-visible alert-banner--success';
           fb.textContent = 'Matrícula efetivada com sucesso! Selecione os documentos do Kit de Impressão abaixo.';
@@ -3040,13 +2896,31 @@
         const fotoSrc = aluno.foto_url || '';
         const imgFicha = document.getElementById('print-img-ficha');
         const imgCart = document.getElementById('print-img-cart');
+        const cartPlaceholder = document.getElementById('c-foto-placeholder');
         if (imgFicha) {
           imgFicha.src = fotoSrc;
           imgFicha.style.display = fotoSrc ? 'block' : 'none';
         }
-        if (imgCart) {
-          imgCart.src = fotoSrc;
-          imgCart.style.display = fotoSrc ? 'block' : 'none';
+        if (imgCart && cartPlaceholder) {
+          if (fotoSrc) {
+            imgCart.onload = function () {
+              imgCart.style.display = 'block';
+              cartPlaceholder.style.display = 'none';
+            };
+            imgCart.onerror = function () {
+              imgCart.style.display = 'none';
+              cartPlaceholder.style.display = 'flex';
+            };
+            imgCart.src = fotoSrc;
+            imgCart.style.display = 'block';
+            cartPlaceholder.style.display = 'none';
+          } else {
+            imgCart.onload = null;
+            imgCart.onerror = null;
+            imgCart.removeAttribute('src');
+            imgCart.style.display = 'none';
+            cartPlaceholder.style.display = 'flex';
+          }
         }
 
         // 1. Ficha Cadastral
@@ -3075,24 +2949,47 @@
           if (el) el.textContent = mapFicha[id] || '';
         });
 
-        // 2. Carteirinha + JsBarcode
-        document.getElementById('c-nome').textContent = aluno.nome || '';
-        document.getElementById('c-cpf').textContent = aluno.cpf || '';
-        document.getElementById('c-nascimento').textContent = aluno.nascimento || '';
-        document.getElementById('c-sangue-badge').textContent = aluno.tipo_sanguineo || 'Não Informado';
-        document.getElementById('c-alergia-cart').textContent = aluno.alergia || 'Não';
-        document.getElementById('c-medicamento-cart').textContent = aluno.medicamento || 'Não';
-        const anoAtual = new Date().getFullYear();
-        document.getElementById('c-validade').textContent = 'Validade: 31/12/' + anoAtual;
-
+        // 2. Carteirinha CR80 + JsBarcode
         const cpfLimpo = digits(aluno.cpf || '');
+        const hojeCart = new Date();
+        const anoAtual = hojeCart.getFullYear();
+        const semestreAtual = hojeCart.getMonth() >= 6 ? '2º' : '1º';
+        const tipoSangRaw = String(aluno.tipo_sanguineo || '').trim();
+        const tipoSangNorm = KA.normalizarTexto(tipoSangRaw);
+        const tipoSangValido = (tipoSangRaw && tipoSangNorm !== 'nao informado' && tipoSangNorm !== 'nao' && tipoSangNorm !== 'n/a' && tipoSangNorm !== '-' && tipoSangNorm !== 'na')
+          ? tipoSangRaw.toUpperCase()
+          : '';
+
+        document.getElementById('c-nome').textContent = String(aluno.nome || 'ALUNO NÃO IDENTIFICADO').toUpperCase();
+        document.getElementById('c-cpf').textContent = KA.maskCPF(aluno.cpf || '') || aluno.cpf || '—';
+        document.getElementById('c-nascimento').textContent = aluno.nascimento || '—';
+        document.getElementById('c-validade').textContent = semestreAtual + ' Semestre / ' + anoAtual;
+        const matCartEl = document.getElementById('c-matricula');
+        if (matCartEl) matCartEl.textContent = cpfLimpo || '—';
+
+        const sangueFieldEl = document.getElementById('c-sangue-field');
+        const sangueBadgeEl = document.getElementById('c-sangue-badge');
+        if (sangueFieldEl && sangueBadgeEl) {
+          if (tipoSangValido) {
+            sangueBadgeEl.textContent = tipoSangValido;
+            sangueFieldEl.style.display = 'flex';
+          } else {
+            sangueBadgeEl.textContent = '';
+            sangueFieldEl.style.display = 'none';
+          }
+        }
+
+        const barcodeCartEl = document.getElementById('barcode');
+        if (barcodeCartEl) barcodeCartEl.innerHTML = '';
         if (cpfLimpo && typeof JsBarcode === 'function') {
           JsBarcode('#barcode', cpfLimpo, {
             format: 'CODE128',
-            width: 1.5,
-            height: 50,
+            width: 1.3,
+            height: 28,
             displayValue: true,
-            fontSize: 13,
+            fontSize: 9.5,
+            fontOptions: 'bold',
+            textMargin: 1,
             margin: 0,
             background: '#ffffff',
             lineColor: '#000000'
@@ -3156,7 +3053,22 @@
           htmlHist += '<tr><td style="border:1px dashed #ccc;"></td><td style="border:1px dashed #ccc;"></td><td style="border:1px dashed #ccc;"></td><td style="border:1px dashed #ccc;"></td></tr>';
         }
         document.getElementById('h-cursos-tbody').innerHTML = htmlHist;
-        document.getElementById('c-cursos-lista').innerHTML = cursosCarteirinha.length > 0 ? cursosCarteirinha.map(escapeHtml).join('<br>') : 'Nenhum curso ativo';
+        const cursosUnicosCart = [];
+        const vistosCart = new Set();
+        cursosCarteirinha.forEach(function (c) {
+          const k = KA.normalizarTexto(c);
+          if (k && !vistosCart.has(k)) {
+            vistosCart.add(k);
+            cursosUnicosCart.push(c);
+          }
+        });
+        const maxCursosCart = 3;
+        const visiveisCart = cursosUnicosCart.slice(0, maxCursosCart);
+        const restCart = cursosUnicosCart.length - visiveisCart.length;
+        document.getElementById('c-cursos-lista').innerHTML = visiveisCart.length > 0
+          ? visiveisCart.map(function (c) { return '<div class="cr80-course-item">&bull; ' + escapeHtml(c) + '</div>'; }).join('') +
+            (restCart > 0 ? '<div class="cr80-course-more">+' + restCart + ' curso(s) ativo(s)</div>' : '')
+          : '<div class="cr80-course-empty">Nenhum curso ativo no semestre</div>';
 
         // 4. Grade de Dias e Horários
         document.getElementById('g-nome').textContent = aluno.nome || '';

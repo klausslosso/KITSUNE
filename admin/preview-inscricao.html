@@ -1782,9 +1782,9 @@
           <span id="diagProcessoRealPill" class="badge badge-primary">Status Público: —</span>
           <span class="badge badge-accent">Formulário forçado aberto no Preview</span>
           <span id="diagTurmaVagasPill" class="badge badge-primary">Turma: nenhuma selecionada</span>
-          <label class="preview-strict-label" title="Quando marcado, bloqueia avanço/envio caso a turma esteja lotada, bloqueada ou inativa">
+          <label class="preview-strict-label" title="Quando marcado, bloqueia avanço/envio caso a turma esteja bloqueada administrativamente ou inativa">
             <input type="checkbox" id="chkStrictVagas">
-            <span>Validar bloqueio/lotação de vagas ao avançar</span>
+            <span>Validar bloqueio/status da turma ao avançar</span>
           </label>
         </div>
 
@@ -3196,18 +3196,15 @@
         const inscritos = getInscricoesCountForTurma(turma.id);
         const vagasLimite = Number(turma.vagas_limite);
         const hasLimite = Number.isFinite(vagasLimite) && vagasLimite > 0;
-        const restantes = hasLimite ? Math.max(0, vagasLimite - inscritos) : null;
-        const isLotada = hasLimite && inscritos >= vagasLimite;
         const isInativa = normalizeText(turma.status) !== 'ativo';
         const isBloqueada = turma.matriculas_bloqueadas === true;
         return {
           inscritos: inscritos,
           vagasLimite: hasLimite ? vagasLimite : 0,
           hasLimite: hasLimite,
-          restantes: restantes,
-          isLotada: isLotada,
           isInativa: isInativa,
-          isBloqueada: isBloqueada
+          isBloqueada: isBloqueada,
+          isDisponivel: !isInativa && !isBloqueada
         };
       }
 
@@ -3387,8 +3384,9 @@
           const flags = [];
           if (info.isInativa) flags.push('Inativa');
           if (info.isBloqueada) flags.push('Bloqueada');
-          if (info.isLotada) flags.push('Lotada');
-          const vagasTxt = info.hasLimite ? (info.inscritos + '/' + info.vagasLimite + ' vagas') : (info.inscritos + ' insc.');
+          const vagasTxt = info.hasLimite
+            ? (info.vagasLimite + (info.vagasLimite === 1 ? ' vaga' : ' vagas') + ' • ' + info.inscritos + ' insc.')
+            : (info.inscritos + ' insc.');
           const shortName = extractTurmaShortName(turma.identificador, turma.turno, turma.dia_semana) || turma.identificador || ('Turma #' + turma.id);
           const prefix = !state.selectedCursoNome && turma.curso_nome ? (turma.curso_nome + ' — ') : '';
 
@@ -3455,11 +3453,10 @@
         const statusFlags = [];
         if (info.isInativa) statusFlags.push('Inativa');
         if (info.isBloqueada) statusFlags.push('Bloqueada');
-        if (info.isLotada) statusFlags.push('Lotada');
 
         const vagasLabel = info.hasLimite
-          ? (info.inscritos + '/' + info.vagasLimite + ' vagas (' + info.restantes + ' restantes)')
-          : (info.inscritos + ' inscritos (sem limite)');
+          ? (info.vagasLimite + (info.vagasLimite === 1 ? ' vaga' : ' vagas') + ' • ' + info.inscritos + (info.inscritos === 1 ? ' inscrito' : ' inscritos'))
+          : (info.inscritos + (info.inscritos === 1 ? ' inscrito' : ' inscritos'));
 
         els.diagTurmaVagasPill.className = 'badge ' + (statusFlags.length ? 'badge-warning' : 'badge-success');
         els.diagTurmaVagasPill.textContent = 'Turma: ' + vagasLabel + (statusFlags.length ? ' • ' + statusFlags.join(', ') : ' • Aberta');
@@ -3708,14 +3705,19 @@
           const metaRow = document.createElement('div');
           metaRow.className = 'choice-meta-row';
 
-          const vagasPill = document.createElement('span');
-          vagasPill.className = 'meta-pill ' + (info.isLotada ? 'meta-pill-err' : 'meta-pill-green');
-          vagasPill.textContent = info.hasLimite
-            ? (info.isLotada
-                ? 'Lotada (' + info.inscritos + '/' + info.vagasLimite + ' vagas)'
-                : info.restantes + ' de ' + info.vagasLimite + ' vagas disponíveis (' + info.inscritos + ' insc.)')
-            : (info.inscritos + ' inscritos');
-          metaRow.appendChild(vagasPill);
+          if (info.isDisponivel) {
+            const vagasPill = document.createElement('span');
+            vagasPill.className = 'meta-pill meta-pill-green';
+            vagasPill.textContent = info.hasLimite
+              ? ('Inscrições abertas \u2022 ' + info.vagasLimite + (info.vagasLimite === 1 ? ' vaga' : ' vagas'))
+              : 'Inscrições abertas';
+            metaRow.appendChild(vagasPill);
+          } else if (info.hasLimite) {
+            const editalPill = document.createElement('span');
+            editalPill.className = 'meta-pill';
+            editalPill.textContent = info.vagasLimite + (info.vagasLimite === 1 ? ' vaga no edital' : ' vagas no edital');
+            metaRow.appendChild(editalPill);
+          }
 
           if (info.isInativa) {
             const pInat = document.createElement('span');
@@ -3911,10 +3913,10 @@
           const flags = [];
           if (info.isInativa) flags.push('Inativa');
           if (info.isBloqueada) flags.push('Bloqueada');
-          if (info.isLotada) flags.push('Lotada');
-          els.summaryVagas.textContent = (info.hasLimite
-            ? info.inscritos + '/' + info.vagasLimite + ' (' + info.restantes + ' restantes)'
-            : info.inscritos + ' inscritos') + (flags.length ? ' [' + flags.join(', ') + ']' : '');
+          const ofertaTxt = info.hasLimite
+            ? ('Inscrições abertas \u2022 ' + info.vagasLimite + (info.vagasLimite === 1 ? ' vaga' : ' vagas'))
+            : 'Inscrições abertas';
+          els.summaryVagas.textContent = ofertaTxt + (flags.length ? ' [' + flags.join(', ') + ']' : '');
         } else {
           els.summaryTurma.textContent = '—';
           els.summaryVagas.textContent = '—';
@@ -3951,15 +3953,11 @@
         if (els.chkStrictVagas.checked) {
           const info = getTurmaVagasInfo(turma);
           if (info.isInativa) {
-            showStepAlert('Turma inativa', 'A validação estrita de vagas está ativa e esta turma está com status Inativo.');
+            showStepAlert('Turma inativa', 'A validação estrita de turma está ativa e esta turma está com status Inativo.');
             return false;
           }
           if (info.isBloqueada) {
-            showStepAlert('Matrículas bloqueadas', 'A validação estrita de vagas está ativa e esta turma está marcada como bloqueada.');
-            return false;
-          }
-          if (info.isLotada) {
-            showStepAlert('Turma sem vagas disponíveis', 'Esta turma já atingiu o limite de ' + info.vagasLimite + ' vagas (' + info.inscritos + ' inscritos).');
+            showStepAlert('Matrículas bloqueadas', 'A validação estrita de turma está ativa e esta turma está marcada como bloqueada.');
             return false;
           }
         }

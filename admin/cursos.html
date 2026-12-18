@@ -680,19 +680,23 @@
                     <input type="text" id="input-vinculo-aluno" list="lista-todos-alunos" oninput="aplicarMascaraBuscaTurma(this)" placeholder="Buscar por Nome ou CPF..." class="w-full pl-9 pr-3 py-2 bg-surface-container-lowest text-on-surface placeholder:text-outline text-body-sm font-body-sm rounded-lg focus:outline-none focus:ring-2 focus:ring-[#E86332]"/>
                     <datalist id="lista-todos-alunos"></datalist>
                 </div>
-                <button type="button" onclick="vincularAlunoTurma()" class="px-space-md py-2 bg-[#E86332] hover:bg-[#D45425] text-white font-label-md text-label-md font-bold rounded-lg transition-colors flex items-center justify-center gap-1.5 shrink-0 cursor-pointer">
+                <button type="button" onclick="vincularAlunoTurma(false)" class="px-space-md py-2 bg-[#E86332] hover:bg-[#D45425] text-white font-label-md text-label-md font-bold rounded-lg transition-colors flex items-center justify-center gap-1.5 shrink-0 cursor-pointer">
                     <span class="material-symbols-outlined text-[18px]">how_to_reg</span>
                     <span>Vincular Aluno</span>
+                </button>
+                <button type="button" onclick="vincularAlunoTurma(true)" class="px-space-sm py-2 bg-status-warning/15 hover:bg-status-warning/25 text-status-warning font-label-md text-label-sm font-bold rounded-lg transition-colors flex items-center justify-center gap-1 shrink-0 cursor-pointer" title="Adicionar diretamente à Lista de Espera desta turma">
+                    <span class="material-symbols-outlined text-[17px]">hourglass_top</span>
+                    <span>+ Espera</span>
                 </button>
             </div>
         </div>
 
-        <!-- Abas Internas: Vinculados | Aprovados | Espera | Desistentes + Impressão Contextual -->
+        <!-- Abas Internas: Matriculados | Aprovados | Lista de Espera | Desistentes + Impressão Contextual -->
         <div class="flex flex-col gap-space-md">
             <div class="bg-surface-container-lowest p-1.5 rounded-xl flex flex-col gap-2">
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-1">
                     <button class="px-2.5 py-1.5 rounded-lg bg-surface-panel text-on-surface font-label-md text-label-sm font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer min-w-0" id="tab-titulares" onclick="trocarAbaDrawer('titulares')" type="button">
-                        <span class="truncate">Vinculados</span>
+                        <span class="truncate">Matriculados</span>
                         <span class="px-1.5 py-0.2 rounded-full bg-primary-container text-on-primary-container text-[11px] font-mono shrink-0" id="badge-total-titulares">0</span>
                     </button>
                     <button class="px-2.5 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer min-w-0" id="tab-aprovados" onclick="trocarAbaDrawer('aprovados')" type="button">
@@ -700,7 +704,7 @@
                         <span class="px-1.5 py-0.2 rounded-full bg-tertiary/20 text-tertiary text-[11px] font-mono font-bold shrink-0" id="badge-total-aprovados">0</span>
                     </button>
                     <button class="px-2.5 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer min-w-0" id="tab-fila" onclick="trocarAbaDrawer('fila')" type="button">
-                        <span class="truncate">Espera</span>
+                        <span class="truncate">Lista de Espera</span>
                         <span class="px-1.5 py-0.2 rounded-full bg-status-warning/20 text-status-warning text-[11px] font-mono font-bold shrink-0" id="badge-total-fila">0</span>
                     </button>
                     <button class="px-2.5 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer min-w-0" id="tab-desistentes" onclick="trocarAbaDrawer('desistentes')" type="button">
@@ -709,7 +713,7 @@
                     </button>
                 </div>
                 <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-surface-panel/70 flex-wrap">
-                    <span id="drawer-aba-contexto" class="text-xs text-on-surface-variant">Alunos vinculados à turma</span>
+                    <span id="drawer-aba-contexto" class="text-xs text-on-surface-variant">Alunos matriculados nesta turma</span>
                     <button id="btn-drawer-imprimir-aba" onclick="imprimirAbaAtivaDrawer()" class="px-2.5 py-1 rounded-lg bg-surface-elevated hover:bg-[#E86332] hover:text-white text-on-surface font-label-sm text-label-sm font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0" type="button">
                         <span class="material-symbols-outlined text-[15px]">print</span>
                         <span id="btn-drawer-imprimir-label">Imprimir Diário do Mês</span>
@@ -1156,6 +1160,14 @@
             .replace(/\r/g, '');
     }
 
+    function formatarCargaHoraria(valor) {
+        const texto = String(valor === null || valor === undefined ? '' : valor).trim();
+        if (!texto) return 'Carga horária não informada';
+        if (/h|hora/i.test(texto)) return texto;
+        if (/^\d+([.,]\d+)?$/.test(texto)) return `${texto}h`;
+        return texto;
+    }
+
     function parseDataCadastro(dataStr) {
         if (!dataStr) return new Date(0);
         dataStr = String(dataStr).trim();
@@ -1313,34 +1325,160 @@
         }
     }
 
-    // --- FUNÇÕES AUXILIARES DE LISTAGEM (ESPERA E DESISTENTES) ---
-    function obterDesistentesDoCurso(cursoNome) {
+    // --- FUNÇÕES AUXILIARES DE VÍNCULO, ESPERA E DESISTENTES POR TURMA ---
+    function montarTokenTurma(cursoNome, identificadorTurma, tipo = 'matriculado') {
+        const cursoLimpo = String(cursoNome || '').trim();
+        const identLimpo = String(identificadorTurma || '').trim();
+        if (!cursoLimpo || !identLimpo) return '';
+        if (tipo === 'espera') return `${cursoLimpo} [${identLimpo} - Lista de Espera]`;
+        if (tipo === 'desistente') return `${cursoLimpo} [${identLimpo} - Desistente]`;
+        return `${cursoLimpo} [${identLimpo}]`;
+    }
+
+    function parseTokenStatusTurma(rawEntry) {
+        const raw = String(rawEntry || '').trim();
+        if (!raw) {
+            return {
+                raw: '',
+                curso: '',
+                cursoNorm: '',
+                turma: '',
+                turmaNorm: '',
+                isEspera: false,
+                isDesistente: false,
+                isAtivo: false,
+                temTurma: false
+            };
+        }
+
+        const normRaw = normalizarTextoCursos(raw);
+        const isEspera = /pendente\s*\/\s*lista\s+de\s+espera|\blista\s+de\s+espera\b|\baguardando\b/i.test(normRaw);
+        const isDesistente = !isEspera && /\((?:inativ|desativ|desistent|cancelad|trancad|evadid)|\[(?:inativ|desativ|desistent|cancelad|trancad|evadid)|\b(?:inativ[oa]s?|desativad[oa]s?|desistentes?|cancelad[oa]s?|trancad[oa]s?|evadid[oa]s?)\b/i.test(normRaw);
+
+        const match = raw.match(/^(.*?)\s*\[([^\]]+)\]/);
+        let curso = '';
+        let turmaBruta = '';
+        if (match) {
+            curso = match[1].trim();
+            turmaBruta = match[2]
+                .replace(/\s*(?:[-–/]\s*)?(?:pendente\s*\/\s*)?lista\s+de\s+espera\b/gi, '')
+                .replace(/\s*[-–/]\s*aguardando\b/gi, '')
+                .replace(/\s*[-–/]\s*(?:desistente|inativ[oa]?|evadid[oa]?|cancelad[oa]?|trancad[oa]?)\b/gi, '')
+                .replace(/^pendente$/i, '')
+                .trim();
+        } else {
+            curso = raw.replace(/[\[\]()]/g, '').replace(/\s+/g, ' ').trim();
+        }
+
+        const turmaLimpa = turmaBruta.replace(/^turma\s*[-:º°]?\s*/i, '').trim();
+        const turmaNorm = normalizarIdentificadorTurmaComparacao(turmaBruta);
+        return {
+            raw,
+            curso,
+            cursoNorm: normalizarTextoCursos(curso),
+            turma: turmaLimpa,
+            turmaNorm,
+            isEspera,
+            isDesistente,
+            isAtivo: !isEspera && !isDesistente,
+            temTurma: Boolean(turmaBruta && turmaNorm)
+        };
+    }
+
+    function tokenPertenceATurma(tokenParsed, cursoNome, identificadorTurma) {
+        if (!tokenParsed || !tokenParsed.temTurma) return false;
+        if (tokenParsed.cursoNorm !== normalizarTextoCursos(cursoNome)) return false;
+        const tEntry = tokenParsed.turmaNorm;
+        const tAlvo = normalizarIdentificadorTurmaComparacao(identificadorTurma);
+        if (!tEntry || !tAlvo) return false;
+        if (tEntry === tAlvo) return true;
+        const baseEntry = tEntry.split(' ')[0];
+        const baseAlvo = tAlvo.split(' ')[0];
+        return tEntry === baseEntry && baseEntry === baseAlvo;
+    }
+
+    function obterTokensAluno(aluno) {
+        if (!aluno || !aluno.cursos) return [];
+        return String(aluno.cursos).split('|').map(c => c.trim()).filter(Boolean);
+    }
+
+    function obterEsperaDaTurma(cursoNome, identificadorTurma) {
         const lista = [];
-        const prefixo = `${cursoNome} [`;
-        alunosMemoria.forEach(a => {
-            if (a.cursos) {
-                const arr = a.cursos.split(' | ').map(c => c.trim());
-                arr.forEach(c => {
-                    if (c.startsWith(prefixo) && c.includes('(INATIVO)')) {
-                        let turmaOrig = '-';
-                        const idxAbre = c.indexOf('[');
-                        const idxFecha = c.indexOf(']');
-                        if (idxAbre !== -1 && idxFecha !== -1) {
-                            turmaOrig = c.substring(idxAbre + 1, idxFecha);
-                        }
-                        lista.push({
-                            nome: a.nome,
-                            cpf: a.cpf,
-                            telefone: a.telefone || '-',
-                            email: a.email || '-',
-                            data_cadastro: a.data_cadastro || '-',
-                            turma_origem: turmaOrig
-                        });
-                    }
-                });
-            }
+        (alunosMemoria || []).forEach(a => {
+            const tokens = obterTokensAluno(a);
+            const match = tokens.some(tok => {
+                const p = parseTokenStatusTurma(tok);
+                return p.isEspera && tokenPertenceATurma(p, cursoNome, identificadorTurma);
+            });
+            if (match) lista.push(a);
         });
+        lista.sort((a, b) => parseDataCadastro(a.data_cadastro) - parseDataCadastro(b.data_cadastro));
         return lista;
+    }
+
+    function obterDesistentesDaTurma(cursoNome, identificadorTurma) {
+        const lista = [];
+        (alunosMemoria || []).forEach(a => {
+            const tokens = obterTokensAluno(a);
+            const match = tokens.some(tok => {
+                const p = parseTokenStatusTurma(tok);
+                return p.isDesistente && tokenPertenceATurma(p, cursoNome, identificadorTurma);
+            });
+            if (match) lista.push(a);
+        });
+        lista.sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR', { sensitivity: 'base' }));
+        return lista;
+    }
+
+    function contarEsperaTurma(cursoNome, identificadorTurma) {
+        return obterEsperaDaTurma(cursoNome, identificadorTurma).length;
+    }
+
+    function contarDesistentesTurma(cursoNome, identificadorTurma) {
+        return obterDesistentesDaTurma(cursoNome, identificadorTurma).length;
+    }
+
+    function substituirTokenCursoCompleto(cursosString, cursoAntigo, cursoNovo) {
+        const antigoNorm = normalizarTextoCursos(cursoAntigo);
+        const novoLimpo = String(cursoNovo || '').trim();
+        if (!cursosString || !antigoNorm || !novoLimpo) {
+            return { alterado: false, cursos: String(cursosString || '') };
+        }
+        const tokens = String(cursosString).split('|').map(t => t.trim()).filter(Boolean);
+        let alterado = false;
+        const novos = tokens.map(tok => {
+            const p = parseTokenStatusTurma(tok);
+            if (p.cursoNorm !== antigoNorm) return tok;
+            alterado = true;
+            if (!p.temTurma) {
+                return p.isEspera
+                    ? `${novoLimpo} [Lista de Espera]`
+                    : (p.isDesistente ? `${novoLimpo} (INATIVO)` : novoLimpo);
+            }
+            const bracketMatch = tok.match(/\[([^\]]+)\]/);
+            const inner = bracketMatch ? bracketMatch[1].trim() : p.turma;
+            if (p.isEspera || p.isDesistente) {
+                return tok.replace(/^.*?(?=\s*\[)/, novoLimpo);
+            }
+            return `${novoLimpo} [${inner}]`;
+        });
+        return { alterado, cursos: novos.join(' | ') };
+    }
+
+    function substituirTokenTurmaCompleto(cursosString, cursoNome, identAntigo, identNovo) {
+        if (!cursosString || !cursoNome || !identAntigo || !identNovo) {
+            return { alterado: false, cursos: String(cursosString || '') };
+        }
+        const tokens = String(cursosString).split('|').map(t => t.trim()).filter(Boolean);
+        let alterado = false;
+        const novos = tokens.map(tok => {
+            const p = parseTokenStatusTurma(tok);
+            if (!tokenPertenceATurma(p, cursoNome, identAntigo)) return tok;
+            alterado = true;
+            const tipo = p.isEspera ? 'espera' : (p.isDesistente ? 'desistente' : 'matriculado');
+            return montarTokenTurma(cursoNome, identNovo, tipo);
+        });
+        return { alterado, cursos: novos.join(' | ') };
     }
 
     // --- MODAIS CONTROL ---
@@ -1366,76 +1504,45 @@
         if (modalId === 'modal-editar-turma') idTurmaEdicao = null;
     }
 
-    function abrirModalListaEsperaCurso(cursoNome) {
-        const stringEspera = `${cursoNome} [Pendente/Lista de Espera]`;
-        const alunosNaEspera = alunosMemoria.filter(a => {
-            if (!a.cursos) return false;
-            return window.KitsuneAcademico.parseVinculosAluno(a).some(
-                v => v.espera && v.cursoNorm === window.KitsuneAcademico.normalizarTexto(cursoNome)
-            );
+    function abrirModalEsperaGlobal() {
+        const KA = window.KitsuneAcademico;
+        const turmasVigentes = turmasMemoria.filter(t => KA.turmaEstaEmAndamento(t));
+        const registros = [];
+
+        turmasVigentes.forEach(t => {
+            const esperaTurma = obterEsperaDaTurma(t.curso_nome, t.identificador);
+            esperaTurma.forEach(a => {
+                registros.push({
+                    curso: t.curso_nome,
+                    turma: formatarIdentificadorTurmaExibicao(t.identificador) || t.identificador,
+                    nome: a.nome,
+                    cpf: a.cpf,
+                    telefone: a.telefone || '-',
+                    data_cadastro: a.data_cadastro || '-'
+                });
+            });
         });
 
-        alunosNaEspera.sort((a, b) => parseDataCadastro(a.data_cadastro) - parseDataCadastro(b.data_cadastro));
-
-        document.getElementById('modal-listagem-titulo').innerHTML = `📋 Lista de Espera: <span class="text-status-warning">${escapeHtml(cursoNome)}</span>`;
-        document.getElementById('btn-modal-imprimir').onclick = () => imprimirListaEspera(cursoNome);
-        document.getElementById('btn-modal-imprimir').classList.remove('hidden');
-
-        const thead = document.getElementById('thead-modal-listagem');
-        const tbody = document.getElementById('tbody-modal-listagem');
-
-        thead.innerHTML = '<tr><th class="py-2.5 px-3 w-12 text-center">Nº</th><th class="py-2.5 px-3">Nome do Aluno</th><th class="py-2.5 px-3">CPF</th><th class="py-2.5 px-3">Telefone</th><th class="py-2.5 px-3 text-center">Data Fila</th></tr>';
-
-        if (alunosNaEspera.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="5" class="text-center text-on-surface-variant py-6">Nenhum aluno na lista de espera.</td></tr>';
-        } else {
-            tbody.innerHTML = '';
-            alunosNaEspera.forEach((a, idx) => {
-                tbody.innerHTML += `<tr class="hover:bg-surface-container-low">
-                    <td class="py-2.5 px-3 text-center text-outline font-mono">${idx + 1}</td>
-                    <td class="py-2.5 px-3 font-semibold text-on-surface">${escapeHtml(a.nome)}</td>
-                    <td class="py-2.5 px-3 text-on-surface-variant font-mono">${escapeHtml(a.cpf)}</td>
-                    <td class="py-2.5 px-3 text-on-surface">${escapeHtml(a.telefone || '-')}</td>
-                    <td class="py-2.5 px-3 text-center text-on-surface-variant">${escapeHtml(a.data_cadastro || '-')}</td>
-                </tr>`;
-            });
+        document.getElementById('modal-listagem-titulo').innerHTML = `⏳ Fila de Espera Global por Turma (${registros.length})`;
+        const btnPrint = document.getElementById('btn-modal-imprimir');
+        if (btnPrint) {
+            btnPrint.classList.remove('hidden');
+            btnPrint.onclick = () => window.print();
         }
 
-        abrirModal('modal-listagem-rapida');
-    }
-
-    function abrirModalEsperaGlobal() {
-        const registros = [];
-        alunosMemoria.forEach(a => {
-            if (!a.cursos) return;
-            a.cursos.split(' | ').map(c => c.trim()).forEach(c => {
-                if (c.includes('[Pendente/Lista de Espera]')) {
-                    registros.push({
-                        curso: c.replace(' [Pendente/Lista de Espera]', ''),
-                        nome: a.nome,
-                        cpf: a.cpf,
-                        telefone: a.telefone || '-',
-                        data_cadastro: a.data_cadastro || '-'
-                    });
-                }
-            });
-        });
-
-        document.getElementById('modal-listagem-titulo').innerHTML = `⏳ Fila de Espera Global (${registros.length})`;
-        document.getElementById('btn-modal-imprimir').onclick = () => window.print();
-
         const thead = document.getElementById('thead-modal-listagem');
         const tbody = document.getElementById('tbody-modal-listagem');
-        thead.innerHTML = '<tr><th class="py-2.5 px-3 w-12 text-center">Nº</th><th class="py-2.5 px-3">Curso</th><th class="py-2.5 px-3">Nome do Aluno</th><th class="py-2.5 px-3">CPF</th><th class="py-2.5 px-3">Telefone</th></tr>';
+        thead.innerHTML = '<tr><th class="py-2.5 px-3 w-12 text-center">Nº</th><th class="py-2.5 px-3">Curso</th><th class="py-2.5 px-3">Turma</th><th class="py-2.5 px-3">Nome do Aluno</th><th class="py-2.5 px-3">CPF</th><th class="py-2.5 px-3">Telefone</th></tr>';
 
         if (registros.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="5" class="text-center text-on-surface-variant py-6">Nenhum aluno na fila de espera global.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center text-on-surface-variant py-6">Nenhum aluno na fila de espera vinculado às turmas vigentes.</td></tr>';
         } else {
             tbody.innerHTML = '';
             registros.forEach((r, idx) => {
                 tbody.innerHTML += `<tr class="hover:bg-surface-container-low">
                     <td class="py-2.5 px-3 text-center text-outline font-mono">${idx + 1}</td>
                     <td class="py-2.5 px-3 text-accent-cyan font-semibold">${escapeHtml(r.curso)}</td>
+                    <td class="py-2.5 px-3 text-status-warning font-semibold">${escapeHtml(r.turma)}</td>
                     <td class="py-2.5 px-3 font-semibold text-on-surface">${escapeHtml(r.nome)}</td>
                     <td class="py-2.5 px-3 text-on-surface-variant font-mono">${escapeHtml(r.cpf)}</td>
                     <td class="py-2.5 px-3 text-on-surface">${escapeHtml(r.telefone)}</td>
@@ -1445,61 +1552,46 @@
         abrirModal('modal-listagem-rapida');
     }
 
-    function abrirModalDesistentesCurso(cursoNome) {
-        const desistentes = obterDesistentesDoCurso(cursoNome);
-
-        document.getElementById('modal-listagem-titulo').innerHTML = `🚫 Alunos Desistentes: <span class="text-status-danger">${escapeHtml(cursoNome)}</span>`;
-        document.getElementById('btn-modal-imprimir').onclick = () => imprimirListaDesistentes(cursoNome);
-
-        const thead = document.getElementById('thead-modal-listagem');
-        const tbody = document.getElementById('tbody-modal-listagem');
-
-        thead.innerHTML = '<tr><th class="py-2.5 px-3 w-12 text-center">Nº</th><th class="py-2.5 px-3">Nome do Aluno</th><th class="py-2.5 px-3">CPF</th><th class="py-2.5 px-3">Telefone</th><th class="py-2.5 px-3">Turma de Origem</th></tr>';
-
-        if (desistentes.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="5" class="text-center text-on-surface-variant py-6">Nenhum aluno desistente registrado para este curso.</td></tr>';
-        } else {
-            tbody.innerHTML = '';
-            desistentes.forEach((d, idx) => {
-                tbody.innerHTML += `<tr class="hover:bg-surface-container-low">
-                    <td class="py-2.5 px-3 text-center text-outline font-mono">${idx + 1}</td>
-                    <td class="py-2.5 px-3 font-semibold text-on-surface">${escapeHtml(d.nome)}</td>
-                    <td class="py-2.5 px-3 text-on-surface-variant font-mono">${escapeHtml(d.cpf)}</td>
-                    <td class="py-2.5 px-3 text-on-surface">${escapeHtml(d.telefone)}</td>
-                    <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-status-danger/20 text-status-danger text-xs font-semibold">${escapeHtml(d.turma_origem)}</span></td>
-                </tr>`;
+    function abrirModalDesistentesGlobal() {
+        const KA = window.KitsuneAcademico;
+        const registros = [];
+        turmasMemoria
+            .filter(t => !KA.isStatusTurmaInativa(t.status))
+            .forEach(t => {
+                obterDesistentesDaTurma(t.curso_nome, t.identificador).forEach(a => {
+                    registros.push({
+                        curso: t.curso_nome,
+                        turma: formatarIdentificadorTurmaExibicao(t.identificador) || t.identificador,
+                        nome: a.nome,
+                        cpf: a.cpf,
+                        telefone: a.telefone || '-'
+                    });
+                });
             });
+
+        document.getElementById('modal-listagem-titulo').innerHTML = `🚫 Alunos Desistentes por Turma (${registros.length})`;
+        const btnPrint = document.getElementById('btn-modal-imprimir');
+        if (btnPrint) {
+            btnPrint.classList.remove('hidden');
+            btnPrint.onclick = () => window.print();
         }
 
-        abrirModal('modal-listagem-rapida');
-    }
-
-    function abrirModalDesistentesGlobal() {
-        const registros = [];
-        cursosMemoria.forEach(c => {
-            obterDesistentesDoCurso(c.nome).forEach(d => {
-                registros.push({ ...d, curso: c.nome });
-            });
-        });
-
-        document.getElementById('modal-listagem-titulo').innerHTML = `🚫 Alunos Desistentes (${registros.length})`;
-        document.getElementById('btn-modal-imprimir').onclick = () => window.print();
-
         const thead = document.getElementById('thead-modal-listagem');
         const tbody = document.getElementById('tbody-modal-listagem');
-        thead.innerHTML = '<tr><th class="py-2.5 px-3 w-12 text-center">Nº</th><th class="py-2.5 px-3">Curso</th><th class="py-2.5 px-3">Nome do Aluno</th><th class="py-2.5 px-3">CPF</th><th class="py-2.5 px-3">Turma de Origem</th></tr>';
+        thead.innerHTML = '<tr><th class="py-2.5 px-3 w-12 text-center">Nº</th><th class="py-2.5 px-3">Curso</th><th class="py-2.5 px-3">Turma</th><th class="py-2.5 px-3">Nome do Aluno</th><th class="py-2.5 px-3">CPF</th><th class="py-2.5 px-3">Telefone</th></tr>';
 
         if (registros.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="5" class="text-center text-on-surface-variant py-6">Nenhum aluno desistente registrado.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center text-on-surface-variant py-6">Nenhum aluno desistente registrado nas turmas.</td></tr>';
         } else {
             tbody.innerHTML = '';
             registros.forEach((d, idx) => {
                 tbody.innerHTML += `<tr class="hover:bg-surface-container-low">
                     <td class="py-2.5 px-3 text-center text-outline font-mono">${idx + 1}</td>
                     <td class="py-2.5 px-3 text-accent-cyan font-semibold">${escapeHtml(d.curso)}</td>
+                    <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-status-danger/20 text-status-danger text-xs font-semibold">${escapeHtml(d.turma)}</span></td>
                     <td class="py-2.5 px-3 font-semibold text-on-surface">${escapeHtml(d.nome)}</td>
                     <td class="py-2.5 px-3 text-on-surface-variant font-mono">${escapeHtml(d.cpf)}</td>
-                    <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-status-danger/20 text-status-danger text-xs font-semibold">${escapeHtml(d.turma_origem)}</span></td>
+                    <td class="py-2.5 px-3 text-on-surface">${escapeHtml(d.telefone)}</td>
                 </tr>`;
             });
         }
@@ -1595,7 +1687,7 @@
                 if (alunosAfetados && alunosAfetados.length > 0) {
                     for (const al of alunosAfetados) {
                         if (al.cursos) {
-                            const resSub = window.KitsuneAcademico.substituirTokenCurso(al.cursos, nomeAntigo, nome);
+                            const resSub = substituirTokenCursoCompleto(al.cursos, nomeAntigo, nome);
                             if (resSub.alterado) {
                                 await supa.from('alunos_ccp').update({ cursos: resSub.cursos }).eq('cpf', al.cpf);
                             }
@@ -1664,21 +1756,10 @@
     }
 
     function vinculoCorrespondeTurmaCursos(entry, cursoNome, identificadorTurma, exigirAtivo = false) {
-        const raw = String(entry || '').trim();
-        if (!raw) return false;
-        const isInativo = /\(INATIVO\)|DESISTENTE|EVADIDO|CANCELADO/i.test(raw);
-        if (exigirAtivo && isInativo) return false;
-        const parsed = extrairCursoETurmaCursos(raw);
-        if (!parsed.curso || !parsed.turma) return false;
-        if (normalizarTextoCursos(parsed.curso) !== normalizarTextoCursos(cursoNome)) return false;
-        const tEntry = normalizarIdentificadorTurmaComparacao(parsed.turma);
-        const tAlvo = normalizarIdentificadorTurmaComparacao(identificadorTurma);
-        if (!tEntry || !tAlvo) return false;
-        if (tEntry === tAlvo) return true;
-        const baseEntry = tEntry.split(' ')[0];
-        const baseAlvo = tAlvo.split(' ')[0];
-        if (tEntry === baseEntry && baseEntry === baseAlvo) return true;
-        return false;
+        const p = parseTokenStatusTurma(entry);
+        if (!p.temTurma || p.isEspera) return false;
+        if (exigirAtivo && p.isDesistente) return false;
+        return tokenPertenceATurma(p, cursoNome, identificadorTurma);
     }
 
     function atualizarPreviewTurmaModal(modo) {
@@ -1802,7 +1883,7 @@
                 if (alunosAfetados && alunosAfetados.length > 0) {
                     for (const al of alunosAfetados) {
                         if (!al.cursos) continue;
-                        const resSub = window.KitsuneAcademico.substituirTokenTurma(al.cursos, cursoNome, identificadorAntigo, novoIdentificador);
+                        const resSub = substituirTokenTurmaCompleto(al.cursos, cursoNome, identificadorAntigo, novoIdentificador);
                         if (resSub.alterado) {
                             await supa.from('alunos_ccp').update({ cursos: resSub.cursos }).eq('cpf', al.cpf);
                         }
@@ -2120,7 +2201,6 @@
             const vinculos = KA.parseVinculosAluno(a, turmasMemoria);
             vinculos.forEach(v => {
                 if (KA.isTokenEspera(v.raw || '')) {
-                    totalEspera++;
                     return;
                 }
                 if (!v.emAndamento || !v.turmaObj || !KA.turmaEstaEmAndamento(v.turmaObj)) {
@@ -2169,6 +2249,7 @@
         });
 
         const totalVagas = turmasVigentes.reduce((acc, t) => acc + (parseInt(t.vagas_limite, 10) || 0), 0);
+        totalEspera = turmasVigentes.reduce((acc, t) => acc + contarEsperaTurma(t.curso_nome, t.identificador), 0);
         const taxaOcupacao = totalVagas > 0 ? Math.min(Math.round((totalVinculosAtivos / totalVagas) * 1000) / 10, 100) : 0;
         const vagasRestantes = Math.max(totalVagas - totalVinculosAtivos, 0);
 
@@ -2421,10 +2502,6 @@
                         : '<span class="px-2 py-0.5 rounded-md bg-status-warning/15 text-status-warning font-label-sm text-label-sm font-semibold">Ativo &bull; Sem turmas</span>')
                     : `<span class="px-2 py-0.5 rounded-md bg-tertiary/15 text-tertiary font-label-sm text-label-sm font-semibold">Ativo &bull; ${resumoTurmasCurso.ativas} ativa${resumoTurmasCurso.ativas !== 1 ? 's' : ''}</span>`);
 
-            const qtdEspera = alunosMemoria.filter(a =>
-                window.KitsuneAcademico.parseVinculosAluno(a).some(v => v.espera && v.cursoNorm === window.KitsuneAcademico.normalizarTexto(curso.nome))
-            ).length;
-            const qtdDesistentes = obterDesistentesDoCurso(curso.nome).length;
             const cor = coresIcone[idx % coresIcone.length];
             const icone = iconesCurso[idx % iconesCurso.length];
 
@@ -2439,26 +2516,13 @@
                             <div class="flex items-center gap-2 flex-wrap">
                                 <h2 class="font-headline-md text-headline-md text-on-surface font-bold tracking-tight m-0">${escapeHtml(curso.nome)}</h2>
                                 ${badgeStatusCurso}
-                                <span class="px-2 py-0.5 rounded-md bg-surface-elevated ${cor.text} font-label-sm text-label-sm font-semibold">${curso.carga_horaria ? escapeHtml(curso.carga_horaria) + ' Horas' : 'Carga N/I'}</span>
+                                <span class="px-2 py-0.5 rounded-md bg-surface-elevated ${cor.text} font-label-sm text-label-sm font-semibold">${escapeHtml(formatarCargaHoraria(curso.carga_horaria))}</span>
                                 <span class="px-2 py-0.5 rounded-md bg-primary-container text-on-primary-container font-label-sm text-label-sm">Certificação CCP/PMIG</span>
                             </div>
                             <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 mb-0">${turmasDoCurso.length} Turma${turmasDoCurso.length !== 1 ? 's' : ''} exibida${turmasDoCurso.length !== 1 ? 's' : ''}</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-2 flex-wrap self-end md:self-auto">
-                        ${qtdEspera > 0 ? `
-                        <button onclick="abrirModalListaEsperaCurso('${escapeJsParam(curso.nome)}')" class="group flex items-center gap-1.5 px-space-sm py-1 rounded-lg bg-status-warning/15 hover:bg-status-warning/25 text-status-warning transition-colors text-label-sm font-label-sm cursor-pointer" title="Ver e Imprimir Fila de Espera" type="button">
-                            <span class="material-symbols-outlined text-[16px]">hourglass_top</span>
-                            <span>Fila: <strong>${qtdEspera} aguardando</strong></span>
-                            <span class="material-symbols-outlined text-[14px] opacity-70 group-hover:opacity-100">print</span>
-                        </button>` : ''}
-                        ${qtdDesistentes > 0 ? `
-                        <button onclick="abrirModalDesistentesCurso('${escapeJsParam(curso.nome)}')" class="group flex items-center gap-1.5 px-space-sm py-1 rounded-lg bg-surface-elevated hover:bg-surface-bright text-on-surface-variant transition-colors text-label-sm font-label-sm cursor-pointer" title="Ver e Imprimir Relatório de Desistências" type="button">
-                            <span class="material-symbols-outlined text-[16px] text-status-danger">person_remove</span>
-                            <span>Desistentes: <strong>${qtdDesistentes}</strong></span>
-                            <span class="material-symbols-outlined text-[14px] opacity-70 group-hover:opacity-100">print</span>
-                        </button>` : ''}
-                        <div class="admin-only inline-role h-5 w-px bg-surface-container"></div>
                         <button onclick="prepararEdicaoCurso('${escapeJsParam(curso.id)}')" class="admin-only inline-role w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-elevated text-on-surface-variant hover:text-on-surface items-center justify-center transition-colors cursor-pointer" title="Editar Curso" type="button">
                             <span class="material-symbols-outlined text-[18px]">edit</span>
                         </button>
@@ -2477,6 +2541,8 @@
                 htmlFinal += '<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-space-md">';
                 turmasDoCurso.forEach(turma => {
                     const contagemMatriculados = contarMatriculadosTurma(curso.nome, turma.identificador);
+                    const contagemEspera = contarEsperaTurma(curso.nome, turma.identificador);
+                    const contagemDesistentes = contarDesistentesTurma(curso.nome, turma.identificador);
                     const isConcluida = KA.turmaEstaConcluida(turma);
                     const isBloqueada = turma.matriculas_bloqueadas === true;
                     const limite = turma.vagas_limite || 1;
@@ -2507,7 +2573,7 @@
                         statusBadge = '<span class="px-2 py-0.5 rounded text-[11px] font-label-sm bg-status-warning/20 text-status-warning font-semibold uppercase tracking-wider">Turma Lotada</span>';
                         barColorClass = 'bg-status-danger';
                         countColorClass = 'text-status-danger';
-                        footerStatus = `<span class="text-xs text-status-warning flex items-center gap-1 font-medium"><span class="material-symbols-outlined text-[12px]">schedule</span> ${qtdEspera} na fila do curso</span>`;
+                        footerStatus = `<span class="text-xs text-status-warning flex items-center gap-1 font-medium"><span class="material-symbols-outlined text-[12px]">schedule</span> ${contagemEspera} na fila de espera</span>`;
                     } else if (KA.turmaComPrazoEncerrado(turma)) {
                         footerStatus = `<span class="text-xs text-status-warning flex items-center gap-1 font-medium"><span class="material-symbols-outlined text-[12px]">event_busy</span> Ativa · Prazo encerrado</span>`;
                     }
@@ -2516,6 +2582,13 @@
                     const periodoStr = (turma.data_inicio && turma.data_fim)
                         ? `${turma.data_inicio.split('-').reverse().join('/')} a ${turma.data_fim.split('-').reverse().join('/')}`
                         : 'Período não informado';
+
+                    const badgesTurmaExtras = (contagemEspera > 0 || contagemDesistentes > 0)
+                        ? `<div class="flex items-center gap-1.5 flex-wrap mt-1">
+                            ${contagemEspera > 0 ? `<button type="button" onclick="event.stopPropagation(); abrirDetalhesTurma('${escapeJsParam(turma.id)}', false, 'fila')" class="px-2 py-0.5 rounded bg-status-warning/15 hover:bg-status-warning/25 text-status-warning text-[11px] font-label-sm font-semibold inline-flex items-center gap-1 cursor-pointer" title="Ver Lista de Espera desta turma"><span class="material-symbols-outlined text-[13px]">hourglass_top</span><span>Espera: ${contagemEspera}</span></button>` : ''}
+                            ${contagemDesistentes > 0 ? `<button type="button" onclick="event.stopPropagation(); abrirDetalhesTurma('${escapeJsParam(turma.id)}', false, 'desistentes')" class="px-2 py-0.5 rounded bg-status-danger/15 hover:bg-status-danger/25 text-status-danger text-[11px] font-label-sm font-semibold inline-flex items-center gap-1 cursor-pointer" title="Ver Desistentes desta turma"><span class="material-symbols-outlined text-[13px]">person_remove</span><span>Desistentes: ${contagemDesistentes}</span></button>` : ''}
+                           </div>`
+                        : '';
 
                     htmlFinal += `
                     <div onclick="abrirDetalhesTurma('${escapeJsParam(turma.id)}')" class="bg-surface-container-low ${(isBloqueada || isConcluida) ? 'opacity-85' : ''} rounded-xl p-space-md flex flex-col justify-between gap-space-md hover:bg-surface-container transition-all group cursor-pointer border border-transparent hover:border-border-interactive">
@@ -2532,6 +2605,7 @@
                                 <span class="material-symbols-outlined text-[16px] text-outline">badge</span>
                                 <span class="font-body-sm text-body-sm text-on-surface truncate">${escapeHtml(turma.instrutor || 'Instrutor não definido')}</span>
                             </div>
+                            ${badgesTurmaExtras}
                         </div>
                         <div class="flex flex-col gap-2">
                             <div class="flex justify-between items-center text-label-sm font-label-sm">
@@ -2572,25 +2646,25 @@
             titulares: {
                 btn: document.getElementById('tab-titulares'),
                 box: document.getElementById('conteudo-titulares'),
-                contexto: 'Alunos vinculados à turma',
+                contexto: 'Alunos matriculados nesta turma',
                 printLabel: 'Imprimir Diário do Mês'
             },
             aprovados: {
                 btn: document.getElementById('tab-aprovados'),
                 box: document.getElementById('conteudo-aprovados'),
-                contexto: 'Aprovados / concluintes da turma',
+                contexto: 'Aprovados / concluintes desta turma',
                 printLabel: 'Imprimir Lista de Aprovados'
             },
             fila: {
                 btn: document.getElementById('tab-fila'),
                 box: document.getElementById('conteudo-fila'),
-                contexto: 'Fila de espera do curso',
+                contexto: 'Lista de espera (aguardando) desta turma',
                 printLabel: 'Imprimir Lista de Espera'
             },
             desistentes: {
                 btn: document.getElementById('tab-desistentes'),
                 box: document.getElementById('conteudo-desistentes'),
-                contexto: 'Desistentes / inativos do curso',
+                contexto: 'Desistentes desta turma',
                 printLabel: 'Imprimir Desistentes'
             }
         };
@@ -2629,15 +2703,15 @@
         if (abaDrawerAtiva === 'aprovados') {
             imprimirListaAprovadosTurma(turma.id);
         } else if (abaDrawerAtiva === 'fila') {
-            imprimirListaEspera(currentGerenciamentoCurso || turma.curso_nome);
+            imprimirListaEspera(currentGerenciamentoCurso || turma.curso_nome, currentGerenciamentoIdentificador || turma.identificador);
         } else if (abaDrawerAtiva === 'desistentes') {
-            imprimirListaDesistentes(currentGerenciamentoCurso || turma.curso_nome);
+            imprimirListaDesistentes(currentGerenciamentoCurso || turma.curso_nome, currentGerenciamentoIdentificador || turma.identificador);
         } else {
             imprimirDiario(currentGerenciamentoCurso || turma.curso_nome, turma.identificador, turma.instrutor, turma.turno, turma.dia_semana);
         }
     }
 
-    function abrirDetalhesTurma(idTurma, isRefresh = false) {
+    function abrirDetalhesTurma(idTurma, isRefresh = false, abaInicial = null) {
         const KA = window.KitsuneAcademico;
         const turma = turmasMemoria.find(t => String(t.id) === String(idTurma)) ||
             turmasInativasModalCache.find(t => String(t.id) === String(idTurma));
@@ -2654,7 +2728,7 @@
         if (!isRefresh) {
             document.getElementById('drawer-turma').classList.remove('translate-x-full');
             document.getElementById('drawer-backdrop').classList.remove('hidden');
-            trocarAbaDrawer('titulares');
+            trocarAbaDrawer(abaInicial || 'titulares');
         }
 
         const nomeCurtoTurma = formatarCodigoTurmaExibicao(turma.identificador.split(' (')[0]) || turma.identificador.split(' (')[0];
@@ -2724,8 +2798,8 @@
 
         gerenciarAlunosTurmaMemoria(curso.nome, turma.identificador);
         gerenciarListaAprovadosMemoria(turma);
-        gerenciarListaEsperaMemoria(curso.nome);
-        gerenciarListaDesistentesMemoria(curso.nome);
+        gerenciarListaEsperaMemoria(curso.nome, turma.identificador);
+        gerenciarListaDesistentesMemoria(curso.nome, turma.identificador);
         trocarAbaDrawer(abaDrawerAtiva);
     }
 
@@ -2733,10 +2807,10 @@
         const tbody = document.getElementById('tbody-alunos-matriculados');
         const alunosDaTurma = alunosMemoria.filter(a => {
             if (a.cursos) {
-                const matchCursos = a.cursos.split('|').map(c => c.trim()).filter(Boolean).some(c => vinculoCorrespondeTurmaCursos(c, cursoNome, identificadorTurma, false));
+                const matchCursos = obterTokensAluno(a).some(c => vinculoCorrespondeTurmaCursos(c, cursoNome, identificadorTurma, true));
                 if (matchCursos) return true;
             }
-            if (!a.cursos && a.turma_id && idTurmaAberta && String(a.turma_id) === String(idTurmaAberta)) {
+            if (!a.cursos && a.turma_id && idTurmaAberta && String(a.turma_id) === String(idTurmaAberta) && !alunoInativoGlobalCursos(a)) {
                 return true;
             }
             return false;
@@ -2746,7 +2820,7 @@
         tbody.innerHTML = '';
 
         if (alunosDaTurma.length === 0) {
-            tbody.innerHTML = '<div class="p-6 text-center text-on-surface-variant bg-surface-container-low rounded-lg">Nenhum aluno vinculado a esta turma.</div>';
+            tbody.innerHTML = '<div class="p-6 text-center text-on-surface-variant bg-surface-container-low rounded-lg">Nenhum aluno matriculado nesta turma.</div>';
             return;
         }
 
@@ -2756,25 +2830,20 @@
         const turmasList = obterListaTurmasCompletaCursos(turmaAtual);
 
         alunosDaTurma.forEach((aluno, idx) => {
-            const cursosArray = aluno.cursos ? aluno.cursos.split('|').map(c => c.trim()).filter(Boolean) : [];
-            const entradaMatch = cursosArray.find(c => vinculoCorrespondeTurmaCursos(c, cursoNome, identificadorTurma, false)) || '';
             const vinculoParsed = turmaAtual ? encontrarVinculoAlunoNaTurma(aluno, turmaAtual, turmasList) : null;
-            const isInativo = /\(INATIVO\)|DESISTENTE|EVADIDO|CANCELADO/i.test(entradaMatch) || Boolean(vinculoParsed && vinculoParsed.inativo) || alunoInativoGlobalCursos(aluno);
-            const isAprovadoAdmin = !isInativo && Boolean(vinculoParsed && vinculoParsed.aprovadoAdmin);
-            const isConcluidoTurma = !isInativo && !isAprovadoAdmin && Boolean(vinculoParsed && (vinculoParsed.concluido || statusEquivaleAprovadoConcluido(vinculoParsed.status)));
-            const badgeInativo = isInativo
-                ? '<span class="px-2 py-0.5 rounded text-[10px] font-label-sm bg-status-danger/20 text-status-danger font-semibold uppercase">Desistente</span>'
-                : (isAprovadoAdmin
-                    ? '<span class="px-2 py-0.5 rounded text-[10px] font-label-sm bg-tertiary/20 text-tertiary font-semibold uppercase">Aprovado (Admin)</span>'
-                    : (isConcluidoTurma
-                        ? '<span class="px-2 py-0.5 rounded text-[10px] font-label-sm badge-turma-concluida font-semibold uppercase">Concluído</span>'
-                        : '<span class="px-2 py-0.5 rounded text-[10px] font-label-sm bg-tertiary/15 text-tertiary font-semibold uppercase">Ativo</span>'));
+            const isAprovadoAdmin = Boolean(vinculoParsed && vinculoParsed.aprovadoAdmin);
+            const isConcluidoTurma = !isAprovadoAdmin && Boolean(vinculoParsed && (vinculoParsed.concluido || statusEquivaleAprovadoConcluido(vinculoParsed.status)));
+            const badgeStatus = isAprovadoAdmin
+                ? '<span class="px-2 py-0.5 rounded text-[10px] font-label-sm bg-tertiary/20 text-tertiary font-semibold uppercase">Aprovado (Admin)</span>'
+                : (isConcluidoTurma
+                    ? '<span class="px-2 py-0.5 rounded text-[10px] font-label-sm badge-turma-concluida font-semibold uppercase">Concluído</span>'
+                    : '<span class="px-2 py-0.5 rounded text-[10px] font-label-sm bg-tertiary/15 text-tertiary font-semibold uppercase">Matriculado</span>');
 
             const iniciais = (aluno.nome || 'AL').trim().split(/\s+/).slice(0, 2).map(p => p[0] || '').join('').toUpperCase();
 
             const acaoHtml = temPermissaoMutacao
-                ? `<button onclick="alternarStatusAlunoTurma('${escapeJsParam(aluno.cpf)}', ${isInativo})" class="px-2.5 py-1 rounded bg-surface-elevated hover:bg-surface-bright text-on-surface text-xs font-label-sm transition-colors cursor-pointer" type="button">${isInativo ? 'Ativar' : 'Inativar'}</button>
-                   <button onclick="desvincularAlunoTurma('${escapeJsParam(aluno.cpf)}')" class="w-7 h-7 rounded hover:bg-error-container hover:text-on-error-container text-on-surface-variant flex items-center justify-center transition-colors cursor-pointer" title="Desvincular Aluno" type="button"><span class="material-symbols-outlined text-[16px]">person_remove</span></button>`
+                ? `<button onclick="alternarStatusAlunoTurma('${escapeJsParam(aluno.cpf)}', false)" class="px-2.5 py-1 rounded bg-surface-elevated hover:bg-status-danger/20 text-on-surface hover:text-status-danger text-xs font-label-sm transition-colors cursor-pointer" type="button" title="Mover para Desistentes desta turma">Desistente</button>
+                   <button onclick="desvincularAlunoTurma('${escapeJsParam(aluno.cpf)}', 'matriculado')" class="w-7 h-7 rounded hover:bg-error-container hover:text-on-error-container text-on-surface-variant flex items-center justify-center transition-colors cursor-pointer" title="Desvincular Aluno desta turma" type="button"><span class="material-symbols-outlined text-[16px]">person_remove</span></button>`
                 : '<span class="text-on-surface-variant text-xs">Apenas Leitura</span>';
 
             tbody.innerHTML += `
@@ -2788,7 +2857,7 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                    ${badgeInativo}
+                    ${badgeStatus}
                     ${acaoHtml}
                 </div>
             </div>`;
@@ -2834,34 +2903,31 @@
         }).join('');
     }
 
-    function gerenciarListaEsperaMemoria(cursoNome) {
+    function gerenciarListaEsperaMemoria(cursoNome, identificadorTurma) {
         const tbody = document.getElementById('tbody-lista-espera');
-        const stringEspera = `${cursoNome} [Pendente/Lista de Espera]`;
-        const alunosNaEspera = alunosMemoria.filter(a => a.cursos && a.cursos.includes(stringEspera));
+        const identAlvo = identificadorTurma || currentGerenciamentoIdentificador;
+        const alunosNaEspera = obterEsperaDaTurma(cursoNome, identAlvo);
 
         document.getElementById('badge-total-fila').innerText = alunosNaEspera.length;
 
         if (alunosNaEspera.length === 0) {
-            tbody.innerHTML = '<div class="p-6 text-center text-on-surface-variant bg-surface-container-low rounded-lg">A lista de espera para este curso está vazia.</div>';
+            tbody.innerHTML = '<div class="p-6 text-center text-on-surface-variant bg-surface-container-low rounded-lg">A lista de espera (aguardando) para esta turma está vazia.</div>';
             return;
         }
 
-        alunosNaEspera.sort((a, b) => parseDataCadastro(a.data_cadastro) - parseDataCadastro(b.data_cadastro));
-
-        const turmasDoCurso = turmasMemoria.filter(t =>
-            window.KitsuneAcademico.normalizarTexto(t.curso_nome) === window.KitsuneAcademico.normalizarTexto(cursoNome) &&
-            window.KitsuneAcademico.turmaEstaEmAndamento(t)
-        );
-        let opcoesTurma = '<option value="">Selecione a Turma...</option>';
-        turmasDoCurso.forEach(t => {
-            const statusText = t.matriculas_bloqueadas ? ' (Matrículas Bloqueadas)' : '';
-            const selected = t.identificador === currentGerenciamentoIdentificador ? 'selected' : '';
-            opcoesTurma += `<option value="${escapeHtml(t.identificador)}" ${selected}>${escapeHtml(formatarIdentificadorTurmaExibicao(t.identificador))}${statusText}</option>`;
-        });
-
+        const temPermissaoMutacao = (nivelAcessoUsuario === 'Admin' || nivelAcessoUsuario === 'Operacional' || nivelAcessoUsuario === 'Diretora');
         tbody.innerHTML = '';
         alunosNaEspera.forEach((aluno, idx) => {
-            const idSelect = `turma-destino-${aluno.cpf.replace(/\D/g, '')}`;
+            const acaoHtml = temPermissaoMutacao
+                ? `<div class="operacional-only flex-role items-center gap-1.5 shrink-0">
+                    <button onclick="promoverAlunoEspera('${escapeJsParam(aluno.cpf)}', '${escapeJsParam(cursoNome)}', '${escapeJsParam(identAlvo)}')" class="px-2.5 py-1 bg-tertiary hover:bg-tertiary-fixed text-on-tertiary font-label-sm text-label-sm font-bold rounded-lg transition-colors flex items-center gap-1 shadow-sm cursor-pointer" type="button" title="Matricular aluno nesta turma">
+                        <span class="material-symbols-outlined text-[14px]">upgrade</span>
+                        <span>Matricular</span>
+                    </button>
+                    <button onclick="desvincularAlunoTurma('${escapeJsParam(aluno.cpf)}', 'espera')" class="w-7 h-7 rounded hover:bg-error-container hover:text-on-error-container text-on-surface-variant flex items-center justify-center transition-colors cursor-pointer" title="Remover da lista de espera desta turma" type="button"><span class="material-symbols-outlined text-[16px]">person_remove</span></button>
+                   </div>`
+                : '';
+
             tbody.innerHTML += `
             <div class="p-space-sm bg-surface-container-low rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm hover:bg-surface-container transition-colors">
                 <div class="flex items-center gap-3 min-w-0">
@@ -2871,94 +2937,106 @@
                         <span class="font-mono text-xs text-on-surface-variant">CPF: ${escapeHtml(aluno.cpf)} · Fone: ${escapeHtml(aluno.telefone || '-')}</span>
                     </div>
                 </div>
-                <div class="operacional-only flex-role items-center gap-2 shrink-0">
-                    <select id="${idSelect}" class="px-2 py-1 bg-surface-container-lowest rounded-lg text-on-surface text-xs focus:outline-none focus:ring-1 focus:ring-[#E86332] max-w-[190px]">${opcoesTurma}</select>
-                    <button onclick="promoverAlunoEspera('${escapeJsParam(aluno.cpf)}', '${escapeJsParam(cursoNome)}')" class="px-2.5 py-1 bg-tertiary hover:bg-tertiary-fixed text-on-tertiary font-label-sm text-label-sm font-bold rounded-lg transition-colors flex items-center gap-1 shadow-sm cursor-pointer" type="button">
-                        <span class="material-symbols-outlined text-[14px]">upgrade</span>
-                        <span>Tornar Titular</span>
-                    </button>
-                </div>
+                ${acaoHtml}
             </div>`;
         });
     }
 
-    function gerenciarListaDesistentesMemoria(cursoNome) {
+    function gerenciarListaDesistentesMemoria(cursoNome, identificadorTurma) {
         const tbody = document.getElementById('tbody-lista-desistentes');
-        const desistentes = obterDesistentesDoCurso(cursoNome);
+        const identAlvo = identificadorTurma || currentGerenciamentoIdentificador;
+        const desistentes = obterDesistentesDaTurma(cursoNome, identAlvo);
 
         document.getElementById('badge-total-desistentes').innerText = desistentes.length;
 
         if (desistentes.length === 0) {
-            tbody.innerHTML = '<div class="p-6 text-center text-on-surface-variant bg-surface-container-low rounded-lg">Nenhum aluno desistente registrado para este curso.</div>';
+            tbody.innerHTML = '<div class="p-6 text-center text-on-surface-variant bg-surface-container-low rounded-lg">Nenhum aluno desistente registrado nesta turma.</div>';
             return;
         }
 
+        const temPermissaoMutacao = (nivelAcessoUsuario === 'Admin' || nivelAcessoUsuario === 'Operacional' || nivelAcessoUsuario === 'Diretora');
         tbody.innerHTML = '';
         desistentes.forEach((d, idx) => {
+            const acaoHtml = temPermissaoMutacao
+                ? `<button onclick="alternarStatusAlunoTurma('${escapeJsParam(d.cpf)}', true)" class="px-2.5 py-1 rounded bg-tertiary/20 hover:bg-tertiary text-tertiary hover:text-on-tertiary text-xs font-label-sm font-semibold transition-colors cursor-pointer" type="button" title="Reativar matrícula nesta turma">Reativar</button>
+                   <button onclick="desvincularAlunoTurma('${escapeJsParam(d.cpf)}', 'desistente')" class="w-7 h-7 rounded hover:bg-error-container hover:text-on-error-container text-on-surface-variant flex items-center justify-center transition-colors cursor-pointer" title="Remover registro desta turma" type="button"><span class="material-symbols-outlined text-[16px]">person_remove</span></button>`
+                : '';
+
             tbody.innerHTML += `
             <div class="p-space-sm bg-surface-container-low rounded-lg flex items-center justify-between gap-space-sm hover:bg-surface-container transition-colors">
                 <div class="flex items-center gap-3 min-w-0">
                     <span class="w-6 text-center font-mono text-label-sm text-status-danger font-bold">${idx + 1}</span>
                     <div class="flex flex-col min-w-0">
                         <span class="font-body-md text-body-md text-on-surface font-medium truncate">${escapeHtml(d.nome)}</span>
-                        <span class="font-mono text-xs text-on-surface-variant">CPF: ${escapeHtml(d.cpf)} · Fone: ${escapeHtml(d.telefone)}</span>
+                        <span class="font-mono text-xs text-on-surface-variant">CPF: ${escapeHtml(d.cpf)} · Fone: ${escapeHtml(d.telefone || '-')}</span>
                     </div>
                 </div>
-                <span class="px-2 py-0.5 rounded text-[10px] font-label-sm bg-status-danger/20 text-status-danger font-semibold uppercase shrink-0">${escapeHtml(d.turma_origem)}</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-label-sm bg-status-danger/20 text-status-danger font-semibold uppercase">Desistente</span>
+                    ${acaoHtml}
+                </div>
             </div>`;
         });
     }
 
-    async function promoverAlunoEspera(cpf, cursoNome) {
+    async function promoverAlunoEspera(cpf, cursoNome, identificadorTurma) {
         if (!verificarPermissaoEscrita()) return;
-        const idLimpo = cpf.replace(/\D/g, '');
-        const select = document.getElementById(`turma-destino-${idLimpo}`) || document.getElementById(`turma-destino-${cpf}`);
-        if (!select) { alert("Elemento de seleção de turma não localizado."); return; }
-        const identificadorTurma = select.value;
-        if (!identificadorTurma) { alert("Selecione a turma de destino para este aluno."); return; }
+        const identAlvo = identificadorTurma || currentGerenciamentoIdentificador;
+        if (!identAlvo) { alert("Turma alvo não identificada."); return; }
 
-        const turmaSelec = turmasMemoria.find(t => t.curso_nome === cursoNome && t.identificador === identificadorTurma);
+        const KA = window.KitsuneAcademico;
+        const turmaSelec = turmasMemoria.find(t =>
+            KA.normalizarTexto(t.curso_nome) === KA.normalizarTexto(cursoNome) &&
+            normalizarIdentificadorTurmaComparacao(t.identificador) === normalizarIdentificadorTurmaComparacao(identAlvo)
+        );
         if (turmaSelec && turmaSelec.matriculas_bloqueadas) {
-            if (!confirm("Atenção: A turma de destino selecionada encontra-se com matrículas bloqueadas. Confirma a promoção forçada do aluno para titular?")) return;
+            if (!confirm("Atenção: A turma selecionada encontra-se com matrículas bloqueadas. Confirma a promoção forçada do aluno para matriculado?")) return;
+        } else if (turmaSelec) {
+            const matAtuais = contarMatriculadosTurma(turmaSelec.curso_nome, turmaSelec.identificador);
+            if (matAtuais >= (turmaSelec.vagas_limite || 0)) {
+                if (!confirm(`Esta turma já atingiu ${matAtuais}/${turmaSelec.vagas_limite} vagas. Confirma a matrícula deste aluno da lista de espera?`)) return;
+            }
         }
 
-        const stringEspera = `${cursoNome} [Pendente/Lista de Espera]`;
-        const stringTurma = `${cursoNome} [${identificadorTurma}]`;
-
+        const stringTurma = montarTokenTurma(cursoNome, turmaSelec ? turmaSelec.identificador : identAlvo, 'matriculado');
         const aluno = alunosMemoria.find(a => a.cpf === cpf);
         if (!aluno) return alert("Erro ao localizar cadastro do aluno na memória.");
 
-        let cursosArray = aluno.cursos ? aluno.cursos.split('|').map(c => c.trim()).filter(Boolean) : [];
-        cursosArray = cursosArray.map(c => {
-            const p = window.KitsuneAcademico.parseVinculosAluno(c)[0];
-            return (p && p.espera && p.cursoNorm === window.KitsuneAcademico.normalizarTexto(cursoNome)) ? stringTurma : c;
+        const cursosArray = obterTokensAluno(aluno).map(tok => {
+            const p = parseTokenStatusTurma(tok);
+            return (p.isEspera && tokenPertenceATurma(p, cursoNome, identAlvo)) ? stringTurma : tok;
         });
         const novosCursos = cursosArray.join(' | ');
 
         const { error: updError } = await supa.from('alunos_ccp').update({ cursos: novosCursos }).eq('cpf', cpf);
         if (updError) { alert("Erro ao promover aluno: " + updError.message); return; }
 
-        alert("Aluno promovido a titular com sucesso.");
+        alert("Aluno promovido para matriculado nesta turma com sucesso.");
         await carregarDashboard();
     }
 
     async function alternarStatusAlunoTurma(cpf, isInativo) {
         if (!verificarPermissaoEscrita()) return;
-        const acaoMsg = isInativo ? "reativar" : "inativar (marcar como desistente)";
-        if (!confirm(`Confirma que deseja ${acaoMsg} o vínculo deste aluno com a turma?`)) return;
+        const acaoMsg = isInativo ? "reativar a matrícula" : "marcar como desistente";
+        if (!confirm(`Confirma que deseja ${acaoMsg} deste aluno nesta turma?`)) return;
 
         const aluno = alunosMemoria.find(a => a.cpf === cpf);
         if (!aluno) return alert("Erro ao localizar cadastro.");
 
-        const stringTurmaBase = `${currentGerenciamentoCurso} [${currentGerenciamentoIdentificador}]`;
-        const stringTurmaInativa = `${stringTurmaBase} (INATIVO)`;
+        const tokenMatriculado = montarTokenTurma(currentGerenciamentoCurso, currentGerenciamentoIdentificador, 'matriculado');
+        const tokenDesistente = montarTokenTurma(currentGerenciamentoCurso, currentGerenciamentoIdentificador, 'desistente');
 
-        let cursosArray = aluno.cursos ? aluno.cursos.split('|').map(c => c.trim()).filter(Boolean) : [];
-        if (isInativo) {
-            cursosArray = cursosArray.map(c => vinculoCorrespondeTurmaCursos(c, currentGerenciamentoCurso, currentGerenciamentoIdentificador, false) ? stringTurmaBase : c);
-        } else {
-            cursosArray = cursosArray.map(c => vinculoCorrespondeTurmaCursos(c, currentGerenciamentoCurso, currentGerenciamentoIdentificador, false) ? stringTurmaInativa : c);
-        }
+        let cursosArray = obterTokensAluno(aluno);
+        cursosArray = cursosArray.map(tok => {
+            const p = parseTokenStatusTurma(tok);
+            if (p.isEspera || !tokenPertenceATurma(p, currentGerenciamentoCurso, currentGerenciamentoIdentificador)) {
+                return tok;
+            }
+            if (isInativo) {
+                return p.isDesistente ? tokenMatriculado : tok;
+            }
+            return p.isAtivo ? tokenDesistente : tok;
+        });
         const novosCursos = cursosArray.join(' | ');
 
         const { error: updError } = await supa.from('alunos_ccp').update({ cursos: novosCursos }).eq('cpf', cpf);
@@ -2967,8 +3045,11 @@
         await carregarDashboard();
     }
 
-    async function vincularAlunoTurma() {
+    async function vincularAlunoTurma(forcarEspera = false) {
         if (!verificarPermissaoEscrita()) return;
+        if (!currentGerenciamentoCurso || !currentGerenciamentoIdentificador) {
+            return alert("Nenhuma turma selecionada.");
+        }
         const inputVal = document.getElementById('input-vinculo-aluno').value.trim();
         if (!inputVal) return alert("Selecione ou digite o nome/CPF do aluno.");
 
@@ -2990,10 +3071,10 @@
         const { data: alunoFetch, error } = await supa.from('alunos_ccp').select('cpf, nome, cursos').eq('cpf', cpfBusca).single();
         if (error || !alunoFetch) return alert("Aluno não localizado no banco de dados da nuvem.");
 
-        let stringTurma = `${currentGerenciamentoCurso} [${currentGerenciamentoIdentificador}]`;
-
+        let tipoVinculo = forcarEspera ? 'espera' : 'matriculado';
         const turmaSelec = turmasMemoria.find(t => t.curso_nome === currentGerenciamentoCurso && t.identificador === currentGerenciamentoIdentificador);
-        if (turmaSelec) {
+
+        if (!forcarEspera && turmaSelec) {
             if (window.KitsuneAcademico.turmaEstaConcluida(turmaSelec)) {
                 if (!confirm("Atenção: esta turma está com status 'Concluída'. Deseja realmente vincular este aluno ao registro histórico? O status da turma permanecerá 'Concluída'.")) {
                     return;
@@ -3017,22 +3098,26 @@
             }
 
             if (countVagas >= turmaSelec.vagas_limite) {
-                const msgEspera = `A turma atingiu a capacidade máxima de ${turmaSelec.vagas_limite} vagas.\n\nEstá de acordo em inserir o aluno na Lista de Espera?`;
+                const msgEspera = `A turma atingiu a capacidade máxima de ${turmaSelec.vagas_limite} vagas.\n\nDeseja inserir o aluno na Lista de Espera desta turma?`;
                 if (confirm(msgEspera)) {
-                    stringTurma = `${currentGerenciamentoCurso} [Pendente/Lista de Espera]`;
+                    tipoVinculo = 'espera';
                 } else {
                     return;
                 }
             }
         }
 
-        let cursosArray = alunoFetch.cursos ? alunoFetch.cursos.split('|').map(c => c.trim()).filter(Boolean) : [];
-        if (cursosArray.includes(stringTurma) || cursosArray.includes(`${stringTurma} (INATIVO)`) || cursosArray.some(c => vinculoCorrespondeTurmaCursos(c, currentGerenciamentoCurso, currentGerenciamentoIdentificador, false))) {
-            return alert("O aluno " + alunoFetch.nome + " já possui vínculo com esta turma ou status.");
+        const stringTurma = montarTokenTurma(currentGerenciamentoCurso, currentGerenciamentoIdentificador, tipoVinculo);
+        const cursosArray = obterTokensAluno(alunoFetch);
+        const jaPossuiNaTurma = cursosArray.some(tok => {
+            const p = parseTokenStatusTurma(tok);
+            return tokenPertenceATurma(p, currentGerenciamentoCurso, currentGerenciamentoIdentificador);
+        });
+        if (jaPossuiNaTurma) {
+            return alert("O aluno " + alunoFetch.nome + " já possui vínculo (Matriculado, Lista de Espera ou Desistente) nesta turma.");
         }
 
-        let cursosAtuais = alunoFetch.cursos ? alunoFetch.cursos.trim() : "";
-        cursosAtuais = (cursosAtuais === "") ? stringTurma : `${cursosAtuais} | ${stringTurma}`;
+        const cursosAtuais = cursosArray.length === 0 ? stringTurma : `${cursosArray.join(' | ')} | ${stringTurma}`;
 
         const { error: updError } = await supa.from('alunos_ccp').update({ cursos: cursosAtuais }).eq('cpf', alunoFetch.cpf);
         if (updError) return alert("Falha na vinculação no Supabase: " + updError.message);
@@ -3041,18 +3126,28 @@
         await carregarDashboard();
     }
 
-    async function desvincularAlunoTurma(cpf) {
+    async function desvincularAlunoTurma(cpf, modo = 'qualquer') {
         if (!verificarPermissaoEscrita()) return;
-        if (!confirm("Deseja remover este aluno desta turma?")) return;
+        const msg = modo === 'espera'
+            ? "Deseja remover este aluno da Lista de Espera desta turma?"
+            : (modo === 'desistente'
+                ? "Deseja remover o registro de desistência deste aluno nesta turma?"
+                : "Deseja remover este aluno desta turma?");
+        if (!confirm(msg)) return;
 
         const aluno = alunosMemoria.find(a => a.cpf === cpf);
         if (!aluno) return alert("Erro ao localizar cadastro.");
 
-        const stringTurmaBase = `${currentGerenciamentoCurso} [${currentGerenciamentoIdentificador}]`;
-        const stringTurmaInativa = `${stringTurmaBase} (INATIVO)`;
-        let cursosArray = aluno.cursos ? aluno.cursos.split('|').map(c => c.trim()).filter(Boolean) : [];
-
-        cursosArray = cursosArray.filter(c => !vinculoCorrespondeTurmaCursos(c, currentGerenciamentoCurso, currentGerenciamentoIdentificador, false));
+        const cursosArray = obterTokensAluno(aluno).filter(tok => {
+            const p = parseTokenStatusTurma(tok);
+            if (!tokenPertenceATurma(p, currentGerenciamentoCurso, currentGerenciamentoIdentificador)) {
+                return true;
+            }
+            if (modo === 'espera') return !p.isEspera;
+            if (modo === 'desistente') return !p.isDesistente;
+            if (modo === 'matriculado') return !p.isAtivo;
+            return false;
+        });
         const novosCursos = cursosArray.join(' | ');
 
         const { error: updError } = await supa.from('alunos_ccp').update({ cursos: novosCursos }).eq('cpf', cpf);
@@ -3102,22 +3197,17 @@
     }
 
     // --- IMPRESSÕES ORIGINAIS MANTIDAS RIGOROSAMENTE INTACTAS ---
-    function imprimirListaEspera(cursoNome) {
-        const stringEspera = `${cursoNome} [Pendente/Lista de Espera]`;
-
-        const alunosNaEspera = alunosMemoria.filter(a => {
-            if (!a.cursos) return false;
-            return window.KitsuneAcademico.parseVinculosAluno(a).some(
-                v => v.espera && v.cursoNorm === window.KitsuneAcademico.normalizarTexto(cursoNome)
-            );
-        });
+    function imprimirListaEspera(cursoNome, identificadorTurma) {
+        const identAlvo = identificadorTurma || currentGerenciamentoIdentificador;
+        const alunosNaEspera = obterEsperaDaTurma(cursoNome, identAlvo);
 
         if (alunosNaEspera.length === 0) {
-            alert("A lista de espera para este curso está vazia.");
+            alert("A lista de espera para esta turma está vazia.");
             return;
         }
 
-        alunosNaEspera.sort((a, b) => parseDataCadastro(a.data_cadastro) - parseDataCadastro(b.data_cadastro));
+        const turmaLabel = formatarIdentificadorTurmaExibicao(identAlvo) || identAlvo || '';
+        const tituloHeader = turmaLabel ? `${cursoNome} — ${turmaLabel}` : cursoNome;
 
         const printWindow = window.open('', '_blank');
         if (!printWindow) {
@@ -3148,7 +3238,7 @@
         <html lang="pt-BR">
         <head>
             <meta charset="UTF-8">
-            <title>Lista de Espera - ${escapeHtml(cursoNome)}</title>
+            <title>Lista de Espera - ${escapeHtml(tituloHeader)}</title>
             <style>
                 body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 20px; color: #333; }
                 table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 10pt; }
@@ -3158,7 +3248,7 @@
             </style>
         </head>
         <body>
-            <h3 style="text-align: center; margin-bottom: 20px; font-weight: bold;">📋 LISTA DE ESPERA - ${escapeHtml(cursoNome)}</h3>
+            <h3 style="text-align: center; margin-bottom: 20px; font-weight: bold;">📋 LISTA DE ESPERA - ${escapeHtml(tituloHeader)}</h3>
             <table>
                 <thead>
                     <tr>
@@ -3180,13 +3270,17 @@
         printWindow.document.close();
     }
 
-    function imprimirListaDesistentes(cursoNome) {
-        const desistentes = obterDesistentesDoCurso(cursoNome);
+    function imprimirListaDesistentes(cursoNome, identificadorTurma) {
+        const identAlvo = identificadorTurma || currentGerenciamentoIdentificador;
+        const desistentes = obterDesistentesDaTurma(cursoNome, identAlvo);
 
         if (desistentes.length === 0) {
-            alert("A lista de desistentes para este curso está vazia.");
+            alert("A lista de desistentes para esta turma está vazia.");
             return;
         }
+
+        const turmaLabel = formatarIdentificadorTurmaExibicao(identAlvo) || identAlvo || '-';
+        const tituloHeader = `${cursoNome} — ${turmaLabel}`;
 
         const printWindow = window.open('', '_blank');
         if (!printWindow) {
@@ -3201,8 +3295,8 @@
                     <td style="text-align: center;">${index + 1}</td>
                     <td><strong>${escapeHtml(aluno.nome)}</strong></td>
                     <td>${escapeHtml(aluno.cpf)}</td>
-                    <td>${escapeHtml(aluno.telefone)}</td>
-                    <td>${escapeHtml(aluno.turma_origem)}</td>
+                    <td>${escapeHtml(aluno.telefone || '-')}</td>
+                    <td>${escapeHtml(turmaLabel)}</td>
                     <td></td>
                 </tr>
             `;
@@ -3213,7 +3307,7 @@
         <html lang="pt-BR">
         <head>
             <meta charset="UTF-8">
-            <title>Lista de Desistentes - ${escapeHtml(cursoNome)}</title>
+            <title>Lista de Desistentes - ${escapeHtml(tituloHeader)}</title>
             <style>
                 body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 20px; color: #333; }
                 table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 10pt; }
@@ -3223,7 +3317,7 @@
             </style>
         </head>
         <body>
-            <h3 style="text-align: center; margin-bottom: 20px; font-weight: bold;">🚫 LISTA DE DESISTENTES - ${escapeHtml(cursoNome)}</h3>
+            <h3 style="text-align: center; margin-bottom: 20px; font-weight: bold;">🚫 LISTA DE DESISTENTES - ${escapeHtml(tituloHeader)}</h3>
             <table>
                 <thead>
                     <tr>
@@ -3231,7 +3325,7 @@
                         <th style="width: 28%;">Nome do Aluno</th>
                         <th style="width: 15%;">CPF</th>
                         <th style="width: 15%;">Telefone</th>
-                        <th style="width: 20%;">Turma de Origem</th>
+                        <th style="width: 20%;">Turma</th>
                         <th style="width: 18%;">Observações</th>
                     </tr>
                 </thead>
@@ -3447,10 +3541,12 @@
             }
 
             if (aluno && aluno.cursos) {
-                const vincs = KA.parseVinculosAluno(aluno, turmasList);
-                const vEspera = vincs.find(x => x.espera && x.cursoNorm === cursoNormAlvo);
-                if (vEspera) {
-                    esperaCurso.push({ aluno, vinculo: vEspera });
+                const tokEspera = obterTokensAluno(aluno).find(tok => {
+                    const p = parseTokenStatusTurma(tok);
+                    return p.isEspera && tokenPertenceATurma(p, turma.curso_nome, turma.identificador);
+                });
+                if (tokEspera) {
+                    esperaCurso.push({ aluno, vinculo: parseTokenStatusTurma(tokEspera) });
                 }
             }
         });
@@ -3495,7 +3591,7 @@
 
         const pillIgnorados = document.getElementById('aprovar-lote-pill-ignorados');
         if (pillIgnorados) {
-            pillIgnorados.title = `${classificacao.inativosNaTurma.length} inativo(s)/desistente(s) na turma e ${classificacao.esperaCurso.length} na lista de espera do curso`;
+            pillIgnorados.title = `${classificacao.inativosNaTurma.length} inativo(s)/desistente(s) na turma e ${classificacao.esperaCurso.length} na lista de espera desta turma`;
         }
 
         const progressoBox = document.getElementById('aprovar-lote-progresso-box');
@@ -3861,7 +3957,7 @@
         const urlLogo = new URL('../assets/img/image_773d3e.png', window.location.href).href;
         const turmaLabel = formatarIdentificadorTurmaExibicao(turma.identificador) || turma.identificador || '-';
         const turnoDia = `${turma.turno || '-'}${turma.dia_semana ? ' (' + turma.dia_semana + ')' : ''}`;
-        const cargaHoraria = curso.carga_horaria ? `${curso.carga_horaria} horas` : 'Não informada';
+        const cargaHoraria = formatarCargaHoraria(curso.carga_horaria);
         const periodo = (turma.data_inicio && turma.data_fim)
             ? `${turma.data_inicio.split('-').reverse().join('/')} a ${turma.data_fim.split('-').reverse().join('/')}`
             : (turma.data_inicio ? `Início: ${turma.data_inicio.split('-').reverse().join('/')}` : (turma.data_fim ? `Término: ${turma.data_fim.split('-').reverse().join('/')}` : 'Não informado'));
