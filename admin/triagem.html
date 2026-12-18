@@ -2895,7 +2895,7 @@
                   </span>
                   <div>
                     <h2 class="panel-title">Bloco 1 — Análise Documental e Critérios de Desempate</h2>
-                    <div class="panel-subtitle">Etapa eliminatória &bull; Conferência presencial e dados do Item 5.1.3</div>
+                    <div class="panel-subtitle">Etapa eliminatória &bull; Conferência presencial e critérios de desempate (Edital nº 001/2027)</div>
                   </div>
                 </div>
                 <span id="docBlockStatusBadge" class="badge badge-warning">PENDENTE</span>
@@ -2904,18 +2904,10 @@
               <div class="panel-body">
                 <div id="docAlert" class="alert-box hidden" role="alert"></div>
 
-                <div class="form-grid-3">
+                <div class="form-grid-2">
                   <div class="form-group">
                     <label for="docDataNascimento" class="form-label">Data de Nascimento</label>
                     <input id="docDataNascimento" type="date" class="form-control tabular">
-                  </div>
-
-                  <div class="form-group">
-                    <label for="docTempoResidencia" class="form-label">
-                      <span>Tempo de Residência</span>
-                      <span class="form-label-hint">em meses (opcional)</span>
-                    </label>
-                    <input id="docTempoResidencia" type="number" min="0" max="1200" step="1" class="form-control tabular" placeholder="Ex.: 36">
                   </div>
 
                   <div class="form-group">
@@ -3369,23 +3361,13 @@
         <!-- Critérios Socioeconômicos (Opcionais) -->
         <div class="gw-sub-panel">
           <div class="gw-sub-panel-head">
-            <span class="gw-sub-panel-title">Critérios Socioeconômicos</span>
+            <span class="gw-sub-panel-title">Critérios Socioeconômicos (Desempate — Edital nº 001/2027)</span>
             <span class="form-label-hint">Campos opcionais</span>
           </div>
 
-          <div class="form-grid-2" style="margin-bottom:0.9rem;">
-            <div class="form-group" style="margin-bottom:0;">
-              <label for="gwDocTempoResidenciaAnos" class="form-label">Residência em Iguaba (Opcional)</label>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.55rem;">
-                <input id="gwDocTempoResidenciaAnos" type="number" min="0" max="120" step="1" class="form-control tabular" placeholder="Anos (ex.: 28)">
-                <input id="gwDocTempoResidenciaMeses" type="number" min="0" max="11" step="1" class="form-control tabular" placeholder="Meses (0-11)">
-              </div>
-              <small id="gwDocResidenciaPreview" class="tabular" style="display:block;margin-top:0.3rem;font-size:0.78rem;color:var(--text-muted);"></small>
-            </div>
-            <div class="form-group" style="margin-bottom:0;">
-              <label for="gwDocRendaPerCapita" class="form-label">Renda Per Capita em R$ (Opcional)</label>
-              <input id="gwDocRendaPerCapita" type="number" min="0" step="0.01" class="form-control tabular" placeholder="Ex.: 750.00">
-            </div>
+          <div class="form-group">
+            <label for="gwDocRendaPerCapita" class="form-label">Renda Per Capita em R$ (Opcional)</label>
+            <input id="gwDocRendaPerCapita" type="number" min="0" step="0.01" class="form-control tabular" placeholder="Ex.: 750.00">
           </div>
 
           <div class="form-group">
@@ -4151,7 +4133,6 @@
         docBlockStatusBadge: document.getElementById('docBlockStatusBadge'),
         docAlert: document.getElementById('docAlert'),
         docDataNascimento: document.getElementById('docDataNascimento'),
-        docTempoResidencia: document.getElementById('docTempoResidencia'),
         docRendaPerCapita: document.getElementById('docRendaPerCapita'),
         docDesempregado: document.getElementById('docDesempregado'),
         docObservacoes: document.getElementById('docObservacoes'),
@@ -4246,9 +4227,6 @@
         gwDocBtnResidencia: document.getElementById('gwDocBtnResidencia'),
         gwDocBtnEscolaridade: document.getElementById('gwDocBtnEscolaridade'),
         gwDocBtnRenda: document.getElementById('gwDocBtnRenda'),
-        gwDocTempoResidenciaAnos: document.getElementById('gwDocTempoResidenciaAnos'),
-        gwDocTempoResidenciaMeses: document.getElementById('gwDocTempoResidenciaMeses'),
-        gwDocResidenciaPreview: document.getElementById('gwDocResidenciaPreview'),
         gwDocRendaPerCapita: document.getElementById('gwDocRendaPerCapita'),
         gwDocDesempregado: document.getElementById('gwDocDesempregado'),
         gwDocObservacoes: document.getElementById('gwDocObservacoes'),
@@ -4986,9 +4964,6 @@
         applyStatusBadge(els.docBlockStatusBadge, status);
 
         els.docDataNascimento.value = record.data_nascimento ? String(record.data_nascimento).slice(0, 10) : '';
-        els.docTempoResidencia.value = (record.tempo_residencia_meses !== null && record.tempo_residencia_meses !== undefined)
-          ? String(record.tempo_residencia_meses)
-          : '';
         els.docRendaPerCapita.value = (record.renda_per_capita !== null && record.renda_per_capita !== undefined)
           ? String(record.renda_per_capita)
           : '';
@@ -5803,7 +5778,6 @@
 
         const alertEl = els.docAlert;
         const nascEl = els.docDataNascimento;
-        const tempoEl = els.docTempoResidencia;
         const rendaEl = els.docRendaPerCapita;
         const desempEl = els.docDesempregado;
         const obsEl = els.docObservacoes;
@@ -5826,16 +5800,8 @@
           return false;
         }
 
-        const tempoRaw = tempoEl.value.trim();
         const rendaRaw = rendaEl.value.trim();
-        const tempoVal = tempoRaw === '' ? null : Number(tempoRaw);
         const rendaVal = rendaRaw === '' ? null : Number(rendaRaw);
-
-        if (tempoVal !== null && (!Number.isFinite(tempoVal) || tempoVal < 0)) {
-          showAlert(alertEl, 'Informe um tempo de residência válido em meses.', 'error');
-          tempoEl.focus();
-          return false;
-        }
 
         if (rendaVal !== null && (!Number.isFinite(rendaVal) || rendaVal < 0)) {
           showAlert(alertEl, 'Informe uma renda per capita válida.', 'error');
@@ -5845,7 +5811,6 @@
 
         const payload = {
           data_nascimento: nascEl.value || null,
-          tempo_residencia_meses: tempoVal,
           renda_per_capita: rendaVal,
           desempregado: Boolean(desempEl.checked),
           observacoes_documentos: observacoes || null,
@@ -6307,35 +6272,6 @@
         return 'Documentação completa / Sem pendências';
       }
 
-      function formatTempoResidenciaHuman(totalMeses) {
-        if (totalMeses === null || totalMeses === undefined || !Number.isFinite(Number(totalMeses))) return '';
-        const tot = Math.max(0, Math.floor(Number(totalMeses)));
-        const anos = Math.floor(tot / 12);
-        const meses = tot % 12;
-        if (anos > 0 && meses > 0) {
-          return anos + (anos === 1 ? ' ano' : ' anos') + ' e ' + meses + (meses === 1 ? ' mês' : ' meses');
-        }
-        if (anos > 0) return anos + (anos === 1 ? ' ano' : ' anos');
-        return meses + (meses === 1 ? ' mês' : ' meses');
-      }
-
-      function updateGuidedResidenciaPreview() {
-        const anosRaw = els.gwDocTempoResidenciaAnos.value.trim();
-        const mesesRaw = els.gwDocTempoResidenciaMeses.value.trim();
-        if (anosRaw === '' && mesesRaw === '') {
-          els.gwDocResidenciaPreview.textContent = '';
-          return;
-        }
-        const anos = anosRaw === '' ? 0 : Number(anosRaw);
-        const meses = mesesRaw === '' ? 0 : Number(mesesRaw);
-        if (!Number.isFinite(anos) || anos < 0 || !Number.isFinite(meses) || meses < 0) {
-          els.gwDocResidenciaPreview.textContent = 'Valor inválido';
-          return;
-        }
-        const total = Math.floor(anos) * 12 + Math.floor(meses);
-        els.gwDocResidenciaPreview.textContent = 'Equivale a ' + total + (total === 1 ? ' mês' : ' meses') + ' (' + formatTempoResidenciaHuman(total) + ')';
-      }
-
       function goToGuidedStep(stepNum) {
         let target = Math.max(1, Math.min(3, Number(stepNum) || 1));
 
@@ -6781,18 +6717,6 @@
         els.gwS2Meta.textContent = 'CPF: ' + formatCPF(rec.cpf) + (rec.telefone ? (' • Tel: ' + rec.telefone) : '') + (records.length > 1 ? (' • Triagem unificada (' + records.length + ' inscrições)') : '');
         els.gwS2Curso.textContent = formatActiveCoursesLabel(records, false);
 
-        if (rec.tempo_residencia_meses !== null && rec.tempo_residencia_meses !== undefined && Number(rec.tempo_residencia_meses) > 0) {
-          const tot = Math.floor(Number(rec.tempo_residencia_meses));
-          const anos = Math.floor(tot / 12);
-          const meses = tot % 12;
-          els.gwDocTempoResidenciaAnos.value = anos > 0 ? String(anos) : '';
-          els.gwDocTempoResidenciaMeses.value = meses > 0 ? String(meses) : '';
-        } else {
-          els.gwDocTempoResidenciaAnos.value = '';
-          els.gwDocTempoResidenciaMeses.value = '';
-        }
-        updateGuidedResidenciaPreview();
-
         els.gwDocRendaPerCapita.value = (rec.renda_per_capita !== null && rec.renda_per_capita !== undefined)
           ? String(rec.renda_per_capita)
           : '';
@@ -6807,21 +6731,7 @@
         hideAlert(els.gwStep2Alert);
 
         const decision = state.guidedParecer === 'NAO' ? 'PENDENTE' : 'APROVADO';
-        const anosRaw = els.gwDocTempoResidenciaAnos.value.trim();
-        const mesesRaw = els.gwDocTempoResidenciaMeses.value.trim();
         const rendaRaw = els.gwDocRendaPerCapita.value.trim();
-
-        let tempoVal = null;
-        if (anosRaw !== '' || mesesRaw !== '') {
-          const anosNum = anosRaw === '' ? 0 : Number(anosRaw);
-          const mesesNum = mesesRaw === '' ? 0 : Number(mesesRaw);
-          if (!Number.isFinite(anosNum) || anosNum < 0 || !Number.isFinite(mesesNum) || mesesNum < 0) {
-            showAlert(els.gwStep2Alert, 'Informe um tempo de residência válido (números maiores ou iguais a 0) ou deixe em branco.', 'error');
-            els.gwDocTempoResidenciaAnos.focus();
-            return;
-          }
-          tempoVal = Math.floor(anosNum) * 12 + Math.floor(mesesNum);
-        }
 
         const rendaVal = rendaRaw === '' ? null : Number(rendaRaw);
         if (rendaVal !== null && (!Number.isFinite(rendaVal) || rendaVal < 0)) {
@@ -6847,7 +6757,6 @@
         if (extraObs) parts.push(extraObs);
 
         const payload = {
-          tempo_residencia_meses: tempoVal,
           renda_per_capita: rendaVal,
           desempregado: Boolean(els.gwDocDesempregado.checked),
           observacoes_documentos: parts.join(' | ') || null,
@@ -7089,9 +6998,6 @@
         els.gwMultipleWrap.classList.add('hidden');
         els.gwMultipleList.replaceChildren();
 
-        els.gwDocTempoResidenciaAnos.value = '';
-        els.gwDocTempoResidenciaMeses.value = '';
-        els.gwDocResidenciaPreview.textContent = '';
         els.gwDocRendaPerCapita.value = '';
         els.gwDocDesempregado.checked = false;
         els.gwDocObservacoes.value = '';
@@ -7239,11 +7145,6 @@
         const nascVal = isGuided
           ? record.data_nascimento
           : (els.docDataNascimento.value || record.data_nascimento);
-        const tempoValNum = isGuided
-          ? (record.tempo_residencia_meses !== null && record.tempo_residencia_meses !== undefined && Number(record.tempo_residencia_meses) > 0
-              ? Number(record.tempo_residencia_meses)
-              : null)
-          : (els.docTempoResidencia.value.trim() !== '' ? Number(els.docTempoResidencia.value.trim()) : null);
         const rendaVal = isGuided
           ? (record.renda_per_capita !== null && record.renda_per_capita !== undefined ? String(record.renda_per_capita) : '')
           : els.docRendaPerCapita.value.trim();
@@ -7273,14 +7174,11 @@
           : formatDateTimeBR(new Date().toISOString());
 
         const criteriosParts = [];
-        if (tempoValNum !== null && Number.isFinite(tempoValNum) && tempoValNum > 0) {
-          criteriosParts.push('Residência: ' + formatTempoResidenciaHuman(tempoValNum));
-        }
+        criteriosParts.push('Desempregado(a): ' + (isDesemp ? 'Sim' : 'Não'));
         if (rendaVal !== '') {
           const rNum = Number(rendaVal);
           criteriosParts.push('Renda per capita: R$ ' + (Number.isFinite(rNum) ? rNum.toFixed(2).replace('.', ',') : rendaVal));
         }
-        criteriosParts.push('Desempregado(a): ' + (isDesemp ? 'Sim' : 'Não'));
         els.compDocCriterios.textContent = criteriosParts.join(' • ');
 
         const pendingComp = parsePendingDocsFromRecord(record);
@@ -7453,8 +7351,6 @@
             toggleGuidedDoc(btn.getAttribute('data-doc-key'));
           });
         });
-        els.gwDocTempoResidenciaAnos.addEventListener('input', updateGuidedResidenciaPreview);
-        els.gwDocTempoResidenciaMeses.addEventListener('input', updateGuidedResidenciaPreview);
 
         els.gwPrintFormEscolaridadeBtn.addEventListener('click', function () { handlePrintOfficialForm('escolaridade'); });
         els.gwPrintFormEnderecoBtn.addEventListener('click', function () { handlePrintOfficialForm('endereco'); });

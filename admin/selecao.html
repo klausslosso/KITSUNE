@@ -1553,6 +1553,48 @@
       white-space: nowrap;
     }
 
+    .criterio-tag--highlight {
+      background: var(--accent-soft);
+      border-color: var(--border-strong);
+      color: var(--accent);
+    }
+
+    .classif-criteria-legend {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .classif-criteria-legend__title {
+      margin: 0 0 0.45rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .classif-criteria-legend__lead {
+      margin: 0 0 0.45rem;
+      color: var(--text-secondary);
+    }
+
+    .classif-criteria-legend__list {
+      margin: 0;
+      padding-left: 1.25rem;
+      display: grid;
+      gap: 0.22rem;
+      color: var(--text-muted);
+      list-style-type: lower-alpha;
+    }
+
+    .classif-criteria-legend__list strong {
+      color: var(--text-secondary);
+    }
+
     .badge-reserva {
       background: rgba(148, 163, 184, 0.16);
       color: var(--text-secondary);
@@ -2762,13 +2804,13 @@
         <section id="inscricoesListContainer" aria-label="Lista de inscrições"></section>
       </div>
 
-      <!-- ABA 3: CLASSIFICAÇÃO (EDITAL — LGPD) -->
+      <!-- ABA 3: CLASSIFICAÇÃO (EDITAL Nº 001/2027 — LGPD) -->
       <div id="classificacaoTabPanel" class="hidden" role="tabpanel" aria-labelledby="tabClassificacaoBtn">
         <section class="toolbar-card" aria-label="Controles de classificação oficial">
           <div class="toolbar-top">
             <div>
-              <h2 class="toolbar-heading">Classificação Oficial por Turma (Edital)</h2>
-              <div class="toolbar-sub" id="classifSubtitle">Selecione uma turma do processo seletivo atual e clique em "Calcular Classificação".</div>
+              <h2 class="toolbar-heading">Classificação Oficial por Curso e Turno (Edital nº 001/2027)</h2>
+              <div class="toolbar-sub" id="classifSubtitle">Selecione uma turma (curso e turno) do processo seletivo atual e clique em "Calcular Classificação".</div>
             </div>
             <div class="toolbar-buttons">
               <button type="button" id="btnExportarClassifCsv" class="btn btn-secondary" disabled>Exportar Lista Oficial (CSV LGPD)</button>
@@ -2778,7 +2820,7 @@
 
           <div class="classif-controls-row">
             <div class="field">
-              <label for="classifTurmaSelect">Turma do Processo Seletivo</label>
+              <label for="classifTurmaSelect">Curso / Turma e Turno do Processo Seletivo</label>
               <select id="classifTurmaSelect">
                 <option value="">Selecione uma turma...</option>
               </select>
@@ -2792,6 +2834,21 @@
               <button type="button" id="btnConsolidarMatriculas" class="btn btn-accent" disabled>Consolidar Matrículas</button>
               <button type="button" id="btnDesfazerConsolidacao" class="btn btn-warning-outline" disabled>Desfazer Consolidação</button>
             </div>
+          </div>
+
+          <div class="classif-criteria-legend no-print" aria-label="Critérios de classificação e desempate do Edital nº 001/2027">
+            <p class="classif-criteria-legend__title">Critérios Oficiais de Classificação e Desempate — Edital nº 001/2027</p>
+            <p class="classif-criteria-legend__lead">
+              <strong>Classificação principal:</strong> por curso e turno, em ordem decrescente da pontuação obtida na entrevista presencial. Em caso de empate, aplicam-se sucessivamente:
+            </p>
+            <ol class="classif-criteria-legend__list" type="a">
+              <li>Estar em <strong>situação de desemprego</strong>;</li>
+              <li>Candidato que <strong>não possua outra matrícula ativa ou automática neste Edital</strong> (prioridade para novos alunos);</li>
+              <li><strong>Idade igual ou superior a 60 anos</strong>, conforme art. 27, parágrafo único, da Lei Federal nº 10.741/2003 (idade completa em anos, meses e dias);</li>
+              <li><strong>Maioridade</strong> (maior idade completa em anos, meses e dias), para os candidatos não enquadrados na alínea anterior;</li>
+              <li><strong>Ordem cronológica de inscrição</strong> (data e hora do registro no sistema ou protocolo presencial);</li>
+              <li><strong>Menor renda per capita</strong>.</li>
+            </ol>
           </div>
 
           <div id="classifAlert" class="alert alert-error hidden" role="alert" style="margin-bottom: 0;"></div>
@@ -2824,7 +2881,7 @@
         <!-- Cabeçalho Institucional (exibido exclusivamente na impressão @media print) -->
         <section id="classifPrintHeader" class="classif-print-header" aria-hidden="true">
           <div class="classif-print-org">Prefeitura Municipal de Iguaba Grande / RJ &bull; Secretaria de Desenvolvimento Econômico, Trabalho e Renda (SDETR) &bull; CCP</div>
-          <h2 class="classif-print-title" id="classifPrintTitle">Lista Oficial de Classificação (Edital)</h2>
+          <h2 class="classif-print-title" id="classifPrintTitle">Lista Oficial de Classificação — Edital nº 001/2027</h2>
           <div class="classif-print-meta" id="classifPrintProcesso"></div>
           <div class="classif-print-meta" id="classifPrintCursoTurma"></div>
           <div class="classif-print-meta" id="classifPrintMetaData"></div>
@@ -7029,7 +7086,7 @@
       }
 
       /* =====================================================================
-         13B. CLASSIFICAÇÃO OFICIAL (EDITAL — CONFORMIDADE LGPD)
+         13B. CLASSIFICAÇÃO OFICIAL (EDITAL Nº 001/2027 — CONFORMIDADE LGPD)
          ===================================================================== */
       function formatCurrencyBRL(value) {
         if (value === null || value === undefined || value === '') return 'Não informada';
@@ -7051,6 +7108,226 @@
           return '***.' + digits.slice(3, 6) + '.' + digits.slice(6, 9) + '-**';
         }
         return '—';
+      }
+
+      function parseBirthDateParts(raw) {
+        if (!raw) return null;
+        const str = String(raw).trim();
+        let year = 0;
+        let month = 0;
+        let day = 0;
+        const isoMatch = /^(\d{4})-(\d{2})-(\d{2})/.exec(str);
+        if (isoMatch) {
+          year = parseInt(isoMatch[1], 10);
+          month = parseInt(isoMatch[2], 10);
+          day = parseInt(isoMatch[3], 10);
+        } else {
+          const brMatch = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(str);
+          if (!brMatch) return null;
+          day = parseInt(brMatch[1], 10);
+          month = parseInt(brMatch[2], 10);
+          year = parseInt(brMatch[3], 10);
+        }
+        if (month < 1 || month > 12 || day < 1 || day > 31 || year < 1900) return null;
+        const probe = new Date(year, month - 1, day);
+        if (probe.getFullYear() !== year || probe.getMonth() !== month - 1 || probe.getDate() !== day) {
+          return null;
+        }
+        return { year: year, month: month, day: day };
+      }
+
+      function calcularIdadeCompleta(dataNascimentoRaw, refDate) {
+        const parsed = parseBirthDateParts(dataNascimentoRaw);
+        if (!parsed) return null;
+
+        const ref = refDate instanceof Date ? refDate : new Date();
+        const rY = ref.getFullYear();
+        const rM = ref.getMonth() + 1;
+        const rD = ref.getDate();
+
+        let anos = rY - parsed.year;
+        let meses = rM - parsed.month;
+        let dias = rD - parsed.day;
+
+        if (dias < 0) {
+          meses -= 1;
+          dias += new Date(rY, rM - 1, 0).getDate();
+        }
+        if (meses < 0) {
+          anos -= 1;
+          meses += 12;
+        }
+        if (anos < 0) return null;
+
+        return {
+          anos: anos,
+          meses: meses,
+          dias: dias,
+          birthUtcMs: Date.UTC(parsed.year, parsed.month - 1, parsed.day),
+          estimated: false
+        };
+      }
+
+      function resolveIdadeParaDesempate(row, refDate) {
+        const rawNasc = row && (row.data_nascimento || row.nascimento);
+        const exata = calcularIdadeCompleta(rawNasc, refDate);
+        if (exata) return exata;
+
+        const rawAnos = row && (row.idade !== undefined && row.idade !== null && row.idade !== '' ? row.idade : row.idade_anos);
+        if (rawAnos !== undefined && rawAnos !== null && rawAnos !== '') {
+          const numAnos = Number(rawAnos);
+          if (Number.isFinite(numAnos) && numAnos >= 0) {
+            return {
+              anos: Math.floor(numAnos),
+              meses: 0,
+              dias: 0,
+              birthUtcMs: null,
+              estimated: true
+            };
+          }
+        }
+        return null;
+      }
+
+      function formatIdadeCompletaLabel(idadeObj) {
+        if (!idadeObj) return '—';
+        if (!idadeObj.estimated) {
+          return idadeObj.anos + 'a ' + idadeObj.meses + 'm ' + idadeObj.dias + 'd';
+        }
+        return idadeObj.anos + ' anos';
+      }
+
+      function compareIdadesDesc(idadeA, idadeB) {
+        if (idadeA && !idadeB) return -1;
+        if (!idadeA && idadeB) return 1;
+        if (!idadeA && !idadeB) return 0;
+
+        if (idadeB.anos !== idadeA.anos) return idadeB.anos - idadeA.anos;
+        if (idadeB.meses !== idadeA.meses) return idadeB.meses - idadeA.meses;
+        if (idadeB.dias !== idadeA.dias) return idadeB.dias - idadeA.dias;
+
+        if (Number.isFinite(idadeA.birthUtcMs) && Number.isFinite(idadeB.birthUtcMs) && idadeA.birthUtcMs !== idadeB.birthUtcMs) {
+          return idadeA.birthUtcMs - idadeB.birthUtcMs;
+        }
+        return 0;
+      }
+
+      function parseTimestampMs(raw) {
+        if (!raw) return null;
+        const ts = Date.parse(String(raw));
+        return Number.isFinite(ts) ? ts : null;
+      }
+
+      function parseNumericOrNull(val) {
+        if (val === null || val === undefined || String(val).trim() === '') return null;
+        const num = Number(val);
+        return Number.isFinite(num) ? num : null;
+      }
+
+      function findMatchingInscricao(row, turmaId) {
+        const pool = (Array.isArray(state.inscricoes) && state.inscricoes.length > 0)
+          ? state.inscricoes
+          : (Array.isArray(state.allInscricoes) ? state.allInscricoes : []);
+        if (pool.length === 0 || !row) return null;
+
+        const targetId = row.inscricao_id !== undefined && row.inscricao_id !== null
+          ? String(row.inscricao_id)
+          : (row.id !== undefined && row.id !== null ? String(row.id) : '');
+        if (targetId) {
+          const byId = pool.find(function (i) { return String(i.id) === targetId; });
+          if (byId) return byId;
+        }
+
+        const protoNorm = normalizeText(row.protocolo);
+        if (protoNorm) {
+          const byProtoSameTurma = pool.find(function (i) {
+            return normalizeText(i.protocolo) === protoNorm && String(i.turma_id) === String(turmaId);
+          });
+          if (byProtoSameTurma) return byProtoSameTurma;
+
+          const byProtoAny = pool.find(function (i) {
+            return normalizeText(i.protocolo) === protoNorm;
+          });
+          if (byProtoAny) return byProtoAny;
+        }
+
+        const cpfDigits = normalizeCpfDigits(row.cpf);
+        if (cpfDigits.length === 11) {
+          const byCpfSameTurma = pool.find(function (i) {
+            return normalizeCpfDigits(i.cpf) === cpfDigits && String(i.turma_id) === String(turmaId);
+          });
+          if (byCpfSameTurma) return byCpfSameTurma;
+        }
+
+        return null;
+      }
+
+      function possuiOutraMatriculaEdital(row, turmaId) {
+        if (row && row.ja_matriculado_edital === true) return true;
+        const cpfDigits = normalizeCpfDigits(row && row.cpf);
+        if (cpfDigits.length !== 11 || !Array.isArray(state.inscricoes)) return false;
+
+        return state.inscricoes.some(function (insc) {
+          if (!insc || String(insc.turma_id) === String(turmaId)) return false;
+          if (normalizeCpfDigits(insc.cpf) !== cpfDigits) return false;
+          const st = normalizeText(insc.status);
+          return st.includes('matricul') && !st.includes('cancel') && !st.includes('desist') && !st.includes('inativ');
+        });
+      }
+
+      function compareClassificacaoEdital2027(a, b) {
+        // 1. Classificação principal: pontuação da entrevista presencial (ordem decrescente)
+        const notaA = a._notaEntrevista !== null ? a._notaEntrevista : -Infinity;
+        const notaB = b._notaEntrevista !== null ? b._notaEntrevista : -Infinity;
+        if (notaB !== notaA) return notaB - notaA;
+
+        // 2a. Estar em situação de desemprego
+        const desempA = a._desempregado ? 1 : 0;
+        const desempB = b._desempregado ? 1 : 0;
+        if (desempB !== desempA) return desempB - desempA;
+
+        // 2b. Não possuir outra matrícula ativa ou automática neste Edital (prioridade para novos alunos)
+        const outraMatA = a._jaMatriculadoEdital ? 1 : 0;
+        const outraMatB = b._jaMatriculadoEdital ? 1 : 0;
+        if (outraMatA !== outraMatB) return outraMatA - outraMatB;
+
+        // 2c. Idade >= 60 anos (art. 27, parágrafo único, Lei nº 10.741/2003 — anos, meses e dias)
+        const idosoA = a._idadeDetalhada && a._idadeDetalhada.anos >= 60 ? 1 : 0;
+        const idosoB = b._idadeDetalhada && b._idadeDetalhada.anos >= 60 ? 1 : 0;
+        if (idosoB !== idosoA) return idosoB - idosoA;
+        if (idosoA === 1 && idosoB === 1) {
+          const cmpIdoso = compareIdadesDesc(a._idadeDetalhada, b._idadeDetalhada);
+          if (cmpIdoso !== 0) return cmpIdoso;
+        }
+
+        // 2d. Maioridade (maior idade completa em anos, meses e dias) para candidatos < 60 anos
+        const cmpIdade = compareIdadesDesc(a._idadeDetalhada, b._idadeDetalhada);
+        if (cmpIdade !== 0) return cmpIdade;
+
+        // 2e. Ordem cronológica de inscrição (data e hora do registro no sistema ou protocolo presencial)
+        const tsA = a._inscricaoTsMs !== null ? a._inscricaoTsMs : Infinity;
+        const tsB = b._inscricaoTsMs !== null ? b._inscricaoTsMs : Infinity;
+        if (tsA !== tsB) return tsA - tsB;
+
+        const protoA = String(a.protocolo || '');
+        const protoB = String(b.protocolo || '');
+        if (protoA && protoB && protoA !== protoB) {
+          const cmpProto = protoA.localeCompare(protoB, 'pt-BR', { numeric: true });
+          if (cmpProto !== 0) return cmpProto;
+        } else if (protoA !== protoB) {
+          return protoA ? -1 : 1;
+        }
+
+        // 2f. Menor renda per capita
+        const rendaA = a._rendaPerCapita !== null ? a._rendaPerCapita : Infinity;
+        const rendaB = b._rendaPerCapita !== null ? b._rendaPerCapita : Infinity;
+        if (rendaA !== rendaB) return rendaA - rendaB;
+
+        // Desempate determinístico final (estabilidade)
+        const idA = String(a.inscricao_id || a.id || '');
+        const idB = String(b.inscricao_id || b.id || '');
+        if (idA !== idB) return idA.localeCompare(idB, 'pt-BR', { numeric: true });
+        return String(a.nome || a.nome_completo || '').localeCompare(String(b.nome || b.nome_completo || ''), 'pt-BR');
       }
 
       function getClassifSituacaoBadgeClass(situacaoText) {
@@ -7094,7 +7371,11 @@
           const opt = document.createElement('option');
           opt.value = String(turma.id);
           const vagasTxt = (Number(turma.vagas_limite) || 0) + ' vagas';
-          opt.textContent = String(turma.curso_nome || 'Curso') + ' — ' + String(turma.identificador || ('Turma #' + turma.id)) + ' (' + vagasTxt + ')';
+          const ident = String(turma.identificador || ('Turma #' + turma.id));
+          const turnoTxt = turma.turno && !normalizeText(ident).includes(normalizeText(turma.turno))
+            ? (' [' + turma.turno + ']')
+            : '';
+          opt.textContent = String(turma.curso_nome || 'Curso') + ' — ' + ident + turnoTxt + ' (' + vagasTxt + ')';
           els.classifTurmaSelect.appendChild(opt);
         });
 
@@ -7187,10 +7468,63 @@
             ? res.data
             : (res.data && Array.isArray(res.data.rows) ? res.data.rows : []);
 
-          const sortedRows = rawRows.slice().sort(function (a, b) {
-            const posA = Number(a && a.posicao !== undefined ? a.posicao : 999999);
-            const posB = Number(b && b.posicao !== undefined ? b.posicao : 999999);
-            return posA - posB;
+          const refDate = new Date();
+          const enrichedRows = rawRows.map(function (row) {
+            const matchedInsc = findMatchingInscricao(row, turma.id);
+            const item = Object.assign({}, row);
+
+            if (matchedInsc) {
+              if (!item.data_nascimento && matchedInsc.data_nascimento) {
+                item.data_nascimento = matchedInsc.data_nascimento;
+              }
+              if ((item.desempregado === null || item.desempregado === undefined) && matchedInsc.desempregado !== undefined) {
+                item.desempregado = matchedInsc.desempregado;
+              }
+              if ((item.renda_per_capita === null || item.renda_per_capita === undefined || item.renda_per_capita === '') &&
+                  matchedInsc.renda_per_capita !== undefined && matchedInsc.renda_per_capita !== null) {
+                item.renda_per_capita = matchedInsc.renda_per_capita;
+              }
+              if (!item.cpf && matchedInsc.cpf) {
+                item.cpf = matchedInsc.cpf;
+              }
+              if (!item.protocolo && matchedInsc.protocolo) {
+                item.protocolo = matchedInsc.protocolo;
+              }
+            }
+
+            const inscricaoDataRaw = getInscField(item, 'created_at', 'data_inscricao') ||
+              (matchedInsc ? getInscField(matchedInsc, 'created_at', 'data_inscricao') : '');
+            item.data_inscricao_registro = inscricaoDataRaw || null;
+
+            const outraMatricula = possuiOutraMatriculaEdital(item, turma.id);
+            item.ja_matriculado_edital = outraMatricula;
+
+            item._notaEntrevista = parseNumericOrNull(item.nota_entrevista);
+            item._desempregado = item.desempregado === true;
+            item._jaMatriculadoEdital = outraMatricula;
+            item._idadeDetalhada = resolveIdadeParaDesempate(item, refDate);
+            item._inscricaoTsMs = parseTimestampMs(inscricaoDataRaw);
+            const rendaNum = parseNumericOrNull(item.renda_per_capita);
+            item._rendaPerCapita = (rendaNum !== null && rendaNum >= 0) ? rendaNum : null;
+
+            return item;
+          });
+
+          const vagasTurma = (turma.vagas_limite !== null && turma.vagas_limite !== undefined && Number.isFinite(Number(turma.vagas_limite)))
+            ? Number(turma.vagas_limite)
+            : (enrichedRows.length > 0 && enrichedRows[0].vagas_turma !== undefined ? Number(enrichedRows[0].vagas_turma) : 0);
+
+          const sortedRows = enrichedRows.slice().sort(compareClassificacaoEdital2027).map(function (item, idx) {
+            const pos = idx + 1;
+            item.posicao = pos;
+            if (vagasTurma > 0 && pos <= vagasTurma) {
+              item.situacao = item._jaMatriculadoEdital
+                ? 'CLASSIFICADO (2ª VAGA SOBRESSALENTE)'
+                : 'CLASSIFICADO';
+            } else {
+              item.situacao = 'CADASTRO RESERVA';
+            }
+            return item;
           });
 
           state.classificacao.turmaId = String(turma.id);
@@ -7235,14 +7569,14 @@
         if (!hasCalculatedForSelected) {
           els.classifSummaryGrid.classList.add('hidden');
           els.classifSubtitle.textContent = selectedId
-            ? 'Turma selecionada. Clique em "Calcular Classificação" para gerar o ranking oficial do edital.'
-            : 'Selecione uma turma do processo seletivo atual e clique em "Calcular Classificação".';
+            ? 'Turma selecionada. Clique em "Calcular Classificação" para gerar o ranking oficial do Edital nº 001/2027.'
+            : 'Selecione uma turma (curso e turno) do processo seletivo atual e clique em "Calcular Classificação".';
 
           const empty = document.createElement('div');
           empty.className = 'empty-state no-print';
           empty.textContent = selectedId
             ? 'Clique em "Calcular Classificação" para consultar o ranking atualizado desta turma.'
-            : 'Selecione uma turma acima para calcular a classificação conforme os critérios do edital.';
+            : 'Selecione uma turma acima para calcular a classificação conforme os critérios do Edital nº 001/2027.';
           container.appendChild(empty);
           updateClassifActionButtons();
           return;
@@ -7375,31 +7709,44 @@
           const critWrap = document.createElement('div');
           critWrap.className = 'classif-criterios-list';
 
-          const idadeVal = row.idade !== undefined && row.idade !== null ? row.idade : row.idade_anos;
+          // a) Situação de desemprego
+          const desempTag = document.createElement('span');
+          desempTag.className = 'criterio-tag' + (row.desempregado === true ? ' criterio-tag--highlight' : '');
+          desempTag.textContent = 'Desemp.: ' + (row.desempregado === true ? 'Sim' : (row.desempregado === false ? 'Não' : '—'));
+          critWrap.appendChild(desempTag);
+
+          // b) Outra matrícula no Edital vs Novo aluno
+          if (row.ja_matriculado_edital === true) {
+            critWrap.appendChild(createBadge('Outra matrícula no Edital', 'badge-blocked'));
+          } else {
+            const novoTag = document.createElement('span');
+            novoTag.className = 'criterio-tag';
+            novoTag.textContent = 'Novo aluno';
+            critWrap.appendChild(novoTag);
+          }
+
+          // c/d) Idade (60+ Lei Federal nº 10.741/2003 / Maioridade)
+          const idadeObj = row._idadeDetalhada || resolveIdadeParaDesempate(row, new Date());
           const idadeTag = document.createElement('span');
           idadeTag.className = 'criterio-tag';
-          idadeTag.textContent = 'Idade: ' + (idadeVal !== undefined && idadeVal !== null && idadeVal !== '' ? (idadeVal + ' anos') : '—');
+          idadeTag.textContent = 'Idade: ' + formatIdadeCompletaLabel(idadeObj);
           critWrap.appendChild(idadeTag);
+          if (idadeObj && idadeObj.anos >= 60) {
+            critWrap.appendChild(createBadge('60+ (Lei 10.741/03)', 'badge-neutral'));
+          }
 
-          const resTag = document.createElement('span');
-          resTag.className = 'criterio-tag';
-          const tempoRes = row.tempo_residencia_meses;
-          resTag.textContent = 'Resid.: ' + (tempoRes !== undefined && tempoRes !== null && tempoRes !== '' ? (tempoRes + ' meses') : '—');
-          critWrap.appendChild(resTag);
+          // e) Ordem cronológica de inscrição
+          const inscTsRaw = row.data_inscricao_registro || getInscField(row, 'created_at', 'data_inscricao');
+          const inscTag = document.createElement('span');
+          inscTag.className = 'criterio-tag';
+          inscTag.textContent = 'Inscrição: ' + (inscTsRaw ? formatDateTimeBR(inscTsRaw) : '—');
+          critWrap.appendChild(inscTag);
 
+          // f) Menor renda per capita
           const rendaTag = document.createElement('span');
           rendaTag.className = 'criterio-tag';
           rendaTag.textContent = 'Renda p/c: ' + formatCurrencyBRL(row.renda_per_capita);
           critWrap.appendChild(rendaTag);
-
-          const desempTag = document.createElement('span');
-          desempTag.className = 'criterio-tag';
-          desempTag.textContent = 'Desemp.: ' + (row.desempregado === true ? 'Sim' : (row.desempregado === false ? 'Não' : '—'));
-          critWrap.appendChild(desempTag);
-
-          if (row.ja_matriculado_edital === true) {
-            critWrap.appendChild(createBadge('2ª Matrícula', 'badge-blocked'));
-          }
 
           tdCrit.appendChild(critWrap);
           tr.appendChild(tdCrit);
