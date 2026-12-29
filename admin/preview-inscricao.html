@@ -791,6 +791,32 @@
       color: var(--green-dark);
     }
 
+    .preview-canvas .meta-pill-date {
+      background: #e0f2fe;
+      color: #0c4a6e;
+      border: 1px solid #bae6fd;
+    }
+
+    .preview-canvas .meta-pill-conflict {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      border: 1px solid var(--warning-border);
+    }
+
+    .preview-canvas .choice-card.is-disabled .choice-select-badge.is-conflict {
+      border-color: var(--warning-border);
+      background: var(--warning-bg);
+      color: var(--warning-text);
+    }
+
+    .preview-canvas .choice-conflict-note {
+      margin: 0.15rem 0 0;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--error-text);
+      line-height: 1.45;
+    }
+
     .preview-canvas .meta-pill-warn {
       background: var(--warning-bg);
       color: var(--warning-text);
@@ -1929,7 +1955,7 @@
                   <!-- PASSO 2 — ESCOLHA DA TURMA E HORÁRIO -->
                   <div id="wizardStep2" class="wizard-step hidden">
                     <h2 class="step-heading">Em qual dia e horário você pode estudar?</h2>
-                    <p class="step-subtitle">Escolha a turma que melhor combina com a sua rotina.</p>
+                    <p class="step-subtitle">Escolha a turma que melhor combina com a sua rotina. Confira o dia, o horário e a data de início específica de cada turma abaixo.</p>
 
                     <div class="chosen-chip">
                       <span>Curso escolhido:</span>
@@ -2114,6 +2140,7 @@
                       <div class="summary-box-title">Confira sua escolha</div>
                       <div class="summary-line">Curso: <span id="summaryCurso">—</span></div>
                       <div class="summary-line">Horário: <span id="summaryTurma">—</span></div>
+                      <div class="summary-line">Início das aulas: <span id="summaryInicio">—</span></div>
                       <div class="summary-line">Vagas da turma: <span id="summaryVagas">—</span></div>
                       <div class="summary-line">Nome: <span id="summaryNome">—</span></div>
                       <div class="summary-line">Modo de teste: <span id="summaryModo">Simulação (não grava)</span></div>
@@ -2245,7 +2272,7 @@
                       <div class="receipt-item-value" id="receiptDias"></div>
                     </div>
                     <div class="receipt-item">
-                      <div class="receipt-item-label">Período Previsto</div>
+                      <div class="receipt-item-label">Início e Período Previsto</div>
                       <div class="receipt-item-value" id="receiptPeriodo"></div>
                     </div>
                     <div class="receipt-item">
@@ -2505,6 +2532,7 @@
 
         summaryCurso: document.getElementById('summaryCurso'),
         summaryTurma: document.getElementById('summaryTurma'),
+        summaryInicio: document.getElementById('summaryInicio'),
         summaryVagas: document.getElementById('summaryVagas'),
         summaryNome: document.getElementById('summaryNome'),
         summaryModo: document.getElementById('summaryModo'),
@@ -2689,6 +2717,22 @@
         return 'Até ' + formatDateBR(fim);
       }
 
+      function formatInicioETermino(inicio, fim) {
+        if (!inicio && !fim) return 'A definir';
+        if (inicio && fim) return 'Início em ' + formatDateBR(inicio) + ' \u2022 Término em ' + formatDateBR(fim);
+        if (inicio) return 'Início em ' + formatDateBR(inicio);
+        return 'Término em ' + formatDateBR(fim);
+      }
+
+      function normalizeHorarioText(raw) {
+        if (!raw) return '';
+        return String(raw)
+          .trim()
+          .replace(/\s*(?:às|as|a|-)\s*/gi, ' às ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
       function formatCargaHoraria(carga) {
         if (carga === null || carga === undefined || String(carga).trim() === '') {
           return 'Carga horária conforme edital';
@@ -2729,17 +2773,158 @@
       function extractTurmaHorario(turma) {
         if (!turma) return '';
         if (turma.horario && String(turma.horario).trim()) {
-          return String(turma.horario).trim();
+          return normalizeHorarioText(turma.horario);
         }
         const sources = [turma.identificador, turma.turno];
         for (let i = 0; i < sources.length; i++) {
           const text = String(sources[i] || '');
           const match = text.match(/(\d{1,2}:\d{2}\s*(?:às|as|a|-)\s*\d{1,2}:\d{2})/i);
           if (match && match[1]) {
-            return match[1].replace(/\s*(?:as|a|-)\s*/i, ' às ').replace(/\s+/g, ' ').trim();
+            return normalizeHorarioText(match[1]);
           }
         }
         return '';
+      }
+
+      function isTurmaAlreadyEnrolled(turma) {
+        if (!turma || !Array.isArray(state.existingInscricoes) || state.existingInscricoes.length === 0) {
+          return false;
+        }
+        const turmaIdStr = turma.id !== undefined && turma.id !== null ? String(turma.id) : '';
+        const turmaCursoNorm = normalizeText(turma.curso_nome || '');
+        const turmaIdentNorm = normalizeText(turma.identificador || '');
+
+        return state.existingInscricoes.some(function (reg) {
+          if (!reg) return false;
+          if (turmaIdStr && reg.turma_id !== undefined && reg.turma_id !== null && String(reg.turma_id) === turmaIdStr) {
+            return true;
+          }
+          const regCursoNorm = normalizeText(reg.curso_nome || '');
+          const regIdentNorm = normalizeText(reg.turma_identificador || reg.identificador || '');
+          if (turmaCursoNorm && regCursoNorm === turmaCursoNorm && turmaIdentNorm && regIdentNorm === turmaIdentNorm) {
+            return true;
+          }
+          return false;
+        });
+      }
+
+      const CANONICAL_WEEKDAYS = ['segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado', 'domingo'];
+      const WEEKDAY_LABELS = {
+        segunda: 'Segunda',
+        terca: 'Terça',
+        quarta: 'Quarta',
+        quinta: 'Quinta',
+        sexta: 'Sexta',
+        sabado: 'Sábado',
+        domingo: 'Domingo'
+      };
+      const WEEKDAY_PATTERNS = {
+        segunda: /\bseg(?:und[ao]s?(?:-feiras?)?)?\b|\b2[aª]\b/,
+        terca: /\bter(?:c[ao]s?(?:-feiras?)?)?\b|\b3[aª]\b/,
+        quarta: /\bqua(?:rt[ao]s?(?:-feiras?)?)?\b|\b4[aª]\b/,
+        quinta: /\bqui(?:nt[ao]s?(?:-feiras?)?)?\b|\b5[aª]\b/,
+        sexta: /\bsex(?:t[ao]s?(?:-feiras?)?)?\b|\b6[aª]\b/,
+        sabado: /\bsab(?:ad[ao]s?)?\b/,
+        domingo: /\bdom(?:ing[ao]s?)?\b/
+      };
+
+      function parseDiasSemanaTokens(diaSemanaText) {
+        const norm = normalizeText(diaSemanaText);
+        if (!norm) return [];
+        const found = new Set();
+
+        const rangeRegex = /\b(segunda|terca|quarta|quinta|sexta|sabado|domingo)(?:s|-feira|-feiras)?\s+(?:a|ate)\s+(segunda|terca|quarta|quinta|sexta|sabado|domingo)(?:s|-feira|-feiras)?\b/g;
+        let rangeMatch;
+        while ((rangeMatch = rangeRegex.exec(norm)) !== null) {
+          const startIdx = CANONICAL_WEEKDAYS.indexOf(rangeMatch[1]);
+          const endIdx = CANONICAL_WEEKDAYS.indexOf(rangeMatch[2]);
+          if (startIdx !== -1 && endIdx !== -1 && startIdx <= endIdx) {
+            for (let i = startIdx; i <= endIdx; i++) {
+              found.add(CANONICAL_WEEKDAYS[i]);
+            }
+          }
+        }
+
+        CANONICAL_WEEKDAYS.forEach(function (dayKey) {
+          if (WEEKDAY_PATTERNS[dayKey].test(norm)) {
+            found.add(dayKey);
+          }
+        });
+
+        return CANONICAL_WEEKDAYS.filter(function (dayKey) {
+          return found.has(dayKey);
+        });
+      }
+
+      function getTurnoSlots(turnoText) {
+        const norm = normalizeText(turnoText);
+        if (!norm) return [];
+        if (norm.indexOf('integral') !== -1) return ['manha', 'tarde'];
+        if (norm.indexOf('manha') !== -1) return ['manha'];
+        if (norm.indexOf('tarde') !== -1) return ['tarde'];
+        if (norm.indexOf('noite') !== -1 || norm.indexOf('noturn') !== -1) return ['noite'];
+        return [norm];
+      }
+
+      function turnosConflitam(turnoA, turnoB) {
+        const slotsA = getTurnoSlots(turnoA);
+        const slotsB = getTurnoSlots(turnoB);
+        if (slotsA.length === 0 || slotsB.length === 0) return false;
+        return slotsA.some(function (slot) {
+          return slotsB.indexOf(slot) !== -1;
+        });
+      }
+
+      function extractIsoDateOnly(val) {
+        if (!val) return '';
+        const match = /^(\d{4}-\d{2}-\d{2})/.exec(String(val).trim());
+        return match ? match[1] : '';
+      }
+
+      function periodosSobrepoem(inicioA, fimA, inicioB, fimB) {
+        const iA = extractIsoDateOnly(inicioA);
+        const fA = extractIsoDateOnly(fimA);
+        const iB = extractIsoDateOnly(inicioB);
+        const fB = extractIsoDateOnly(fimB);
+        if (!iA || !fA || !iB || !fB) return true;
+        return !(fA < iB || fB < iA);
+      }
+
+      function isInscricaoAtivaParaConflito(reg) {
+        if (!reg) return false;
+        const statusNorm = normalizeText(reg.status || '');
+        if (/(cancel|desist|indefer|reprov|inativ)/.test(statusNorm)) {
+          return false;
+        }
+        return true;
+      }
+
+      function findScheduleConflict(turma, inscricoesList) {
+        const list = Array.isArray(inscricoesList) ? inscricoesList : state.existingInscricoes;
+        if (!turma || !Array.isArray(list) || list.length === 0) return null;
+
+        const diasTurma = parseDiasSemanaTokens(turma.dia_semana);
+        if (diasTurma.length === 0) return null;
+
+        for (let i = 0; i < list.length; i++) {
+          const reg = list[i];
+          if (!isInscricaoAtivaParaConflito(reg)) continue;
+          if (!turnosConflitam(turma.turno, reg.turno)) continue;
+          if (!periodosSobrepoem(turma.data_inicio, turma.data_fim, reg.data_inicio, reg.data_fim)) continue;
+
+          const diasReg = parseDiasSemanaTokens(reg.dia_semana);
+          const diasComuns = diasTurma
+            .filter(function (dayKey) { return diasReg.indexOf(dayKey) !== -1; })
+            .map(function (dayKey) { return WEEKDAY_LABELS[dayKey]; });
+
+          if (diasComuns.length > 0) {
+            return {
+              inscricao: reg,
+              diasComuns: diasComuns
+            };
+          }
+        }
+        return null;
       }
 
       function extractTurmaShortName(identificador, turno, diaSemana) {
@@ -3392,7 +3577,8 @@
 
           const opt = document.createElement('option');
           opt.value = String(turma.id);
-          opt.textContent = prefix + shortName + ' • ' + (turma.turno || 'Turno') + ' (' + vagasTxt + ')' + (flags.length ? ' [' + flags.join('/') + ']' : '');
+          const inicioTxt = turma.data_inicio ? (' • Início: ' + formatDateBR(turma.data_inicio)) : '';
+          opt.textContent = prefix + shortName + ' • ' + (turma.turno || 'Turno') + inicioTxt + ' (' + vagasTxt + ')' + (flags.length ? ' [' + flags.join('/') + ']' : '');
           els.ctrlTurmaSelect.appendChild(opt);
         });
 
@@ -3667,15 +3853,22 @@
 
         turmasDisponiveis.forEach(function (turma) {
           const info = getTurmaVagasInfo(turma);
-          const isSelected = String(state.selectedTurmaId) === String(turma.id);
+          const alreadyEnrolled = isTurmaAlreadyEnrolled(turma);
+          const scheduleConflict = alreadyEnrolled ? null : findScheduleConflict(turma);
+          const isDisabled = alreadyEnrolled || Boolean(scheduleConflict);
+          if (isDisabled && String(state.selectedTurmaId) === String(turma.id)) {
+            state.selectedTurmaId = '';
+          }
+          const isSelected = !isDisabled && String(state.selectedTurmaId) === String(turma.id);
           const turnoLabel = formatTurnoAmigavel(turma.turno);
           const horarioLabel = extractTurmaHorario(turma);
 
           const card = document.createElement('div');
-          card.className = 'choice-card' + (isSelected ? ' is-selected' : '');
+          card.className = 'choice-card' + (isSelected ? ' is-selected' : '') + (isDisabled ? ' is-disabled' : '');
           card.setAttribute('role', 'radio');
           card.setAttribute('aria-checked', String(isSelected));
-          card.tabIndex = 0;
+          card.setAttribute('aria-disabled', String(isDisabled));
+          card.tabIndex = isDisabled ? -1 : 0;
 
           const top = document.createElement('div');
           top.className = 'choice-card-top';
@@ -3688,8 +3881,12 @@
           title.textContent = diaSemanaText ? diaSemanaText + ' - ' + turnoHorarioText : turnoHorarioText;
 
           const badge = document.createElement('span');
-          badge.className = 'choice-select-badge';
-          badge.textContent = isSelected ? '\u2713 Escolhido' : 'Escolher';
+          badge.className = 'choice-select-badge' + (scheduleConflict ? ' is-conflict' : '');
+          badge.textContent = alreadyEnrolled
+            ? '\u2713 Já inscrito'
+            : (scheduleConflict
+                ? 'Choque de horário'
+                : (isSelected ? '\u2713 Escolhido' : 'Escolher'));
 
           top.appendChild(title);
           top.appendChild(badge);
@@ -3697,15 +3894,39 @@
 
           const periodoEl = document.createElement('p');
           periodoEl.className = 'choice-support-line';
-          periodoEl.textContent = 'Turma: ' +
-            (extractTurmaShortName(turma.identificador, turma.turno, turma.dia_semana) || turma.identificador || '—') +
-            ' • Período: ' + formatPeriodo(turma.data_inicio, turma.data_fim);
+          periodoEl.textContent = alreadyEnrolled
+            ? 'Você já possui inscrição ativa nesta turma.'
+            : ('Turma: ' +
+                (extractTurmaShortName(turma.identificador, turma.turno, turma.dia_semana) || turma.identificador || '—') +
+                ' \u2022 ' + formatInicioETermino(turma.data_inicio, turma.data_fim));
           card.appendChild(periodoEl);
+
+          if (scheduleConflict) {
+            const conflictEl = document.createElement('p');
+            conflictEl.className = 'choice-conflict-note';
+            conflictEl.textContent =
+              'Choque de horário em ' + scheduleConflict.diasComuns.join(', ') +
+              ' (' + turnoLabel + ') com sua inscrição em ' +
+              String(scheduleConflict.inscricao.curso_nome || 'outra turma') + '.';
+            card.appendChild(conflictEl);
+          }
 
           const metaRow = document.createElement('div');
           metaRow.className = 'choice-meta-row';
 
-          if (info.isDisponivel) {
+          if (turma.data_inicio) {
+            const inicioPill = document.createElement('span');
+            inicioPill.className = 'meta-pill meta-pill-date';
+            inicioPill.textContent = 'Início das aulas: ' + formatDateBR(turma.data_inicio);
+            metaRow.appendChild(inicioPill);
+          }
+
+          if (scheduleConflict) {
+            const conflictPill = document.createElement('span');
+            conflictPill.className = 'meta-pill meta-pill-conflict';
+            conflictPill.textContent = 'Horário incompatível';
+            metaRow.appendChild(conflictPill);
+          } else if (!alreadyEnrolled && info.isDisponivel) {
             const vagasPill = document.createElement('span');
             vagasPill.className = 'meta-pill meta-pill-green';
             vagasPill.textContent = info.hasLimite
@@ -3733,22 +3954,24 @@
           }
           card.appendChild(metaRow);
 
-          function selectTurma() {
-            state.selectedTurmaId = String(turma.id);
-            hideStepAlert();
-            els.ctrlTurmaSelect.value = String(turma.id);
-            updateDiagnosticoBar();
-            renderTurmasCards();
-            updateMobileStickyBar();
-          }
-
-          card.addEventListener('click', selectTurma);
-          card.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              selectTurma();
+          if (!isDisabled) {
+            function selectTurma() {
+              state.selectedTurmaId = String(turma.id);
+              hideStepAlert();
+              els.ctrlTurmaSelect.value = String(turma.id);
+              updateDiagnosticoBar();
+              renderTurmasCards();
+              updateMobileStickyBar();
             }
-          });
+
+            card.addEventListener('click', selectTurma);
+            card.addEventListener('keydown', function (e) {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                selectTurma();
+              }
+            });
+          }
 
           els.turmasCardsList.appendChild(card);
         });
@@ -3845,6 +4068,13 @@
             ' • ' + formatDateTimeBR(reg.data_hora);
           item.appendChild(meta);
 
+          if (reg.data_inicio || reg.data_fim) {
+            const metaPeriodo = document.createElement('div');
+            metaPeriodo.className = 'existing-meta';
+            metaPeriodo.textContent = formatInicioETermino(reg.data_inicio, reg.data_fim);
+            item.appendChild(metaPeriodo);
+          }
+
           els.existingList.appendChild(item);
         });
 
@@ -3909,6 +4139,7 @@
           els.summaryTurma.textContent = turnoAmigavel +
             (horario ? ' (' + horario + ')' : '') +
             (turma.dia_semana ? ' • ' + turma.dia_semana : '');
+          els.summaryInicio.textContent = formatInicioETermino(turma.data_inicio, turma.data_fim);
           const info = getTurmaVagasInfo(turma);
           const flags = [];
           if (info.isInativa) flags.push('Inativa');
@@ -3919,6 +4150,7 @@
           els.summaryVagas.textContent = ofertaTxt + (flags.length ? ' [' + flags.join(', ') + ']' : '');
         } else {
           els.summaryTurma.textContent = '—';
+          els.summaryInicio.textContent = '—';
           els.summaryVagas.textContent = '—';
         }
         els.summaryNome.textContent = els.nomeInput.value.trim() || '—';
@@ -3948,6 +4180,20 @@
         const turma = getSelectedTurmaObject();
         if (!turma) {
           showStepAlert('Escolha um dia e horário', 'Selecione uma das opções de turma acima ou na barra superior.');
+          return false;
+        }
+        if (isTurmaAlreadyEnrolled(turma)) {
+          showStepAlert('Você já está inscrito nesta turma', 'Este CPF já possui inscrição registrada nesta turma. Escolha outra opção.');
+          return false;
+        }
+        const conflict = findScheduleConflict(turma);
+        if (conflict) {
+          showStepAlert(
+            'Choque de horário detectado',
+            'Esta turma conflita em ' + conflict.diasComuns.join(', ') +
+              ' (' + formatTurnoAmigavel(turma.turno) + ') com sua inscrição em ' +
+              String(conflict.inscricao.curso_nome || 'outra turma') + '. Escolha outro dia ou turno.'
+          );
           return false;
         }
         if (els.chkStrictVagas.checked) {
@@ -4370,6 +4616,43 @@
           return h ? base + ' (' + h + ')' : (turma.turno || 'Não informado');
         })();
 
+        // Consulta de inscrições existentes para validar choque de horário com base no CPF informado
+        try {
+          const cpfPayloadDigits = onlyDigits(payload.p_cpf);
+          if (cpfPayloadDigits && cpfPayloadDigits !== onlyDigits(state.cpfConsultado)) {
+            const clientCheck = getSelecaoClient();
+            const procCheck = getSelectedProcessoObject();
+            const checkCpfRes = await clientCheck.rpc('consultar_inscricoes_por_cpf', {
+              p_cpf: payload.p_cpf,
+              p_processo_id: procCheck && procCheck.id ? procCheck.id : null
+            });
+            if (!checkCpfRes.error && Array.isArray(checkCpfRes.data)) {
+              state.cpfConsultado = payload.p_cpf;
+              state.existingInscricoes = checkCpfRes.data;
+            }
+          }
+        } catch (_checkErr) {
+          // Segue sem bloquear simulação caso a consulta de apoio falhe
+        }
+
+        if (isTurmaAlreadyEnrolled(turma)) {
+          renderTurmasCards();
+          showStepAlert('Você já está inscrito nesta turma', 'Este CPF já possui inscrição registrada nesta turma. Escolha outra opção.');
+          return;
+        }
+
+        const scheduleConflict = findScheduleConflict(turma);
+        if (scheduleConflict) {
+          renderTurmasCards();
+          showStepAlert(
+            'Choque de horário detectado',
+            'Esta turma conflita em ' + scheduleConflict.diasComuns.join(', ') +
+              ' (' + formatTurnoAmigavel(turma.turno) + ') com sua inscrição em ' +
+              String(scheduleConflict.inscricao.curso_nome || 'outra turma') + '. Escolha outro dia ou turno.'
+          );
+          return;
+        }
+
         // MODO SIMULAÇÃO (PADRÃO): NÃO GRAVA NO SUPABASE
         if (state.submitMode !== 'real') {
           const ymd = getTodayISO().replace(/-/g, '');
@@ -4386,7 +4669,7 @@
             turmaIdentificador: extractTurmaShortName(turma.identificador, turma.turno, turma.dia_semana) || 'Não informado',
             turno: turnoComHorario,
             diasSemana: turma.dia_semana || 'Conforme calendário do CCP',
-            periodo: formatPeriodo(turma.data_inicio, turma.data_fim),
+            periodo: formatInicioETermino(turma.data_inicio, turma.data_fim),
             dataHora: formatDateTimeBR(new Date()),
             payload: payload
           });
@@ -4429,7 +4712,7 @@
             turmaIdentificador: extractTurmaShortName(turma.identificador, turma.turno, turma.dia_semana) || 'Não informado',
             turno: turnoComHorario,
             diasSemana: turma.dia_semana || 'Conforme calendário do CCP',
-            periodo: formatPeriodo(turma.data_inicio, turma.data_fim),
+            periodo: formatInicioETermino(turma.data_inicio, turma.data_fim),
             dataHora: formatDateTimeBR(result.data_hora || result.created_at || new Date()),
             payload: payload
           });
@@ -4699,9 +4982,13 @@
                 cursoNome: curso ? curso.nome : 'Curso de Demonstração',
                 cargaHoraria: curso ? curso.carga_horaria : '80',
                 turmaIdentificador: turma ? (extractTurmaShortName(turma.identificador, turma.turno, turma.dia_semana) || 'Turma A') : 'Turma A',
-                turno: turma ? formatTurnoAmigavel(turma.turno) : 'Turno da Manhã',
+                turno: turma ? (function () {
+                  const base = formatTurnoAmigavel(turma.turno);
+                  const h = extractTurmaHorario(turma);
+                  return h ? base + ' (' + h + ')' : base;
+                })() : 'Turno da Manhã',
                 diasSemana: turma && turma.dia_semana ? turma.dia_semana : 'Seg / Qua / Sex',
-                periodo: turma ? formatPeriodo(turma.data_inicio, turma.data_fim) : 'A definir',
+                periodo: turma ? formatInicioETermino(turma.data_inicio, turma.data_fim) : 'A definir',
                 dataHora: formatDateTimeBR(new Date()),
                 payload: turma ? buildRpcPayload(turma) : { info: 'Selecione uma turma para gerar o payload completo.' }
               });

@@ -4042,12 +4042,16 @@
       function extractHorarioFromTurma(turma) {
         if (!turma) return '';
         if (turma.horario && String(turma.horario).trim()) {
-          return String(turma.horario).trim();
+          return String(turma.horario)
+            .trim()
+            .replace(/\s*(?:às|as|a|-)\s*/gi, ' às ')
+            .replace(/\s+/g, ' ')
+            .trim();
         }
         const text = String(turma.identificador || '');
         const match = text.match(/(\d{1,2}:\d{2}\s*(?:às|as|a|-)\s*\d{1,2}:\d{2})/i);
         if (match && match[1]) {
-          return match[1].replace(/\s*(?:as|a|-)\s*/i, ' às ').replace(/\s+/g, ' ').trim();
+          return match[1].replace(/\s*(?:às|as|a|-)\s*/gi, ' às ').replace(/\s+/g, ' ').trim();
         }
         return '';
       }
@@ -4934,7 +4938,7 @@
             cursoNome: String(t.curso_nome || '—'),
             cursoKey: normalizeText(t.curso_nome || ''),
             nomeCurto: extractBaseTurmaName(t.identificador, t.turno, t.dia_semana) || String(t.identificador || ('Turma #' + t.id)),
-            turnoDia: [t.turno, t.dia_semana].filter(Boolean).join(' • '),
+            turnoDia: [t.turno, t.dia_semana, t.data_inicio ? ('Início: ' + formatDateBR(t.data_inicio)) : ''].filter(Boolean).join(' • '),
             isAtiva: isAtiva,
             isBloqueada: isBloqueada,
             vagas: vagas,
@@ -6890,6 +6894,7 @@
           ['Curso', turma ? turma.curso_nome : '—'],
           ['Turma', turma ? extractBaseTurmaName(turma.identificador, turma.turno, turma.dia_semana) : '—'],
           ['Turno / Dias', turma ? ((turma.turno || '—') + ' • ' + (turma.dia_semana || '—')) : '—'],
+          ['Período Previsto', turma ? formatPeriodoBR(turma.data_inicio, turma.data_fim) : '—'],
           ['Status', insc.status || 'Registrada']
         ]);
 
